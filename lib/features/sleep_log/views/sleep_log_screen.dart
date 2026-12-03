@@ -126,7 +126,7 @@ class SleepLogScreen extends ConsumerWidget {
                 onPressed: () => PrismSheet.show(
                   context: context,
                   title: l10n.slpSchedule,
-                  builder: (_) => _ScheduleSheet(existing: schedule),
+                  builder: (_) => SleepScheduleSheet(existing: schedule),
                 ),
               ),
             ),
@@ -366,16 +366,16 @@ class SleepLogScreen extends ConsumerWidget {
   }
 }
 
-class _ScheduleSheet extends ConsumerStatefulWidget {
-  const _ScheduleSheet({this.existing});
+class SleepScheduleSheet extends ConsumerStatefulWidget {
+  const SleepScheduleSheet({this.existing});
 
   final TrackerRecord? existing;
 
   @override
-  ConsumerState<_ScheduleSheet> createState() => _ScheduleSheetState();
+  ConsumerState<SleepScheduleSheet> createState() => SleepScheduleSheetState();
 }
 
-class _ScheduleSheetState extends ConsumerState<_ScheduleSheet> {
+class SleepScheduleSheetState extends ConsumerState<SleepScheduleSheet> {
   late int _bed = widget.existing?.integer(SleepField.bedtimeMin) ?? 23 * 60;
   late int _wake = widget.existing?.integer(SleepField.wakeMin) ?? 7 * 60;
   late final _hours = TextEditingController(
@@ -476,3 +476,13 @@ class _ScheduleSheetState extends ConsumerState<_ScheduleSheet> {
     );
   }
 }
+
+/// Opens the sleep schedule (bedtime, wake time, goal) editor.
+Future<void> showSleepScheduleSheet(
+  BuildContext context,
+  TrackerRecord? existing,
+) => PrismSheet.show(
+  context: context,
+  title: context.l10n.slpSchedule,
+  builder: (_) => SleepScheduleSheet(existing: existing),
+);

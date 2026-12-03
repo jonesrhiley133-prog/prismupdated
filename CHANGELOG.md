@@ -2,6 +2,11 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.49.0] - 2026-12-03
+
+### Changed
+- **Sleep page redesign**: a calm overview with section chips (Overview, Log sleep, Analysis, History). It opens with a Sleep health rating (from how much of your goal you slept, how regular your bedtimes were and how nights felt) and four key numbers — last night, 7-day average with the change from the week before, sleep debt against your goal, and average rating. Below, sections pair up on wide screens and stack on phones: your last 7 nights as bedtime-to-wake bars (with your planned times), how nights felt over 30 days, last night's summary and environment (editable), this week's sleep against your goal, what seems to help (from the details you log), and a compact "More for your sleep" area with dreams, your sleep plan, who usually fronts in the morning, and links to analysis, habits, integrations and settings. Recent nights sit at the bottom; the full list is under History. Everything shown comes from what you've logged — nothing is estimated or made up.
+
 ## [0.48.0] - 2026-11-28
 
 ### Added

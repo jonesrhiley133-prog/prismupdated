@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:prism_plurality/features/settings/views/feature_data_screen.dart';
-import 'package:prism_plurality/shared/widgets/prism_surface.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/domain/models/fronting_session.dart';
 import 'package:prism_plurality/features/fronting/views/session_detail_screen.dart';
@@ -16,7 +15,7 @@ import 'package:prism_plurality/features/fronting/widgets/sleep_mode_card.dart';
 import 'package:prism_plurality/features/fronting/widgets/sleep_fronting_info_banner.dart';
 import 'package:prism_plurality/features/fronting/widgets/sleep_recovery_sheet.dart';
 import 'package:prism_plurality/features/fronting/widgets/sleep_session_row.dart';
-import 'package:prism_plurality/features/fronting/widgets/sleep_stat_cards.dart';
+import 'package:prism_plurality/features/fronting/views/sleep_overview.dart';
 import 'package:prism_plurality/features/settings/views/sleep_feature_settings_screen.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
@@ -33,6 +32,9 @@ import 'package:prism_plurality/shared/widgets/prism_top_bar.dart';
 import 'package:prism_plurality/shared/widgets/prism_top_bar_action.dart';
 import 'package:prism_plurality/shared/widgets/sliver_pinned_top_bar.dart';
 import 'package:prism_plurality/shared/theme/app_colors.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
+import 'package:prism_plurality/shared/widgets/prism_chip.dart';
+import 'package:prism_plurality/shared/widgets/prism_button.dart';
 
 class SleepScreen extends ConsumerStatefulWidget {
   const SleepScreen({super.key, this.showBackButton = true});
@@ -51,6 +53,9 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
   /// doesn't want to recover tuck it away for the current visit.
   bool _recoveryBannerDismissed = false;
 
+  /// Overview (dashboard) or History (every night, newest first).
+  bool _history = false;
+
   @override
   void initState() {
     super.initState();
@@ -64,7 +69,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
   }
 
   void _onScroll() {
-    if (!_scrollController.hasClients) return;
+    if (!_history || !_scrollController.hasClients) return;
     final pos = _scrollController.position;
     if (pos.pixels < pos.maxScrollExtent - 300) return;
 
@@ -148,34 +153,13 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: PrismSurface(
-                    onTap: () => context.push(AppRoutePaths.sleepLog),
-                    child: Row(
-                      children: [
-                        Icon(
-                          AppIcons.patterns,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.slpAnalysisTitle,
-                                style: Theme.of(context).textTheme.titleSmall,
-                              ),
-                              Text(
-                                l10n.slpAnalysisEntry,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(AppIcons.chevronRight, size: 18),
-                      ],
-                    ),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  child: _SleepSections(
+                    history: _history,
+                    onOverview: () => setState(() => _history = false),
+                    onHistory: () => setState(() => _history = true),
+                    onLog: _openAddSheet,
+                    onAnalysis: () => context.push(AppRoutePaths.sleepLog),
                   ),
                 ),
               ),
@@ -208,14 +192,6 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                     child: SleepModeCard(),
                   ),
                 ),
-
-              // Stat cards (visibility rule lives inside the widget)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: SleepStatCards(),
-                ),
-              ),
 
               ..._buildBody(
                 l10n: l10n,
@@ -264,6 +240,59 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                 onAction: _openAddSheet,
               ),
             ),
+          ];
+        }
+
+        if (!_history) {
+          // Overview: the dashboard, then the latest few nights.
+          final recent = sessions.take(3).toList();
+          return [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: SleepOverview(onLogSleep: _openAddSheet),
+              ),
+            ),
+            if (recent.isNotEmpty) ...[
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 16, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          tr(context, 'Recent nights', 'Noches recientes'),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      PrismButton(
+                        label: tr(context, 'See all', 'Ver todo'),
+                        density: PrismControlDensity.compact,
+                        onPressed: () => setState(() => _history = true),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: PrismSectionCard(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        for (final session in recent)
+                          SleepSessionRow(
+                            session: session,
+                            onTap: () => _openSessionDetail(session),
+                            onLongPress: () => _confirmDelete(session),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ];
         }
 
@@ -344,6 +373,69 @@ class _SleepStateSliver extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Section chips under the top bar. Overview and History switch the page;
+/// Log sleep and Analysis open their own screens.
+class _SleepSections extends StatelessWidget {
+  const _SleepSections({
+    required this.history,
+    required this.onOverview,
+    required this.onHistory,
+    required this.onLog,
+    required this.onAnalysis,
+  });
+  final bool history;
+  final VoidCallback onOverview, onHistory, onLog, onAnalysis;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget chip(
+      String label,
+      IconData icon,
+      bool selected,
+      VoidCallback onTap,
+    ) => Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: PrismChip(
+        label: label,
+        avatar: Icon(icon, size: 16),
+        selected: selected,
+        onTap: onTap,
+      ),
+    );
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          chip(
+            tr(context, 'Overview', 'Resumen'),
+            Icons.home_outlined,
+            !history,
+            onOverview,
+          ),
+          chip(
+            tr(context, 'Log sleep', 'Registrar'),
+            Icons.bed_outlined,
+            false,
+            onLog,
+          ),
+          chip(
+            tr(context, 'Analysis', 'Análisis'),
+            Icons.insights_outlined,
+            false,
+            onAnalysis,
+          ),
+          chip(
+            tr(context, 'History', 'Historial'),
+            AppIcons.history,
+            history,
+            onHistory,
+          ),
+        ],
+      ),
     );
   }
 }

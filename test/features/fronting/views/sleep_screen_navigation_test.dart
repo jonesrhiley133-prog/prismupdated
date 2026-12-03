@@ -111,6 +111,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // The full list lives on the History tab (the overview shows a
+    // dashboard first).
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+
     expect(find.byType(SleepSessionRow), findsOneWidget);
 
     await tester.tap(find.byType(SleepSessionRow));
