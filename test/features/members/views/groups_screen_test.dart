@@ -11,6 +11,8 @@ import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/domain/models/member_group.dart';
 import 'package:prism_plurality/domain/models/member_group_entry.dart';
 import 'package:prism_plurality/domain/models/system_settings.dart';
+import 'package:prism_plurality/domain/models/tracker_record.dart';
+import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'package:prism_plurality/features/members/navigation/member_navigation_branch.dart';
 import 'package:prism_plurality/features/members/providers/member_groups_providers.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
@@ -85,6 +87,9 @@ Widget _buildSubject({
         (ref) => Stream.value(const <Member>[]),
       ),
       allMembersProvider.overrideWith((ref) => Stream.value(const <Member>[])),
+      trackerRecordsProvider.overrideWith(
+        (ref) => Stream.value(const <TrackerRecord>[]),
+      ),
       groupNotifierProvider.overrideWith(() => notifier),
     ],
     child: MaterialApp(
@@ -174,6 +179,14 @@ List<MemberGroup> _manyRootGroups() => [
   for (var index = 0; index < 40; index++)
     _group(id: 'group-$index', name: 'Group $index', displayOrder: index),
 ];
+
+/// Opens "Reorder with handles" from the menu so drag handles show.
+Future<void> _enterReorderMode(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('More options'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Reorder with handles'));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   test('member navigation branch maps group routes explicitly', () {
@@ -482,6 +495,7 @@ void main() {
             _buildSubject(groups: _manyRootGroups(), notifier: notifier),
           );
           await tester.pumpAndSettle();
+          await _enterReorderMode(tester);
           final initialOffset = _rootScrollable(tester).position.pixels;
 
           await _framedSwipe(
@@ -509,6 +523,7 @@ void main() {
         _buildSubject(groups: _manyRootGroups(), notifier: notifier),
       );
       await tester.pumpAndSettle();
+      await _enterReorderMode(tester);
       final initialOffset = _rootScrollable(tester).position.pixels;
 
       await tester.flingFrom(
@@ -534,6 +549,7 @@ void main() {
           _buildSubject(groups: _manyRootGroups(), notifier: notifier),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         // First flick from a row body starts a ballistic scroll.
         await tester.flingFrom(
@@ -577,6 +593,7 @@ void main() {
         _buildSubject(groups: [alpha, beta, gamma], notifier: notifier),
       );
       await tester.pumpAndSettle();
+      await _enterReorderMode(tester);
 
       await _framedSwipe(
         tester,
@@ -605,6 +622,7 @@ void main() {
           _buildSubject(groups: [alpha, beta, gamma], notifier: notifier),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         final node = tester.getSemantics(
           find.widgetWithText(MemberGroupRow, 'Beta'),
@@ -646,6 +664,7 @@ void main() {
         _buildSubject(groups: [alpha, beta, gamma], notifier: notifier),
       );
       await tester.pumpAndSettle();
+      await _enterReorderMode(tester);
 
       await _framedSwipe(
         tester,
@@ -673,6 +692,7 @@ void main() {
           _buildSubject(groups: _manyRootGroups(), notifier: notifier),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
         final group0Top = tester.getTopLeft(find.text('Group 0')).dy;
 
         await _framedSwipe(
@@ -720,6 +740,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         // Mouse-drag Group 2 toward the top; mid-drag another device's
         // insert arrives and shifts every index by one.
@@ -800,6 +821,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         var shownDuringDrag = true;
         await _framedSwipe(
@@ -850,6 +872,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         // Press Group 2's handle; another device's insert arrives before the
         // hold completes and would shift every row down by one.
@@ -918,6 +941,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _enterReorderMode(tester);
 
       await _framedSwipe(
         tester,
@@ -982,6 +1006,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         await _framedSwipe(
           tester,
@@ -1033,6 +1058,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         await _framedSwipe(
           tester,
@@ -1081,6 +1107,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         // Mouse drag down a little and back to where it started.
         final gesture = await tester.startGesture(
@@ -1123,6 +1150,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         await _framedSwipe(
           tester,
@@ -1187,6 +1215,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         // Drag Gamma to the top; a new Beta child syncs in meanwhile.
         await _framedSwipe(
@@ -1241,6 +1270,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         await _framedSwipe(
           tester,
@@ -1290,6 +1320,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _enterReorderMode(tester);
 
         Future<void> dragToTop(String name) => _framedSwipe(
           tester,
@@ -1369,6 +1400,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _enterReorderMode(tester);
 
       // Touch reorders start with a hold on the handle.
       await _framedSwipe(

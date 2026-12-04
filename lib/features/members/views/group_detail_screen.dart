@@ -5,6 +5,10 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:prism_plurality/features/members/groups_hub/group_card.dart';
+import 'package:prism_plurality/features/members/groups_hub/group_meta.dart';
+import 'package:prism_plurality/features/members/groups_hub/group_profile_extras.dart';
+import 'package:prism_plurality/shared/fonts/prism_fonts.dart';
 import 'package:prism_plurality/core/constants/fronting_namespaces.dart';
 import 'package:prism_plurality/core/database/database_providers.dart';
 import 'package:prism_plurality/domain/models/group_sort_mode.dart';
@@ -280,7 +284,20 @@ class _GroupDetailBodyState extends ConsumerState<_GroupDetailBody> {
                 child: _GroupInfoHeader(group: group, ancestors: ancestors),
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            SliverToBoxAdapter(
+              child: GroupProfileExtras(
+                groupId: group.id,
+                onOpenGroup: (id) {
+                  final paneScope = ListDetailPaneScope.maybeOf(context);
+                  if (paneScope != null) {
+                    paneScope.openInPane(id);
+                  } else {
+                    context.push(branch.groupPath(id));
+                  }
+                },
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 8)),
             SliverToBoxAdapter(
               child: _SubGroupsSection(
                 groupId: group.id,
@@ -1374,60 +1391,96 @@ class _GroupInfoHeader extends ConsumerWidget {
         ? accentColor!.withValues(alpha: 0.12)
         : theme.colorScheme.onSurface.withValues(alpha: 0.06);
 
+    final meta = ref.watch(groupMetaProvider(group.id));
+    final look = ref.watch(groupLookProvider(group.id));
+    final customIcon =
+        meta.iconMedia != null ||
+        (meta.iconEmoji?.isNotEmpty ?? false) ||
+        meta.iconSymbol != null;
     return Material(
       color: cardColor,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (hasColor && !hasAvatar)
-            Positioned.fill(
-              right: null,
-              child: Container(width: 4, color: accentColor),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                leadingVisual,
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (ancestors.isNotEmpty) ...[
-                        AncestorBreadcrumb(ancestors: ancestors),
-                        const SizedBox(height: 2),
-                      ],
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          group.name,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      if (group.description != null &&
-                          group.description!.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        PrismMarkdownText(
-                          data: group.description!,
-                          enabled: true,
-                          baseStyle: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          GroupProfileBanner(groupId: group.id),
+          _headerBody(
+            context,
+            theme,
+            accentColor,
+            hasColor,
+            hasAvatar,
+            customIcon ? GroupIcon(group: group, size: 60) : leadingVisual,
+            look,
           ),
         ],
       ),
+    );
+  }
+
+  Widget _headerBody(
+    BuildContext context,
+    ThemeData theme,
+    Color? accentColor,
+    bool hasColor,
+    bool hasAvatar,
+    Widget leadingVisual,
+    GroupLook look,
+  ) {
+    return Stack(
+      children: [
+        if (hasColor && !hasAvatar)
+          Positioned.fill(
+            right: null,
+            child: Container(width: 4, color: accentColor),
+          ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              leadingVisual,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (ancestors.isNotEmpty) ...[
+                      AncestorBreadcrumb(ancestors: ancestors),
+                      const SizedBox(height: 2),
+                    ],
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        group.name,
+                        style: PrismFonts.style(
+                          look.font,
+                          theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: look.textColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (group.description != null &&
+                        group.description!.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      PrismMarkdownText(
+                        data: group.description!,
+                        enabled: true,
+                        baseStyle: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

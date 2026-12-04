@@ -217,6 +217,11 @@ abstract final class TrackerKind {
   static const yumeMedia = 'yume.media';
   static const yumeSettings = 'yume.settings';
 
+  // Member groups: appearance, pins, archive, tags, notes, smart rules
+  // (one record per group) and the template library (favourites, saved).
+  static const groupMeta = 'group.meta';
+  static const groupTemplates = 'group.templates';
+
   /// The section part of [kind] (`journal.entry` → `journal`).
   static String section(String kind) {
     final i = kind.indexOf('.');

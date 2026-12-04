@@ -7,6 +7,10 @@ import 'package:go_router/go_router.dart';
 
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/domain/models/member_group.dart';
+import 'package:prism_plurality/features/members/groups_hub/group_meta.dart';
+import 'package:prism_plurality/features/members/groups_hub/groups_hub.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:prism_plurality/features/members/navigation/member_navigation_branch.dart';
 import 'package:prism_plurality/features/members/providers/member_groups_providers.dart';
 import 'package:prism_plurality/features/members/utils/group_tree_utils.dart';
@@ -22,7 +26,6 @@ import 'package:prism_plurality/shared/widgets/adaptive_detail_surface.dart';
 import 'package:prism_plurality/shared/widgets/blur_popup.dart';
 import 'package:prism_plurality/shared/widgets/clamped_body.dart';
 import 'package:prism_plurality/shared/widgets/detail_side_sheet.dart';
-import 'package:prism_plurality/shared/widgets/empty_state.dart';
 import 'package:prism_plurality/shared/widgets/list_detail_layout.dart';
 import 'package:prism_plurality/shared/widgets/prism_dialog.dart';
 import 'package:prism_plurality/shared/widgets/prism_list_row.dart';
@@ -61,6 +64,10 @@ class GroupsScreen extends ConsumerStatefulWidget {
 
 class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   final GlobalKey<BlurPopupAnchorState> _optionsPopupKey = GlobalKey();
+  final GlobalKey<GroupsHubState> _hubKey = GlobalKey();
+
+  /// Classic drag-handle list for precise ordering, opened from the menu.
+  bool _reorderMode = false;
   late final OptimisticListController<MemberGroup, String> _optimisticGroups;
 
   /// Keeps the shown rows steady while a reorder handle is pressed or a row
@@ -102,12 +109,23 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     MemberNavigationBranch.groups => appShellBranchIndex(AppShellTabId.groups),
   };
 
-  void _openCreateSheet() {
+  void _openCreateSheet({String? parentId, MemberGroup? group}) {
     PrismSheet.showFullScreen(
       context: context,
-      builder: (context, scrollController) =>
-          CreateEditGroupSheet(scrollController: scrollController),
+      builder: (context, scrollController) => CreateEditGroupSheet(
+        scrollController: scrollController,
+        group: group,
+        initialParentGroupId: parentId,
+      ),
     );
+  }
+
+  void _openMember(String id) {
+    if (shouldUseDetailSideSheet(context)) {
+      _openMemberDetailSheet(id);
+    } else {
+      unawaited(context.push(widget.branch.memberPath(id)));
+    }
   }
 
   Future<void> _confirmDelete(MemberGroup group) async {
@@ -152,7 +170,6 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     });
 
     final l10n = context.l10n;
-    final terms = watchFullTerminology(context, ref);
     final counts = ref.watch(groupMemberCountsProvider);
     final hideMemberCounts =
         ref
@@ -185,27 +202,33 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
                 title: l10n.memberGroupsTitle,
                 showBackButton: widget.showBackButton,
                 actions: [
-                  PrismTopBarAction(
-                    icon: AppIcons.add,
-                    tooltip: l10n.memberNewGroupTooltip,
-                    onPressed: _openCreateSheet,
-                  ),
-                  if (groups.isNotEmpty) _buildOptionsMenuAction(groups),
+                  if (_reorderMode)
+                    PrismTopBarAction(
+                      icon: AppIcons.check,
+                      tooltip: l10n.done,
+                      onPressed: () => setState(() => _reorderMode = false),
+                    )
+                  else
+                    PrismTopBarAction(
+                      icon: AppIcons.add,
+                      tooltip: l10n.memberNewGroupTooltip,
+                      onPressed: _openCreateSheet,
+                    ),
+                  _buildOptionsMenuAction(groups),
                 ],
               ),
               topBarMaxWidth: PrismTokens.contentMaxWidth,
               bodyPadding: EdgeInsets.zero,
               body: ClampedBody(
-                child: flatItems.isEmpty
-                    ? EmptyState(
-                        icon: Icon(AppIcons.folderOutlined),
-                        title: l10n.memberGroupEmptyList,
-                        subtitle: l10n.memberGroupEmptySubtitle(
-                          terms.pluralLower,
-                          terms.systemSingularLower,
-                        ),
-                        actionLabel: l10n.memberNewGroupTooltip,
-                        onAction: _openCreateSheet,
+                child: !_reorderMode || flatItems.isEmpty
+                    ? GroupsHub(
+                        key: _hubKey,
+                        onOpen: _openGroup,
+                        onOpenMember: _openMember,
+                        onCreate: _openCreateSheet,
+                        onCreateSub: (id) => _openCreateSheet(parentId: id),
+                        onEditDetails: (g) => _openCreateSheet(group: g),
+                        onDelete: _confirmDelete,
                       )
                     : ReorderPressScope(
                         listener: _reorderFreeze,
@@ -521,6 +544,98 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   Widget _buildOptionsMenuAction(List<MemberGroup> groups) {
     final l10n = context.l10n;
     final canApplySort = _hasSortableSiblings(groups);
+    Widget header(BuildContext ctx, String text) {
+      final theme = Theme.of(ctx);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Text(
+          text,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
+    }
+
+    Widget Function(BuildContext, VoidCallback) item(
+      IconData icon,
+      String Function(BuildContext) label,
+      void Function(GroupsHubState hub) action, {
+      bool enabled = true,
+    }) =>
+        (ctx, close) => _buildSortMenuRow(
+          context: ctx,
+          icon: icon,
+          label: label(ctx),
+          enabled: enabled,
+          onTap: () {
+            close();
+            final hub = _hubKey.currentState;
+            if (hub != null) action(hub);
+          },
+        );
+
+    final hasGroups = groups.isNotEmpty;
+    final showArchived = ref.read(groupHubPrefsProvider).showArchived;
+    final hubEntries = _reorderMode
+        ? <Widget Function(BuildContext, VoidCallback)>[]
+        : <Widget Function(BuildContext, VoidCallback)>[
+            (ctx, _) => header(ctx, tr(ctx, 'View', 'Vista')),
+            item(
+              PhosphorIcons.layout(),
+              (c) => tr(c, 'Layout…', 'Diseño…'),
+              (h) => h.pickLayout(),
+            ),
+            item(
+              PhosphorIcons.arrowsInLineVertical(),
+              (c) => tr(c, 'Collapse all', 'Contraer todo'),
+              (h) => h.collapseAll(),
+              enabled: hasGroups,
+            ),
+            item(
+              PhosphorIcons.arrowsOutLineVertical(),
+              (c) => tr(c, 'Expand all', 'Expandir todo'),
+              (h) => h.expandAll(),
+              enabled: hasGroups,
+            ),
+            item(
+              PhosphorIcons.archive(),
+              (c) => showArchived
+                  ? tr(c, 'Hide archived', 'Ocultar archivados')
+                  : tr(c, 'Show archived', 'Mostrar archivados'),
+              (h) => h.toggleArchived(),
+            ),
+            (ctx, _) => header(ctx, tr(ctx, 'Manage', 'Gestionar')),
+            item(
+              PhosphorIcons.checkSquare(),
+              (c) => tr(c, 'Select groups', 'Elegir grupos'),
+              (h) => h.startSelectGroups(),
+              enabled: hasGroups,
+            ),
+            item(
+              PhosphorIcons.usersThree(),
+              (c) => tr(c, 'Bulk edit members', 'Editar miembros en lote'),
+              (h) => h.startBulkMembers(),
+              enabled: hasGroups,
+            ),
+            item(
+              PhosphorIcons.arrowsMerge(),
+              (c) => tr(c, 'Merge groups…', 'Fusionar grupos…'),
+              (h) => h.mergeFlow(),
+              enabled: groups.length > 1,
+            ),
+            item(
+              PhosphorIcons.userCircleDashed(),
+              (c) => tr(c, 'Members without a group', 'Miembros sin grupo'),
+              (h) => h.showUngrouped(),
+            ),
+            item(
+              PhosphorIcons.squaresFour(),
+              (c) => tr(c, 'Templates', 'Plantillas'),
+              (h) => h.setTab(GroupsHubTab.templates),
+            ),
+          ];
     final entries = <Widget Function(BuildContext, VoidCallback)>[
       (ctx, _) {
         final theme = Theme.of(ctx);
@@ -594,6 +709,18 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
           );
         },
       ),
+      if (!_reorderMode)
+        (ctx, close) => _buildSortMenuRow(
+          context: ctx,
+          icon: PhosphorIcons.dotsSixVertical(),
+          label: tr(ctx, 'Reorder with handles', 'Reordenar con asas'),
+          enabled: hasGroups,
+          onTap: () {
+            close();
+            setState(() => _reorderMode = true);
+          },
+        ),
+      ...hubEntries,
     ];
 
     return BlurPopupAnchor(

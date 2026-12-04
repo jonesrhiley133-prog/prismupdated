@@ -157,6 +157,7 @@ final List<PrismFeature> prismFeatures = [
     route: AppRoutePaths.groups,
     dependsOn: const ['members'],
     data: const FeatureData(
+      permanentKinds: [TrackerKind.groupMeta, TrackerKind.groupTemplates],
       note: (
         'Groups are long-term information and aren’t reset by date.',
         'Los grupos son información a largo plazo y no se restablecen por fecha.',

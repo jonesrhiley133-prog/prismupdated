@@ -2,6 +2,21 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.51.0] - 2026-12-04
+
+### Changed
+
+- **Groups redesign**: Groups is now an organisation hub with four tabs: Groups, Members, Tags and Templates. Glows and heavy gradients are gone; cards use the app's navy and lavender theme with a thin accent band.
+- **Nesting and organisation**: parent groups collapse and expand with a small arrow, at any depth. Collapsing hides the subgroups without changing any data, and your collapsed groups, layout and archive view are remembered on this device. Long-press a group and drop it onto another to nest it, onto the gap before a group to place it there, or onto "Drop here" to move it to the top level. Prism refuses moves that would put a group inside its own subgroup.
+- **Five layouts**: Compact, Comfortable, Banner, Grid (one level at a time, with breadcrumbs) and Folder (a file-explorer tree).
+- **Pinned and archived groups**: pinned groups appear at the top. Archived groups are hidden without being deleted, and you can show them from the menu.
+- **Search** covers group names, descriptions, member names, tags and labels, including groups inside collapsed parents.
+- **Tools menu**: layout, collapse/expand all, archived groups, selecting groups (pin, move, archive or merge several at once), bulk member editing (add, move or remove many members), merging, finding members without a group, templates, and the classic drag-handle reorder. Members can still belong to several groups.
+- **Per-group appearance**: banner (picked and cropped with the usual cropper; adjust position, opacity and height, always kept inside the card), icon (group picture, emoji, built-in icon or image), accent colour, text colour, font, member pictures, member count and subgroup count. Subgroups can inherit their parent's look. Groups also get labels and tags; the Tags tab can rename a tag or remove it everywhere.
+- **Group profile**: the banner shows at the top. New sections hold pinned notes, custom fields, related groups (linked both ways) and a shared scrapbook, plus quick buttons for appearance, smart rule, pin, archive and saving as a template.
+- **Template library**: 105 templates in 16 categories (Identity, Roles, Ages, Origins, Sources, Fronting, Availability, Headspace, Relationships, Interests, Aesthetics, Communication, Daily life, Organization, Personal preferences, Custom). Each has a preview of its structure. You can favourite it, customise it before adding (rename, remove or add subgroups, change colour), duplicate it, or export it. You can also import templates and save any group as a template. Templates only create empty groups.
+- **Smart groups (optional)**: a rule can suggest members using only what is written on their profiles (for example roles, pronouns or hobbies); nothing is guessed. You preview the matches before anyone is added, and Undo removes only the members the rule added. "Keep in sync" adds new matches but never re-adds someone you removed by hand.
+
 ## [0.50.0] - 2026-12-04
 
 ### Changed
