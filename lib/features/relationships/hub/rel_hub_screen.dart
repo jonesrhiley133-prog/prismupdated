@@ -1,11 +1,11 @@
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import 'package:prism_plurality/features/settings/views/feature_data_screen.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_editor.dart';
+import 'package:prism_plurality/features/relationships/hub/rel_hub_parts.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_insights.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_layout.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_map.dart';
@@ -17,16 +17,16 @@ import 'package:prism_plurality/shared/extensions/app_localizations_extension.da
 import 'package:prism_plurality/shared/ui_kit.dart';
 import 'package:prism_plurality/shared/widgets/prism_expandable_section.dart';
 
-enum _Below { directory, family, insights }
+export 'package:prism_plurality/features/relationships/hub/rel_hub_parts.dart'
+    show RelCard, RelCompactRow, RelVisualTile, RelOverviewPanel;
+
+enum RelHubTab { network, directory, family, timeline, insights }
 
 enum _Sort { recent, alpha, oldest, interactions }
 
-/// Special statistic filters beyond plain categories.
-const _complicatedFilter = '__complicated';
-const _exploringFilter = '__exploring';
-
 class RelationshipsHubScreen extends ConsumerStatefulWidget {
-  const RelationshipsHubScreen({super.key});
+  const RelationshipsHubScreen({super.key, this.initialTab});
+  final RelHubTab? initialTab;
   @override
   ConsumerState<RelationshipsHubScreen> createState() =>
       _RelationshipsHubScreenState();
@@ -39,12 +39,11 @@ class _RelationshipsHubScreenState
   String? _focus;
   final _hidden = <String>{};
   bool _listView = false;
-  _Below _below = _Below.directory;
-  String? _filter; // category or special filter from the stat cards
+  late RelHubTab _tab = widget.initialTab ?? RelHubTab.network;
+  String? _filter; // category or special filter from the overview
   String? _status;
   String _query = '';
   _Sort _sort = _Sort.recent;
-  bool _grid = false;
   final _search = TextEditingController();
 
   @override
@@ -56,29 +55,27 @@ class _RelationshipsHubScreenState
   void _openRel(Rel r) => context.push(relRoute(r.id));
   void _openAlter(String id) => context.push(AppRoutePaths.member(id));
 
-  void _applyStatFilter(String? f, RelSettings s) {
-    setState(() {
-      _filter = _filter == f ? null : f;
-      _hidden.clear();
-      if (_filter != null && s.categories.contains(_filter)) {
-        _hidden.addAll(s.categories.where((c) => c != _filter));
-      }
-      _below = _Below.directory;
-    });
-  }
+  String _tabLabel(RelHubTab t) => switch (t) {
+    RelHubTab.network => tr(context, 'Network', 'Red'),
+    RelHubTab.directory => tr(context, 'Directory', 'Directorio'),
+    RelHubTab.family => tr(context, 'Family Tree', 'Árbol familiar'),
+    RelHubTab.timeline => tr(context, 'Timeline', 'Cronología'),
+    RelHubTab.insights => tr(context, 'Insights', 'Perspectivas'),
+  };
+
+  IconData _tabIcon(RelHubTab t) => switch (t) {
+    RelHubTab.network => PhosphorIcons.graph(),
+    RelHubTab.directory => PhosphorIcons.addressBook(),
+    RelHubTab.family => PhosphorIcons.treeStructure(),
+    RelHubTab.timeline => PhosphorIcons.clockCounterClockwise(),
+    RelHubTab.insights => PhosphorIcons.lightbulb(),
+  };
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final settings = ref.watch(relSettingsProvider);
     final rels = ref.watch(relsProvider);
-    final stats = RelStats(rels, settings);
-    final view =
-        _view ??
-        RelMapView.values.firstWhere(
-          (v) => v.name == settings.defaultLayout,
-          orElse: () => RelMapView.network,
-        );
     final undo = ref.watch(relUndoProvider);
 
     return PrismPageScaffold(
@@ -105,29 +102,23 @@ class _RelationshipsHubScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // A. Header
-                Text(
-                  tr(
-                    context,
-                    'Explore, understand, and organize the connections within your system.',
-                    'Explora, comprende y organiza las conexiones dentro de tu sistema.',
-                  ),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        tr(
+                          context,
+                          'Explore, understand, and organize the connections within your system.',
+                          'Explora, comprende y organiza las conexiones dentro de tu sistema.',
+                        ),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  tr(
-                    context,
-                    '${stats.total} relationships · ${stats.alters} alters connected · ${stats.romantic} romantic · ${stats.familial} familial · ${stats.platonic} platonic',
-                    '${stats.total} relaciones · ${stats.alters} alters conectados · ${stats.romantic} románticas · ${stats.familial} familiares · ${stats.platonic} platónicas',
-                  ),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -154,275 +145,196 @@ class _RelationshipsHubScreenState
                   const SizedBox(height: 12),
                   _UndoBar(undo: undo),
                 ],
-                // B. Statistics
-                const SizedBox(height: 16),
-                LayoutBuilder(
-                  builder: (context, box) {
-                    final cols = box.maxWidth >= 900
-                        ? 6
-                        : (box.maxWidth >= 560 ? 3 : 2);
-                    final w = (box.maxWidth - (cols - 1) * 8) / cols;
-                    Widget card(
-                      String? f,
-                      String label,
-                      int n,
-                      IconData icon,
-                    ) => SizedBox(
-                      width: w,
-                      child: PrismSurface(
-                        padding: const EdgeInsets.all(12),
-                        onTap: () => _applyStatFilter(f, settings),
-                        borderColor: _filter == f && f != null
-                            ? theme.colorScheme.primary
-                            : null,
-                        semanticLabel: '$label: $n',
-                        child: Row(
-                          children: [
-                            Icon(
-                              icon,
-                              size: 20,
-                              color: theme.colorScheme.primary,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '$n',
-                                    style: theme.textTheme.titleLarge?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  Text(
-                                    label,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                    return Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        card(
-                          null,
-                          tr(
-                            context,
-                            'Documented relationships',
-                            'Relaciones documentadas',
-                          ),
-                          stats.total,
-                          PhosphorIcons.graph(),
-                        ),
-                        card(
-                          'romantic',
-                          tr(context, 'Romantic', 'Románticas'),
-                          stats.romantic,
-                          PhosphorIcons.heart(),
-                        ),
-                        card(
-                          'platonic',
-                          tr(context, 'Platonic', 'Platónicas'),
-                          stats.platonic,
-                          PhosphorIcons.handshake(),
-                        ),
-                        card(
-                          'familial',
-                          tr(context, 'Familial', 'Familiares'),
-                          stats.familial,
-                          PhosphorIcons.treeStructure(),
-                        ),
-                        card(
-                          _complicatedFilter,
-                          tr(
-                            context,
-                            'Complicated or uncertain',
-                            'Complicadas o inciertas',
-                          ),
-                          stats.complicated,
-                          PhosphorIcons.question(),
-                        ),
-                        card(
-                          _exploringFilter,
-                          tr(context, 'Being explored', 'Explorándose'),
-                          stats.exploring,
-                          PhosphorIcons.compass(),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                // C. Map
-                const SizedBox(height: 20),
-                Text(
-                  tr(context, 'Relationship map', 'Mapa de relaciones'),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 40,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (final v in RelMapView.values)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: PrismChip(
-                            label: relViewLabel(context, v),
-                            selected: view == v,
-                            onTap: () async {
-                              if (v == RelMapView.individual &&
-                                  _focus == null) {
-                                final id = await pickAlter(
-                                  context,
-                                  ref,
-                                  title: tr(
-                                    context,
-                                    'Whose connections?',
-                                    '¿Las conexiones de quién?',
-                                  ),
-                                );
-                                if (id == null) return;
-                                setState(() => _focus = id);
-                              }
-                              setState(() => _view = v);
-                            },
-                          ),
-                        ),
-                      if (view == RelMapView.individual)
-                        PrismButton(
-                          label: tr(context, 'Change alter', 'Cambiar alter'),
-                          density: PrismControlDensity.compact,
-                          onPressed: () async {
-                            final id = await pickAlter(context, ref);
-                            if (id != null) setState(() => _focus = id);
-                          },
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: PrismTextField(
-                        controller: _search,
-                        hintText: tr(
-                          context,
-                          'Find an alter on the map',
-                          'Busca un alter en el mapa',
-                        ),
-                        prefixIcon: Icon(AppIcons.search),
-                        textInputAction: TextInputAction.search,
-                        onSubmitted: (q) => _findOnMap(q),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    PrismButton(
-                      label: _listView
-                          ? tr(context, 'Map', 'Mapa')
-                          : tr(context, 'List', 'Lista'),
-                      icon: _listView
-                          ? PhosphorIcons.graph()
-                          : PhosphorIcons.listBullets(),
-                      onPressed: () => setState(() => _listView = !_listView),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final c in settings.categories)
-                      PrismChip(
-                        label:
-                            '${_hidden.contains(c) ? '○' : '●'} ${relCategoryLabel(context, c, settings)}',
-                        selected: !_hidden.contains(c),
-                        onTap: () => setState(
-                          () => _hidden.contains(c)
-                              ? _hidden.remove(c)
-                              : _hidden.add(c),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (_listView)
-                  PrismSurface(
-                    padding: EdgeInsets.zero,
-                    child: RelationshipListView(
-                      view: view,
-                      focus: _focus,
-                      hiddenCategories: _hidden,
-                      onOpenRel: _openRel,
-                    ),
-                  )
-                else
-                  RelationshipMap(
-                    key: _mapKey,
-                    view: view,
-                    focus: _focus,
-                    hiddenCategories: _hidden,
-                    height: MediaQuery.sizeOf(context).width < 600 ? 420 : 520,
-                    onOpenAlter: _openAlter,
-                    onOpenRel: _openRel,
-                    onFocus: (id) => setState(() {
-                      _focus = id;
-                      _view = RelMapView.individual;
-                    }),
-                  ),
-                const SizedBox(height: 8),
-                _Legend(settings: settings),
-                const SizedBox(height: 4),
-                Text(
-                  tr(
-                    context,
-                    'Tap an alter to highlight their connections (tap again for their profile); tap a line for the relationship. Pinch or scroll to zoom, drag to pan.',
-                    'Toca un alter para resaltar sus conexiones (otra vez para su perfil); toca una línea para ver la relación. Pellizca o desplaza para hacer zoom, arrastra para mover.',
-                  ),
-                  style: theme.textTheme.bodySmall,
-                ),
-                // D. Directory / family / insights
-                const SizedBox(height: 20),
-                PrismSegmentedControl<_Below>(
-                  segments: [
-                    PrismSegment(
-                      value: _Below.directory,
-                      label: tr(context, 'Directory', 'Directorio'),
-                    ),
-                    PrismSegment(
-                      value: _Below.family,
-                      label: tr(context, 'Family tree', 'Árbol familiar'),
-                    ),
-                    PrismSegment(
-                      value: _Below.insights,
-                      label: tr(context, 'Insights', 'Perspectivas'),
-                    ),
-                  ],
-                  selected: _below,
-                  onChanged: (v) => setState(() => _below = v),
+                const SizedBox(height: 12),
+                RelOverviewPanel(
+                  filter: _filter,
+                  status: _status,
+                  onFilter: (f) => setState(() {
+                    _filter = f;
+                    _tab = RelHubTab.directory;
+                  }),
+                  onStatus: (st) => setState(() {
+                    _status = st;
+                    _tab = RelHubTab.directory;
+                  }),
                 ),
                 const SizedBox(height: 12),
-                switch (_below) {
-                  _Below.directory => _directory(context, rels, settings),
-                  _Below.family => const _FamilyTree(),
-                  _Below.insights => const _Insights(),
+                _HubTabs(
+                  tabs: [
+                    for (final t in RelHubTab.values)
+                      (t, _tabLabel(t), _tabIcon(t)),
+                  ],
+                  selected: _tab,
+                  onChanged: (t) => setState(() => _tab = t),
+                ),
+                const SizedBox(height: 12),
+                switch (_tab) {
+                  RelHubTab.network => _network(context, settings),
+                  RelHubTab.directory => _directory(context, rels, settings),
+                  RelHubTab.family => const _FamilyTree(),
+                  RelHubTab.timeline => const RelActivityTimeline(),
+                  RelHubTab.insights => const _Insights(),
                 },
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _network(BuildContext context, RelSettings settings) {
+    final theme = Theme.of(context);
+    final view =
+        _view ??
+        RelMapView.values.firstWhere(
+          (v) => v.name == settings.defaultLayout,
+          orElse: () => RelMapView.network,
+        );
+    final arrangeable =
+        view != RelMapView.family && view != RelMapView.individual;
+    final a = ref.read(relActionsProvider);
+    final size = MediaQuery.sizeOf(context);
+    final mapHeight = (size.height * (size.width < 600 ? 0.58 : 0.62)).clamp(
+      380.0,
+      680.0,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 40,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final v in RelMapView.values)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: PrismChip(
+                    label: relViewLabel(context, v),
+                    selected: view == v,
+                    onTap: () async {
+                      if (v == RelMapView.individual && _focus == null) {
+                        final id = await pickAlter(
+                          context,
+                          ref,
+                          title: tr(
+                            context,
+                            'Whose connections?',
+                            '¿Las conexiones de quién?',
+                          ),
+                        );
+                        if (id == null) return;
+                        setState(() => _focus = id);
+                      }
+                      setState(() => _view = v);
+                    },
+                  ),
+                ),
+              if (view == RelMapView.individual)
+                PrismButton(
+                  label: tr(context, 'Change alter', 'Cambiar alter'),
+                  density: PrismControlDensity.compact,
+                  onPressed: () async {
+                    final id = await pickAlter(context, ref);
+                    if (id != null) setState(() => _focus = id);
+                  },
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: PrismTextField(
+                controller: _search,
+                hintText: tr(
+                  context,
+                  'Find an alter on the map',
+                  'Busca un alter en el mapa',
+                ),
+                prefixIcon: Icon(AppIcons.search),
+                textInputAction: TextInputAction.search,
+                onSubmitted: (q) => _findOnMap(q),
+              ),
+            ),
+            PrismTopBarAction(
+              icon: PhosphorIcons.tag(),
+              tooltip: settings.showLabels
+                  ? tr(context, 'Hide line labels', 'Ocultar etiquetas')
+                  : tr(context, 'Show line labels', 'Mostrar etiquetas'),
+              onPressed: () => a.saveSettings({'labels': !settings.showLabels}),
+            ),
+            PrismTopBarAction(
+              icon: _listView
+                  ? PhosphorIcons.graph()
+                  : PhosphorIcons.listBullets(),
+              tooltip: _listView
+                  ? tr(context, 'Show map', 'Ver mapa')
+                  : tr(context, 'Show as list', 'Ver como lista'),
+              onPressed: () => setState(() => _listView = !_listView),
+            ),
+          ],
+        ),
+        if (arrangeable && !_listView) ...[
+          const SizedBox(height: 8),
+          PrismSegmentedControl<String>(
+            segments: [
+              for (final v in relArrangements)
+                PrismSegment(value: v, label: relArrangementLabel(context, v)),
+            ],
+            selected: settings.arrangement,
+            onChanged: (v) => a.saveSettings({'arrangement': v}),
+          ),
+        ],
+        const SizedBox(height: 10),
+        if (_listView)
+          PrismSurface(
+            padding: EdgeInsets.zero,
+            child: RelationshipListView(
+              view: view,
+              focus: _focus,
+              hiddenCategories: _hidden,
+              onOpenRel: _openRel,
+            ),
+          )
+        else
+          RelationshipMap(
+            key: _mapKey,
+            view: view,
+            focus: _focus,
+            hiddenCategories: _hidden,
+            arrangement: settings.arrangement,
+            showLabels: settings.showLabels,
+            height: mapHeight,
+            onOpenAlter: _openAlter,
+            onOpenRel: _openRel,
+            onFocus: (id) => setState(() {
+              _focus = id;
+              _view = RelMapView.individual;
+            }),
+          ),
+        const SizedBox(height: 8),
+        RelMapLegend(
+          settings: settings,
+          hidden: _hidden,
+          onToggle: (c) => setState(
+            () => _hidden.contains(c) ? _hidden.remove(c) : _hidden.add(c),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          tr(
+            context,
+            'Tap an alter to highlight their connections (tap again for their profile); tap a line for the relationship. Pinch or scroll to zoom, drag to pan.',
+            'Toca un alter para resaltar sus conexiones (otra vez para su perfil); toca una línea para ver la relación. Pellizca o desplaza para hacer zoom, arrastra para mover.',
+          ),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 
@@ -458,14 +370,15 @@ class _RelationshipsHubScreenState
     final alters = ref.watch(relAlterIndexProvider);
     final prefer = ref.watch(memberNamePreferDisplayProvider);
     final counts = ref.watch(relInteractionCountsProvider);
+    final layout = settings.directoryLayout;
     String nm(String? id) =>
         alters[id]?.effectiveName(preferDisplayName: prefer) ?? '';
     final q = _query.trim().toLowerCase();
     var list = [
       for (final r in rels)
         if ((_filter == null ||
-                (_filter == _complicatedFilter && isComplicated(r)) ||
-                (_filter == _exploringFilter && isExploring(r)) ||
+                (_filter == RelOverviewPanel.complicated && isComplicated(r)) ||
+                (_filter == RelOverviewPanel.exploring && isExploring(r)) ||
                 relCategoriesOf(r, settings).contains(_filter)) &&
             (_status == null || r.status == _status) &&
             (!settings.hidePrivate || !r.private) &&
@@ -519,15 +432,16 @@ class _RelationshipsHubScreenState
               PrismChip(
                 label: relCategoryLabel(context, c, settings),
                 selected: _filter == c,
+                selectedColor: Color(settings.categoryColor(c)),
                 onTap: () => setState(() => _filter = _filter == c ? null : c),
               ),
-            if (_filter == _complicatedFilter)
+            if (_filter == RelOverviewPanel.complicated)
               PrismChip(
                 label: tr(context, 'Complicated', 'Complicadas'),
                 selected: true,
                 onTap: () => setState(() => _filter = null),
               ),
-            if (_filter == _exploringFilter)
+            if (_filter == RelOverviewPanel.exploring)
               PrismChip(
                 label: tr(context, 'Being explored', 'Explorándose'),
                 selected: true,
@@ -581,14 +495,20 @@ class _RelationshipsHubScreenState
                 onChanged: (v) => setState(() => _sort = v ?? _Sort.recent),
               ),
             ),
-            PrismTopBarAction(
-              icon: _grid ? PhosphorIcons.rows() : PhosphorIcons.squaresFour(),
-              tooltip: _grid
-                  ? tr(context, 'List layout', 'Vista de lista')
-                  : tr(context, 'Grid layout', 'Vista de cuadrícula'),
-              onPressed: () => setState(() => _grid = !_grid),
-            ),
           ],
+        ),
+        const SizedBox(height: 8),
+        PrismSegmentedControl<String>(
+          segments: [
+            for (final v in relDirectoryLayouts)
+              PrismSegment(
+                value: v,
+                label: relDirectoryLayoutLabel(context, v),
+              ),
+          ],
+          selected: layout,
+          onChanged: (v) =>
+              ref.read(relActionsProvider).saveSettings({'dirLayout': v}),
         ),
         const SizedBox(height: 10),
         if (rels.isEmpty)
@@ -619,12 +539,25 @@ class _RelationshipsHubScreenState
               textAlign: TextAlign.center,
             ),
           )
+        else if (layout == 'compact')
+          PrismSurface(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              children: [
+                for (final (i, r) in list.indexed) ...[
+                  if (i > 0) const Divider(height: 1),
+                  RelCompactRow(rel: r, onTap: () => _openRel(r)),
+                ],
+              ],
+            ),
+          )
         else
           LayoutBuilder(
             builder: (context, box) {
-              final cols = _grid
-                  ? (box.maxWidth >= 900 ? 3 : (box.maxWidth >= 520 ? 2 : 1))
-                  : 1;
+              final visual = layout == 'visual';
+              final cols = visual
+                  ? (box.maxWidth >= 900 ? 4 : (box.maxWidth >= 560 ? 3 : 2))
+                  : (box.maxWidth >= 900 ? 2 : 1);
               final w = (box.maxWidth - (cols - 1) * 8) / cols;
               return Wrap(
                 spacing: 8,
@@ -633,17 +566,102 @@ class _RelationshipsHubScreenState
                   for (final r in list)
                     SizedBox(
                       width: w,
-                      child: RelCard(
-                        rel: r,
-                        interactions: counts[r.id] ?? 0,
-                        onTap: () => _openRel(r),
-                      ),
+                      child: visual
+                          ? RelVisualTile(rel: r, onTap: () => _openRel(r))
+                          : RelCard(
+                              rel: r,
+                              interactions: counts[r.id] ?? 0,
+                              expandable: true,
+                              onTap: () => _openRel(r),
+                            ),
                     ),
                 ],
               );
             },
           ),
       ],
+    );
+  }
+}
+
+/// Five equal tabs, icon over label, always all visible.
+class _HubTabs extends StatelessWidget {
+  const _HubTabs({
+    required this.tabs,
+    required this.selected,
+    required this.onChanged,
+  });
+  final List<(RelHubTab, String, IconData)> tabs;
+  final RelHubTab selected;
+  final ValueChanged<RelHubTab> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHigh,
+        borderRadius: prismCorners(context, PrismTokens.radiusMedium),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          for (final (t, label, icon) in tabs)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: t == selected,
+                label: label,
+                excludeSemantics: true,
+                child: InkWell(
+                  borderRadius: prismCorners(context, 10),
+                  onTap: () => onChanged(t),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: t == selected
+                          ? theme.colorScheme.primaryContainer
+                          : null,
+                      borderRadius: prismCorners(context, 10),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          icon,
+                          size: 20,
+                          color: t == selected
+                              ? theme.colorScheme.onPrimaryContainer
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 3),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: t == selected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              color: t == selected
+                                  ? theme.colorScheme.onPrimaryContainer
+                                  : theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -681,273 +699,6 @@ class _UndoBar extends ConsumerWidget {
             tooltip: tr(context, 'Dismiss', 'Descartar'),
             onPressed: () => ref.read(relUndoProvider.notifier).set(null),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.settings});
-  final RelSettings settings;
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Wrap(
-      spacing: 12,
-      runSpacing: 6,
-      children: [
-        for (final s in relStyles)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CustomPaint(
-                size: const Size(22, 8),
-                painter: _LegendLine(
-                  relColor(settings, s),
-                  relDash(s, 'confirmed'),
-                ),
-              ),
-              const SizedBox(width: 4),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 220),
-                child: Text(
-                  relStyleText(context, s),
-                  style: theme.textTheme.labelSmall,
-                ),
-              ),
-            ],
-          ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CustomPaint(
-              size: const Size(22, 8),
-              painter: _LegendLine(theme.colorScheme.onSurfaceVariant, const [
-                3,
-                4,
-              ]),
-            ),
-            const SizedBox(width: 4),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 220),
-              child: Text(
-                tr(context, 'Suspected / uncertain', 'Sospechada / incierta'),
-                style: theme.textTheme.labelSmall,
-              ),
-            ),
-          ],
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '→',
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(width: 4),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 220),
-              child: Text(
-                tr(
-                  context,
-                  'Arrow shows direction (parent → child)',
-                  'La flecha indica dirección (madre/padre → hijo)',
-                ),
-                style: theme.textTheme.labelSmall,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _LegendLine extends CustomPainter {
-  _LegendLine(this.color, this.dash);
-  final Color color;
-  final List<double>? dash;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = color
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round;
-    final y = size.height / 2;
-    if (dash == null) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
-      return;
-    }
-    var x = 0.0;
-    var i = 0;
-    while (x < size.width) {
-      final seg = dash![i % dash!.length];
-      if (i.isEven)
-        canvas.drawLine(
-          Offset(x, y),
-          Offset((x + seg).clamp(0, size.width), y),
-          p,
-        );
-      x += seg;
-      i++;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LegendLine o) => o.color != color;
-}
-
-/// A relationship in the directory or on an alter's profile.
-class RelCard extends ConsumerWidget {
-  const RelCard({
-    super.key,
-    required this.rel,
-    this.interactions = 0,
-    this.onTap,
-    this.viewer,
-  });
-  final Rel rel;
-  final int interactions;
-  final VoidCallback? onTap;
-
-  /// When shown on an alter's profile: labels read from their side.
-  final String? viewer;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final settings = ref.watch(relSettingsProvider);
-    final alters = ref.watch(relAlterIndexProvider);
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
-    final df = DateFormat.yMMMd(context.dateLocale);
-    final a = alters[rel.a], b = alters[rel.b];
-    final labels = viewer == null ? rel.labels : rel.labelsFor(viewer!);
-    final cats = relCategoriesOf(rel, settings);
-    String n(Member? m, String? fb) =>
-        m?.effectiveName(preferDisplayName: prefer) ?? fb ?? '—';
-    return PrismSurface(
-      onTap: onTap,
-      semanticLabel:
-          '${n(a, null)} and ${n(b, rel.otherName)}: ${labels.map((l) => labelText(context, l, settings)).join(', ')}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              SizedBox(
-                width: 56,
-                height: 36,
-                child: Stack(
-                  children: [
-                    if (a != null)
-                      Positioned(left: 0, child: relAvatar(ref, a, 34)),
-                    Positioned(
-                      left: 20,
-                      child: b != null
-                          ? relAvatar(ref, b, 34)
-                          : PrismCircleAvatar(
-                              radius: 17,
-                              child: Icon(PhosphorIcons.user(), size: 16),
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      viewer != null
-                          ? n(viewer == rel.a ? b : a, rel.otherName)
-                          : (rel.title.isNotEmpty
-                                ? rel.title
-                                : '${n(a, null)} & ${n(b, rel.otherName)}'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      labels
-                          .map((l) => labelText(context, l, settings))
-                          .join(' · '),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (rel.private)
-                Icon(
-                  PhosphorIcons.lockSimple(),
-                  size: 15,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 10,
-            runSpacing: 4,
-            children: [
-              Text(
-                cats
-                    .map((c) => relCategoryLabel(context, c, settings))
-                    .join(', '),
-                style: theme.textTheme.labelSmall,
-              ),
-              Text(
-                relStatusText(context, rel.status),
-                style: theme.textTheme.labelSmall,
-              ),
-              if (rel.confidence != 'confirmed')
-                Text(
-                  relConfidenceText(context, rel.confidence),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              Text(
-                tr(
-                  context,
-                  'Updated ${df.format(rel.updated)}',
-                  'Actualizada ${df.format(rel.updated)}',
-                ),
-                style: theme.textTheme.labelSmall,
-              ),
-              if (interactions > 0)
-                Text(
-                  tr(
-                    context,
-                    '$interactions entries',
-                    '$interactions entradas',
-                  ),
-                  style: theme.textTheme.labelSmall,
-                ),
-            ],
-          ),
-          if (rel.description.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              rel.private
-                  ? tr(context, 'Private description', 'Descripción privada')
-                  : rel.description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontStyle: rel.private ? FontStyle.italic : null,
-              ),
-            ),
-          ],
         ],
       ),
     );

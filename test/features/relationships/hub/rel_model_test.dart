@@ -171,13 +171,34 @@ void main() {
     );
     addTearDown(c.dispose);
     c.listen(relsProvider, (_, _) {});
+    c.listen(relSettingsProvider, (_, _) {});
     await c.read(trackerRecordsProvider.future);
     final removed = await c
         .read(relActionsProvider)
         .delete(c.read(relsProvider).single);
-    expect(repo.rows, isEmpty);
+    // Only the settings record (holding the removal for the timeline) stays.
+    expect(repo.rows.map((r) => r.kind), [TrackerKind.relationshipSettings]);
+    expect(RelSettings(repo.rows.single.fields).removedLog.single['id'], '1');
     await c.read(relActionsProvider).restore(removed);
-    expect(repo.rows.map((r) => r.id), unorderedEquals(['1', 'n1', 'e1']));
+    expect(
+      repo.rows
+          .where((r) => r.kind != TrackerKind.relationshipSettings)
+          .map((r) => r.id),
+      unorderedEquals(['1', 'n1', 'e1']),
+    );
+  });
+
+  test('circle and cluster layouts place every alter', () {
+    final nodes = [for (var i = 0; i < 12; i++) 'n$i'];
+    final edges = [for (var i = 1; i < 12; i++) ('n${i ~/ 2}', 'n$i')];
+    final c = circleLayout(nodes, edges);
+    final k = clusterLayout(nodes, (v) => '${int.parse(v.substring(1)) % 3}');
+    for (final l in [c, k]) {
+      expect(l.positions.keys.toSet(), nodes.toSet());
+      expect(l.positions.values.every((p) => p.dx >= 0 && p.dy >= 0), isTrue);
+      // No two alters on the same spot.
+      expect(l.positions.values.toSet().length, nodes.length);
+    }
   });
 
   test('layouts are deterministic and finite', () {

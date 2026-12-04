@@ -104,40 +104,45 @@ Future<void> _settle(WidgetTester t) async {
 
 void main() {
   for (final size in const [Size(400, 900), Size(1300, 900)]) {
-    testWidgets(
-      'hub shows stats, map and directory at ${size.width.toInt()}px',
-      (tester) async {
-        await tester.binding.setSurfaceSize(size);
-        addTearDown(() => tester.binding.setSurfaceSize(null));
-        final repo = _Repo([
-          _rel('r1', 'a', 'b', ['sibling', 'best_friends']),
-          _rel('r2', 'a', 'c', ['protector'], status: 'exploring'),
-        ]);
-        await tester.pumpWidget(_app(const RelationshipsHubScreen(), repo));
-        await _settle(tester);
-        expect(tester.takeException(), isNull);
-        expect(find.text('Randomize relationship'), findsOneWidget);
-        expect(find.text('Relationship map'), findsOneWidget);
-        // Statistics come from records.
-        expect(find.text('Documented relationships'), findsOneWidget);
-        expect(
-          find.textContaining('2 relationships · 3 alters connected'),
-          findsOneWidget,
-        );
-        // Map nodes.
-        expect(find.text('Ash'), findsWidgets);
-        // Directory shows both relationships (scroll there).
-        await tester.scrollUntilVisible(
-          find.textContaining('Siblings · Best friends'),
-          300,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(find.textContaining('Siblings · Best friends'), findsOneWidget);
-      },
-    );
+    testWidgets('hub shows overview, map and tabs at ${size.width.toInt()}px', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final repo = _Repo([
+        _rel('r1', 'a', 'b', ['sibling', 'best_friends']),
+        _rel('r2', 'a', 'c', ['protector'], status: 'exploring'),
+      ]);
+      await tester.pumpWidget(_app(const RelationshipsHubScreen(), repo));
+      await _settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Randomize relationship'), findsOneWidget);
+      // The six statistic boxes are gone; a compact overview remains.
+      expect(find.text('Documented relationships'), findsNothing);
+      expect(find.textContaining('2 relationships'), findsOneWidget);
+      expect(find.textContaining('3 alters connected'), findsOneWidget);
+      for (final t in [
+        'Network',
+        'Directory',
+        'Family Tree',
+        'Timeline',
+        'Insights',
+      ]) {
+        expect(find.text(t), findsOneWidget);
+      }
+      // The map is the default tab, with avatars and a legend.
+      expect(find.text('Ash'), findsWidgets);
+      expect(find.text('Legend'), findsOneWidget);
+      // Directory shows both relationships.
+      await tester.tap(find.text('Directory'));
+      await _settle(tester);
+      expect(find.byType(RelCard), findsNWidgets(2));
+      expect(find.text('Best friends'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
   }
 
-  testWidgets('stat card filters the directory', (tester) async {
+  testWidgets('overview count filters the directory', (tester) async {
     await tester.binding.setSurfaceSize(const Size(500, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repo = _Repo([
@@ -146,14 +151,73 @@ void main() {
     ]);
     await tester.pumpWidget(_app(const RelationshipsHubScreen(), repo));
     await _settle(tester);
-    await tester.tap(find.text('Familial').first);
+    await tester.tap(find.textContaining('2 relationships'));
     await _settle(tester);
-    await tester.scrollUntilVisible(
-      find.byType(RelCard).first,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.tap(find.bySemanticsLabel('Familial: 1'));
+    await _settle(tester);
     expect(find.byType(RelCard), findsOneWidget);
+  });
+
+  testWidgets('directory layouts and inline profile', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(500, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repo = _Repo([
+      _rel('r1', 'a', 'b', ['sibling']),
+    ]);
+    await tester.pumpWidget(
+      _app(const RelationshipsHubScreen(initialTab: RelHubTab.directory), repo),
+    );
+    await _settle(tester);
+    await tester.tap(find.byTooltip('Show profile'));
+    await _settle(tester);
+    expect(find.text('Shared memories'), findsOneWidget);
+    expect(find.text('Milestones'), findsOneWidget);
+    expect(find.text('Relationship history'), findsOneWidget);
+    expect(find.text('Relationship documented'), findsOneWidget);
+    await tester.tap(find.text('Compact'));
+    await _settle(tester);
+    expect(find.byType(RelCompactRow), findsOneWidget);
+    await tester.tap(find.text('Visual'));
+    await _settle(tester);
+    expect(find.byType(RelVisualTile), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('edits are recorded and shown on the timeline', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(500, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repo = _Repo([
+      _rel('r1', 'a', 'b', ['sibling']),
+    ]);
+    late WidgetRef ref;
+    await tester.pumpWidget(
+      _app(
+        Consumer(
+          builder: (context, r, _) {
+            ref = r;
+            return const RelationshipsHubScreen(initialTab: RelHubTab.timeline);
+          },
+        ),
+        repo,
+      ),
+    );
+    await _settle(tester);
+    final rel = ref.read(relByIdProvider('r1'))!;
+    await ref
+        .read(relActionsProvider)
+        .save(
+          editing: rel,
+          memberId: 'a',
+          otherType: 'member',
+          otherId: 'b',
+          labels: const ['sibling', 'best_friends'],
+          status: 'close',
+        );
+    await _settle(tester);
+    final saved = Rel(repo.rows.single);
+    expect(saved.history.map((c) => c.kind), ['created', 'labels', 'status']);
+    expect(find.textContaining('Added Best friends'), findsOneWidget);
+    expect(find.textContaining('Status: Active → Close'), findsOneWidget);
   });
 
   testWidgets(

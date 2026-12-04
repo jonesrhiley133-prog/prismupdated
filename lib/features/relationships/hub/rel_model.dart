@@ -506,8 +506,29 @@ class RelSettings {
       relStyleDefaultColors[style] ??
       0xFFB5ADA5;
   String get defaultLayout => _get('layout', 'network');
+
+  /// How alters are arranged on the map: organic, circle or clusters.
+  String get arrangement => _get('arrangement', 'organic');
+
+  /// Directory layout: compact, detailed or visual.
+  String get directoryLayout => _get('dirLayout', 'detailed');
+
+  /// Colour of a category (built-ins use their edge colour).
+  int categoryColor(String key) => switch (key) {
+    'romantic' || 'platonic' || 'familial' => colorOf(key),
+    'other' => colorOf('unknown'),
+    _ =>
+      customCategories.where((c) => c.key == key).firstOrNull?.color ??
+          0xFFB5ADA5,
+  };
+
+  /// Relationships removed (kept so the activity timeline can show them).
+  List<Map<String, Object?>> get removedLog => [
+    for (final e in (raw['removed'] as List?) ?? const [])
+      if (e is Map) e.cast<String, Object?>(),
+  ];
   bool get showAvatars => _get('avatars', true);
-  bool get showLabels => _get('labels', false);
+  bool get showLabels => _get('labels', true);
   bool get insightsEnabled => _get('insights', true);
   bool get hidePrivate => _get('hidePrivate', false);
   List<String> get checkinQuestions {
@@ -631,6 +652,22 @@ class Rel {
     return null;
   }
 
+  List<String> get boundaries => r.strings(RelField.boundaries);
+
+  /// Changes recorded on this relationship, oldest first. Records saved
+  /// before history existed start with their documented date.
+  List<RelChange> get history {
+    final out = <RelChange>[
+      for (final e in (r.fields['history'] as List?) ?? const [])
+        if (e is Map) ?RelChange.fromJson(e.cast()),
+    ];
+    if (!out.any((c) => c.kind == 'created')) {
+      out.insert(0, RelChange(documented, 'created', added: labels));
+    }
+    out.sort((x, y) => x.at.compareTo(y.at));
+    return out;
+  }
+
   /// The pair key (order-independent) for alter–alter relationships.
   String? get pairKey =>
       internal && a != null && b != null ? pairOf(a!, b!) : null;
@@ -641,6 +678,96 @@ class Rel {
   /// Labels as seen from [memberId] (directional labels are inverted for B).
   List<String> labelsFor(String memberId) =>
       memberId == b ? [for (final l in labels) invertLabel(l)] : labels;
+}
+
+/// One recorded change to a relationship.
+class RelChange {
+  const RelChange(
+    this.at,
+    this.kind, {
+    this.from,
+    this.to,
+    this.added = const [],
+    this.removed = const [],
+  });
+
+  /// created · labels · status · confidence · title · privacy
+  final String kind;
+  final DateTime at;
+  final String? from, to;
+  final List<String> added, removed;
+
+  static RelChange? fromJson(Map<String, Object?> j) {
+    final at = DateTime.tryParse('${j['at']}');
+    if (at == null || j['k'] is! String) return null;
+    List<String> l(Object? v) => [
+      for (final x in (v as List?) ?? const [])
+        if (x is String) x,
+    ];
+    return RelChange(
+      at,
+      j['k'] as String,
+      from: j['from'] as String?,
+      to: j['to'] as String?,
+      added: l(j['add']),
+      removed: l(j['rm']),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'at': at.toIso8601String(),
+    'k': kind,
+    'from': ?from,
+    'to': ?to,
+    if (added.isNotEmpty) 'add': added,
+    if (removed.isNotEmpty) 'rm': removed,
+  };
+}
+
+/// Changes between a saved relationship and its new values.
+List<RelChange> diffRel(
+  Rel old, {
+  required DateTime at,
+  required List<String> labels,
+  required String status,
+  required String confidence,
+  required String title,
+  required bool private,
+}) => [
+  if (!_sameSet(old.labels, labels))
+    RelChange(
+      at,
+      'labels',
+      added: [
+        for (final l in labels)
+          if (!old.labels.contains(l)) l,
+      ],
+      removed: [
+        for (final l in old.labels)
+          if (!labels.contains(l)) l,
+      ],
+    ),
+  if (old.status != status)
+    RelChange(at, 'status', from: old.status, to: status),
+  if (old.confidence != confidence)
+    RelChange(at, 'confidence', from: old.confidence, to: confidence),
+  if (old.title.trim() != title.trim())
+    RelChange(at, 'title', from: old.title, to: title),
+  if (old.private != private)
+    RelChange(at, 'privacy', to: private ? 'private' : 'shared'),
+];
+
+bool _sameSet(List<String> a, List<String> b) =>
+    a.length == b.length && a.toSet().containsAll(b);
+
+/// History list with [changes] appended (capped so records stay small).
+List<Map<String, Object?>> appendHistory(Rel? rel, List<RelChange> changes) {
+  final prior = [
+    for (final e in (rel?.r.fields['history'] as List?) ?? const [])
+      if (e is Map) e.cast<String, Object?>(),
+  ];
+  final all = [...prior, for (final c in changes) c.toJson()];
+  return all.length > 120 ? all.sublist(all.length - 120) : all;
 }
 
 String pairOf(String x, String y) => x.compareTo(y) < 0 ? '$x|$y' : '$y|$x';
@@ -672,9 +799,12 @@ String styleOf(String key, RelSettings s) {
     'platonic' => 'platonic',
     'familial' => 'familial',
     'other' => 'unknown',
-    _ => 'unknown',
+    final c => '$relCatStylePrefix$c',
   };
 }
+
+/// Edge style for a custom category (drawn in that category's colour).
+const relCatStylePrefix = 'cat:';
 
 String labelText(BuildContext c, String key, RelSettings s) {
   final inverse = key.startsWith('~');
@@ -887,7 +1017,19 @@ class RelActions {
           for (final l in asSeen)
             if (!existing.labels.contains(l)) l,
         ];
-        await _t.save(existing.r.withFields({'labels': merged}));
+        final added = [
+          for (final l in merged)
+            if (!existing.labels.contains(l)) l,
+        ];
+        await _t.save(
+          existing.r.withFields({
+            'labels': merged,
+            if (added.isNotEmpty)
+              'history': appendHistory(existing, [
+                RelChange(DateTime.now(), 'labels', added: added),
+              ]),
+          }),
+        );
         return existing.id;
       }
     }
@@ -903,6 +1045,7 @@ class RelActions {
       boundaries: boundaries,
       dynamicsNote: dynamicsNote,
     );
+    final now = DateTime.now();
     if (target == null) {
       final r = await _t.create(
         kind: TrackerKind.relationship,
@@ -910,11 +1053,33 @@ class RelActions {
         title: title,
         body: description,
         isPrivate: private,
-        occurredAt: documented ?? DateTime.now(),
-        fields: fields,
+        occurredAt: documented ?? now,
+        fields: {
+          ...fields,
+          'history': [
+            RelChange(now, 'created', added: myLabels, to: status).toJson(),
+          ],
+        },
       );
       return r.id;
     }
+    // Direction can flip when A and B are swapped in the editor: compare
+    // labels as the saved record reads them.
+    final asStored = target.a == memberId
+        ? myLabels
+        : [
+            for (final l in myLabels)
+              invertLabel(l, ref.read(relSettingsProvider)),
+          ];
+    final changes = diffRel(
+      target,
+      at: now,
+      labels: asStored,
+      status: status,
+      confidence: confidence,
+      title: title,
+      private: private,
+    );
     await _t.save(
       target.r
           .copyWith(
@@ -924,7 +1089,10 @@ class RelActions {
             isPrivate: private,
             occurredAt: documented ?? target.r.occurredAt,
           )
-          .withFields(fields),
+          .withFields({
+            ...fields,
+            if (changes.isNotEmpty) 'history': appendHistory(target, changes),
+          }),
     );
     return target.id;
   }
@@ -942,6 +1110,20 @@ class RelActions {
       await _t.delete(r.id, children: false);
     }
     await _t.delete(rel.id, children: false);
+    final log = [
+      ...ref.read(relSettingsProvider).removedLog,
+      {
+        'at': DateTime.now().toIso8601String(),
+        'id': rel.id,
+        'a': rel.a,
+        'b': rel.b,
+        'other': rel.otherName,
+        'labels': rel.labels,
+      },
+    ];
+    await saveSettings({
+      'removed': log.length > 60 ? log.sublist(log.length - 60) : log,
+    });
     return removed;
   }
 
@@ -949,6 +1131,16 @@ class RelActions {
     final repo = ref.read(trackerRecordRepositoryProvider);
     for (final r in records) {
       await repo.create(r);
+    }
+    final ids = {for (final r in records) r.id};
+    final log = ref.read(relSettingsProvider).removedLog;
+    if (log.any((e) => ids.contains(e['id']))) {
+      await saveSettings({
+        'removed': [
+          for (final e in log)
+            if (!ids.contains(e['id'])) e,
+        ],
+      });
     }
   }
 
@@ -997,4 +1189,78 @@ class RelActions {
 
 final relActionsProvider = Provider<RelActions>(RelActions.new);
 
-Color relColor(RelSettings s, String style) => Color(s.colorOf(style));
+Color relColor(RelSettings s, String style) => Color(
+  style.startsWith(relCatStylePrefix)
+      ? s.categoryColor(style.substring(relCatStylePrefix.length))
+      : s.colorOf(style),
+);
+
+// ───────────────────────── Activity ─────────────────────────
+
+/// One entry on the relationships activity timeline.
+class RelActivity {
+  const RelActivity({
+    required this.at,
+    required this.type,
+    this.rel,
+    this.change,
+    this.record,
+    this.removed,
+  });
+
+  /// change · event · checkin · note · removed
+  final String type;
+  final DateTime at;
+  final Rel? rel;
+  final RelChange? change;
+  final TrackerRecord? record;
+  final Map<String, Object?>? removed;
+}
+
+/// Everything that happened across relationships, newest first: recorded
+/// changes, timeline events, check-ins, notes and removals.
+final relActivityProvider = Provider<List<RelActivity>>((ref) {
+  final rels = ref.watch(relsProvider);
+  final settings = ref.watch(relSettingsProvider);
+  final byId = {for (final r in rels) r.id: r};
+  final out = <RelActivity>[
+    for (final r in rels)
+      for (final c in r.history)
+        RelActivity(at: c.at, type: 'change', rel: r, change: c),
+  ];
+  for (final (kind, type) in const [
+    (TrackerKind.relationshipEvent, 'event'),
+    (TrackerKind.relationshipCheckin, 'checkin'),
+    (TrackerKind.relationshipNote, 'note'),
+  ]) {
+    for (final t
+        in ref.watch(trackerKindProvider(kind)).value ??
+            const <TrackerRecord>[]) {
+      final rel = byId[t.parentId];
+      if (rel == null) continue;
+      out.add(
+        RelActivity(
+          at: t.occurredAt ?? t.createdAt,
+          type: type,
+          rel: rel,
+          record: t,
+        ),
+      );
+    }
+  }
+  for (final e in settings.removedLog) {
+    final at = DateTime.tryParse('${e['at']}');
+    if (at != null) out.add(RelActivity(at: at, type: 'removed', removed: e));
+  }
+  out.sort((x, y) => y.at.compareTo(x.at));
+  return out;
+});
+
+/// The newest activity per relationship.
+final relLastActivityProvider = Provider<Map<String, RelActivity>>((ref) {
+  final out = <String, RelActivity>{};
+  for (final a in ref.watch(relActivityProvider)) {
+    if (a.rel != null) out.putIfAbsent(a.rel!.id, () => a);
+  }
+  return out;
+});

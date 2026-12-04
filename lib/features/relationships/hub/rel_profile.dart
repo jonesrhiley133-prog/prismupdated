@@ -9,6 +9,7 @@ import 'package:prism_plurality/features/links/widgets/related_records.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_editor.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_insights.dart';
+import 'package:prism_plurality/features/relationships/hub/rel_hub_parts.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_model.dart';
 import 'package:prism_plurality/features/relationships/utils/relationships.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
@@ -454,6 +455,14 @@ class _Overview extends StatelessWidget {
               children: [for (final b in boundaries) Text('• $b')],
             ),
           ),
+        _Section(
+          title: tr(
+            context,
+            'Relationship history',
+            'Historial de la relación',
+          ),
+          child: RelHistoryList(rel: rel),
+        ),
         RelatedRecordsSection(self: RecordRef(RecordRef.rec, rel.id)),
       ],
     );
@@ -928,16 +937,34 @@ class _Timeline extends ConsumerWidget {
   }
 }
 
+/// Adds or edits a timeline event (a memory, milestone, conflict…).
+Future<void> editRelEvent(
+  BuildContext context,
+  WidgetRef ref,
+  Rel rel, {
+  TrackerRecord? event,
+  String? category,
+}) => _editEvent(context, ref, rel, event, category: category);
+
+/// Adds or edits a relationship note.
+Future<void> editRelNote(
+  BuildContext context,
+  WidgetRef ref,
+  Rel rel, [
+  TrackerRecord? note,
+]) => _editNote(context, ref, rel, note);
+
 Future<void> _editEvent(
   BuildContext context,
   WidgetRef ref,
   Rel rel,
-  TrackerRecord? e,
-) async {
+  TrackerRecord? e, {
+  String? category,
+}) async {
   final title = TextEditingController(text: e?.title);
   final body = TextEditingController(text: e?.body);
   var date = e?.occurredAt ?? DateTime.now();
-  String? cat = e?.str('category');
+  String? cat = e?.str('category') ?? category;
   var sentiment = e?.integer(RelField.sentiment) ?? 0;
   var media = [...?e?.strings('media')];
   final sel = {

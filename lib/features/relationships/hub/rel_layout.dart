@@ -189,3 +189,79 @@ RelLayoutResult radialLayout(String center, List<String> others) {
   }
   return _normalise(pos);
 }
+
+/// Map arrangements for the network views.
+const relArrangements = ['organic', 'circle', 'clusters'];
+
+/// Everyone on one ring, ordered so connected alters sit near each other
+/// (a greedy walk along connections, most-connected first).
+RelLayoutResult circleLayout(List<String> nodes, List<(String, String)> edges) {
+  final n = nodes.length;
+  if (n == 0) return _normalise(const {});
+  if (n == 1) return _normalise({nodes.first: Offset.zero});
+  final adj = <String, Set<String>>{for (final v in nodes) v: {}};
+  for (final (a, b) in edges) {
+    if (adj.containsKey(a) && adj.containsKey(b) && a != b) {
+      adj[a]!.add(b);
+      adj[b]!.add(a);
+    }
+  }
+  final byDegree = [...nodes]
+    ..sort((a, b) {
+      final d = adj[b]!.length.compareTo(adj[a]!.length);
+      return d != 0 ? d : a.compareTo(b);
+    });
+  final order = <String>[];
+  final placed = <String>{};
+  for (final start in byDegree) {
+    if (placed.contains(start)) continue;
+    var cur = start;
+    while (placed.add(cur)) {
+      order.add(cur);
+      final next = adj[cur]!.where((u) => !placed.contains(u)).toList()
+        ..sort((a, b) => adj[b]!.length.compareTo(adj[a]!.length));
+      if (next.isEmpty) break;
+      cur = next.first;
+    }
+  }
+  final r = math.max(160.0, n * 110 / (2 * math.pi));
+  return _normalise({
+    for (var i = 0; i < n; i++)
+      order[i]: Offset(
+        r * math.cos(-math.pi / 2 + 2 * math.pi * i / n),
+        r * math.sin(-math.pi / 2 + 2 * math.pi * i / n),
+      ),
+  });
+}
+
+/// Alters grouped by [groupOf] (e.g. their main relationship category):
+/// each group is a small ring, and the groups sit around a larger ring.
+RelLayoutResult clusterLayout(
+  List<String> nodes,
+  String Function(String) groupOf,
+) {
+  if (nodes.isEmpty) return _normalise(const {});
+  final groups = <String, List<String>>{};
+  for (final v in nodes) {
+    (groups[groupOf(v)] ??= []).add(v);
+  }
+  final keys = groups.keys.toList()..sort();
+  final pos = <String, Offset>{};
+  double ringR(int k) => k <= 1 ? 0 : math.max(70.0, k * 95 / (2 * math.pi));
+  final biggest = groups.values.map((g) => ringR(g.length)).reduce(math.max);
+  final g = keys.length;
+  final outer = g <= 1
+      ? 0.0
+      : math.max(biggest * 2 + 140, g * (biggest * 2 + 120) / (2 * math.pi));
+  for (var gi = 0; gi < g; gi++) {
+    final members = groups[keys[gi]]!..sort();
+    final ga = -math.pi / 2 + 2 * math.pi * gi / g;
+    final c = Offset(outer * math.cos(ga), outer * math.sin(ga));
+    final r = ringR(members.length);
+    for (var i = 0; i < members.length; i++) {
+      final a = -math.pi / 2 + 2 * math.pi * i / members.length;
+      pos[members[i]] = c + Offset(r * math.cos(a), r * math.sin(a));
+    }
+  }
+  return _normalise(pos);
+}

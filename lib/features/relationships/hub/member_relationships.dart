@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import 'package:prism_plurality/features/relationships/hub/rel_editor.dart';
-import 'package:prism_plurality/features/relationships/hub/rel_hub_screen.dart';
+import 'package:prism_plurality/features/relationships/hub/rel_hub_parts.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_model.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_profile.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';

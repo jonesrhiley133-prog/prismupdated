@@ -1,5 +1,7 @@
 import 'package:prism_plurality/features/relationships/hub/rel_editor.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_map.dart';
+import 'package:prism_plurality/features/relationships/hub/rel_hub_parts.dart';
+import 'package:prism_plurality/features/relationships/hub/rel_layout.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_model.dart';
 import 'package:prism_plurality/features/relationships/hub/rel_randomize_sheet.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
@@ -92,6 +94,34 @@ class _RelSettings extends ConsumerWidget {
                         label: relViewLabel(context, v),
                         selected: s.defaultLayout == v.name,
                         onTap: () => a.saveSettings({'layout': v.name}),
+                      ),
+                  ],
+                ),
+                TrackerLabel(tr(context, 'Arrangement', 'Disposición')),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final v in relArrangements)
+                      PrismChip(
+                        label: relArrangementLabel(context, v),
+                        selected: s.arrangement == v,
+                        onTap: () => a.saveSettings({'arrangement': v}),
+                      ),
+                  ],
+                ),
+                TrackerLabel(
+                  tr(context, 'Directory layout', 'Diseño del directorio'),
+                ),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final v in relDirectoryLayouts)
+                      PrismChip(
+                        label: relDirectoryLayoutLabel(context, v),
+                        selected: s.directoryLayout == v,
+                        onTap: () => a.saveSettings({'dirLayout': v}),
                       ),
                   ],
                 ),
@@ -217,6 +247,28 @@ class _RelSettings extends ConsumerWidget {
                       ],
                     ),
                   ),
+                if (s.customCategories.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  for (final c in s.customCategories) ...[
+                    TrackerLabel(
+                      tr(context, '${c.name} colour', 'Color de ${c.name}'),
+                    ),
+                    ColorChoiceRow(
+                      value: c.color,
+                      colors: _palette,
+                      onChanged: (v) => a.saveSettings({
+                        'categories': [
+                          for (final x in s.customCategories)
+                            (x.key == c.key
+                                    ? RelCustomCategory(x.key, x.name, v)
+                                    : x)
+                                .toJson(),
+                        ],
+                      }),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                ],
                 PrismButton(
                   label: tr(context, 'Add category', 'Añadir categoría'),
                   icon: AppIcons.add,
@@ -441,7 +493,7 @@ Future<void> _editCategory(
       RelCustomCategory(
         'cat_${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
         name.trim(),
-        0xFFB5ADA5,
+        _palette[s.customCategories.length % _palette.length],
       ).toJson(),
   ];
   await ref.read(relActionsProvider).saveSettings({'categories': list});

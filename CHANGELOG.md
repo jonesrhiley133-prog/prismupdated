@@ -2,6 +2,16 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.50.0] - 2026-12-04
+
+### Changed
+
+- Relationships hub redesign: the six statistic boxes are replaced by a compact overview that expands into counts by category and status (tap one to filter the directory). Five tabs: Network, Directory, Family Tree, Timeline and Insights.
+- The relationship map is the centrepiece: larger, with alter avatars, labelled lines (toggle), interactive nodes, Organic / Circle / Clusters arrangements, and a collapsible legend where categories can be shown or hidden.
+- Directory entries show overlapping profile pictures, title, label pills (custom labels marked), a status pill and the latest activity. Each one expands into an inline profile with shared memories, boundaries, milestones, notes and relationship history. Choose Compact, Detailed or Visual layouts.
+- Changes are now recorded: adding, relabelling, status or confidence changes, renaming, privacy and removal. The new Timeline tab shows them together with events, check-ins and notes, filterable and grouped by month.
+- Custom categories get their own colours, used for map lines, the overview and the legend.
+
 ## [0.49.0] - 2026-12-03
 
 ### Changed

@@ -15,11 +15,11 @@ import 'package:prism_plurality/shared/widgets/member_avatar.dart';
 enum RelMapView { network, family, romantic, social, individual }
 
 String relViewLabel(BuildContext c, RelMapView v) => switch (v) {
-  RelMapView.network => tr(c, 'Network', 'Red'),
+  RelMapView.network => tr(c, 'All connections', 'Todas las conexiones'),
   RelMapView.family => tr(c, 'Family', 'Familia'),
   RelMapView.romantic => tr(c, 'Romantic', 'Romántica'),
   RelMapView.social => tr(c, 'Social', 'Social'),
-  RelMapView.individual => tr(c, 'Individual', 'Individual'),
+  RelMapView.individual => tr(c, 'One alter', 'Un alter'),
 };
 
 /// One drawn connection between two alters (all their labels together).
@@ -140,8 +140,16 @@ class RelationshipMap extends ConsumerStatefulWidget {
     this.onOpenRel,
     this.onFocus,
     this.height = 460,
+    this.arrangement,
+    this.showLabels,
   });
   final RelMapView view;
+
+  /// organic · circle · clusters (network-style views); null = settings.
+  final String? arrangement;
+
+  /// Line labels; null = settings.
+  final bool? showLabels;
   final String? focus;
   final Set<String> hiddenCategories;
   final ValueChanged<String>? onOpenAlter;
@@ -164,9 +172,17 @@ class RelationshipMapState extends ConsumerState<RelationshipMap> {
   Size? _viewport;
   int _job = 0;
 
+  String get _arr =>
+      widget.arrangement ?? ref.read(relSettingsProvider).arrangement;
+
+  bool get _arranged =>
+      widget.view != RelMapView.family && widget.view != RelMapView.individual;
+
   String get _posKey => widget.view == RelMapView.individual
       ? 'individual:${widget.focus}'
-      : widget.view.name;
+      : (_arranged && _arr != 'organic'
+            ? '${widget.view.name}:$_arr'
+            : widget.view.name);
 
   @override
   void dispose() {
@@ -190,10 +206,12 @@ class RelationshipMapState extends ConsumerState<RelationshipMap> {
   void resetView() {
     final l = _layout, vp = _viewport;
     if (l == null || vp == null) return;
+    // Fit everything, but never so small that names become unreadable;
+    // a wider map can be panned.
     final s = math.min(
       1.2,
       math.max(
-        0.2,
+        0.45,
         math.min(vp.width / l.size.width, vp.height / l.size.height),
       ),
     );
@@ -240,7 +258,7 @@ class RelationshipMapState extends ConsumerState<RelationshipMap> {
     RelSettings settings,
   ) {
     final sig =
-        '${widget.view.name}|${widget.focus}|${nodes.join(',')}|${[for (final e in edges) '${e.a}-${e.b}'].join(',')}';
+        '${widget.view.name}|$_arr|${widget.focus}|${nodes.join(',')}|${[for (final e in edges) '${e.a}-${e.b}'].join(',')}';
     if (sig == _layoutKey) return;
     _layoutKey = sig;
     final saved = settings.positions[_posKey] ?? const {};
@@ -299,6 +317,30 @@ class RelationshipMapState extends ConsumerState<RelationshipMap> {
             for (final n in nodes)
               if (n != widget.focus) n,
           ]),
+        );
+      case _ when _arr == 'circle':
+        done(circleLayout(nodes, [for (final e in edges) (e.a, e.b)]));
+      case _ when _arr == 'clusters':
+        // Each alter joins the category most of their connections share.
+        final votes = <String, Map<String, int>>{};
+        for (final e in edges) {
+          final c = categoryOf(e.rel.labels.first, settings);
+          for (final v in [e.a, e.b]) {
+            final m = votes[v] ??= {};
+            m[c] = (m[c] ?? 0) + 1;
+          }
+        }
+        final order = settings.categories;
+        done(
+          clusterLayout(nodes, (v) {
+            final m = votes[v];
+            if (m == null || m.isEmpty) return 'zz';
+            final best = m.entries.reduce((x, y) {
+              if (x.value != y.value) return x.value > y.value ? x : y;
+              return order.indexOf(x.key) <= order.indexOf(y.key) ? x : y;
+            });
+            return '${order.indexOf(best.key)}'.padLeft(3, '0');
+          }),
         );
       default:
         final pairs = [for (final e in edges) (e.a, e.b)];
@@ -473,7 +515,8 @@ class RelationshipMapState extends ConsumerState<RelationshipMap> {
                                   settings: settings,
                                   selNode: _selNode,
                                   selEdge: _selEdge?.id,
-                                  showLabels: settings.showLabels,
+                                  showLabels:
+                                      widget.showLabels ?? settings.showLabels,
                                   labelOf: (l) =>
                                       labelText(context, l, settings),
                                   textColor: theme.colorScheme.onSurface,
