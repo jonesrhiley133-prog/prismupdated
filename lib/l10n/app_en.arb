@@ -16980,6 +16980,8 @@
   "@hwDescTodo": {"description": "hwDescTodo"},
   "hwDescSchool": "Today's classes and what's due next.",
   "@hwDescSchool": {"description": "hwDescSchool"},
+  "hwDescPolls": "Polls waiting for a vote, closing soon and new results.",
+  "@hwDescPolls": {"description": "hwDescPolls"},
   "hwDescFinance": "Month spending, budgets and savings goals.",
   "@hwDescFinance": {"description": "hwDescFinance"},
   "hwDescCountdown": "Days until birthdays, events and your own dates.",

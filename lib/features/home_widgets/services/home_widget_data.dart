@@ -26,6 +26,9 @@ import 'package:prism_plurality/features/members/providers/members_providers.dar
 import 'package:prism_plurality/features/members/providers/notes_providers.dart';
 import 'package:prism_plurality/features/mood/providers/mood_providers.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
+import 'package:prism_plurality/core/features/feature_state.dart';
+import 'package:prism_plurality/features/polls/hub/poll_data.dart';
+import 'package:prism_plurality/features/polls/hub/poll_model.dart';
 
 /// Everything widgets can show, gathered from Prism's live data.
 @immutable
@@ -49,6 +52,9 @@ class HomeWidgetData {
     required this.achievements,
     required this.currency,
     required this.customStatus,
+    this.polls = const [],
+    this.pollsAwaiting = 0,
+    this.pollTitles = false,
   });
 
   final DateTime now;
@@ -69,6 +75,12 @@ class HomeWidgetData {
   final List<AchievementProgress> achievements;
   final String currency;
   final String customStatus;
+
+  /// Live (not archived) polls, how many wait for the current voter, and
+  /// whether widgets may show poll titles (off by default).
+  final List<PollView> polls;
+  final int pollsAwaiting;
+  final bool pollTitles;
 
   List<TrackerRecord> kind(String k) => [
     for (final r in records)
@@ -124,5 +136,31 @@ final homeWidgetDataProvider = Provider<HomeWidgetData?>((ref) {
     customStatus:
         ref.watch(frontingNotificationSettingsProvider).value?.customStatus ??
         '',
+    polls: ref.watch(featureEnabledProvider('polls'))
+        ? [
+            for (final p in ref.watch(pollViewsProvider))
+              if (!p.meta.archived) p,
+          ]
+        : const [],
+    pollsAwaiting: ref.watch(featureEnabledProvider('polls'))
+        ? _awaiting(ref)
+        : 0,
+    pollTitles: ref.watch(pollSettingsProvider).widgetShowTitles,
   );
 });
+
+int _awaiting(Ref ref) {
+  final me = ref.watch(pollIdentityProvider);
+  final audience = ref.watch(audienceContextProvider);
+  final now = DateTime.now();
+  return ref
+      .watch(pollViewsProvider)
+      .where(
+        (p) =>
+            !p.meta.archived &&
+            p.isOpen(now) &&
+            canVote(p, audience, me) &&
+            !memberHasVoted(p, me),
+      )
+      .length;
+}

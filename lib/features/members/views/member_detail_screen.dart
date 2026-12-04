@@ -25,6 +25,8 @@ import 'package:flutter/material.dart';
 import 'package:prism_plurality/features/astro/views/astro_integrations.dart'
     show AstroProfileModule;
 import 'package:prism_plurality/features/yumeships/yume_profile_module.dart';
+import 'package:prism_plurality/features/polls/hub/poll_integrations.dart'
+    show MemberPollsSection;
 import 'package:intl/intl.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -305,6 +307,15 @@ class _MemberDetailBody extends ConsumerWidget {
       ProxyTagsSection(member: member),
       _AstroSection(member: member),
       _YumeSection(member: member),
+      MemberPollsSection(
+        memberId: member.id,
+        wrap: (context, title, child) => _SectionCard(
+          icon: AppIcons.navPolls,
+          title: title,
+          theme: Theme.of(context),
+          child: child,
+        ),
+      ),
       _RetainedProfileSection(
         key: const ValueKey('frontingStats'),
         child: _FrontingStatsSection(memberId: member.id),

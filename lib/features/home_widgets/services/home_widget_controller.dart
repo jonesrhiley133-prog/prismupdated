@@ -27,6 +27,8 @@ import 'package:prism_plurality/features/locations/providers/location_providers.
 import 'package:prism_plurality/features/mood/providers/mood_providers.dart';
 import 'package:prism_plurality/features/mood/views/log_mood_sheet.dart';
 import 'package:prism_plurality/features/school/views/school_editors.dart';
+import 'package:prism_plurality/features/polls/hub/poll_studio.dart'
+    show createPollFlow;
 import 'package:prism_plurality/features/settings/providers/settings_providers.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'package:prism_plurality/features/trackers/tracker_kinds.dart';
@@ -390,6 +392,8 @@ class HomeWidgetController {
         await showWorkoutEditor(context);
       case 'school:new':
         await showAssignmentEditor(context);
+      case 'poll:new':
+        await createPollFlow(context);
       case 'cycle:today':
         await showCycleDaySheet(context, DateTime.now());
     }

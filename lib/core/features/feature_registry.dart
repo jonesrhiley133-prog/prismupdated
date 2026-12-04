@@ -1006,7 +1006,11 @@ final List<PrismFeature> prismFeatures = [
     route: AppRoutePaths.polls,
     legacyFlag: 'polls',
     settingsRoute: '/settings/features/polls',
-    data: const FeatureData(sources: ['polls']),
+    data: const FeatureData(
+      sources: ['polls'],
+      activityKinds: ['poll.meta', 'poll.comment', 'poll.draft'],
+      permanentKinds: ['poll.category', 'poll.collection', 'poll.template', 'poll.settings'],
+    ),
   ),
   PrismFeature(
     id: 'achievements',

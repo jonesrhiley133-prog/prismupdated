@@ -93,6 +93,145 @@ class PollMutationService {
         .map(_mapOptionsWithVotes);
   }
 
+  /// Every live poll with its options and votes, newest first. One query
+  /// for the whole Polls hub, so cards can vote inline without per-poll
+  /// watchers.
+  Stream<List<domain.Poll>> watchAllPollsFull() {
+    return _database
+        .customSelect(
+          '''
+          SELECT
+            p.id AS poll_id, p.question, p.description, p.is_anonymous,
+            p.allows_multiple_votes, p.is_closed, p.expires_at, p.created_at,
+            o.id AS option_id, o.option_text, o.sort_order, o.is_other_option,
+            o.color_hex,
+            v.id AS vote_id, v.member_id, v.voted_at, v.response_text
+          FROM polls p
+          LEFT JOIN poll_options o
+            ON o.poll_id = p.id AND o.is_deleted = 0
+          LEFT JOIN poll_votes v
+            ON v.poll_option_id = o.id AND v.is_deleted = 0
+          WHERE p.is_deleted = 0
+          ORDER BY p.created_at DESC, o.sort_order ASC, v.voted_at ASC
+          ''',
+          readsFrom: {
+            _database.polls,
+            _database.pollOptions,
+            _database.pollVotes,
+          },
+        )
+        .watch()
+        .map(_mapFullPolls);
+  }
+
+  List<domain.Poll> _mapFullPolls(List<QueryRow> rows) {
+    final polls = <String, domain.Poll>{};
+    final options = <String, Map<String, _PollOptionAccumulator>>{};
+    for (final row in rows) {
+      final pid = _readValue<String>(row, 'poll_id', DriftSqlType.string);
+      polls.putIfAbsent(
+        pid,
+        () => domain.Poll(
+          id: pid,
+          question: _readValue<String>(row, 'question', DriftSqlType.string),
+          description: _readNullableValue<String>(
+            row,
+            'description',
+            DriftSqlType.string,
+          ),
+          isAnonymous: _readValue<bool>(row, 'is_anonymous', DriftSqlType.bool),
+          allowsMultipleVotes: _readValue<bool>(
+            row,
+            'allows_multiple_votes',
+            DriftSqlType.bool,
+          ),
+          isClosed: _readValue<bool>(row, 'is_closed', DriftSqlType.bool),
+          expiresAt: _readNullableValue<DateTime>(
+            row,
+            'expires_at',
+            DriftSqlType.dateTime,
+          ),
+          createdAt: _readValue<DateTime>(
+            row,
+            'created_at',
+            DriftSqlType.dateTime,
+          ),
+        ),
+      );
+      final opts = options.putIfAbsent(pid, () => {});
+      final oid = _readNullableValue<String>(
+        row,
+        'option_id',
+        DriftSqlType.string,
+      );
+      if (oid == null) continue;
+      final acc = opts.putIfAbsent(
+        oid,
+        () => _PollOptionAccumulator(
+          id: oid,
+          text: _readValue<String>(row, 'option_text', DriftSqlType.string),
+          sortOrder: _readValue<int>(row, 'sort_order', DriftSqlType.int),
+          isOtherOption: _readValue<bool>(
+            row,
+            'is_other_option',
+            DriftSqlType.bool,
+          ),
+          colorHex: _readNullableValue<String>(
+            row,
+            'color_hex',
+            DriftSqlType.string,
+          ),
+        ),
+      );
+      final vid = _readNullableValue<String>(row, 'vote_id', DriftSqlType.string);
+      if (vid == null) continue;
+      acc.votes.add(
+        domain.PollVote(
+          id: vid,
+          memberId: _readValue<String>(row, 'member_id', DriftSqlType.string),
+          votedAt: _readValue<DateTime>(row, 'voted_at', DriftSqlType.dateTime),
+          responseText: _readNullableValue<String>(
+            row,
+            'response_text',
+            DriftSqlType.string,
+          ),
+        ),
+      );
+    }
+    return [
+      for (final p in polls.values)
+        p.copyWith(
+          options: [for (final a in (options[p.id] ?? const {}).values) a.build()]
+            ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
+        ),
+    ];
+  }
+
+  /// Saves edited poll fields (question, description, flags, closing time).
+  Future<MutationResult<void>> updatePoll(domain.Poll poll) => _runner.runVoid(
+    actionLabel: 'Update poll',
+    action: () => _repository.updatePoll(poll),
+  );
+
+  Future<MutationResult<void>> addOption(domain.PollOption option, String pollId) =>
+      _runner.runVoid(
+        actionLabel: 'Add poll option',
+        action: () => _repository.createOption(option, pollId),
+      );
+
+  Future<MutationResult<void>> updateOption(
+    domain.PollOption option,
+    String pollId,
+  ) => _runner.runVoid(
+    actionLabel: 'Update poll option',
+    action: () => _repository.updateOption(option, pollId),
+  );
+
+  Future<MutationResult<void>> deleteOption(String optionId) => _runner.runVoid(
+    actionLabel: 'Delete poll option',
+    action: () => _repository.deleteOption(optionId),
+  );
+
   Future<MutationResult<domain.Poll>> createPoll({
     required String question,
     String? description,
@@ -328,9 +467,11 @@ class _PollOptionAccumulator {
     required this.text,
     required this.sortOrder,
     required this.isOtherOption,
+    this.colorHex,
   });
 
   final String id;
+  final String? colorHex;
   final String text;
   final int sortOrder;
   final bool isOtherOption;
@@ -342,6 +483,7 @@ class _PollOptionAccumulator {
       text: text,
       sortOrder: sortOrder,
       isOtherOption: isOtherOption,
+      colorHex: colorHex,
       votes: List<domain.PollVote>.unmodifiable(votes),
     );
   }

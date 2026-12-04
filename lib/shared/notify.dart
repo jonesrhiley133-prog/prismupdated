@@ -9,6 +9,7 @@ abstract final class PrismNotify {
   static const habitBase = 1500003000;
   static const subsystemBase = 1500004000;
   static const schoolBase = 1500005000;
+  static const pollBase = 1500006000;
   static const range = 1000;
 
   static NotificationDetails details(String channelId, String channelName) {

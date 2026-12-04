@@ -24,6 +24,8 @@
     <string name="widget_desc_todo">Tareas con casillas y fechas</string>
     <string name="widget_label_school">Escuela</string>
     <string name="widget_desc_school">Clases de hoy, tareas y notas</string>
+    <string name="widget_label_polls">Encuestas</string>
+    <string name="widget_desc_polls">Encuestas pendientes de voto y que cierran pronto</string>
     <string name="widget_label_finance">Finanzas</string>
     <string name="widget_desc_finance">Gastos, presupuestos y ahorro</string>
     <string name="widget_label_countdown">Cuenta atrás</string>

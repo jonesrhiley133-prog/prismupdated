@@ -23,6 +23,9 @@ abstract class PollRepository {
   Future<void> createOption(domain.PollOption option, String pollId);
   Future<void> deleteOption(String id);
 
+  /// Updates an option's text, order or colour. No-op when unchanged.
+  Future<void> updateOption(domain.PollOption option, String pollId) async {}
+
   // Votes
   Future<List<domain.PollVote>> getAllVotes();
   Future<Map<String, List<domain.PollVote>>> getAllVotesGroupedByOption();

@@ -23,6 +23,7 @@ class RecordRef {
   static const rec = 'rec';
   static const habit = 'habit';
   static const habitLog = 'hlog';
+  static const poll = 'poll';
 
   String get key => '$type:$id';
 
@@ -224,6 +225,13 @@ final List<RecordModule> recordModules = [
     'Juegos',
     PhosphorIcons.gameController(),
     const Color(0xFF7C3AED),
+  ),
+  RecordModule(
+    'poll',
+    'Polls',
+    'Encuestas',
+    PhosphorIcons.chartBarHorizontal(),
+    const Color(0xFF5C8DD6),
   ),
   RecordModule(
     'other',

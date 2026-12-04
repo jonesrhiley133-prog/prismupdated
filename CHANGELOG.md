@@ -2,6 +2,24 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.54.0] - 2026-12-04
+
+### Changed
+
+- **Polls redesign**: the Polls page has been rebuilt in place, and existing polls, options and votes carry over. It follows your theme and accent colours, has a large title with a subtitle you can change, search, an activity bell, a create button and a menu (collections, categories, templates, calendar, analytics, decisions, archived polls, trash, export and settings). There is no statistics dashboard and no invented numbers.
+- **Tabs**: All, Active, Awaiting my vote, My polls, Participated, Scheduled, Completed, Saved, Drafts, Templates and Archived. The tab row scrolls sideways; long-press it to reorder or hide tabs.
+- **24 poll types**: quick, single and multiple choice, ranking, rating scale, stars, emoji, open-ended, image, date, time, availability, agreement, slider, priority, budget allocation, tournament, this-or-that, matrix, questionnaire, suggestions, consensus, preferences and anonymous feedback. Each type has its own voting screen, settings and results.
+- **Cards**: vote right on the card, or open results, comment, react, bookmark, pin, share to a chat, duplicate, edit, archive, reopen, close, delete or add the poll to a collection. There are eight layouts (expanded, standard, compact, cover grid, grouped, timeline, calendar and minimal), plus sort and filter options and saved filters.
+- **Creation studio**: a cover, category, tags and attachments; options with emoji, colours, pictures, descriptions and headmates; reorder options with drag or up/down buttons; voting rules (quorum, threshold, tie rule, minimum and maximum picks, changing or withdrawing votes, reasons, when results show); audiences (everyone, chosen headmates, groups, subsystems or roles); opening and closing times and repeats; discussion settings; and a live preview. Drafts save automatically. Editing the options of a poll that already has votes asks whether to keep the votes or start a new round.
+- **Voting identity**: you vote as the primary fronter by default and can switch who is voting. Changing who is fronting never casts a vote. In anonymous polls, voters are stored as one-way keys and never shown in results, participants, activity, reactions, exports or notifications.
+- **Poll page**: Overview, Vote, Results, Discussion, Participants, Activity and Settings tabs. Charts match the poll type: bars, columns, donut, a date calendar, rank tables, distributions, a heatmap, a histogram and a bracket. Percentages say whether they are out of voters or out of selections, and each chart has a text summary for screen readers.
+- **Discussion**: threads, replies, quotes, mentions, references to options, pictures, GIFs, stickers, reactions, pinned comments, editing and deleting, sorting, and anonymous comments where allowed.
+- **Decisions**: nine decision statuses, notes, tasks, review dates, related polls and follow-up polls, plus a Decisions page.
+- **Organising**: 22 categories plus your own, nested collections, 65 templates, saving any poll as a template, and a trash that keeps deleted polls for 30 days.
+- **Across Prism**: polls on the calendar, a "Polls" homepage card, a Polls section on headmate profiles (public votes only), links to journal entries, events, habits and other records, and a native "Polls" home-screen widget that shows only counts unless you allow titles.
+- **Notifications** (each one optional): new polls you can vote in, polls opening, closing soon and closing, replies, mentions, results, follow-ups, decision reviews and changed options. They respect quiet hours, can be silent, can be muted per headmate, and are never shown twice.
+- **Export and analytics**: export to JSON, CSV or PDF (anonymous votes stay anonymous). A separate analytics page shows totals and your own participation, with no leaderboards.
+
 ## [0.53.0] - 2026-12-04
 
 ### Changed

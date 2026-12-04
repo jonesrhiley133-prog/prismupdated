@@ -1,5 +1,7 @@
 import 'package:prism_plurality/features/school/hub/school_customize.dart'
     show CalendarSchoolForDay;
+import 'package:prism_plurality/features/polls/hub/poll_integrations.dart'
+    show CalendarPollsForDay;
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:flutter/material.dart';
@@ -591,6 +593,7 @@ class _DayPanel extends ConsumerWidget {
         if (data.overlays.habits) CalendarHabitsForDay(day: day),
         CalendarAstroForDay(day: day),
         CalendarSchoolForDay(day: day),
+        CalendarPollsForDay(day: day),
         if (occurrences.isEmpty &&
             birthdays.isEmpty &&
             reminders.isEmpty &&

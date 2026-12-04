@@ -1,619 +1,140 @@
-import 'dart:async';
-
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
-import 'package:prism_plurality/features/polls/advanced/poll_advanced_widgets.dart';
-import 'package:prism_plurality/features/polls/advanced/poll_advanced.dart';
-import 'package:prism_plurality/shared/theme/prism_shapes.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:prism_plurality/features/links/models/record_ref.dart';
+import 'package:prism_plurality/features/links/widgets/related_records.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
-import 'package:prism_plurality/domain/models/models.dart';
-import 'package:prism_plurality/shared/utils/haptics.dart';
-import 'package:prism_plurality/features/fronting/providers/fronting_providers.dart';
-import 'package:prism_plurality/features/members/providers/members_providers.dart';
-import 'package:prism_plurality/features/members/utils/member_search_groups.dart';
-import 'package:prism_plurality/features/polls/providers/poll_providers.dart';
-import 'package:prism_plurality/shared/widgets/member_avatar.dart';
-import 'package:prism_plurality/shared/widgets/app_shell.dart';
-import 'package:prism_plurality/shared/widgets/prism_page_scaffold.dart';
-import 'package:prism_plurality/shared/widgets/prism_text_field.dart';
-import 'package:prism_plurality/shared/widgets/prism_button.dart';
-import 'package:prism_plurality/shared/widgets/prism_dialog.dart';
-import 'package:prism_plurality/shared/widgets/prism_top_bar.dart';
-import 'package:prism_plurality/shared/widgets/prism_top_bar_action.dart';
-import 'package:prism_plurality/features/settings/providers/terminology_provider.dart';
-import 'package:prism_plurality/shared/widgets/prism_loading_state.dart';
-import 'package:prism_plurality/shared/widgets/prism_toast.dart';
-import 'package:prism_plurality/shared/markdown/spoiler_syntax.dart';
-import 'package:prism_plurality/shared/widgets/markdown_text.dart';
-import 'package:prism_plurality/shared/theme/app_colors.dart';
-import 'package:prism_plurality/shared/theme/app_icons.dart';
-import 'package:prism_plurality/shared/widgets/prism_chip.dart';
-import 'package:prism_plurality/shared/widgets/prism_pill.dart';
-import 'package:prism_plurality/shared/widgets/prism_surface.dart';
-import 'package:prism_plurality/shared/widgets/prism_popup_menu.dart';
-import 'package:prism_plurality/shared/widgets/member_search_sheet.dart';
-import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
-import 'package:prism_plurality/shared/extensions/datetime_extensions.dart';
+import 'package:prism_plurality/features/polls/hub/poll_card.dart';
+import 'package:prism_plurality/features/polls/hub/poll_data.dart';
+import 'package:prism_plurality/features/polls/hub/poll_discussion.dart';
+import 'package:prism_plurality/features/polls/hub/poll_model.dart';
+import 'package:prism_plurality/features/polls/hub/poll_pages.dart';
+import 'package:prism_plurality/features/polls/hub/poll_results.dart';
+import 'package:prism_plurality/features/polls/hub/poll_studio.dart';
+import 'package:prism_plurality/features/polls/hub/poll_vote.dart';
+import 'package:prism_plurality/features/polls/hub/poll_widgets.dart';
+import 'package:prism_plurality/shared/media/prism_media.dart';
+import 'package:prism_plurality/shared/ui_kit.dart';
 
-/// Detail screen for a single poll with voting and results.
-class PollDetailScreen extends ConsumerWidget {
-  const PollDetailScreen({super.key, required this.pollId});
+enum PollDetailTab { overview, vote, results, discussion, participants, activity, settings }
 
+/// One poll: overview, voting, results, discussion and management.
+class PollDetailScreen extends ConsumerStatefulWidget {
+  const PollDetailScreen({super.key, required this.pollId, this.initialTab});
   final String pollId;
+  final String? initialTab;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pollAsync = ref.watch(pollByIdProvider(pollId));
-    final optionsAsync = ref.watch(pollOptionsProvider(pollId));
-
-    return pollAsync.when(
-      loading: () => const PrismPageScaffold(
-        topBar: PrismTopBar(title: '', showBackButton: true),
-        bodyPadding: EdgeInsets.zero,
-        body: PrismLoadingState(),
-      ),
-      error: (e, _) => PrismPageScaffold(
-        topBar: const PrismTopBar(title: '', showBackButton: true),
-        bodyPadding: EdgeInsets.zero,
-        body: Center(child: Text(context.l10n.pollsDetailLoadError(e))),
-      ),
-      data: (poll) {
-        if (poll == null) {
-          return PrismPageScaffold(
-            topBar: const PrismTopBar(title: '', showBackButton: true),
-            bodyPadding: EdgeInsets.zero,
-            body: Center(child: Text(context.l10n.pollsDetailNotFound)),
-          );
-        }
-
-        final options = optionsAsync.value ?? poll.options;
-        return _PollDetailBody(poll: poll, options: options);
-      },
-    );
-  }
+  ConsumerState<PollDetailScreen> createState() => _PollDetailScreenState();
 }
 
-enum _PollDetailMenuAction { delete }
+class _PollDetailScreenState extends ConsumerState<PollDetailScreen> {
+  PollDetailTab? _tab;
 
-class _PollDetailBody extends ConsumerStatefulWidget {
-  const _PollDetailBody({required this.poll, required this.options});
-
-  final Poll poll;
-  final List<PollOption> options;
-
-  @override
-  ConsumerState<_PollDetailBody> createState() => _PollDetailBodyState();
-}
-
-class _PollDetailBodyState extends ConsumerState<_PollDetailBody> {
-  // For single-vote mode
-  String? _selectedOptionId;
-  // For multi-vote mode
-  final Set<String> _selectedOptionIds = {};
-  String? _syncedOptionId;
-  Set<String> _syncedOptionIds = const {};
-  String _syncedOtherText = '';
-  String? _syncedVotingAs;
-  // For "Other" option text
-  final _otherTextController = TextEditingController();
-  // Suppresses result display during multi-vote submission
-  bool _isSubmitting = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // Auto-select voting-as member: prefer current fronter, fall back to first active member.
-    // Non-fronting picker: filter out the Unknown sentinel so the auto-default
-    // never lands on the placeholder.
-    ref.listenManual(userVisibleMemberListProvider, (_, next) {
-      _queueDefaultVotingAs(next.value);
-    }, fireImmediately: true);
-    ref.listenManual<String?>(votingAsProvider, (_, next) {
-      _syncSelectionFromVotes(votingAs: next, force: true);
-    }, fireImmediately: true);
-  }
-
-  @override
-  void didUpdateWidget(covariant _PollDetailBody oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _syncSelectionFromVotes(votingAs: ref.read(votingAsProvider));
-  }
-
-  @override
-  void dispose() {
-    _otherTextController.dispose();
-    super.dispose();
-  }
-
-  String get _pollType =>
-      pollTypeOf(ref.watch(pollMetaProvider(widget.poll.id)));
-
-  bool get _isClosed {
-    final now = DateTime.now();
-    return widget.poll.isClosed ||
-        (widget.poll.expiresAt != null && widget.poll.expiresAt!.isBefore(now));
-  }
-
-  int get _totalVotes {
-    return widget.options.fold<int>(
-      0,
-      (sum, option) => sum + option.votes.length,
-    );
-  }
-
-  bool get _hasCurrentMemberVoted {
-    final votingAs = ref.read(votingAsProvider);
-    if (votingAs == null) return false;
-    return widget.options.any(
-      (option) => option.votes.any((vote) => vote.memberId == votingAs),
-    );
-  }
-
-  bool get _hasPendingVoteChanges {
-    final votingAs = ref.read(votingAsProvider);
-    if (votingAs == null) return false;
-    final persistedOptionId = _persistedSelectedOptionId(votingAs);
-    final persistedOptionIds = _persistedSelectedOptionIds(votingAs);
-    final persistedOtherText = _persistedOtherText(votingAs);
-
-    if (widget.poll.allowsMultipleVotes) {
-      return !_setEquals(_selectedOptionIds, persistedOptionIds) ||
-          _otherTextController.text.trim() != persistedOtherText;
+  PollDetailTab _initial(PollView p, DateTime now) {
+    String? q = widget.initialTab;
+    if (q == null) {
+      try {
+        q = GoRouterState.of(context).uri.queryParameters['tab'];
+      } catch (_) {}
     }
-
-    return _selectedOptionId != persistedOptionId ||
-        _otherTextController.text.trim() != persistedOtherText;
-  }
-
-  bool get _hasSelection {
-    return widget.poll.allowsMultipleVotes
-        ? _selectedOptionIds.isNotEmpty
-        : _selectedOptionId != null;
-  }
-
-  bool _setEquals(Set<String> a, Set<String> b) {
-    if (a.length != b.length) return false;
-    for (final value in a) {
-      if (!b.contains(value)) return false;
-    }
-    return true;
-  }
-
-  String? _persistedSelectedOptionId(String? memberId) {
-    if (memberId == null) return null;
-
-    PollVote? latestVote;
-    String? selectedOptionId;
-    for (final option in widget.options) {
-      for (final vote in option.votes) {
-        if (vote.memberId != memberId) continue;
-        if (latestVote == null || vote.votedAt.isAfter(latestVote.votedAt)) {
-          latestVote = vote;
-          selectedOptionId = option.id;
-        }
-      }
-    }
-    return selectedOptionId;
-  }
-
-  Set<String> _persistedSelectedOptionIds(String? memberId) {
-    if (memberId == null) return const {};
-
-    final optionIds = <String>{};
-    for (final option in widget.options) {
-      if (option.votes.any((vote) => vote.memberId == memberId)) {
-        optionIds.add(option.id);
-      }
-    }
-    return optionIds;
-  }
-
-  String _persistedOtherText(String? memberId) {
-    if (memberId == null) return '';
-
-    PollVote? latestVote;
-    for (final option in widget.options) {
-      if (!option.isOtherOption) continue;
-      for (final vote in option.votes) {
-        if (vote.memberId != memberId) continue;
-        if (latestVote == null || vote.votedAt.isAfter(latestVote.votedAt)) {
-          latestVote = vote;
-        }
-      }
-    }
-    return latestVote?.responseText?.trim() ?? '';
-  }
-
-  bool _selectionMatchesSyncedVote() {
-    return _selectedOptionId == _syncedOptionId &&
-        _setEquals(_selectedOptionIds, _syncedOptionIds) &&
-        _otherTextController.text.trim() == _syncedOtherText;
-  }
-
-  void _syncSelectionFromVotes({
-    required String? votingAs,
-    bool force = false,
-  }) {
-    final persistedOptionId = _persistedSelectedOptionId(votingAs);
-    final persistedOptionIds = _persistedSelectedOptionIds(votingAs);
-    final persistedOtherText = _persistedOtherText(votingAs);
-    final shouldReplaceLocalState =
-        force || _syncedVotingAs != votingAs || _selectionMatchesSyncedVote();
-
-    _syncedVotingAs = votingAs;
-    _syncedOptionId = persistedOptionId;
-    _syncedOptionIds = persistedOptionIds;
-    _syncedOtherText = persistedOtherText;
-
-    if (!mounted || !shouldReplaceLocalState) return;
-
-    final needsUpdate =
-        _selectedOptionId != persistedOptionId ||
-        !_setEquals(_selectedOptionIds, persistedOptionIds) ||
-        _otherTextController.text != persistedOtherText;
-    if (!needsUpdate) return;
-
-    setState(() {
-      _selectedOptionId = persistedOptionId;
-      _selectedOptionIds
-        ..clear()
-        ..addAll(persistedOptionIds);
-      _otherTextController.text = persistedOtherText;
-    });
-  }
-
-  void _queueDefaultVotingAs(List<Member>? members) {
-    if (members == null || members.isEmpty) return;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || ref.read(votingAsProvider) != null) return;
-
-      final fronter = ref.read(activeSessionProvider).value;
-      final fronterId = fronter?.memberId;
-      final defaultId =
-          (fronterId != null && members.any((m) => m.id == fronterId))
-          ? fronterId
-          : members.first.id;
-      ref.read(votingAsProvider.notifier).setMember(defaultId);
-    });
-  }
-
-  /// Whether results (progress bars, percentages, vote counts, voter names)
-  /// should be visible. Results are hidden until at least one system member
-  /// has voted OR the poll is closed, and also hidden during multi-vote submission.
-  bool get _shouldShowResults {
-    if (_isSubmitting) return false;
-    if (_isClosed) return true;
-    final members = ref.read(activeMemberListProvider).value;
-    if (members == null || members.isEmpty) return false;
-    final memberIds = members.map((m) => m.id).toSet();
-    for (final option in widget.options) {
-      for (final vote in option.votes) {
-        if (memberIds.contains(vote.memberId)) return true;
-      }
-    }
-    return false;
-  }
-
-  Future<void> _submitVote() async {
-    final votingAs = ref.read(votingAsProvider);
-    if (votingAs == null) {
-      PrismToast.show(
-        context,
-        message: context.l10n.pollsVotingAsSelectPrompt(
-          readTerminology(context, ref).singularLower,
-        ),
-      );
-      return;
-    }
-
-    final notifier = ref.read(pollNotifierProvider.notifier);
-
-    try {
-      if (widget.poll.allowsMultipleVotes) {
-        setState(() => _isSubmitting = true);
-        for (final optionId in _selectedOptionIds) {
-          final option = widget.options.firstWhere((o) => o.id == optionId);
-          await notifier.addVote(
-            pollId: widget.poll.id,
-            optionId: optionId,
-            memberId: votingAs,
-            responseText: option.isOtherOption
-                ? _otherTextController.text.trim()
-                : null,
-          );
-        }
-      } else if (_selectedOptionId != null) {
-        final option = widget.options.firstWhere(
-          (o) => o.id == _selectedOptionId,
-        );
-        await notifier.addVote(
-          pollId: widget.poll.id,
-          optionId: _selectedOptionId!,
-          memberId: votingAs,
-          responseText: option.isOtherOption
-              ? _otherTextController.text.trim()
-              : null,
-        );
-      }
-
-      if (mounted) {
-        PrismToast.show(
-          context,
-          message: context.l10n.pollsDetailVoteSubmitted,
-        );
-        setState(() {
-          _isSubmitting = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-        PrismToast.error(
-          context,
-          message: context.l10n.pollsDetailVoteError(e),
-        );
-      }
-    }
-  }
-
-  Future<void> _confirmClose() async {
-    final confirmed = await PrismDialog.confirm(
-      context: context,
-      title: context.l10n.pollsDetailClosePollTitle,
-      message: context.l10n.pollsDetailClosePollMessage,
-      confirmLabel: context.l10n.pollsDetailClosePollConfirm,
-      destructive: true,
-    );
-    if (confirmed) {
-      Haptics.heavy();
-      unawaited(
-        ref.read(pollNotifierProvider.notifier).closePoll(widget.poll.id),
-      );
-    }
-  }
-
-  Future<void> _confirmDelete() async {
-    final confirmed = await PrismDialog.confirm(
-      context: context,
-      title: context.l10n.pollsDetailDeleteTitle,
-      message: context.l10n.pollsDetailDeleteMessage,
-      confirmLabel: context.l10n.delete,
-      destructive: true,
-    );
-    if (confirmed) {
-      Haptics.heavy();
-      unawaited(
-        ref.read(pollNotifierProvider.notifier).deletePoll(widget.poll.id),
-      );
-      if (mounted) context.go(AppRoutePaths.polls);
-    }
+    final named = PollDetailTab.values.where((t) => t.name == q).firstOrNull;
+    if (named != null) return named;
+    final me = ref.read(pollIdentityProvider);
+    return p.isOpen(now) && !memberHasVoted(p, me) ? PollDetailTab.vote : PollDetailTab.overview;
   }
 
   @override
   Widget build(BuildContext context) {
+    final p = ref.watch(pollViewProvider(widget.pollId));
+    final loading = ref.watch(pollsLoadingProvider);
+    if (p == null) {
+      return PrismPageScaffold(
+        topBar: PrismTopBar(title: tr(context, 'Poll', 'Encuesta')),
+        body: Center(child: loading ? const PrismLoadingState() : Text(tr(context, 'This poll isn’t available. It may have been deleted.', 'Esta encuesta no está disponible. Puede que se haya eliminado.'))),
+      );
+    }
+    final now = pollNow(ref);
+    final tab = _tab ??= _initial(p, now);
     final theme = Theme.of(context);
-    final terms = watchTerminology(context, ref);
-    // Non-fronting picker: hide the Unknown sentinel from the vote-as picker.
-    // The lookup at _shouldShowResults keeps the active list provider
-    // so existing votes attributed to the sentinel still resolve.
-    final membersAsync = ref.watch(userVisibleMemberListProvider);
-    final votingAs = ref.watch(votingAsProvider);
-    final hasCurrentMemberVoted = _hasCurrentMemberVoted;
-    final hasPendingVoteChanges = _hasPendingVoteChanges;
-
+    final cat = categoryById(ref.watch(pollCategoryListProvider), p.meta.category);
+    final s = ref.watch(pollSettingsProvider);
+    final tabs = [
+      (PollDetailTab.overview, PhosphorIcons.info(), tr(context, 'Overview', 'Resumen')),
+      (PollDetailTab.vote, PhosphorIcons.checkSquare(), tr(context, 'Vote', 'Votar')),
+      (PollDetailTab.results, PhosphorIcons.chartBar(), tr(context, 'Results', 'Resultados')),
+      (PollDetailTab.discussion, PhosphorIcons.chatsCircle(), tr(context, 'Discussion', 'Debate') + (p.commentCount > 0 ? ' · ${p.commentCount}' : '')),
+      (PollDetailTab.participants, PhosphorIcons.users(), tr(context, 'Participants', 'Participantes')),
+      (PollDetailTab.activity, PhosphorIcons.clockCounterClockwise(), tr(context, 'Activity', 'Actividad')),
+      (PollDetailTab.settings, PhosphorIcons.gear(), tr(context, 'Settings', 'Ajustes')),
+    ];
     return PrismPageScaffold(
       topBar: PrismTopBar(
-        title: '',
-        showBackButton: true,
+        title: tr(context, 'Poll', 'Encuesta'),
         actions: [
-          if (!_isClosed)
-            PrismTopBarAction(
-              icon: AppIcons.lockOutline,
-              tooltip: context.l10n.pollsDetailClosePollTooltip,
-              onPressed: _confirmClose,
-            ),
-          PrismPopupMenu<_PollDetailMenuAction>(
-            tooltip: context.l10n.pollsDetailMoreOptions,
-            width: 180,
-            items: [
-              PrismMenuItem(
-                value: _PollDetailMenuAction.delete,
-                label: context.l10n.delete,
-                icon: AppIcons.deleteOutline,
-                destructive: true,
-              ),
-            ],
-            onSelected: (_) => _confirmDelete(),
-          ),
+          PrismTopBarAction(icon: PhosphorIcons.dotsThreeVertical(), tooltip: tr(context, 'Poll actions', 'Acciones'), onPressed: () => showPollMenu(context, ref, p)),
         ],
       ),
+      topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, NavBarInset.of(context)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      body: ClampedBody(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, NavBarInset.of(context) + 32),
           children: [
-            const SizedBox(height: 8),
-
-            // Question
-            Text(
-              redactSpoilers(widget.poll.question),
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            // Description
-            if (widget.poll.description != null &&
-                widget.poll.description!.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              MarkdownText(
-                data: widget.poll.description!,
-                enabled: true,
-                baseStyle: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            const SizedBox(height: 8),
-
-            // Metadata
-            Wrap(
-              spacing: 16,
-              runSpacing: 4,
-              children: [
-                _MetadataChip(
-                  icon: AppIcons.calendarToday,
-                  label: widget.poll.createdAt.toDateString(),
-                ),
-                if (widget.poll.expiresAt != null)
-                  _MetadataChip(
-                    icon: AppIcons.schedule,
-                    label: _isClosed
-                        ? context.l10n.pollsDetailExpired
-                        : context.l10n.pollsDetailExpiresLabel(
-                            widget.poll.expiresAt!.toDateString(),
-                          ),
-                  ),
-                if (widget.poll.isAnonymous)
-                  _MetadataChip(
-                    icon: AppIcons.visibilityOffOutlined,
-                    label: context.l10n.pollsAnonymous,
-                  ),
-                if (widget.poll.allowsMultipleVotes)
-                  _MetadataChip(
-                    icon: AppIcons.checkBoxOutlined,
-                    label: context.l10n.pollsMultiVote,
-                  ),
-                if (_isClosed)
-                  _MetadataChip(
-                    icon: AppIcons.lockOutline,
-                    label: context.l10n.pollsClosed,
-                  ),
-              ],
-            ),
-            if (hasCurrentMemberVoted) ...[
+            if (p.meta.cover != null && s.showCovers) ...[
+              LayoutBuilder(builder: (context, c) => PollCover(poll: p, category: cat, width: c.maxWidth, height: 160, radius: pollRadius(s))),
               const SizedBox(height: 12),
-              PrismPill(
-                icon: AppIcons.checkCircleOutline,
-                label: context.l10n.pollsDetailVoteSubmitted,
-                tone: PrismPillTone.accent,
-              ),
             ],
-
-            const SizedBox(height: 24),
-
-            // Voting-as picker
-            if (!_isClosed) ...[
-              Text(
-                context.l10n.pollsDetailVoteAs,
-                style: theme.textTheme.titleSmall,
-              ),
-              const SizedBox(height: 8),
-              membersAsync.when(
-                data: (members) {
-                  if (members.isEmpty) {
-                    return Text(
-                      context.l10n.pollsDetailNoMembers(terms.pluralLower),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    );
-                  }
-                  return _VotingAsChipRow(
-                    members: members,
-                    votingAs: votingAs,
-                    options: widget.options,
-                    onSelectMember: (id) =>
-                        ref.read(votingAsProvider.notifier).setMember(id),
-                  );
+            Wrap(spacing: 6, runSpacing: 4, children: [
+              PollStatusBadge(poll: p, now: now, style: 'pill'),
+              PollChipLabel(label: tr(context, p.spec.en, p.spec.es), icon: pollFormatIcon(p.format)),
+              if (cat != null) PollChipLabel(label: categoryName(context, cat), emoji: cat.emoji, icon: cat.icon, color: Color(cat.color)),
+              if (p.isAnonymous) PollChipLabel(label: tr(context, 'Anonymous', 'Anónima'), icon: PhosphorIcons.eyeSlash()),
+              if (p.meta.decision != null) PollChipLabel(label: tr(context, DecisionStatus.label(p.meta.decision!).$1, DecisionStatus.label(p.meta.decision!).$2), icon: PhosphorIcons.gavel()),
+            ]),
+            const SizedBox(height: 8),
+            Semantics(header: true, child: Text(p.title, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800))),
+            const SizedBox(height: 6),
+            Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              if (p.meta.creator != null) PollMemberTag(memberId: p.meta.creator!, size: 18),
+              PollMetaItem(icon: PhosphorIcons.clock(), text: fmtDate(context, p.poll.createdAt)),
+              PollMetaItem(icon: PhosphorIcons.users(), text: tr(context, '${p.voters.length} voted', '${p.voters.length} votaron')),
+              if (p.isOpen(now) && p.closesAt != null) PollMetaItem(icon: PhosphorIcons.timer(), text: countdown(context, p.closesAt!.difference(now))),
+              if (p.status(now) == PollStatus.scheduled && p.opensAt != null) PollMetaItem(icon: PhosphorIcons.calendarPlus(), text: tr(context, 'Opens ${fmtDayTime(context, p.opensAt!)}', 'Abre ${fmtDayTime(context, p.opensAt!)}')),
+            ]),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 40,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                for (final (t, icon, label) in tabs)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: PrismChip(label: label, avatar: Icon(icon, size: 16), selected: t == tab, onTap: () => setState(() => _tab = t)),
+                  ),
+              ]),
+            ),
+            const SizedBox(height: 14),
+            AnimatedSwitcher(
+              duration: pollAnim(context, s),
+              child: KeyedSubtree(
+                key: ValueKey(tab),
+                child: switch (tab) {
+                  PollDetailTab.overview => _Overview(poll: p, onTab: (t) => setState(() => _tab = t)),
+                  PollDetailTab.vote => PollVotePanel(pollId: p.id),
+                  PollDetailTab.results => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    PollResultsView(pollId: p.id),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: PrismButton(label: tr(context, 'Export results', 'Exportar resultados'), icon: PhosphorIcons.export(), onPressed: () => showPollExport(context, ref, only: [p])),
+                    ),
+                  ]),
+                  PollDetailTab.discussion => PollDiscussion(pollId: p.id),
+                  PollDetailTab.participants => _Participants(poll: p),
+                  PollDetailTab.activity => _Activity(poll: p),
+                  PollDetailTab.settings => _Manage(poll: p),
                 },
-                loading: () => const PrismLoadingState(),
-                error: (_, _) => Text(context.l10n.error),
               ),
-              const SizedBox(height: 24),
-            ],
-
-            // Options / voting UI
-            Text(
-              _isClosed
-                  ? context.l10n.pollsDetailResultsLabel
-                  : context.l10n.pollsDetailOptionsLabel,
-              style: theme.textTheme.titleSmall,
             ),
-            const SizedBox(height: 8),
-
-            if (PollType.perOption(_pollType))
-              PerOptionVoting(
-                poll: widget.poll,
-                options: widget.options,
-                type: _pollType,
-                closed: _isClosed,
-              ),
-            if (!PollType.perOption(_pollType))
-              ...widget.options.map((option) {
-                return _OptionTile(
-                  option: option,
-                  totalVotes: _totalVotes,
-                  isClosed: _isClosed,
-                  showResults: _shouldShowResults,
-                  isAnonymous: widget.poll.isAnonymous,
-                  isMultiVote: widget.poll.allowsMultipleVotes,
-                  isSelected: widget.poll.allowsMultipleVotes
-                      ? _selectedOptionIds.contains(option.id)
-                      : _selectedOptionId == option.id,
-                  otherTextController: option.isOtherOption
-                      ? _otherTextController
-                      : null,
-                  onSelected: _isClosed
-                      ? null
-                      : () {
-                          setState(() {
-                            if (widget.poll.allowsMultipleVotes) {
-                              if (_selectedOptionIds.contains(option.id)) {
-                                _selectedOptionIds.remove(option.id);
-                              } else {
-                                _selectedOptionIds.add(option.id);
-                              }
-                            } else {
-                              _selectedOptionId = _selectedOptionId == option.id
-                                  ? null
-                                  : option.id;
-                            }
-                          });
-                        },
-                );
-              }),
-
-            // Vote button
-            if (!PollType.perOption(_pollType) &&
-                !_isClosed &&
-                (!_hasCurrentMemberVoted || hasPendingVoteChanges)) ...[
-              const SizedBox(height: 16),
-              PrismButton(
-                label: context.l10n.pollsDetailSubmitVote,
-                tone: PrismButtonTone.filled,
-                expanded: true,
-                enabled: _hasSelection && hasPendingVoteChanges,
-                onPressed: _submitVote,
-              ),
-            ],
-
-            if (_shouldShowResults ||
-                _isClosed ||
-                PollType.perOption(_pollType)) ...[
-              const SizedBox(height: 24),
-              PollAnalyticsCard(
-                poll: widget.poll,
-                options: widget.options,
-                type: _pollType,
-              ),
-            ],
-            const SizedBox(height: 32),
           ],
         ),
       ),
@@ -621,429 +142,364 @@ class _PollDetailBodyState extends ConsumerState<_PollDetailBody> {
   }
 }
 
-// ── Voting-as chip row ────────────────────────────────────────────────────
-
-/// Horizontal scrolling chip row for selecting who is voting.
-///
-/// Order: [Select chip] → current fronter (if any) → others sorted by
-/// fronting frequency descending.
-///
-/// Voted members show a checkmark overlay on their avatar to indicate
-/// they have already cast a vote.
-class _VotingAsChipRow extends ConsumerStatefulWidget {
-  const _VotingAsChipRow({
-    required this.members,
-    required this.votingAs,
-    required this.options,
-    required this.onSelectMember,
-  });
-
-  final List<Member> members;
-  final String? votingAs;
-  final List<PollOption> options;
-  final ValueChanged<String> onSelectMember;
-
-  @override
-  ConsumerState<_VotingAsChipRow> createState() => _VotingAsChipRowState();
-}
-
-class _VotingAsChipRowState extends ConsumerState<_VotingAsChipRow> {
-  final _scrollController = ScrollController();
-
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  bool _hasVoted(String memberId) {
-    return widget.options.any(
-      (option) => option.votes.any((vote) => vote.memberId == memberId),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final activeSession = ref.watch(activeSessionProvider).value;
-    final currentFronterId = activeSession?.memberId;
-    final frontingCountsAsync = ref.watch(memberFrontingCountsProvider);
-    final frontingCounts = frontingCountsAsync.value ?? const {};
-    final termPlural = watchTerminology(context, ref).pluralLower;
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
-
-    // Build the ordered member list: fronter first, then by frequency desc.
-    final fronterMember = currentFronterId != null
-        ? widget.members.where((m) => m.id == currentFronterId).firstOrNull
-        : null;
-    final others =
-        widget.members.where((m) => m.id != currentFronterId).toList()
-          ..sort((a, b) {
-            final countA = frontingCounts[a.id] ?? 0;
-            final countB = frontingCounts[b.id] ?? 0;
-            return countB.compareTo(countA);
-          });
-
-    final orderedMembers = [?fronterMember, ...others];
-
-    final showScrollbar =
-        kIsWeb ||
-        switch (Theme.of(context).platform) {
-          TargetPlatform.windows ||
-          TargetPlatform.macOS ||
-          TargetPlatform.linux => true,
-          _ => false,
-        };
-    final list = ListView.separated(
-      controller: _scrollController,
-      // Leave the original 48px chip content above the desktop track.
-      padding: showScrollbar ? const EdgeInsets.only(bottom: 16) : null,
-      scrollDirection: Axis.horizontal,
-      itemCount: orderedMembers.length + 1, // +1 for the Select chip
-      separatorBuilder: (context, index) => const SizedBox(width: 8),
-      itemBuilder: (context, index) {
-        // First item: [Select] chip
-        if (index == 0) {
-          return _SelectChip(
-            members: widget.members,
-            termPlural: termPlural,
-            onSelectMember: widget.onSelectMember,
-          );
-        }
-        final member = orderedMembers[index - 1];
-        final isSelected = widget.votingAs == member.id;
-        final voted = _hasVoted(member.id);
-        final memberName = member.effectiveName(preferDisplayName: prefer);
-        return PrismChip(
-          label: memberName,
-          selected: isSelected,
-          onTap: () => widget.onSelectMember(member.id),
-          avatar: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              MemberAvatar(
-                memberId: member.id,
-                avatarImageData: member.avatarImageData,
-                memberName: memberName,
-                emoji: member.emoji,
-                customColorEnabled: member.customColorEnabled,
-                customColorHex: member.customColorHex,
-                size: 24,
-                deferAvatarLookup: true,
-              ),
-              if (voted)
-                Positioned(
-                  right: -4,
-                  bottom: -4,
-                  child: Container(
-                    width: 14,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                      borderRadius: prismRound(context),
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.surface,
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Icon(
-                      AppIcons.check,
-                      size: 8,
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          selectedColor:
-              member.customColorEnabled && member.customColorHex != null
-              ? AppColors.fromHex(member.customColorHex!)
-              : null,
-        );
-      },
-    );
-    return SizedBox(
-      height: showScrollbar ? 64 : 48,
-      child: showScrollbar
-          ? Scrollbar(
-              controller: _scrollController,
-              thumbVisibility: true,
-              interactive: true,
-              thickness: 10,
-              child: list,
-            )
-          : list,
-    );
-  }
-}
-
-/// The leading [Select] chip that opens the shared member search sheet.
-class _SelectChip extends ConsumerWidget {
-  const _SelectChip({
-    required this.members,
-    required this.termPlural,
-    required this.onSelectMember,
-  });
-
-  final List<Member> members;
-  final String termPlural;
-  final ValueChanged<String> onSelectMember;
-
-  Future<void> _openSearch(BuildContext context, WidgetRef ref) async {
-    final groups = readMemberSearchGroups(ref, members);
-    final result = await MemberSearchSheet.showSingle(
-      context,
-      members: members,
-      termPlural: termPlural,
-      groups: groups,
-    );
-    if (result case MemberSearchResultSelected(:final memberId)) {
-      onSelectMember(memberId);
-    }
-  }
+class _Overview extends ConsumerWidget {
+  const _Overview({required this.poll, required this.onTab});
+  final PollView poll;
+  final ValueChanged<PollDetailTab> onTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    watchMemberSearchGroupSources(ref);
-    return PrismChip(
-      label: context.l10n.search,
-      selected: false,
-      onTap: () => _openSearch(context, ref),
-      avatar: Icon(
-        AppIcons.search,
-        size: 18,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
-    );
-  }
-}
-
-// ── Option tile ───────────────────────────────────────────────────────────
-
-class _OptionTile extends ConsumerWidget {
-  const _OptionTile({
-    required this.option,
-    required this.totalVotes,
-    required this.isClosed,
-    required this.showResults,
-    required this.isAnonymous,
-    required this.isMultiVote,
-    required this.isSelected,
-    this.otherTextController,
-    this.onSelected,
-  });
-
-  final PollOption option;
-  final int totalVotes;
-  final bool isClosed;
-  final bool showResults;
-  final bool isAnonymous;
-  final bool isMultiVote;
-  final bool isSelected;
-  final TextEditingController? otherTextController;
-  final VoidCallback? onSelected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+    final p = poll;
     final theme = Theme.of(context);
-    final voteCount = option.votes.length;
-    final percentage = totalVotes > 0 ? voteCount / totalVotes : 0.0;
-
-    return PrismSurface(
-      margin: const EdgeInsets.only(bottom: 8),
-      onTap: onSelected,
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              // Selection indicator
-              if (!isClosed)
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: isMultiVote
-                      ? Checkbox(
-                          value: isSelected,
-                          onChanged: (_) => onSelected?.call(),
-                        )
-                      : Icon(
-                          isSelected
-                              ? AppIcons.radioButtonChecked
-                              : AppIcons.radioButtonUnchecked,
-                          color: isSelected
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).colorScheme.outline,
-                        ),
-                ),
-
-              // Option color dot
-              if (option.colorHex != null && option.colorHex!.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      borderRadius: prismRound(context),
-                      color: Color(
-                        int.parse('FF${option.colorHex}', radix: 16),
-                      ),
-                    ),
-                  ),
-                ),
-
-              Expanded(
-                child: Text(
-                  redactSpoilers(option.text),
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: isSelected
-                        ? FontWeight.w600
-                        : FontWeight.normal,
-                  ),
-                ),
-              ),
-
-              // Vote count (only when results are visible)
-              if (showResults)
-                Text(
-                  '$voteCount',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-            ],
-          ),
-
-          // "Other" text field
-          if (option.isOtherOption &&
-              isSelected &&
-              !isClosed &&
-              otherTextController != null) ...[
-            const SizedBox(height: 8),
-            PrismTextField(
-              controller: otherTextController,
-              hintText: context.l10n.pollsDetailOtherResponseHint,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
-              isDense: true,
-            ),
-          ],
-
-          // Results bar
-          if (showResults) ...[
-            const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(
-                PrismShapes.of(context).radius(4),
-              ),
-              child: LinearProgressIndicator(
-                value: percentage,
-                minHeight: 8,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                color: option.colorHex != null && option.colorHex!.isNotEmpty
-                    ? Color(int.parse('FF${option.colorHex}', radix: 16))
-                    : null,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${(percentage * 100).toStringAsFixed(1)}%',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-
-          // Anonymous Other answers are results, not voter identities.
-          if (isAnonymous && showResults && option.isOtherOption) ...[
-            if (option.votes.any(
-              (vote) => vote.responseText?.trim().isNotEmpty ?? false,
-            )) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 4,
-                runSpacing: 4,
-                children: [
-                  for (final vote in option.votes)
-                    if (vote.responseText?.trim().isNotEmpty ?? false)
-                      PrismPill(
-                        label: vote.responseText!,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                      ),
-                ],
-              ),
-            ],
-          ],
-
-          // Voter names (if not anonymous and results are visible)
-          if (!isAnonymous && showResults && option.votes.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            _VoterNames(votes: option.votes),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-// ── Voter names ───────────────────────────────────────────────────────────
-
-class _VoterNames extends ConsumerWidget {
-  const _VoterNames({required this.votes});
-
-  final List<PollVote> votes;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
-    return Wrap(
-      spacing: 4,
-      runSpacing: 4,
-      children: votes.map((vote) {
-        final memberAsync = ref.watch(activeMemberByIdProvider(vote.memberId));
-        final name =
-            memberAsync.value?.effectiveName(preferDisplayName: prefer) ??
-            'Unknown';
-        return PrismPill(
-          label: vote.responseText != null && vote.responseText!.isNotEmpty
-              ? '$name: ${vote.responseText}'
-              : name,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        );
-      }).toList(),
-    );
-  }
-}
-
-// ── Metadata chip ─────────────────────────────────────────────────────────
-
-class _MetadataChip extends StatelessWidget {
-  const _MetadataChip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: theme.colorScheme.onSurfaceVariant),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+    final now = pollNow(ref);
+    final me = ref.watch(pollIdentityProvider);
+    final voted = memberHasVoted(p, me);
+    final eligible = canVote(p, ref.watch(audienceContextProvider), me);
+    final polls = ref.watch(pollViewsProvider);
+    final followUps = polls.where((x) => x.meta.followUpOf == p.id).toList();
+    final related = [for (final id in p.meta.related) ?polls.where((x) => x.id == id).firstOrNull];
+    final previous = polls.where((x) => x.id == p.meta.str('previous')).firstOrNull;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if ((p.description ?? '').isNotEmpty) ...[Text(p.description!, style: theme.textTheme.bodyLarge), const SizedBox(height: 12)],
+      if (p.meta.attachments.isNotEmpty) ...[
+        SizedBox(
+          height: 110,
+          child: ListView(scrollDirection: Axis.horizontal, children: [
+            for (final a in p.meta.attachments)
+              Padding(padding: const EdgeInsets.only(right: 8), child: ClipRRect(borderRadius: BorderRadius.circular(12), child: PrismMediaView(id: a, width: 140, height: 110))),
+          ]),
         ),
+        const SizedBox(height: 12),
       ],
-    );
+      if (p.meta.tags.isNotEmpty) ...[Wrap(spacing: 6, runSpacing: 4, children: [for (final t in p.meta.tags) PollChipLabel(label: '#$t')]), const SizedBox(height: 12)],
+      PrismSurface(
+        padding: const EdgeInsets.all(12),
+        onTap: () => onTab(p.isOpen(now) && eligible && !voted ? PollDetailTab.vote : PollDetailTab.results),
+        child: Row(children: [
+          Icon(voted ? PhosphorIcons.checkCircle(PhosphorIconsStyle.fill) : PhosphorIcons.circleDashed(), color: theme.colorScheme.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              voted
+                  ? tr(context, 'You’ve voted.', 'Ya votaste.')
+                  : !p.isOpen(now)
+                  ? tr(context, 'This poll isn’t taking votes.', 'Esta encuesta no acepta votos.')
+                  : eligible
+                  ? tr(context, 'Your vote is waiting.', 'Tu voto está pendiente.')
+                  : tr(context, 'You aren’t in this poll’s audience.', 'No estás entre quienes votan.'),
+              style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Icon(PhosphorIcons.caretRight(), size: 16),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      PollResultsView(pollId: p.id, compact: true),
+      const SizedBox(height: 16),
+      PollSectionTitle(tr(context, 'Reactions', 'Reacciones'), icon: PhosphorIcons.smiley()),
+      PollReactionRow(pollId: p.id),
+      const SizedBox(height: 16),
+      _DecisionPanel(poll: p),
+      if (previous != null || related.isNotEmpty || followUps.isNotEmpty || p.meta.followUpOf != null) ...[
+        const SizedBox(height: 16),
+        PollSectionTitle(tr(context, 'Linked polls', 'Encuestas vinculadas'), icon: PhosphorIcons.link()),
+        if (p.meta.followUpOf case final id?)
+          if (polls.where((x) => x.id == id).firstOrNull case final src?) _LinkRow(poll: src, label: tr(context, 'Follow-up of', 'Seguimiento de')),
+        if (previous != null) _LinkRow(poll: previous, label: tr(context, 'Previous round', 'Ronda anterior')),
+        for (final r in related)
+          if (r.id != p.meta.followUpOf && r.id != previous?.id) _LinkRow(poll: r, label: tr(context, 'Related', 'Relacionada')),
+        for (final f in followUps) _LinkRow(poll: f, label: tr(context, 'Follow-up', 'Seguimiento')),
+      ],
+      // Links to journal entries, events, habits and other Prism records.
+      RelatedRecordsSection(self: RecordRef(RecordRef.poll, p.id)),
+    ]);
+  }
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.poll, required this.label});
+  final PollView poll;
+  final String label;
+  @override
+  Widget build(BuildContext context) => PrismListRow(
+    leading: Icon(pollFormatIcon(poll.format)),
+    title: Text(poll.title),
+    subtitle: Text(label),
+    onTap: () => context.push(AppRoutePaths.poll(poll.id)),
+  );
+}
+
+/// Decision status, notes, tasks and review date.
+class _DecisionPanel extends ConsumerWidget {
+  const _DecisionPanel({required this.poll});
+  final PollView poll;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = poll;
+    final a = ref.read(pollActionsProvider);
+    final theme = Theme.of(context);
+    final tasks = [
+      for (final t in (p.meta.record?.fields['decisionTasks'] as List? ?? const []))
+        if (t is Map) Map<String, dynamic>.from(t),
+    ];
+    final review = DateTime.tryParse(p.meta.str('reviewAt') ?? '');
+    final note = p.meta.str('decisionNote');
+    final decided = p.options.where((o) => o.id == p.meta.str('decidedOption')).firstOrNull;
+    void saveTasks(List<Map<String, dynamic>> l) => a.setDecision(p, {'decisionTasks': l.isEmpty ? null : l});
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      PollSectionTitle(tr(context, 'Decision', 'Decisión'), icon: PhosphorIcons.gavel()),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final d in DecisionStatus.all)
+          PrismChip(
+            label: tr(context, DecisionStatus.label(d).$1, DecisionStatus.label(d).$2),
+            selected: p.meta.decision == d,
+            onTap: () => a.setDecision(p, {'decision': p.meta.decision == d ? null : d, 'decisionAt': DateTime.now().toUtc().toIso8601String()}),
+          ),
+      ]),
+      const SizedBox(height: 10),
+      if (p.spec.engine != PollEngine.single)
+        PrismListRow(
+          leading: Icon(PhosphorIcons.flag()),
+          title: Text(tr(context, 'Decided option', 'Opción elegida')),
+          subtitle: Text(decided == null ? tr(context, 'Not set', 'Sin fijar') : optionLabel(context, p, decided)),
+          onTap: () => showPollActionSheet(context, title: tr(context, 'Decided option', 'Opción elegida'), actions: [
+            PollAction(PhosphorIcons.x(), tr(context, 'None', 'Ninguna'), () => a.setDecision(p, {'decidedOption': null})),
+            for (final o in p.choices) PollAction(PhosphorIcons.flag(), optionLabel(context, p, o), () => a.setDecision(p, {'decidedOption': o.id})),
+          ]),
+        ),
+      PrismListRow(
+        leading: Icon(PhosphorIcons.notePencil()),
+        title: Text(tr(context, 'Notes', 'Notas')),
+        subtitle: Text(note ?? tr(context, 'Add context, reasons or next steps', 'Añade contexto, motivos o próximos pasos'), maxLines: 4, overflow: TextOverflow.ellipsis),
+        onTap: () async {
+          final t = await askPollText(context, tr(context, 'Decision notes', 'Notas de la decisión'), initial: note ?? '', maxLines: 6);
+          if (t != null) await a.setDecision(p, {'decisionNote': t.isEmpty ? null : t});
+        },
+      ),
+      PrismListRow(
+        leading: Icon(PhosphorIcons.alarm()),
+        title: Text(tr(context, 'Review on', 'Revisar el')),
+        subtitle: Text(review == null ? tr(context, 'No review date', 'Sin fecha de revisión') : fmtDate(context, review.toLocal())),
+        trailing: review == null ? null : PrismIconButton(icon: PhosphorIcons.x(), tooltip: tr(context, 'Clear', 'Quitar'), onPressed: () => a.setDecision(p, {'reviewAt': null})),
+        onTap: () async {
+          final d = await showPrismDatePicker(context: context, initialDate: review ?? DateTime.now().add(const Duration(days: 30)), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 3650)));
+          if (d != null) await a.setDecision(p, {'reviewAt': DateTime(d.year, d.month, d.day, 9).toUtc().toIso8601String()});
+        },
+      ),
+      const SizedBox(height: 6),
+      Text(tr(context, 'Tasks', 'Tareas'), style: theme.textTheme.labelLarge),
+      for (final (i, t) in tasks.indexed)
+        Row(children: [
+          Checkbox(value: t['done'] == true, onChanged: (v) => saveTasks([...tasks]..[i] = {...t, 'done': v == true})),
+          Expanded(child: Text('${t['t']}', style: t['done'] == true ? const TextStyle(decoration: TextDecoration.lineThrough) : null)),
+          PrismIconButton(icon: PhosphorIcons.x(), size: 30, tooltip: tr(context, 'Remove task', 'Quitar tarea'), onPressed: () => saveTasks([...tasks]..removeAt(i))),
+        ]),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: PrismButton(
+          label: tr(context, 'Add task', 'Añadir tarea'),
+          icon: PhosphorIcons.plus(),
+          density: PrismControlDensity.compact,
+          onPressed: () async {
+            final t = await askPollText(context, tr(context, 'Task', 'Tarea'));
+            if (t != null && t.isNotEmpty) saveTasks([...tasks, {'t': t, 'done': false}]);
+          },
+        ),
+      ),
+      const SizedBox(height: 8),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: PrismButton(
+          label: tr(context, 'Start a follow-up poll', 'Crear encuesta de seguimiento'),
+          icon: PhosphorIcons.arrowBendDownRight(),
+          onPressed: () => createPollFlow(context, spec: a.followUpSpec(p, spanish: Localizations.maybeLocaleOf(context)?.languageCode == 'es')),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// Who can vote and who has. Anonymous polls only show counts.
+class _Participants extends ConsumerWidget {
+  const _Participants({required this.poll});
+  final PollView poll;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = poll;
+    final ctx = ref.watch(audienceContextProvider);
+    final eligible = eligibleMembers(p, ctx) ?? ctx.memberIds;
+    final members = ref.watch(pollMemberMapProvider);
+    final theme = Theme.of(context);
+    final now = pollNow(ref);
+    final me = ref.watch(pollIdentityProvider);
+    final showChoices = canSeeResults(p, me, now);
+    if (p.isAnonymous) {
+      return PrismSurface(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr(context, '${p.voters.length} of ${eligible.length} have voted.', 'Han votado ${p.voters.length} de ${eligible.length}.'), style: theme.textTheme.titleMedium),
+          const SizedBox(height: 6),
+          Text(tr(context, 'This poll is anonymous: no one can see who voted or what they chose.', 'Esta encuesta es anónima: nadie puede ver quién votó ni qué eligió.')),
+        ]),
+      );
+    }
+    final voted = <String>[];
+    final waiting = <String>[];
+    for (final id in eligible) {
+      (p.hasVoted(voterKey(p, id)) ? voted : waiting).add(id);
+    }
+    final anonVotes = p.voters.where(isHashedVoter).length;
+    final outside = p.voters.where((k) => !isHashedVoter(k) && !eligible.contains(k)).toList();
+    String choice(String id) {
+      final vs = p.votesBy(id);
+      return vs.map((v) {
+        final o = p.options.firstWhere((o) => o.votes.contains(v));
+        final body = voteBody(v.responseText);
+        return p.spec.engine == PollEngine.choice ? optionLabel(context, p, o) : (body == null ? optionLabel(context, p, o) : '${p.spec.engine == PollEngine.single ? '' : '${optionLabel(context, p, o)}: '}$body');
+      }).join(' · ');
+    }
+
+    Widget person(String id, {bool showVote = false}) {
+      final m = members[id];
+      return PrismListRow(
+        leading: m == null ? Icon(PhosphorIcons.userCircle()) : PollAvatar(member: m, size: 30),
+        title: Text((m == null ? null : pollMemberName(ref, m)) ?? tr(context, 'Removed headmate', 'Headmate eliminado')),
+        subtitle: showVote && showChoices ? Text(choice(id), maxLines: 2, overflow: TextOverflow.ellipsis) : null,
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      PollSectionTitle(tr(context, 'Voted (${voted.length + outside.length})', 'Han votado (${voted.length + outside.length})'), icon: PhosphorIcons.checkCircle()),
+      for (final id in [...voted, ...outside]) person(id, showVote: true),
+      if (anonVotes > 0) Padding(padding: const EdgeInsets.all(8), child: Text(tr(context, '$anonVotes voted anonymously.', '$anonVotes votaron de forma anónima.'))),
+      if (!showChoices && voted.isNotEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(tr(context, 'Choices appear when results are visible.', 'Las elecciones se ven cuando los resultados sean visibles.'), style: theme.textTheme.bodySmall)),
+      const SizedBox(height: 12),
+      PollSectionTitle(tr(context, 'Not voted yet (${waiting.length})', 'Aún sin votar (${waiting.length})'), icon: PhosphorIcons.circleDashed()),
+      if (waiting.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(tr(context, 'Everyone has voted.', 'Todos han votado.'))),
+      for (final id in waiting) person(id),
+      if (p.meta.optionalAnonymity && waiting.isNotEmpty)
+        Padding(padding: const EdgeInsets.all(8), child: Text(tr(context, 'Some of these may have voted anonymously.', 'Puede que algunos hayan votado de forma anónima.'), style: theme.textTheme.bodySmall)),
+    ]);
+  }
+}
+
+/// A timeline of what happened to a poll. Anonymous votes aren't listed
+/// individually (their timing could identify the voter).
+class _Activity extends ConsumerWidget {
+  const _Activity({required this.poll});
+  final PollView poll;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = poll;
+    String name(String? id) => id == null ? tr(context, 'Someone', 'Alguien') : ref.watch(pollNamesProvider)[id] ?? tr(context, 'Someone', 'Alguien');
+    DateTime? at(String k) => DateTime.tryParse(p.meta.str(k) ?? '')?.toLocal();
+    final events = <(DateTime, IconData, String)>[
+      (p.poll.createdAt, PhosphorIcons.sparkle(), tr(context, '${name(p.meta.creator)} created the poll', '${name(p.meta.creator)} creó la encuesta')),
+      if (p.opensAt != null && !p.opensAt!.isAfter(DateTime.now())) (p.opensAt!, PhosphorIcons.play(), tr(context, 'Voting opened', 'Se abrió la votación')),
+      if (at('edited') case final t?) (t, PhosphorIcons.pencilSimple(), tr(context, 'The poll was edited', 'Se editó la encuesta')),
+      if (at('closedAt') case final t?) (t, PhosphorIcons.lockSimple(), tr(context, 'The poll was closed', 'Se cerró la encuesta')),
+      if (p.meta.closesAtPassed(p) case final t?) (t, PhosphorIcons.hourglassLow(), tr(context, 'Voting time ran out', 'Se acabó el tiempo')),
+      if (at('reopenedAt') case final t?) (t, PhosphorIcons.lockSimpleOpen(), tr(context, 'The poll was reopened', 'Se reabrió la encuesta')),
+      if (at('decisionAt') case final t? when p.meta.decision != null)
+        (t, PhosphorIcons.gavel(), tr(context, 'Decision: ${DecisionStatus.label(p.meta.decision!).$1}', 'Decisión: ${DecisionStatus.label(p.meta.decision!).$2}')),
+      if (!p.isAnonymous)
+        for (final k in p.voters.where((k) => !isHashedVoter(k)))
+          if (p.votesBy(k).map((v) => v.votedAt).fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a) case final t?)
+            (t, PhosphorIcons.checkSquare(), tr(context, '${name(k)} voted', '${name(k)} votó')),
+      for (final c in ref.watch(pollCommentsProvider))
+        if (c.parentId == p.id && !c.flag('deleted'))
+          (c.createdAt, PhosphorIcons.chatCircle(), c.flag('anon') || c.memberId == null ? tr(context, 'Anonymous comment', 'Comentario anónimo') : tr(context, '${name(c.memberId)} commented', '${name(c.memberId)} comentó')),
+    ]..sort((a, b) => b.$1.compareTo(a.$1));
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (p.isAnonymous || p.voters.any(isHashedVoter))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(tr(context, '${p.voters.length} votes in total. Anonymous votes aren’t listed one by one.', '${p.voters.length} votos en total. Los votos anónimos no se listan uno a uno.'), style: Theme.of(context).textTheme.bodySmall),
+        ),
+      for (final (t, icon, text) in events) PrismListRow(leading: Icon(icon), title: Text(text), subtitle: Text(fmtDayTime(context, t))),
+    ]);
+  }
+}
+
+extension on PollMeta {
+  DateTime? closesAtPassed(PollView p) {
+    final c = p.closesAt;
+    return c != null && !c.isAfter(DateTime.now()) && !p.poll.isClosed ? c : null;
+  }
+}
+
+/// Rules summary and management actions.
+class _Manage extends ConsumerWidget {
+  const _Manage({required this.poll});
+  final PollView poll;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = poll;
+    final m = p.meta;
+    final a = ref.read(pollActionsProvider);
+    final now = pollNow(ref);
+    String yes(bool v) => v ? tr(context, 'Yes', 'Sí') : tr(context, 'No', 'No');
+    final rows = <(String, String)>[
+      (tr(context, 'Type', 'Tipo'), tr(context, p.spec.en, p.spec.es)),
+      (tr(context, 'Anonymous', 'Anónima'), yes(p.isAnonymous)),
+      if (!p.isAnonymous) (tr(context, 'Voters may hide their name', 'Se puede votar en anónimo'), yes(m.optionalAnonymity)),
+      if (p.spec.engine == PollEngine.choice) (tr(context, 'Several choices', 'Varias opciones'), yes(p.multi)),
+      (tr(context, 'Results shown', 'Resultados visibles'), switch (m.results) {
+        ResultsVisibility.afterVote => tr(context, 'After voting', 'Tras votar'),
+        ResultsVisibility.afterClose => tr(context, 'After closing', 'Al cerrar'),
+        _ => tr(context, 'Always', 'Siempre'),
+      }),
+      (tr(context, 'Change vote', 'Cambiar voto'), yes(m.allowChange)),
+      (tr(context, 'Withdraw vote', 'Retirar voto'), yes(m.allowWithdraw)),
+      if (m.quorum != null) (tr(context, 'Minimum participation', 'Participación mínima'), '${m.quorum}'),
+      if (m.threshold != null) (tr(context, 'Passing threshold', 'Umbral'), '${m.threshold!.round()}%'),
+      if (m.closeAfter != null) (tr(context, 'Closes after', 'Cierra tras'), tr(context, '${m.closeAfter} votes', '${m.closeAfter} votos')),
+      if (m.closeWhenAll) (tr(context, 'Closes when everyone votes', 'Cierra cuando todos voten'), yes(true)),
+      (tr(context, 'Repeats', 'Se repite'), tr(context, repeatLabel(m.repeat).$1, repeatLabel(m.repeat).$2)),
+      (tr(context, 'Discussion', 'Debate'), yes(m.discussion)),
+    ];
+    Future<void> run(Future<void> Function() f, String done) async {
+      try {
+        await f();
+        if (context.mounted) PrismToast.success(context, message: done);
+      } catch (e) {
+        if (context.mounted) PrismToast.error(context, message: '$e');
+      }
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      PrismSurface(
+        padding: const EdgeInsets.all(12),
+        child: Column(children: [
+          for (final (k, v) in rows)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(children: [Expanded(child: Text(k)), Text(v, style: const TextStyle(fontWeight: FontWeight.w700))]),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        PrismButton(label: tr(context, 'Edit poll', 'Editar'), icon: PhosphorIcons.pencilSimple(), onPressed: () => showPollStudio(context, editing: p)),
+        if (p.isOpen(now)) PrismButton(label: tr(context, 'Close now', 'Cerrar ya'), icon: PhosphorIcons.lockSimple(), onPressed: () => run(() => a.closePoll(p), tr(context, 'Poll closed', 'Encuesta cerrada'))),
+        if (p.isFinished(now)) PrismButton(label: tr(context, 'Reopen', 'Reabrir'), icon: PhosphorIcons.lockSimpleOpen(), onPressed: () => run(() => a.reopen(p), tr(context, 'Poll reopened', 'Encuesta reabierta'))),
+        if (p.status(now) == PollStatus.scheduled) PrismButton(label: tr(context, 'Open now', 'Abrir ya'), icon: PhosphorIcons.play(), onPressed: () => run(() => a.openNow(p), tr(context, 'Poll opened', 'Encuesta abierta'))),
+        if (p.spec.engine == PollEngine.tournament && p.isOpen(now) && tournamentChampion(p) == null)
+          PrismButton(label: tr(context, 'Finish this round', 'Terminar ronda'), icon: PhosphorIcons.trophy(), onPressed: () => run(() => a.advanceTournament(p), tr(context, 'Next round started', 'Siguiente ronda'))),
+        PrismButton(
+          label: tr(context, 'Clear all votes', 'Borrar votos'),
+          icon: PhosphorIcons.eraser(),
+          enabled: p.voters.isNotEmpty,
+          onPressed: () async {
+            final cleared = tr(context, 'Votes cleared', 'Votos borrados');
+            if (await PrismDialog.confirm(context: context, title: tr(context, 'Clear every vote?', '¿Borrar todos los votos?'), message: tr(context, 'Everyone will need to vote again. This can’t be undone.', 'Habrá que votar otra vez. No se puede deshacer.'), confirmLabel: tr(context, 'Clear', 'Borrar'), destructive: true)) {
+              await run(() => a.clearVotes(p), cleared);
+            }
+          },
+        ),
+        PrismButton(label: tr(context, 'More actions', 'Más acciones'), icon: PhosphorIcons.dotsThree(), onPressed: () => showPollMenu(context, ref, p)),
+      ]),
+    ]);
   }
 }

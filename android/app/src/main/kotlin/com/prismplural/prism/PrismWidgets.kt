@@ -63,6 +63,7 @@ object PrismWidgets {
         "FitnessWidget" to "fitness",
         "TodoWidget" to "todo",
         "SchoolWidget" to "school",
+        "PollsWidget" to "polls",
         "FinanceWidget" to "finance",
         "CountdownWidget" to "countdown",
         "RelationshipsWidget" to "relationships",

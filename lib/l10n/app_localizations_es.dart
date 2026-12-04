@@ -19660,6 +19660,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hwDescSchool => 'Clases de hoy y próximas entregas.';
 
   @override
+  String get hwDescPolls =>
+      'Encuestas pendientes de voto, que cierran pronto y resultados nuevos.';
+
+  @override
   String get hwDescFinance =>
       'Gasto del mes, presupuestos y objetivos de ahorro.';
 

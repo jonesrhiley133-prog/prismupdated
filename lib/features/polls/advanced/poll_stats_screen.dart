@@ -1,314 +1,216 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'dart:math' as math;
 
-import 'package:drift/drift.dart' show ResultSetImplementation;
-import 'package:prism_plurality/core/database/app_database.dart'
-    show AppDatabase;
-import 'package:prism_plurality/core/database/database_provider.dart';
-import 'package:prism_plurality/core/router/app_routes.dart';
-import 'package:prism_plurality/domain/models/member.dart';
-import 'package:prism_plurality/domain/models/tracker_record.dart';
-import 'package:prism_plurality/features/members/providers/members_providers.dart';
-import 'package:prism_plurality/features/polls/advanced/poll_advanced.dart';
-import 'package:prism_plurality/features/polls/advanced/poll_advanced_widgets.dart';
-import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
-import 'package:prism_plurality/features/trackers/widgets/member_picker.dart';
-import 'package:prism_plurality/features/trackers/widgets/tracker_widgets.dart';
-import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
-import 'package:prism_plurality/shared/theme/app_icons.dart';
-import 'package:prism_plurality/shared/theme/prism_tokens.dart';
-import 'package:prism_plurality/shared/widgets/prism_chip.dart';
-import 'package:prism_plurality/shared/widgets/prism_loading_state.dart';
-import 'package:prism_plurality/shared/widgets/prism_page_scaffold.dart';
-import 'package:prism_plurality/shared/widgets/prism_surface.dart';
-import 'package:prism_plurality/shared/widgets/prism_top_bar.dart';
+import 'package:prism_plurality/features/polls/hub/poll_card.dart';
+import 'package:prism_plurality/features/polls/hub/poll_data.dart';
+import 'package:prism_plurality/features/polls/hub/poll_model.dart';
+import 'package:prism_plurality/features/polls/hub/poll_widgets.dart';
+import 'package:prism_plurality/shared/ui_kit.dart';
 
-class PollHistoryRow {
-  const PollHistoryRow({
-    required this.id,
-    required this.question,
-    required this.createdAt,
-    required this.closed,
-    required this.voters,
-    required this.votes,
-    this.topOption,
-  });
-
-  final String id;
-  final String question;
-  final DateTime createdAt;
-  final bool closed;
-  final int voters;
-  final int votes;
-  final String? topOption;
-}
-
-class PollStatsData {
-  const PollStatsData({required this.polls, required this.pollsByMember});
-
-  final List<PollHistoryRow> polls;
-
-  /// Member id → number of polls they voted in.
-  final Map<String, int> pollsByMember;
-}
-
-const _pollsSql = '''
-SELECT p.id, p.question, p.created_at, p.is_closed, p.expires_at,
-  COUNT(DISTINCT pv.member_id) AS voters, COUNT(pv.id) AS votes,
-  (SELECT po2.option_text FROM poll_options po2
-     LEFT JOIN poll_votes pv2 ON pv2.poll_option_id = po2.id AND pv2.is_deleted = 0
-     WHERE po2.poll_id = p.id AND po2.is_deleted = 0
-     GROUP BY po2.id HAVING COUNT(pv2.id) > 0
-     ORDER BY COUNT(pv2.id) DESC LIMIT 1) AS top_option
-FROM polls p
-LEFT JOIN poll_options po ON po.poll_id = p.id AND po.is_deleted = 0
-LEFT JOIN poll_votes pv ON pv.poll_option_id = po.id AND pv.is_deleted = 0
-WHERE p.is_deleted = 0
-GROUP BY p.id
-ORDER BY p.created_at DESC
-''';
-
-const _membersSql = '''
-SELECT pv.member_id AS member_id, COUNT(DISTINCT po.poll_id) AS polls
-FROM poll_votes pv
-JOIN poll_options po ON po.id = pv.poll_option_id AND po.is_deleted = 0
-JOIN polls p ON p.id = po.poll_id AND p.is_deleted = 0
-WHERE pv.is_deleted = 0
-GROUP BY pv.member_id
-''';
-
-Stream<PollStatsData> watchPollStats(AppDatabase db) {
-  final tables = <ResultSetImplementation<dynamic, dynamic>>{
-    db.polls,
-    db.pollOptions,
-    db.pollVotes,
-  };
-  return db.customSelect(_pollsSql, readsFrom: tables).watch().asyncMap((
-    rows,
-  ) async {
-    final now = DateTime.now();
-    final members = await db.customSelect(_membersSql, readsFrom: tables).get();
-    return PollStatsData(
-      polls: [
-        for (final r in rows)
-          PollHistoryRow(
-            id: r.read<String>('id'),
-            question: r.read<String>('question'),
-            createdAt: DateTime.fromMillisecondsSinceEpoch(
-              r.read<int>('created_at') * 1000,
-            ),
-            closed:
-                r.read<bool>('is_closed') ||
-                (r.read<int?>('expires_at') != null &&
-                    DateTime.fromMillisecondsSinceEpoch(
-                      r.read<int>('expires_at') * 1000,
-                    ).isBefore(now)),
-            voters: r.read<int>('voters'),
-            votes: r.read<int>('votes'),
-            topOption: r.read<String?>('top_option'),
-          ),
-      ],
-      pollsByMember: {
-        for (final m in members)
-          m.read<String>('member_id'): m.read<int>('polls'),
-      },
-    );
-  });
-}
-
-final pollStatsProvider = StreamProvider<PollStatsData>(
-  (ref) => watchPollStats(ref.watch(databaseProvider)),
-);
-
-/// Poll history, participation per member and categories.
+/// Polls analytics. Aggregates only — no rankings of headmates.
 class PollStatsScreen extends ConsumerStatefulWidget {
   const PollStatsScreen({super.key});
-
   @override
   ConsumerState<PollStatsScreen> createState() => _PollStatsScreenState();
 }
 
 class _PollStatsScreenState extends ConsumerState<PollStatsScreen> {
-  String? _category;
+  int _days = 30;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    final now = DateTime.now();
+    final from = _days == 0 ? DateTime(1970) : now.subtract(Duration(days: _days));
+    final all = ref.watch(pollViewsProvider);
+    final polls = all.where((p) => !p.poll.createdAt.isBefore(from)).toList();
+    final audience = ref.watch(audienceContextProvider);
+    final me = ref.watch(pollIdentityProvider);
+    final cats = ref.watch(pollCategoryListProvider);
     final theme = Theme.of(context);
-    final async = ref.watch(pollStatsProvider);
-    final members = ref.watch(activeMembersProvider).value ?? const <Member>[];
-    final metas = {
-      for (final r
-          in ref.watch(trackerRecordsProvider).value ?? const <TrackerRecord>[])
-        if (r.kind == pollMetaKind && r.parentId != null) r.parentId!: r,
-    };
+
+    final votes = [for (final p in all) for (final v in p.allVotes) if (!v.votedAt.isBefore(from)) v];
+    final rates = [
+      for (final p in polls)
+        if ((eligibleMembers(p, audience) ?? audience.memberIds).isNotEmpty) p.voters.length / (eligibleMembers(p, audience) ?? audience.memberIds).length,
+    ];
+    final avgRate = rates.isEmpty ? null : rates.reduce((a, b) => a + b) / rates.length;
+    final finished = [for (final p in polls) if (p.finishedAt(now) != null) p];
+    final durations = [for (final p in finished) p.finishedAt(now)!.difference(p.opensAt ?? p.poll.createdAt).inMinutes];
+    final avgHours = durations.isEmpty ? null : durations.reduce((a, b) => a + b) / durations.length / 60;
+    final comments = ref.watch(pollCommentsProvider).where((c) => !c.createdAt.isBefore(from)).length;
+
+    Map<String, int> count(Iterable<String?> xs) {
+      final m = <String, int>{};
+      for (final x in xs) {
+        if (x != null) m[x] = (m[x] ?? 0) + 1;
+      }
+      return Map.fromEntries(m.entries.toList()..sort((a, b) => b.value.compareTo(a.value)));
+    }
+
+    final types = count(polls.map((p) => p.format));
+    final categories = count(polls.map((p) => p.meta.category));
+    final decisions = count(polls.map((p) => p.meta.decision));
+    final status = count(polls.map((p) => pollStatusId(p, now)));
+
+    // Weekly activity (last 12 weeks, or the chosen window).
+    final weeks = _days == 0 ? 12 : math.max(1, math.min(12, (_days / 7).ceil()));
+    final start = DateTime(now.year, now.month, now.day).subtract(Duration(days: weeks * 7 - 1));
+    final created = List.filled(weeks, 0);
+    final cast = List.filled(weeks, 0);
+    for (final p in all) {
+      final i = p.poll.createdAt.difference(start).inDays ~/ 7;
+      if (i >= 0 && i < weeks) created[i]++;
+    }
+    for (final p in all) {
+      for (final v in p.allVotes) {
+        final i = v.votedAt.difference(start).inDays ~/ 7;
+        if (i >= 0 && i < weeks) cast[i]++;
+      }
+    }
+
+    // Your own participation (only you see this, never compared with others).
+    final mineEligible = [for (final p in polls) if (canVote(p, audience, me)) p];
+    final mineVoted = mineEligible.where((p) => memberHasVoted(p, me)).length;
+    final mineCreated = polls.where((p) => me != null && p.meta.creator == me).length;
+    final memberName = me == null ? null : ref.watch(pollNamesProvider)[me];
+
+    Widget stat(String label, String value, IconData icon) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(children: [
+        Icon(icon, size: 18, color: theme.colorScheme.primary),
+        const SizedBox(width: 10),
+        Expanded(child: Text(label)),
+        Text(value, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+      ]),
+    );
+
+    Widget breakdown(String title, IconData icon, Map<String, int> m, String Function(String) label) {
+      final total = m.values.fold<int>(0, (a, b) => a + b);
+      return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          PollSectionTitle(title, icon: icon),
+          if (m.isEmpty) Text(tr(context, 'Nothing yet.', 'Nada todavía.')),
+          for (final e in m.entries.take(10))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: ResultBar(label: label(e.key), value: total == 0 ? 0 : e.value / total, trailing: '${e.value}', style: ref.watch(pollSettingsProvider).barStyle),
+            ),
+        ]),
+      );
+    }
+
     return PrismPageScaffold(
-      topBar: PrismTopBar(title: l10n.pollStatsTitle, showBackButton: true),
+      topBar: PrismTopBar(title: tr(context, 'Poll analytics', 'Estadísticas de encuestas')),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: async.when(
-        loading: () => const PrismLoadingState(),
-        error: (e, _) => Center(child: Text(l10n.errorWithDetail(e))),
-        data: (data) {
-          final categories = {
-            for (final m in metas.values) ?m.str(PollMetaField.category),
-          }.toList()..sort();
-          final polls = [
-            for (final p in data.polls)
-              if (_category == null ||
-                  metas[p.id]?.str(PollMetaField.category) == _category)
-                p,
-          ];
-          final withVotes = polls.where((p) => p.voters > 0).toList();
-          final avgTurnout = members.isEmpty || polls.isEmpty
-              ? null
-              : polls.fold(0, (s, p) => s + p.voters) /
-                    polls.length /
-                    members.length;
-          final byType = <String, int>{};
-          for (final p in polls) {
-            final t = pollTypeOf(metas[p.id]);
-            byType[t] = (byType[t] ?? 0) + 1;
-          }
-          final participation = [
-            for (final m in members) (m, data.pollsByMember[m.id] ?? 0),
-          ]..sort((a, b) => b.$2.compareTo(a.$2));
-          final children = <Widget>[
-            TrackerStatGrid(
-              children: [
-                TrackerStatTile(
-                  label: l10n.pollStatTotal,
-                  value: '${polls.length}',
-                  icon: AppIcons.navPolls,
-                ),
-                TrackerStatTile(
-                  label: l10n.pollStatOpen,
-                  value: '${polls.where((p) => !p.closed).length}',
-                ),
-                TrackerStatTile(
-                  label: l10n.pollStatVotes,
-                  value: '${polls.fold(0, (s, p) => s + p.votes)}',
-                ),
-                TrackerStatTile(
-                  label: l10n.pollStatTurnout,
-                  value: avgTurnout == null
-                      ? '–'
-                      : '${(avgTurnout * 100).round()}%',
-                ),
+      body: ClampedBody(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, NavBarInset.of(context) + 32),
+          children: [
+            PrismSegmentedControl<int>(
+              segments: [
+                PrismSegment(value: 7, label: tr(context, '7 days', '7 días')),
+                PrismSegment(value: 30, label: tr(context, '30 days', '30 días')),
+                PrismSegment(value: 90, label: tr(context, '90 days', '90 días')),
+                PrismSegment(value: 0, label: tr(context, 'All time', 'Todo')),
               ],
+              selected: _days,
+              onChanged: (v) => setState(() => _days = v),
             ),
-            if (categories.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  PrismChip(
-                    label: l10n.journalFilterAll,
-                    selected: _category == null,
-                    onTap: () => setState(() => _category = null),
-                  ),
-                  for (final c in categories)
-                    PrismChip(
-                      label: c,
-                      selected: _category == c,
-                      onTap: () => setState(() => _category = c),
-                    ),
-                ],
+            const SizedBox(height: 12),
+            PrismSurface(
+              padding: const EdgeInsets.all(14),
+              child: Column(children: [
+                stat(tr(context, 'Polls created', 'Encuestas creadas'), '${polls.length}', PhosphorIcons.chartBar()),
+                stat(tr(context, 'Votes cast', 'Votos emitidos'), '${votes.length}', PhosphorIcons.checkSquare()),
+                stat(tr(context, 'Average participation', 'Participación media'), avgRate == null ? '—' : '${(avgRate * 100).round()}%', PhosphorIcons.usersThree()),
+                stat(tr(context, 'Finished polls', 'Encuestas terminadas'), '${finished.length}', PhosphorIcons.flagCheckered()),
+                stat(tr(context, 'Average time open', 'Tiempo medio abierta'), avgHours == null ? '—' : avgHours < 48 ? tr(context, '${avgHours.toStringAsFixed(1)} h', '${avgHours.toStringAsFixed(1)} h') : tr(context, '${(avgHours / 24).toStringAsFixed(1)} days', '${(avgHours / 24).toStringAsFixed(1)} días'), PhosphorIcons.timer()),
+                stat(tr(context, 'Comments', 'Comentarios'), '$comments', PhosphorIcons.chatCircle()),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            PollSectionTitle(tr(context, 'Weekly activity', 'Actividad semanal'), icon: PhosphorIcons.chartLineUp()),
+            Semantics(
+              label: tr(
+                context,
+                'Weekly activity, oldest first. Polls created: ${created.join(', ')}. Votes: ${cast.join(', ')}.',
+                'Actividad semanal, de más antigua a reciente. Encuestas creadas: ${created.join(', ')}. Votos: ${cast.join(', ')}.',
               ),
-            ],
-            TrackerLabel(l10n.pollParticipation),
-            if (participation.isEmpty)
-              Text(l10n.pollNoMembers, style: theme.textTheme.bodySmall),
-            for (final (m, n) in participation)
+              excludeSemantics: true,
+              child: SizedBox(height: 140, child: _WeekBars(created: created, votes: cast)),
+            ),
+            const SizedBox(height: 6),
+            Wrap(spacing: 14, children: [
+              PollMetaItem(icon: PhosphorIcons.square(PhosphorIconsStyle.fill), text: tr(context, 'Polls created', 'Encuestas creadas')),
+              PollMetaItem(icon: PhosphorIcons.circle(PhosphorIconsStyle.fill), text: tr(context, 'Votes', 'Votos')),
+            ]),
+            if (me != null) ...[
+              const SizedBox(height: 16),
+              PollSectionTitle(memberName == null ? tr(context, 'Your participation', 'Tu participación') : tr(context, 'Your participation ($memberName)', 'Tu participación ($memberName)'), icon: PhosphorIcons.userCircle()),
+              PrismSurface(
+                padding: const EdgeInsets.all(14),
+                child: Column(children: [
+                  stat(tr(context, 'Voted in', 'Votaste en'), '$mineVoted / ${mineEligible.length}', PhosphorIcons.checkCircle()),
+                  stat(tr(context, 'Polls you created', 'Encuestas creadas por ti'), '$mineCreated', PhosphorIcons.sparkle()),
+                ]),
+              ),
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(child: Text(memberLabel(m))),
-                        Text(
-                          l10n.pollVotedIn(n, data.polls.length),
-                          style: theme.textTheme.labelSmall,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    TrackerBar(
-                      value: data.polls.isEmpty ? 0 : n / data.polls.length,
-                    ),
-                  ],
-                ),
-              ),
-            if (byType.isNotEmpty) ...[
-              TrackerLabel(l10n.pollByType),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final e in byType.entries)
-                    PrismChip(
-                      label: '${pollTypeLabel(l10n, e.key)} · ${e.value}',
-                      selected: false,
-                      onTap: () {},
-                    ),
-                ],
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(tr(context, 'Only shown for whoever is selected. Headmates are never ranked against each other, and anonymous votes count only as totals.', 'Solo se muestra para quien esté seleccionado. Nunca se compara a los headmates entre sí y los votos anónimos solo cuentan como totales.'), style: theme.textTheme.bodySmall),
               ),
             ],
-            TrackerLabel(l10n.pollHistory(withVotes.length)),
-            if (polls.isEmpty)
-              Text(l10n.pollNoPolls, style: theme.textTheme.bodySmall),
-            for (final p in polls)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: PrismSurface(
-                  onTap: () => context.push(AppRoutePaths.poll(p.id)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(p.question, style: theme.textTheme.titleSmall),
-                      Text(
-                        [
-                          DateFormat.yMMMd(
-                            context.dateLocale,
-                          ).format(p.createdAt),
-                          p.closed ? l10n.pollsClosed : l10n.pollStatOpen,
-                          pollTypeLabel(l10n, pollTypeOf(metas[p.id])),
-                          ?metas[p.id]?.str(PollMetaField.category),
-                          l10n.pollVoters(p.voters),
-                          if (p.topOption != null &&
-                              pollTypeOf(metas[p.id]) == PollType.choice)
-                            l10n.pollLeading(p.topOption!),
-                        ].join(' · '),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ];
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: PrismTokens.contentMaxWidth,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: children,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+            breakdown(tr(context, 'Status', 'Estado'), PhosphorIcons.broadcast(), status, (k) => switch (k) {
+              'active' => tr(context, 'Active', 'Activas'),
+              'scheduled' => tr(context, 'Scheduled', 'Programadas'),
+              'closed' => tr(context, 'Closed', 'Cerradas'),
+              'expired' => tr(context, 'Expired', 'Expiradas'),
+              'archived' => tr(context, 'Archived', 'Archivadas'),
+              _ => k,
+            }),
+            breakdown(tr(context, 'Poll types', 'Tipos'), PhosphorIcons.squaresFour(), types, (k) => tr(context, PollFormats.of(k).en, PollFormats.of(k).es)),
+            breakdown(tr(context, 'Categories', 'Categorías'), PhosphorIcons.tag(), categories, (k) {
+              final c = categoryById(cats, k);
+              return c == null ? k : categoryName(context, c);
+            }),
+            breakdown(tr(context, 'Decisions', 'Decisiones'), PhosphorIcons.gavel(), decisions, (k) => tr(context, DecisionStatus.label(k).$1, DecisionStatus.label(k).$2)),
+          ],
+        ),
       ),
     );
+  }
+}
+
+class _WeekBars extends StatelessWidget {
+  const _WeekBars({required this.created, required this.votes});
+  final List<int> created;
+  final List<int> votes;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final top = math.max(1, [...created, ...votes].fold(0, math.max));
+    return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      for (var i = 0; i < created.length; i++)
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(
+                child: FractionallySizedBox(
+                  heightFactor: math.max(0.02, created[i] / top),
+                  child: Container(decoration: BoxDecoration(color: cs.primary.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(3))),
+                ),
+              ),
+              const SizedBox(width: 2),
+              Expanded(
+                child: FractionallySizedBox(
+                  heightFactor: math.max(0.02, votes[i] / top),
+                  child: Container(decoration: BoxDecoration(color: cs.tertiary.withValues(alpha: 0.7), borderRadius: const BorderRadius.vertical(top: Radius.circular(8)))),
+                ),
+              ),
+            ]),
+          ),
+        ),
+    ]);
   }
 }

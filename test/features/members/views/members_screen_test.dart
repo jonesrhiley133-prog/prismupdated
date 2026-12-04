@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:prism_plurality/domain/models/poll.dart';
+import 'package:prism_plurality/features/polls/hub/poll_data.dart' show pollsFullProvider;
 import 'package:prism_plurality/domain/models/tracker_record.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'dart:typed_data';
@@ -271,6 +273,7 @@ Widget _buildSubject({
       activeSessionsProvider.overrideWith(
         (ref) => Stream.value(activeSessions),
       ),
+      pollsFullProvider.overrideWith((ref) => Stream.value(const <Poll>[])),
       if (frontingNotifier != null)
         frontingNotifierProvider.overrideWith(() => frontingNotifier),
       if (membersNotifier != null)

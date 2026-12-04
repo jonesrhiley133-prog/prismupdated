@@ -114,9 +114,9 @@ List<Map<String, Object?>> _rows(Map<String, Object?> m) => [
 ];
 
 void main() {
-  test('catalog has 20 unique widget types across 4 categories', () {
-    expect(widgetCatalog.length, 20);
-    expect({for (final w in widgetCatalog) w.key}.length, 20);
+  test('catalog has 21 unique widget types across 4 categories', () {
+    expect(widgetCatalog.length, 21);
+    expect({for (final w in widgetCatalog) w.key}.length, 21);
     expect({for (final w in widgetCatalog) w.category}.length, 4);
   });
 

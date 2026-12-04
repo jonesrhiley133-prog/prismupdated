@@ -19423,6 +19423,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hwDescSchool => 'Today\'s classes and what\'s due next.';
 
   @override
+  String get hwDescPolls =>
+      'Polls waiting for a vote, closing soon and new results.';
+
+  @override
   String get hwDescFinance => 'Month spending, budgets and savings goals.';
 
   @override

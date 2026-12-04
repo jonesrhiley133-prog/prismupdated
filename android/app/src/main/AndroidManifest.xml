@@ -270,6 +270,17 @@
                 android:resource="@xml/prism_widget_school" />
         </receiver>
         <receiver
+            android:name=".widgets.PollsWidget"
+            android:exported="true"
+            android:label="@string/widget_label_polls">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/prism_widget_polls" />
+        </receiver>
+        <receiver
             android:name=".widgets.FinanceWidget"
             android:exported="true"
             android:label="@string/widget_label_finance">

@@ -34,6 +34,8 @@ abstract final class DashboardWidgetId {
   static const yumeCountdown = 'yume_countdown';
   // School Life: today's agenda and deadlines (opt-in).
   static const schoolToday = 'school_today';
+  // Polls: waiting votes, closing soon, fresh results (opt-in).
+  static const pollsToday = 'polls_today';
 
   /// Cards whose size can be switched between compact and full.
   static const resizable = {health, companion};
@@ -51,6 +53,7 @@ abstract final class DashboardWidgetId {
     rooms,
     yumeCountdown,
     schoolToday,
+    pollsToday,
     quickActions,
     howWeFeel,
     insight,

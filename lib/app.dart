@@ -55,6 +55,8 @@ import 'package:prism_plurality/features/habits/center/habit_center_services.dar
     show habitCenterBootProvider;
 import 'package:prism_plurality/features/school/hub/school_notifications.dart'
     show schoolBootProvider;
+import 'package:prism_plurality/features/polls/hub/poll_integrations.dart'
+    show pollBootProvider;
 import 'package:prism_plurality/features/relationships/hub/rel_profile.dart'
     show relRoute;
 import 'package:prism_plurality/features/subsystems/hub/subsystem_data.dart'
@@ -693,6 +695,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listen(automationBootProvider, (_, _) {});
     ref.listen(habitCenterBootProvider, (_, _) {});
     ref.listen(schoolBootProvider, (_, _) {});
+    ref.listen(pollBootProvider, (_, _) {});
     ref.listen(subsystemFrontNotifierProvider, (_, _) {});
     ref.listen(isolationSyncProvider, (_, _) {});
     ref.listen(healthAutoSyncProvider, (_, _) {});

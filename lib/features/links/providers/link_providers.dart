@@ -13,6 +13,8 @@ import 'package:prism_plurality/features/members/providers/members_providers.dar
 import 'package:prism_plurality/features/mood/providers/mood_providers.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'package:prism_plurality/features/trackers/tracker_kinds.dart';
+import 'package:prism_plurality/domain/models/poll.dart';
+import 'package:prism_plurality/features/polls/hub/poll_data.dart' show pollsFullProvider;
 
 /// Recent fronting and sleep sessions offered for linking.
 final linkableSessionsProvider = StreamProvider<List<FrontingSession>>(
@@ -98,6 +100,16 @@ final recordCatalogProvider = Provider<Map<String, RecordInfo>>((ref) {
       subtitle: h.description,
       date: h.createdAt,
       isPrivate: h.isPrivate,
+    );
+  }
+  for (final p in ref.watch(pollsFullProvider).value ?? const <Poll>[]) {
+    final r = RecordRef(RecordRef.poll, p.id);
+    out[r.key] = RecordInfo(
+      ref: r,
+      module: 'poll',
+      title: p.question,
+      subtitle: p.description,
+      date: p.createdAt,
     );
   }
   final completions = [...?ref.watch(allCompletionsProvider).value]
@@ -289,6 +301,8 @@ class LinkActions {
         RecordRef.habit =>
           (await ref.read(habitRepositoryProvider).getHabitById(r.id)) != null,
         RecordRef.rec => allTracker.contains(r.id),
+        // Polls are judged only once they have loaded (trash included).
+        RecordRef.poll => !ref.read(pollsFullProvider).hasValue,
         _ => false,
       };
     }

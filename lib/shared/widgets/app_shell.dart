@@ -805,7 +805,15 @@ class _AppShellState extends ConsumerState<AppShell>
     final contextEpoch = intents.contextEpoch;
     try {
       String? destination;
-      if (claim.intent.isLocation) {
+      if (claim.intent.isPoll) {
+        if (ref.read(featureEnabledProvider('polls'))) {
+          final id = claim.intent.pollId!;
+          // The detail page handles a poll that no longer exists.
+          destination = id.isNotEmpty
+              ? AppRoutePaths.poll(id)
+              : AppRoutePaths.polls;
+        }
+      } else if (claim.intent.isLocation) {
         if (ref.read(featureEnabledProvider('locations'))) {
           destination = AppRoutePaths.locations;
         }
@@ -844,7 +852,9 @@ class _AppShellState extends ConsumerState<AppShell>
       }
       intents.bindAuthorizedContext(currentIdentity.value);
       // Feature settings may change during the repository await.
-      if (claim.intent.isLocation
+      if (claim.intent.isPoll
+          ? !ref.read(featureEnabledProvider('polls'))
+          : claim.intent.isLocation
           ? !ref.read(featureEnabledProvider('locations'))
           : claim.intent.isAstro
           ? false

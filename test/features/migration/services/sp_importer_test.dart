@@ -640,6 +640,9 @@ class _FakeChatMessageRepository implements ChatMessageRepository {
 }
 
 class _FakePollRepository implements PollRepository {
+  @override
+  Future<void> updateOption(domain.PollOption option, String pollId) async {}
+
   final List<domain.Poll> polls = [];
   final List<domain.PollOption> options = [];
   final List<domain.PollVote> votes = [];

@@ -30407,6 +30407,12 @@ abstract class AppLocalizations {
   /// **'Today\'s classes and what\'s due next.'**
   String get hwDescSchool;
 
+  /// hwDescPolls
+  ///
+  /// In en, this message translates to:
+  /// **'Polls waiting for a vote, closing soon and new results.'**
+  String get hwDescPolls;
+
   /// hwDescFinance
   ///
   /// In en, this message translates to:

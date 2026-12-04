@@ -67,6 +67,8 @@ Future<void> openRecord(
       }
     case RecordRef.habit:
       await context.push(AppRoutePaths.habit(id));
+    case RecordRef.poll:
+      await context.push(AppRoutePaths.poll(id));
     case RecordRef.habitLog:
       recordTypeOpeners[RecordRef.habitLog]?.call(context, id);
     case RecordRef.rec:

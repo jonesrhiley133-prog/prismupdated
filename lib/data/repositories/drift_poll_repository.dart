@@ -203,6 +203,39 @@ class DriftPollRepository with SyncRecordMixin implements PollRepository {
   }
 
   @override
+  Future<void> updateOption(domain.PollOption option, String pollId) async {
+    await runSyncedWrite(() async {
+      final row = await _optionsDao.getOptionById(option.id);
+      if (row == null || row.isDeleted) return;
+      final before = {
+        'poll_id': row.pollId,
+        'option_text': row.optionText,
+        'sort_order': row.sortOrder,
+        'is_other_option': row.isOtherOption,
+        'color_hex': row.colorHex,
+        'is_deleted': false,
+      };
+      final changed = diffSyncFields(before, _pollOptionFields(option, pollId));
+      if (changed.isEmpty) return;
+      await _optionsDao.updateOption(
+        db.PollOptionsCompanion(
+          id: Value(option.id),
+          optionText: changed.containsKey('option_text')
+              ? Value(option.text)
+              : const Value.absent(),
+          sortOrder: changed.containsKey('sort_order')
+              ? Value(option.sortOrder)
+              : const Value.absent(),
+          colorHex: changed.containsKey('color_hex')
+              ? Value(option.colorHex)
+              : const Value.absent(),
+        ),
+      );
+      await syncRecordUpdate(_pollOptionTable, option.id, changed);
+    });
+  }
+
+  @override
   Future<void> deleteOption(String id) async {
     await runSyncedWrite(() async {
       await _optionsDao.softDeleteOption(id);

@@ -24,6 +24,8 @@
     <string name="widget_desc_todo">Tasks with checkboxes and deadlines</string>
     <string name="widget_label_school">School</string>
     <string name="widget_desc_school">Classes today, assignments and grades</string>
+    <string name="widget_label_polls">Polls</string>
+    <string name="widget_desc_polls">Polls waiting for a vote and closing soon</string>
     <string name="widget_label_finance">Finance</string>
     <string name="widget_desc_finance">Spending, budgets and savings</string>
     <string name="widget_label_countdown">Countdown</string>

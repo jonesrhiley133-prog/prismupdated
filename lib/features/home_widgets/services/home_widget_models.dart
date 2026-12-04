@@ -139,6 +139,7 @@ Json buildWidgetModel(
     'fitness' => _fitness(c),
     'todo' => _todo(c),
     'school' => _school(c),
+    'polls' => _polls(c),
     'finance' => _finance(c),
     'countdown' => _countdown(c),
     'relationships' => _relationships(c),
@@ -762,6 +763,64 @@ Json _school(_Ctx c) {
     ],
     empty: c.l10n.schNothingDue,
     tap: wRoute(AppRoutePaths.school),
+    buttonsSmall: 1,
+  );
+}
+
+Json _polls(_Ctx c) {
+  final es = c.locale.startsWith('es');
+  String t(String en, String sp) => es ? sp : en;
+  final now = c.d.now;
+  final open = [
+    for (final p in c.d.polls)
+      if (p.isOpen(now)) p,
+  ]..sort((a, b) => (a.closesAt ?? DateTime(9999)).compareTo(b.closesAt ?? DateTime(9999)));
+  final soon = open
+      .where((p) => p.closesAt != null && p.closesAt!.difference(now).inHours < 24)
+      .length;
+  final finished = c.d.polls
+      .where((p) => (p.finishedAt(now) ?? DateTime(0)).isAfter(now.subtract(const Duration(days: 3))))
+      .length;
+  final waiting = c.d.pollsAwaiting;
+  // Titles can be sensitive, so they only appear when the user allowed it.
+  final rows = c.d.pollTitles
+      ? [
+          for (final p in open.take(8))
+            {
+              'title': p.title,
+              'subtitle': p.closesAt == null ? t('Open', 'Abierta') : t('Closes', 'Cierra'),
+              if (p.closesAt != null) 'time': p.closesAt!.millisecondsSinceEpoch,
+              'timeStyle': 'days',
+              'emoji': '🗳️',
+              'action': wRoute(AppRoutePaths.poll(p.id)),
+            },
+        ]
+      : [
+          if (waiting > 0)
+            {'title': t('Waiting for your vote', 'Esperan tu voto'), 'trailing': c.p.maskNumbers ? '••' : '$waiting', 'emoji': '🗳️', 'action': wRoute(AppRoutePaths.polls)},
+          if (open.isNotEmpty)
+            {'title': t('Open polls', 'Encuestas abiertas'), 'trailing': c.p.maskNumbers ? '••' : '${open.length}', 'emoji': '📊', 'action': wRoute(AppRoutePaths.polls)},
+          if (soon > 0)
+            {'title': t('Closing within 24 h', 'Cierran en 24 h'), 'trailing': c.p.maskNumbers ? '••' : '$soon', 'emoji': '⏳', 'action': wRoute(AppRoutePaths.polls)},
+          if (finished > 0)
+            {'title': t('New results', 'Resultados nuevos'), 'trailing': c.p.maskNumbers ? '••' : '$finished', 'emoji': '✅', 'action': wRoute(AppRoutePaths.polls)},
+        ];
+  return _model(
+    header: {
+      'title': t('Polls', 'Encuestas'),
+      'emoji': '🗳️',
+      'subtitle': waiting == 0
+          ? t('Nothing waiting', 'Nada pendiente')
+          : c.p.maskNumbers
+          ? t('Votes waiting', 'Votos pendientes')
+          : t('$waiting waiting for a vote', '$waiting pendientes de voto'),
+    },
+    rows: rows,
+    buttons: [
+      {'label': t('New poll', 'Nueva encuesta'), 'emoji': '➕', ...wAction('poll:new')},
+    ],
+    empty: t('No open polls', 'No hay encuestas abiertas'),
+    tap: wRoute(AppRoutePaths.polls),
     buttonsSmall: 1,
   );
 }

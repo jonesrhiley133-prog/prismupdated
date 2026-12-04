@@ -6,27 +6,43 @@ class NotificationIntent {
   const NotificationIntent.fronting()
     : reminderId = null,
       astroMemberId = null,
-      locationPlaceId = null;
+      locationPlaceId = null,
+      pollId = null;
   const NotificationIntent.reminder(this.reminderId)
     : astroMemberId = null,
-      locationPlaceId = null;
+      locationPlaceId = null,
+      pollId = null;
 
   /// A horoscope notification: opens that alter's astrology page.
   const NotificationIntent.astro(this.astroMemberId)
     : reminderId = null,
-      locationPlaceId = null;
+      locationPlaceId = null,
+      pollId = null;
 
   /// An arrival/departure notification: opens the Locations page. The id
   /// is only a hint; the place is looked up again before navigating.
   const NotificationIntent.location(this.locationPlaceId)
     : reminderId = null,
-      astroMemberId = null;
+      astroMemberId = null,
+      pollId = null;
+
+  /// A poll notification: opens that poll (or the Polls page when the id
+  /// is missing or the poll is gone).
+  const NotificationIntent.poll(this.pollId)
+    : reminderId = null,
+      astroMemberId = null,
+      locationPlaceId = null;
 
   final String? reminderId;
   final String? astroMemberId;
   final String? locationPlaceId;
+  final String? pollId;
   bool get isFronting =>
-      reminderId == null && astroMemberId == null && locationPlaceId == null;
+      reminderId == null &&
+      astroMemberId == null &&
+      locationPlaceId == null &&
+      pollId == null;
+  bool get isPoll => pollId != null;
   bool get isAstro => astroMemberId != null;
   bool get isLocation => locationPlaceId != null;
 
@@ -45,6 +61,12 @@ class NotificationIntent {
     if (payload.startsWith(location)) {
       final id = payload.substring(location.length);
       return _validId(id) ? NotificationIntent.location(id) : null;
+    }
+    if (payload == 'prism:polls') return const NotificationIntent.poll('');
+    const poll = 'prism:poll:';
+    if (payload.startsWith(poll)) {
+      final id = payload.substring(poll.length);
+      return _validId(id) ? NotificationIntent.poll(id) : null;
     }
     const astro = 'prism:astro:';
     if (payload.startsWith(astro)) {
@@ -87,10 +109,12 @@ class NotificationIntent {
       other is NotificationIntent &&
       reminderId == other.reminderId &&
       astroMemberId == other.astroMemberId &&
-      locationPlaceId == other.locationPlaceId;
+      locationPlaceId == other.locationPlaceId &&
+      pollId == other.pollId;
 
   @override
-  int get hashCode => Object.hash(reminderId, astroMemberId, locationPlaceId);
+  int get hashCode =>
+      Object.hash(reminderId, astroMemberId, locationPlaceId, pollId);
 }
 
 /// One latest distinct target. No raw payload, DB object or route is retained.
