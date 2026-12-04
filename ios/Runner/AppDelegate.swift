@@ -3,6 +3,7 @@ import DeviceCheck
 import Flutter
 import Security
 import UIKit
+import native_geofence
 
 enum BackupExclusionPathError: Error, Equatable, LocalizedError {
   case invalidPath
@@ -429,6 +430,10 @@ final class PrivacyOverlay {
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     SensitiveFileProtection.applyKnownSensitiveProtection()
+    // Used by plugin: native_geofence (background geofence events).
+    NativeGeofencePlugin.setPluginRegistrantCallback { registry in
+      GeneratedPluginRegistrant.register(with: registry)
+    }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

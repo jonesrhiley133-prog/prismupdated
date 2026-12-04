@@ -598,7 +598,14 @@ final List<PrismFeature> prismFeatures = [
     icon: PhosphorIcons.mapPin(),
     tabs: const [AppShellTabId.locations],
     route: AppRoutePaths.locations,
-    data: const FeatureData(sources: ['locations']),
+    data: const FeatureData(
+      sources: ['locations'],
+      activityKinds: [TrackerKind.locationVisit],
+      permanentKinds: [
+        TrackerKind.locationPlace,
+        TrackerKind.locationSettings,
+      ],
+    ),
   ),
   PrismFeature(
     id: 'work',

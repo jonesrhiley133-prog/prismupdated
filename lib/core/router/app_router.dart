@@ -171,6 +171,7 @@ import '../../features/cycle/views/cycle_screen.dart';
 import '../../features/import_center/views/import_center_screen.dart';
 import '../../features/insights/views/daily_insights_screen.dart';
 import '../../features/locations/views/locations_screen.dart';
+import '../../features/locations/hub/location_profile.dart';
 import '../../features/work/views/work_screen.dart';
 import '../../features/mood/views/mood_screen.dart';
 import '../../features/data_management/views/import_export_screen.dart';
@@ -1632,6 +1633,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutePaths.locations,
                 builder: (context, state) => const LocationsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'place/:id',
+                    builder: (context, state) => LocationProfileScreen(
+                      placeId: state.pathParameters['id'] ?? '',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

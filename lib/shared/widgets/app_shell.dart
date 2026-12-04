@@ -46,7 +46,7 @@ import 'package:prism_plurality/shared/theme/prism_tokens.dart';
 import 'package:prism_plurality/core/features/feature_registry.dart'
     show FeatureCategory, featureByTab, prismFeatures;
 import 'package:prism_plurality/core/features/feature_state.dart'
-    show featureStatesProvider;
+    show featureStatesProvider, featureEnabledProvider;
 import 'package:prism_plurality/core/app_icon/app_icon.dart'
     show appIconProvider, customAppIconProvider;
 import 'package:flutter/services.dart'
@@ -805,7 +805,11 @@ class _AppShellState extends ConsumerState<AppShell>
     final contextEpoch = intents.contextEpoch;
     try {
       String? destination;
-      if (claim.intent.isAstro) {
+      if (claim.intent.isLocation) {
+        if (ref.read(featureEnabledProvider('locations'))) {
+          destination = AppRoutePaths.locations;
+        }
+      } else if (claim.intent.isAstro) {
         final id = claim.intent.astroMemberId!;
         final members = ref.read(userVisibleMembersProvider).value ?? const [];
         if (members.any((m) => m.id == id)) {
@@ -840,7 +844,9 @@ class _AppShellState extends ConsumerState<AppShell>
       }
       intents.bindAuthorizedContext(currentIdentity.value);
       // Feature settings may change during the repository await.
-      if (claim.intent.isAstro
+      if (claim.intent.isLocation
+          ? !ref.read(featureEnabledProvider('locations'))
+          : claim.intent.isAstro
           ? false
           : claim.intent.isFronting
           ? ref.read(systemSettingsProvider).value?.frontingRemindersEnabled !=

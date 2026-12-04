@@ -21,6 +21,8 @@ abstract final class AppRoutePaths {
   static const mood = '/mood';
   static const calendar = '/calendar';
   static const locations = '/locations';
+  static String locationPlace(String id) =>
+      '/locations/place/${Uri.encodeComponent(id)}';
   static const work = '/work';
   static const insights = '/insights';
   static const cycle = '/cycle';

@@ -55,6 +55,10 @@
 	</dict>
 	<key>NSContactsUsageDescription</key>
 	<string>Prism reads contacts you choose so you can import names, numbers, emails and birthdays. Nothing is uploaded.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Prism uses your location only when you ask: to save a place, show you on the Locations map, or log a visit. It stays on this device.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>If you turn on automatic visit logging, Prism uses geofences around your saved places to note when you arrive and leave. It never tracks anyone else and you can pause it at any time.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Prism uses the camera to take photos in chat and scan pairing or recovery QR codes.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

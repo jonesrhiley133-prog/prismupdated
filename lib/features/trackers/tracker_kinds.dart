@@ -222,6 +222,12 @@ abstract final class TrackerKind {
   static const groupMeta = 'group.meta';
   static const groupTemplates = 'group.templates';
 
+  // Locations journal: per-place profile (parent-less, keyed by placeId),
+  // per-visit details (keyed by sessionId) and shared settings.
+  static const locationPlace = 'location.place';
+  static const locationVisit = 'location.visit';
+  static const locationSettings = 'location.settings';
+
   /// The section part of [kind] (`journal.entry` → `journal`).
   static String section(String kind) {
     final i = kind.indexOf('.');

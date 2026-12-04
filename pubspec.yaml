@@ -1,7 +1,7 @@
 name: prism_plurality
 description: "Prism — plural system management app"
 publish_to: 'none'
-version: 0.51.0+51000
+version: 0.52.0+52000
 
 environment:
   sdk: ^3.11.1
@@ -137,6 +137,11 @@ dependencies:
   pdf: ^3.11.3
   google_fonts: ^8.2.1
   flutter_svg: ^2.5.1
+  # Locations: OS geofencing, current position and the place map.
+  native_geofence: 1.5.1
+  geolocator: 14.0.2
+  flutter_map: 8.3.2
+  latlong2: 0.10.1
 
 dev_dependencies:
   flutter_test:

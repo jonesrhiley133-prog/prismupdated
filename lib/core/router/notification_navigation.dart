@@ -3,16 +3,32 @@ import 'dart:convert';
 /// Untrusted notification data can name a target, never a route or record.
 /// Fingerprints are validated for legacy compatibility, then discarded.
 class NotificationIntent {
-  const NotificationIntent.fronting() : reminderId = null, astroMemberId = null;
-  const NotificationIntent.reminder(this.reminderId) : astroMemberId = null;
+  const NotificationIntent.fronting()
+    : reminderId = null,
+      astroMemberId = null,
+      locationPlaceId = null;
+  const NotificationIntent.reminder(this.reminderId)
+    : astroMemberId = null,
+      locationPlaceId = null;
 
   /// A horoscope notification: opens that alter's astrology page.
-  const NotificationIntent.astro(this.astroMemberId) : reminderId = null;
+  const NotificationIntent.astro(this.astroMemberId)
+    : reminderId = null,
+      locationPlaceId = null;
+
+  /// An arrival/departure notification: opens the Locations page. The id
+  /// is only a hint; the place is looked up again before navigating.
+  const NotificationIntent.location(this.locationPlaceId)
+    : reminderId = null,
+      astroMemberId = null;
 
   final String? reminderId;
   final String? astroMemberId;
-  bool get isFronting => reminderId == null && astroMemberId == null;
+  final String? locationPlaceId;
+  bool get isFronting =>
+      reminderId == null && astroMemberId == null && locationPlaceId == null;
   bool get isAstro => astroMemberId != null;
+  bool get isLocation => locationPlaceId != null;
 
   static const maxPayloadLength = 8192;
   static final _id = RegExp(r'^[a-zA-Z0-9_-]{1,128}$');
@@ -24,6 +40,11 @@ class NotificationIntent {
     if (payload == null || payload.length > maxPayloadLength) return null;
     if (payload == 'prism:fronting:v1') {
       return const NotificationIntent.fronting();
+    }
+    const location = 'prism:location:';
+    if (payload.startsWith(location)) {
+      final id = payload.substring(location.length);
+      return _validId(id) ? NotificationIntent.location(id) : null;
     }
     const astro = 'prism:astro:';
     if (payload.startsWith(astro)) {
@@ -65,10 +86,11 @@ class NotificationIntent {
   bool operator ==(Object other) =>
       other is NotificationIntent &&
       reminderId == other.reminderId &&
-      astroMemberId == other.astroMemberId;
+      astroMemberId == other.astroMemberId &&
+      locationPlaceId == other.locationPlaceId;
 
   @override
-  int get hashCode => Object.hash(reminderId, astroMemberId);
+  int get hashCode => Object.hash(reminderId, astroMemberId, locationPlaceId);
 }
 
 /// One latest distinct target. No raw payload, DB object or route is retained.

@@ -1,38 +1,73 @@
-import 'package:prism_plurality/shared/theme/prism_shapes.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prism_plurality/features/locations/hub/location_meta.dart';
+import 'package:prism_plurality/features/locations/hub/location_tracking.dart';
+import 'package:prism_plurality/shared/ui_kit.dart';
 
 import 'package:prism_plurality/domain/models/location.dart';
 import 'package:prism_plurality/features/calendar/widgets/calendar_colors.dart';
 import 'package:prism_plurality/features/locations/providers/location_providers.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
-import 'package:prism_plurality/shared/theme/app_icons.dart';
-import 'package:prism_plurality/shared/theme/prism_tokens.dart';
-import 'package:prism_plurality/shared/widgets/prism_button.dart';
-import 'package:prism_plurality/shared/widgets/prism_dialog.dart';
 import 'package:prism_plurality/shared/widgets/prism_emoji_picker.dart';
 import 'package:prism_plurality/shared/widgets/prism_glass_icon_button.dart';
-import 'package:prism_plurality/shared/widgets/prism_sheet.dart';
-import 'package:prism_plurality/shared/widgets/prism_switch_row.dart';
-import 'package:prism_plurality/shared/widgets/prism_text_field.dart';
 
 Future<void> showLocationEditor(
   BuildContext context, {
   SavedLocation? editing,
+  double? lat,
+  double? lng,
+  double? accuracy,
+  String? categoryId,
+  String? folderId,
 }) {
   return PrismSheet.showFullScreen(
     context: context,
-    builder: (context, scroll) =>
-        LocationEditorSheet(editing: editing, scrollController: scroll),
+    builder: (context, scroll) => LocationEditorSheet(
+      editing: editing,
+      scrollController: scroll,
+      initialLat: lat,
+      initialLng: lng,
+      initialAccuracy: accuracy,
+      initialCategory: categoryId,
+      initialFolder: folderId,
+    ),
   );
 }
 
+/// Quick-start templates for a new place (name, emoji, category).
+const _placeTemplates = <(String, String, String, String)>[
+  ('🏠', 'Home', 'Casa', 'residential'),
+  ('🎓', 'School', 'Escuela', 'education'),
+  ('💼', 'Work', 'Trabajo', 'workplace'),
+  ('🛒', 'Grocery store', 'Supermercado', 'shopping'),
+  ('☕', 'Café', 'Cafetería', 'restaurants'),
+  ('🌳', 'Park', 'Parque', 'outdoors'),
+  ('🏥', 'Clinic', 'Clínica', 'healthcare'),
+  ('🫂', 'Friend’s place', 'Casa de amistades', 'social'),
+  ('🛋️', 'Comfort spot', 'Rincón tranquilo', 'comfort'),
+  ('🎬', 'Cinema', 'Cine', 'entertainment'),
+  ('🚉', 'Station', 'Estación', 'transport'),
+  ('🏖️', 'Beach', 'Playa', 'vacation'),
+];
+
 /// Create or edit a saved location.
 class LocationEditorSheet extends ConsumerStatefulWidget {
-  const LocationEditorSheet({super.key, this.editing, this.scrollController});
+  const LocationEditorSheet({
+    super.key,
+    this.editing,
+    this.scrollController,
+    this.initialLat,
+    this.initialLng,
+    this.initialAccuracy,
+    this.initialCategory,
+    this.initialFolder,
+  });
 
   final SavedLocation? editing;
   final ScrollController? scrollController;
+  final double? initialLat;
+  final double? initialLng;
+  final double? initialAccuracy;
+  final String? initialCategory;
+  final String? initialFolder;
 
   @override
   ConsumerState<LocationEditorSheet> createState() =>
@@ -49,6 +84,49 @@ class _LocationEditorSheetState extends ConsumerState<LocationEditorSheet> {
   late String? _color = widget.editing?.colorHex;
   late bool _favorite = widget.editing?.isFavorite ?? false;
   bool _saving = false;
+  late final PlaceMeta _meta = ref.read(
+    placeMetaProvider(widget.editing?.id ?? ''),
+  );
+  late String _category = widget.initialCategory ?? _meta.categoryId;
+  late double? _lat = widget.initialLat ?? _meta.lat;
+  late double? _lng = widget.initialLng ?? _meta.lng;
+  late double? _accuracy = widget.initialAccuracy;
+  late double _radius = _meta.radius;
+  bool _locating = false;
+
+  Future<void> _useCurrentLocation() async {
+    setState(() => _locating = true);
+    final pos = await currentPosition();
+    if (!mounted) return;
+    setState(() {
+      _locating = false;
+      if (pos != null) {
+        _lat = pos.latitude;
+        _lng = pos.longitude;
+        _accuracy = pos.accuracy;
+      }
+    });
+    if (pos == null) {
+      PrismToast.show(
+        context,
+        message: tr(
+          context,
+          'Couldn’t get your location. Check that location is on and allowed.',
+          'No se pudo obtener tu ubicación. Revisa que esté activada y permitida.',
+        ),
+      );
+    }
+  }
+
+  Future<void> _saveMeta(String id) =>
+      ref.read(locationHubActionsProvider).savePlace(id, {
+        'category': _category,
+        'lat': _lat,
+        'lng': _lng,
+        'radius': _radius.roundToDouble(),
+        if (widget.editing == null && widget.initialFolder != null)
+          'folder': widget.initialFolder,
+      });
 
   @override
   void dispose() {
@@ -64,7 +142,7 @@ class _LocationEditorSheetState extends ConsumerState<LocationEditorSheet> {
     final n = ref.read(locationsNotifierProvider.notifier);
     final e = widget.editing;
     if (e == null) {
-      await n.createLocation(
+      final loc = await n.createLocation(
         name: _name.text,
         emoji: _emoji,
         colorHex: _color,
@@ -72,7 +150,9 @@ class _LocationEditorSheetState extends ConsumerState<LocationEditorSheet> {
         notes: _notes.text,
         isFavorite: _favorite,
       );
+      if (loc != null) await _saveMeta(loc.id);
     } else {
+      await _saveMeta(e.id);
       await n.saveLocation(
         e.copyWith(
           name: _name.text.trim(),
@@ -98,9 +178,7 @@ class _LocationEditorSheetState extends ConsumerState<LocationEditorSheet> {
       destructive: true,
     );
     if (!ok || !mounted) return;
-    await ref
-        .read(locationsNotifierProvider.notifier)
-        .deleteLocation(widget.editing!.id);
+    await ref.read(locationHubActionsProvider).deletePlace(widget.editing!.id);
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -181,6 +259,147 @@ class _LocationEditorSheetState extends ConsumerState<LocationEditorSheet> {
                         ),
                       ],
                     ),
+                    if (widget.editing == null) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        tr(
+                          context,
+                          'Start from a template',
+                          'Empezar con una plantilla',
+                        ),
+                        style: theme.textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final (emoji, en, es, cat) in _placeTemplates)
+                            PrismChip(
+                              label: '$emoji ${tr(context, en, es)}',
+                              selected: false,
+                              onTap: () => setState(() {
+                                _emoji = emoji;
+                                _category = cat;
+                                if (_name.text.trim().isEmpty) {
+                                  _name.text = tr(context, en, es);
+                                }
+                              }),
+                            ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    Text(
+                      tr(context, 'Category', 'Categoría'),
+                      style: theme.textTheme.labelLarge,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final c
+                            in ref
+                                .watch(locationSettingsProvider)
+                                .allCategories)
+                          PrismChip(
+                            label: '${c.emoji} ${c.label(context)}',
+                            selected: _category == c.id,
+                            onTap: () => setState(() => _category = c.id),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    PrismSurface(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(PhosphorIcons.crosshair(), size: 18),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _lat == null
+                                      ? tr(
+                                          context,
+                                          'No map position yet',
+                                          'Aún sin posición en el mapa',
+                                        )
+                                      : tr(
+                                          context,
+                                          'Position saved${_accuracy == null ? '' : ' · ±${_accuracy!.round()} m'}',
+                                          'Posición guardada${_accuracy == null ? '' : ' · ±${_accuracy!.round()} m'}',
+                                        ),
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                              if (_lat != null)
+                                PrismIconButton(
+                                  icon: PhosphorIcons.x(),
+                                  size: 32,
+                                  tooltip: tr(
+                                    context,
+                                    'Remove position',
+                                    'Quitar posición',
+                                  ),
+                                  onPressed: () => setState(() {
+                                    _lat = null;
+                                    _lng = null;
+                                    _accuracy = null;
+                                  }),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            tr(
+                              context,
+                              'Needed only for the map and optional automatic visit logging. Stays in your encrypted database.',
+                              'Solo se usa para el mapa y el registro automático opcional. Queda en tu base de datos cifrada.',
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          if (currentPositionSupported) ...[
+                            const SizedBox(height: 8),
+                            PrismButton(
+                              label: tr(
+                                context,
+                                'Use my current location',
+                                'Usar mi ubicación actual',
+                              ),
+                              icon: PhosphorIcons.navigationArrow(),
+                              density: PrismControlDensity.compact,
+                              isLoading: _locating,
+                              onPressed: _useCurrentLocation,
+                            ),
+                          ],
+                          if (_lat != null) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              tr(
+                                context,
+                                'Detection radius: ${_radius.round()} m',
+                                'Radio de detección: ${_radius.round()} m',
+                              ),
+                              style: theme.textTheme.labelLarge,
+                            ),
+                            Slider(
+                              value: _radius,
+                              min: 50,
+                              max: 1000,
+                              divisions: 19,
+                              label: '${_radius.round()} m',
+                              onChanged: (v) => setState(() => _radius = v),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     Wrap(
                       spacing: 10,
@@ -213,6 +432,11 @@ class _LocationEditorSheetState extends ConsumerState<LocationEditorSheet> {
                     PrismTextField(
                       controller: _address,
                       labelText: l10n.locationsAddressLabel,
+                      helperText: tr(
+                        context,
+                        'Optional. Never shown in notifications.',
+                        'Opcional. Nunca aparece en notificaciones.',
+                      ),
                     ),
                     const SizedBox(height: 12),
                     PrismTextField(

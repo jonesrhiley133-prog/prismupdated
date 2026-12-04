@@ -23,6 +23,8 @@ import 'package:prism_plurality/features/prism_social/social_remote.dart'
     show socialSyncProvider;
 import 'package:prism_plurality/features/dictionary/importer/import_job.dart'
     show importJobProvider;
+import 'package:prism_plurality/features/locations/hub/location_tracking.dart'
+    show locationTrackingBootProvider;
 import 'package:prism_plurality/features/fitness/health/health_sync.dart'
     show healthAutoSyncProvider;
 import 'package:prism_plurality/features/trackers/tracker_kinds.dart';
@@ -691,6 +693,8 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listen(subsystemFrontNotifierProvider, (_, _) {});
     ref.listen(isolationSyncProvider, (_, _) {});
     ref.listen(healthAutoSyncProvider, (_, _) {});
+    // Optional geofence visit logging (off by default; no-op until enabled).
+    ref.listen(locationTrackingBootProvider, (_, _) {});
     registerAdvancedRecordOpeners();
     // Keep frontingMigrationModeProvider always-warm. The sync apply path
     // reads `frontingMigrationWritesBlockedProvider` per row inside a

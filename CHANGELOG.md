@@ -2,6 +2,20 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.52.0] - 2026-12-04
+
+### Changed
+
+- **Locations redesign**: Locations is now a location journal with five tabs: Overview, Places, Timeline, Map and Settings. It uses the app's navy theme and rounded cards, without glows or a statistics dashboard.
+- **Overview**: a current-location card shows where you are, when you arrived, how long you have been there and whether the visit was logged by hand or automatically. Quick actions log a visit, change location, pause or start automatic logging, and save a place. A "Where am I?" check suggests your nearest saved place or offers to save a new one.
+- **Map**: saved places and their radius on a map. With permission, it also shows this phone's position and GPS accuracy. Long-press the map to save a place. Street-map tiles are off by default (they load from OpenStreetMap); without them a plain grid is shown.
+- **Places**: 14 built-in categories plus your own, folders, favourites, custom order, collapsible groups, category banners, search and four layouts (list, compact, banners, map). Templates speed up adding a place, and addresses are optional.
+- **Place profiles**: a banner and photos (picked with the usual cropper), icon or emoji, accent colour, description, address, category, radius, visit history, headmates seen there, comfort level, sensory notes, a journal and scrapbook, linked people, arrive and leave shortcuts, arrival reminders and privacy options.
+- **Timeline**: visits grouped by day, with time spent between places, durations, and linked fronting, mood and journal entries. You can edit times, split, merge, bookmark, add notes and private notes, tag headmates, filter by headmate and switch to a calendar view. Duplicate visits can be merged.
+- **Optional automatic logging (Android and iOS)**: uses battery-efficient geofences, not constant GPS. Entering a place starts a visit once you have stayed the minimum time, and leaving ends it. Settings cover arrivals, departures, confirming before saving, the minimum stay, per-place radius and auto-detect, battery saver, a schedule, pausing, and notifications. It is off by default, asks for permission first and only uses this device's location. The web version cannot track in the background.
+- **Arrive and leave shortcuts** (optional, per place): a welcome message, a reminder, School, grounding, journal, notes, mood and habits. Prism never assumes that changing location means a switch or a mood.
+- **Privacy**: location history stays private and is not shared. Precise coordinates are optional, and you can set history retention, delete single visits, clear all history, hide place names in notifications (on by default) and stop tracking immediately. Export and import are available; exports leave out private notes.
+
 ## [0.51.0] - 2026-12-04
 
 ### Changed
