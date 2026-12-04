@@ -262,6 +262,11 @@ String? moduleForKind(String kind) => switch (kind) {
   TrackerKind.cycleWellness ||
   TrackerKind.schoolAssignment ||
   TrackerKind.schoolStudy ||
+  TrackerKind.schoolClass ||
+  TrackerKind.schoolActivity ||
+  TrackerKind.schoolLog ||
+  TrackerKind.schoolNote ||
+  TrackerKind.schoolReflection ||
   TrackerKind.dictTerm ||
   TrackerKind.headspaceArea ||
   TrackerKind.financeTxn => 'other',

@@ -1,4 +1,7 @@
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
+
+export 'package:prism_plurality/features/school/hub/school_assignments.dart'
+    show showAssignmentEditor;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -6,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:prism_plurality/features/trackers/widgets/member_picker.dart';
 import 'package:prism_plurality/domain/models/tracker_record.dart';
 import 'package:prism_plurality/features/school/utils/school.dart';
+import 'package:prism_plurality/features/school/hub/school_model.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'package:prism_plurality/features/trackers/tracker_kinds.dart';
 import 'package:prism_plurality/features/trackers/widgets/tracker_widgets.dart';
@@ -15,7 +19,6 @@ import 'package:prism_plurality/shared/widgets/prism_button.dart';
 import 'package:prism_plurality/shared/widgets/prism_chip.dart';
 import 'package:prism_plurality/shared/widgets/prism_date_picker.dart';
 import 'package:prism_plurality/shared/widgets/prism_dialog.dart';
-import 'package:prism_plurality/shared/widgets/prism_segmented_control.dart';
 import 'package:prism_plurality/shared/widgets/prism_sheet.dart';
 import 'package:prism_plurality/shared/widgets/prism_surface.dart';
 import 'package:prism_plurality/shared/widgets/prism_text_field.dart';
@@ -167,7 +170,8 @@ class _ClassEditorState extends ConsumerState<ClassEditorSheet> {
         kind: TrackerKind.schoolClass,
         title: _name.text,
         memberId: _member,
-        fields: fields,
+        sortOrder: ref.read(schoolDataProvider).classes.length,
+        fields: {...fields, ...ref.read(schoolActionsProvider).profileField()},
       );
     } else {
       await n.save(
@@ -361,345 +365,6 @@ class _ClassEditorState extends ConsumerState<ClassEditorSheet> {
 }
 
 // ---------------------------------------------------------------------------
-// Assignment
-// ---------------------------------------------------------------------------
-
-Future<void> showAssignmentEditor(
-  BuildContext context, {
-  TrackerRecord? editing,
-  String? classId,
-}) => PrismSheet.showFullScreen(
-  context: context,
-  builder: (context, scroll) =>
-      AssignmentEditorSheet(editing: editing, classId: classId, scroll: scroll),
-);
-
-class AssignmentEditorSheet extends ConsumerStatefulWidget {
-  const AssignmentEditorSheet({
-    super.key,
-    this.editing,
-    this.classId,
-    this.scroll,
-  });
-
-  final TrackerRecord? editing;
-  final String? classId;
-  final ScrollController? scroll;
-
-  @override
-  ConsumerState<AssignmentEditorSheet> createState() =>
-      _AssignmentEditorState();
-}
-
-class _AssignmentEditorState extends ConsumerState<AssignmentEditorSheet> {
-  late final TrackerRecord? _e = widget.editing;
-  late final _title = TextEditingController(text: _e?.title ?? '');
-  late final _notes = TextEditingController(text: _e?.body ?? '');
-  late final _weight = TextEditingController(
-    text: _numText(_e?.number(SchoolField.weight)),
-  );
-  late final _earned = TextEditingController(
-    text: _numText(_e?.number(SchoolField.earned)),
-  );
-  late final _possible = TextEditingController(
-    text: _numText(_e?.number(SchoolField.possible)),
-  );
-  late String? _classId = _e?.parentId ?? widget.classId;
-  late String _type = _e?.str(SchoolField.type) ?? 'homework';
-  late String _status = _e == null
-      ? AssignmentStatus.todo
-      : assignmentStatus(_e);
-  late int _priority = _e?.integer(SchoolField.priority) ?? 2;
-  late String? _member =
-      _e?.memberId ??
-      _classOwner(widget.classId) ??
-      (_e == null ? currentFronterId(ref) : null);
-
-  String? _classOwner(String? id) {
-    if (id == null) return null;
-    final classes =
-        ref.read(trackerKindProvider(TrackerKind.schoolClass)).value ??
-        const <TrackerRecord>[];
-    return classes.where((c) => c.id == id).firstOrNull?.memberId;
-  }
-
-  late DateTime? _due = _e?.occurredAt ?? _defaultDue();
-
-  static DateTime _defaultDue() {
-    final n = DateTime.now().add(const Duration(days: 1));
-    return DateTime(n.year, n.month, n.day, 23, 59);
-  }
-
-  bool _numOk(TextEditingController c) =>
-      c.text.trim().isEmpty || (_d(c.text) ?? -1) >= 0;
-
-  bool get _gradeOk {
-    final e = _d(_earned.text), p = _d(_possible.text);
-    if (_earned.text.trim().isEmpty && _possible.text.trim().isEmpty) {
-      return true;
-    }
-    return e != null && p != null && p > 0 && e >= 0;
-  }
-
-  bool get _valid =>
-      _title.text.trim().isNotEmpty &&
-      _numOk(_weight) &&
-      (_d(_weight.text) ?? 0) <= 100 &&
-      _gradeOk;
-
-  @override
-  void dispose() {
-    for (final c in [_title, _notes, _weight, _earned, _possible]) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final fields = <String, Object?>{
-      SchoolField.type: _type,
-      SchoolField.status: _status,
-      SchoolField.priority: _priority,
-      SchoolField.weight: _d(_weight.text),
-      SchoolField.earned: _d(_earned.text),
-      SchoolField.possible: _d(_possible.text),
-    };
-    final n = ref.read(trackerNotifierProvider.notifier);
-    final e = _e;
-    if (e == null) {
-      await n.create(
-        kind: TrackerKind.schoolAssignment,
-        title: _title.text,
-        body: _notes.text,
-        parentId: _classId,
-        occurredAt: _due,
-        memberId: _member,
-        fields: fields,
-      );
-    } else {
-      await n.save(
-        e
-            .copyWith(
-              title: _title.text.trim(),
-              body: _notes.text,
-              parentId: _classId,
-              occurredAt: _due,
-              memberId: _member,
-              endedAt: _status == AssignmentStatus.done
-                  ? (e.endedAt ?? DateTime.now())
-                  : null,
-            )
-            .withFields(fields),
-      );
-    }
-    if (mounted) Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final classes =
-        ref.watch(trackerKindProvider(TrackerKind.schoolClass)).value ??
-        const <TrackerRecord>[];
-    return ListenableBuilder(
-      listenable: Listenable.merge([_title, _weight, _earned, _possible]),
-      builder: (context, _) => TrackerEditorScaffold(
-        title: _e == null ? l10n.schNewAssignment : l10n.schEditAssignment,
-        canSave: _valid,
-        onSave: _save,
-        scrollController: widget.scroll,
-        children: [
-          PrismTextField(
-            controller: _title,
-            labelText: l10n.schAssignmentTitle,
-            autofocus: _e == null,
-          ),
-          TrackerLabel(l10n.schClass),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              PrismChip(
-                label: l10n.schNoClass,
-                selected: _classId == null,
-                onTap: () => setState(() => _classId = null),
-              ),
-              for (final c in classes)
-                PrismChip(
-                  label: c.title,
-                  selected: _classId == c.id,
-                  selectedColor: Color(
-                    c.integer(SchoolField.color) ?? trackerPalette.first,
-                  ),
-                  onTap: () => setState(() {
-                    _classId = c.id;
-                    _member = c.memberId ?? _member;
-                  }),
-                ),
-            ],
-          ),
-          TrackerMemberPicker(
-            label: l10n.schWhoseAssignment,
-            value: _member,
-            onChanged: (v) => setState(() => _member = v),
-          ),
-          TrackerLabel(l10n.schType),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final t in assignmentTypes)
-                PrismChip(
-                  label: assignmentTypeLabel(l10n, t),
-                  selected: _type == t,
-                  onTap: () => setState(() => _type = t),
-                ),
-            ],
-          ),
-          TrackerLabel(l10n.schDue),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              PrismButton(
-                label: _due == null
-                    ? l10n.schNoDueDate
-                    : DateFormat.yMMMEd(context.dateLocale).format(_due!),
-                icon: AppIcons.calendarToday,
-                density: PrismControlDensity.compact,
-                onPressed: () async {
-                  final d = await showPrismDatePicker(
-                    context: context,
-                    initialDate: _due ?? DateTime.now(),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                  );
-                  if (d != null) {
-                    setState(
-                      () => _due = DateTime(
-                        d.year,
-                        d.month,
-                        d.day,
-                        _due?.hour ?? 23,
-                        _due?.minute ?? 59,
-                      ),
-                    );
-                  }
-                },
-              ),
-              if (_due != null)
-                PrismButton(
-                  label: DateFormat.jm(context.dateLocale).format(_due!),
-                  density: PrismControlDensity.compact,
-                  onPressed: () async {
-                    final t = await showPrismTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay.fromDateTime(_due!),
-                    );
-                    if (t != null) {
-                      setState(
-                        () => _due = DateTime(
-                          _due!.year,
-                          _due!.month,
-                          _due!.day,
-                          t.hour,
-                          t.minute,
-                        ),
-                      );
-                    }
-                  },
-                ),
-              if (_due != null)
-                PrismButton(
-                  label: l10n.schNoDueDate,
-                  density: PrismControlDensity.compact,
-                  onPressed: () => setState(() => _due = null),
-                ),
-            ],
-          ),
-          TrackerLabel(l10n.schStatus),
-          PrismSegmentedControl<String>(
-            segments: [
-              for (final s in AssignmentStatus.all)
-                PrismSegment(value: s, label: statusLabel(l10n, s)),
-            ],
-            selected: _status,
-            onChanged: (s) => setState(() => _status = s),
-          ),
-          TrackerLabel(l10n.schPriority),
-          PrismSegmentedControl<int>(
-            segments: [
-              PrismSegment(value: 1, label: l10n.schPriorityLow),
-              PrismSegment(value: 2, label: l10n.schPriorityNormal),
-              PrismSegment(value: 3, label: l10n.schPriorityHigh),
-            ],
-            selected: _priority,
-            onChanged: (p) => setState(() => _priority = p),
-          ),
-          TrackerLabel(l10n.schGrade),
-          Row(
-            children: [
-              Expanded(
-                child: PrismTextField(
-                  controller: _earned,
-                  labelText: l10n.schEarned,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Text('/'),
-              ),
-              Expanded(
-                child: PrismTextField(
-                  controller: _possible,
-                  labelText: l10n.schPossible,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (!_gradeOk)
-            Text(
-              l10n.schGradeInvalid,
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-          const SizedBox(height: 12),
-          PrismTextField(
-            controller: _weight,
-            labelText: l10n.schWeight,
-            helperText: l10n.schWeightHelp,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          ),
-          const SizedBox(height: 12),
-          PrismTextField(
-            controller: _notes,
-            labelText: l10n.finNote,
-            maxLines: 5,
-          ),
-          if (_e != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 24),
-              child: PrismButton(
-                label: l10n.trackerDelete,
-                icon: AppIcons.delete,
-                tone: PrismButtonTone.destructive,
-                onPressed: () =>
-                    _confirmDelete(context, ref, _e, l10n.schDeleteAssignment),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
 // Study session (manual entry)
 // ---------------------------------------------------------------------------
 
@@ -757,11 +422,11 @@ class _StudyEditorState extends ConsumerState<StudyEditorSheet> {
       await n.create(
         kind: TrackerKind.schoolStudy,
         title: l10n.schStudySession,
+        fields: {...fields, if (_classId == null) ...ref.read(schoolActionsProvider).profileField()},
         body: _notes.text,
         parentId: _classId,
         occurredAt: _at,
         memberId: _member,
-        fields: fields,
       );
     } else {
       await n.save(

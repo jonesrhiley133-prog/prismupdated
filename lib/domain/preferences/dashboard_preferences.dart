@@ -32,6 +32,8 @@ abstract final class DashboardWidgetId {
   static const rooms = 'digital_rooms';
   // Yumeships: upcoming anniversaries and countdowns (opt-in).
   static const yumeCountdown = 'yume_countdown';
+  // School Life: today's agenda and deadlines (opt-in).
+  static const schoolToday = 'school_today';
 
   /// Cards whose size can be switched between compact and full.
   static const resizable = {health, companion};
@@ -48,6 +50,7 @@ abstract final class DashboardWidgetId {
     habitat,
     rooms,
     yumeCountdown,
+    schoolToday,
     quickActions,
     howWeFeel,
     insight,

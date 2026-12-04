@@ -164,6 +164,8 @@ class FeatureActions {
         if (!on) await cancel(PrismNotify.automationBase);
       case 'subsystems':
         if (!on) await cancel(PrismNotify.subsystemBase);
+      case 'school':
+        if (!on) await cancel(PrismNotify.schoolBase);
     }
   }
 }

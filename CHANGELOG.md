@@ -2,6 +2,21 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.53.0] - 2026-12-04
+
+### Changed
+
+- **School Life redesign**: School Life is now a full student planner with seven tabs: Overview, Classes, Assignments, Study, Progress, Activities and More. It keeps the app's navy and lavender theme, without glows or a statistics dashboard, and sections stack in a single column on small phones.
+- **Overview**: a greeting with your school, grade, semester and week; a week strip; quick actions (start studying, log attendance, add homework, class schedule, record practice, add a goal); today's schedule next to quick info (GPA, credits, attendance, term end, lunch); assignments split into Due soon, Upcoming and Completed; study tools; extracurricular cards; school reminders; goals; academic progress; and who fronted during class this week. Every section can be reordered, collapsed or hidden.
+- **Customize**: turn 12 modules on or off (data is kept when hidden), switch between school profiles and archived years, choose density, set custom statuses and assignment types, reminders, Pomodoro lengths, which items appear on the Prism homepage, and per-headmate layout preferences. School data can be exported as JSON.
+- **Class pages**: teacher, room, contact, office hours, seat, period and level; colours; regular, A/B-day and block schedules; attendance with one-tap logging; weighted grade categories with a what-if calculator; assignments, exams and group projects; resources and flashcard decks; notes; headmates in each class; and connections to the rest of Prism.
+- **Assignments**: types, statuses, priorities, reminders and grades, with list, board (Kanban) and calendar views.
+- **Activities**: add several activities at once from templates. Marching band and sports are full trackers with profiles, weekly schedules, rehearsal, practice and game logs (attendance, results, scores, hours and reflections), music and equipment lists, rosters, season planning, deadlines, notes and appearance. Clubs, music, volunteering, jobs and more have their own templates.
+- **Study center**: a Pomodoro timer with an immersive focus mode, flashcards with spaced repetition and quizzes, notebooks, playlists, documents, study history and per-headmate study preferences.
+- **Academic progress**: weighted and unweighted GPA for the term and overall, an editable grade scale, GPA what-if, credits towards a goal, graduation requirements, report cards, honors and awards, and college prep.
+- **More**: reflections with mood, energy and sensory notes; school events and announcements; classroom comfort and accommodations; counselor details; lunch; morning and afternoon routines; supplies; responsibilities; and holidays.
+- **Across Prism**: a "School today" homepage card, school items on the calendar, school reminders, new School achievements, and links from classes and activities to fronting, journal, mood, habits, contacts and locations.
+
 ## [0.52.0] - 2026-12-04
 
 ### Changed

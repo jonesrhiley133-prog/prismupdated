@@ -21,6 +21,9 @@ enum AchievementMetric {
   activeDays,
   gamesPlayed,
   cozyMoments,
+  assignmentsDone,
+  studySessions,
+  activitySessions,
 }
 
 enum AchievementCategory {
@@ -32,6 +35,7 @@ enum AchievementCategory {
   habits,
   social,
   consistency,
+  school,
 }
 
 enum AchievementTier { bronze, silver, gold, platinum, diamond }
@@ -172,6 +176,24 @@ final List<AchievementDef> allAchievements = [
     1000,
   ]),
   ..._ladder(AchievementMetric.cozyMoments, AchievementCategory.social, [
+    1,
+    10,
+    50,
+    200,
+  ]),
+  ..._ladder(AchievementMetric.assignmentsDone, AchievementCategory.school, [
+    1,
+    25,
+    100,
+    500,
+  ]),
+  ..._ladder(AchievementMetric.studySessions, AchievementCategory.school, [
+    1,
+    10,
+    50,
+    200,
+  ]),
+  ..._ladder(AchievementMetric.activitySessions, AchievementCategory.school, [
     1,
     10,
     50,

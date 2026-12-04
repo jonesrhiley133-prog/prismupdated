@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:prism_plurality/features/seasonal/digital_rooms.dart';
+import 'package:prism_plurality/features/school/hub/school_customize.dart'
+    show SchoolHomeCard;
 import 'package:prism_plurality/features/yumeships/yume_profile_module.dart'
     show YumeCountdownHomeCard;
 import 'package:prism_plurality/features/companions/companion_home_card.dart';
@@ -206,6 +208,11 @@ String dashboardWidgetLabel(BuildContext context, String id) {
       'Yumeship countdowns',
       'Cuentas atrás de yumeships',
     ),
+    DashboardWidgetId.schoolToday => tr(
+      context,
+      'School today',
+      'Hoy en clase',
+    ),
     _ => id,
   };
 }
@@ -408,6 +415,7 @@ class HomeDashboard extends ConsumerWidget {
       DashboardWidgetId.habitat => const HabitatHomeCard(),
       DashboardWidgetId.rooms => const DigitalRoomsHomeCard(),
       DashboardWidgetId.yumeCountdown => const YumeCountdownHomeCard(),
+      DashboardWidgetId.schoolToday => const SchoolHomeCard(),
       _ => const SizedBox.shrink(),
     };
     // Each card repaints on its own (stories, timers, charts animate).

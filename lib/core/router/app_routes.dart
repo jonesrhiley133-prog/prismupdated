@@ -34,6 +34,10 @@ abstract final class AppRoutePaths {
   static const fitness = '/fitness';
   static const finance = '/finance';
   static const school = '/school';
+  static String schoolClass(String id) =>
+      '/school/class/${Uri.encodeComponent(id)}';
+  static String schoolActivity(String id) =>
+      '/school/activity/${Uri.encodeComponent(id)}';
   static const relationships = '/relationships';
   static const subsystems = '/subsystems';
   static const headspace = '/headspace';

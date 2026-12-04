@@ -32,7 +32,14 @@ SELECT
   (SELECT COUNT(*) FROM tracker_records
      WHERE is_deleted = 0 AND kind = 'games.result') AS games,
   (SELECT COUNT(*) FROM tracker_records
-     WHERE is_deleted = 0 AND kind IN ('cozy.post', 'cozy.letter', 'cozy.listItem', 'cozy.gift', 'cozy.doodle', 'cozy.plant')) AS cozy
+     WHERE is_deleted = 0 AND kind IN ('cozy.post', 'cozy.letter', 'cozy.listItem', 'cozy.gift', 'cozy.doodle', 'cozy.plant')) AS cozy,
+  (SELECT COUNT(*) FROM tracker_records
+     WHERE is_deleted = 0 AND kind = 'school.assignment' AND ended_at IS NOT NULL) AS school_done,
+  (SELECT COUNT(*) FROM tracker_records
+     WHERE is_deleted = 0 AND kind = 'school.study'
+       AND (data IS NULL OR data NOT LIKE '%"live":true%')) AS school_study,
+  (SELECT COUNT(*) FROM tracker_records
+     WHERE is_deleted = 0 AND kind = 'school.log' AND parent_id IS NOT NULL) AS school_sessions
 ''';
 
 const _daysSql = '''
@@ -98,6 +105,9 @@ Stream<Map<AchievementMetric, int>> watchAchievementMetrics(AppDatabase db) {
       AchievementMetric.placesVisited: n('places'),
       AchievementMetric.gamesPlayed: n('games'),
       AchievementMetric.cozyMoments: n('cozy'),
+      AchievementMetric.assignmentsDone: n('school_done'),
+      AchievementMetric.studySessions: n('school_study'),
+      AchievementMetric.activitySessions: n('school_sessions'),
       AchievementMetric.activeDays: all.length,
     };
   });

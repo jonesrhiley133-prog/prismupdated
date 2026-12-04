@@ -53,6 +53,8 @@ import 'package:prism_plurality/features/dreams/dream_journal.dart'
     show registerDreamOpener;
 import 'package:prism_plurality/features/habits/center/habit_center_services.dart'
     show habitCenterBootProvider;
+import 'package:prism_plurality/features/school/hub/school_notifications.dart'
+    show schoolBootProvider;
 import 'package:prism_plurality/features/relationships/hub/rel_profile.dart'
     show relRoute;
 import 'package:prism_plurality/features/subsystems/hub/subsystem_data.dart'
@@ -690,6 +692,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listen(socialOnboardingProvider, (_, _) {});
     ref.listen(automationBootProvider, (_, _) {});
     ref.listen(habitCenterBootProvider, (_, _) {});
+    ref.listen(schoolBootProvider, (_, _) {});
     ref.listen(subsystemFrontNotifierProvider, (_, _) {});
     ref.listen(isolationSyncProvider, (_, _) {});
     ref.listen(healthAutoSyncProvider, (_, _) {});
@@ -1321,6 +1324,10 @@ void registerAdvancedRecordOpeners() {
       GoRouter.of(context).push(AppRoutePaths.yumeSona(id));
   recordKindOpeners[TrackerKind.yumeCreation] = (context, id) =>
       GoRouter.of(context).push(AppRoutePaths.yumeCreation(id));
+  recordKindOpeners[TrackerKind.schoolClass] = (context, id) =>
+      GoRouter.of(context).push(AppRoutePaths.schoolClass(id));
+  recordKindOpeners[TrackerKind.schoolActivity] = (context, id) =>
+      GoRouter.of(context).push(AppRoutePaths.schoolActivity(id));
 }
 
 /// Notes theme switches (it sits below the app theme) so implicit

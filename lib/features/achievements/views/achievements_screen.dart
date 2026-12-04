@@ -44,6 +44,18 @@ String achievementMetricLabel(AppLocalizations l10n, AchievementMetric m) =>
         l10n.localeName.startsWith('es')
             ? 'Momentos acogedores'
             : 'Cozy moments',
+      AchievementMetric.assignmentsDone =>
+        l10n.localeName.startsWith('es')
+            ? 'Tareas terminadas'
+            : 'Assignments finished',
+      AchievementMetric.studySessions =>
+        l10n.localeName.startsWith('es')
+            ? 'Sesiones de estudio'
+            : 'Study sessions',
+      AchievementMetric.activitySessions =>
+        l10n.localeName.startsWith('es')
+            ? 'Entrenos, ensayos y reuniones'
+            : 'Practices, rehearsals & meetings',
     };
 
 String achievementCategoryLabel(AppLocalizations l10n, AchievementCategory c) =>
@@ -56,6 +68,8 @@ String achievementCategoryLabel(AppLocalizations l10n, AchievementCategory c) =>
       AchievementCategory.habits => l10n.achCatHabits,
       AchievementCategory.social => l10n.achCatSocial,
       AchievementCategory.consistency => l10n.achCatConsistency,
+      AchievementCategory.school =>
+        l10n.localeName.startsWith('es') ? 'Escuela' : 'School',
     };
 
 String achievementTierLabel(AppLocalizations l10n, AchievementTier t) =>

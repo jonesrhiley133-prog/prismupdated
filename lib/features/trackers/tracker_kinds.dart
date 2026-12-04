@@ -33,6 +33,16 @@ abstract final class TrackerKind {
   static const schoolAssignment = 'school.assignment';
   static const schoolGrade = 'school.grade';
   static const schoolStudy = 'school.study';
+  static const schoolProfile = 'school.profile';
+  static const schoolSettings = 'school.settings';
+  static const schoolActivity = 'school.activity';
+  static const schoolLog = 'school.log';
+  static const schoolAttendance = 'school.attendance';
+  static const schoolItem = 'school.item';
+  static const schoolNote = 'school.note';
+  static const schoolReflection = 'school.reflection';
+  static const schoolDeck = 'school.deck';
+  static const schoolCard = 'school.card';
 
   static const relationship = 'rel.person';
   static const relationshipEvent = 'rel.event';

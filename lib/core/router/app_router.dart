@@ -161,6 +161,8 @@ import '../../features/relationships/hub/rel_hub_screen.dart'
     deferred as relationships_page;
 import '../../features/relationships/hub/rel_profile.dart';
 import '../../features/school/views/school_screen.dart';
+import '../../features/school/hub/school_activities.dart' show ActivityPage;
+import '../../features/school/hub/school_classes.dart' show ClassPage;
 import '../../features/finance/views/finance_screen.dart';
 import '../../features/fitness/views/fitness_screen.dart';
 import '../../features/achievements/views/achievements_screen.dart';
@@ -1762,6 +1764,19 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutePaths.school,
                 builder: (context, state) => const SchoolScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'class/:id',
+                    builder: (context, state) =>
+                        ClassPage(classId: state.pathParameters['id'] ?? ''),
+                  ),
+                  GoRoute(
+                    path: 'activity/:id',
+                    builder: (context, state) => ActivityPage(
+                      activityId: state.pathParameters['id'] ?? '',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
