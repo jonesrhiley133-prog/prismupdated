@@ -73,95 +73,20 @@ extension _NotesLibrary on _NotesWorkspaceState {
     );
 
     return [
-      pad(
-        HubTileGrid(
-          columns: wide ? 6 : 3,
-          tiles: [
-            HubTile(
-              icon: notePlaceIcon(NotePlace.all),
-              label: notePlaceLabel(context, NotePlace.all),
-              count: '${counts[NotePlace.all]}',
-              onTap: () => _go(NotePlace.all),
-            ),
-            HubTile(
-              icon: notePlaceIcon(NotePlace.pinned),
-              label: notePlaceLabel(context, NotePlace.pinned),
-              count: '${counts[NotePlace.pinned]}',
-              onTap: () => _go(NotePlace.pinned),
-            ),
-            HubTile(
-              icon: notePlaceIcon(NotePlace.reminders),
-              label: notePlaceLabel(context, NotePlace.reminders),
-              count: '${counts[NotePlace.reminders]}',
-              onTap: () => _go(NotePlace.reminders),
-            ),
-            HubTile(
-              icon: notePlaceIcon(NotePlace.tags),
-              label: notePlaceLabel(context, NotePlace.tags),
-              count: '${tags.length}',
-              onTap: () => _go(NotePlace.tags),
-            ),
-            HubTile(
-              icon: notePlaceIcon(NotePlace.folders),
-              label: notePlaceLabel(context, NotePlace.folders),
-              count: '${folders.length}',
-              onTap: () => _go(NotePlace.folders),
-            ),
-            HubTile(
-              icon: notePlaceIcon(NotePlace.archive),
-              label: notePlaceLabel(context, NotePlace.archive),
-              count: '${counts[NotePlace.archive]}',
-              onTap: () => _go(NotePlace.archive),
-            ),
-            if (!wide) ...[
-              HubTile(
-                icon: notePlaceIcon(NotePlace.favorites),
-                label: notePlaceLabel(context, NotePlace.favorites),
-                count: '${counts[NotePlace.favorites]}',
-                onTap: () => _go(NotePlace.favorites),
-              ),
-              HubTile(
-                icon: notePlaceIcon(NotePlace.notebooks),
-                label: notePlaceLabel(context, NotePlace.notebooks),
-                count: '${ref.watch(noteNotebooksProvider).length}',
-                onTap: () => _go(NotePlace.notebooks),
-              ),
-              HubTile(icon: notePlaceIcon(NotePlace.templates), label: notePlaceLabel(context, NotePlace.templates), onTap: () => _go(NotePlace.templates)),
-              HubTile(
-                icon: notePlaceIcon(NotePlace.shared),
-                label: notePlaceLabel(context, NotePlace.shared),
-                count: '${counts[NotePlace.shared]}',
-                onTap: () => _go(NotePlace.shared),
-              ),
-              HubTile(
-                icon: notePlaceIcon(NotePlace.personal),
-                label: notePlaceLabel(context, NotePlace.personal),
-                count: '${counts[NotePlace.personal]}',
-                onTap: () => _go(NotePlace.personal),
-              ),
-              HubTile(
-                icon: notePlaceIcon(NotePlace.trash),
-                label: notePlaceLabel(context, NotePlace.trash),
-                count: '${counts[NotePlace.trash]}',
-                onTap: () => _go(NotePlace.trash),
-              ),
-            ],
-          ],
-        ),
-      ),
+      SliverToBoxAdapter(child: _countRow(context, folders, counts, tags.length, wide)),
       pad(const _QuickNoteBanner()),
       if (pinned.isNotEmpty) ...[
         pad(_sectionHeader(context, tr(context, 'Pinned notes', 'Notas fijadas'), onAll: () => _go(NotePlace.pinned))),
         SliverToBoxAdapter(
           child: SizedBox(
-            height: 210,
+            height: 186,
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
               scrollDirection: Axis.horizontal,
               itemCount: pinned.length,
               separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (context, i) => SizedBox(
-                width: 240,
+                width: 220,
                 child: _NoteCard(view: pinned[i], onMenu: () => _noteMenu(context, pinned[i])),
               ),
             ),
@@ -171,20 +96,20 @@ extension _NotesLibrary on _NotesWorkspaceState {
       pad(_sectionHeader(context, tr(context, 'Folders', 'Carpetas'), onAll: () => _go(NotePlace.folders))),
       SliverToBoxAdapter(
         child: SizedBox(
-          height: 128,
+          height: 140,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
             scrollDirection: Axis.horizontal,
             children: [
               for (final f in topFolders) ...[
                 SizedBox(
-                  width: 150,
+                  width: 118,
                   child: _FolderTile(folder: f, count: _folderCount(all, folders, f), onTap: () => _go(NotePlace.folder(f.id))),
                 ),
                 const SizedBox(width: 10),
               ],
               SizedBox(
-                width: 130,
+                width: 104,
                 child: HubDashedButton(
                   label: tr(context, 'New folder', 'Nueva carpeta'),
                   icon: PhosphorIcons.folderPlus(),
@@ -218,6 +143,47 @@ extension _NotesLibrary on _NotesWorkspaceState {
       else
         ..._library(context, recent.take(12).toList(), ref.watch(notesSettingsProvider).layoutFor(NotePlace.all), paginate: false),
     ];
+  }
+
+  /// The row of count tiles. One compact, scrollable row on phones (the
+  /// six main places first); a six-wide row on big screens, where the
+  /// sidebar holds the rest.
+  Widget _countRow(BuildContext context, List<NoteFolder> folders, Map<String, int> counts, int tagCount, bool wide) {
+    HubTile t(String place, {String? count, bool selected = false}) => HubTile(
+      icon: notePlaceIcon(place),
+      label: notePlaceLabel(context, place),
+      count: count,
+      selected: selected,
+      onTap: () => _go(place),
+    );
+    final main = [
+      t(NotePlace.all, count: '${counts[NotePlace.all]}', selected: true),
+      t(NotePlace.pinned, count: '${counts[NotePlace.pinned]}'),
+      t(NotePlace.reminders, count: '${counts[NotePlace.reminders]}'),
+      t(NotePlace.tags, count: '$tagCount'),
+      t(NotePlace.folders, count: '${folders.length}'),
+      t(NotePlace.archive, count: '${counts[NotePlace.archive]}'),
+    ];
+    if (wide) return Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 14), child: HubTileGrid(columns: 6, tiles: main));
+    final tiles = [
+      ...main,
+      t(NotePlace.favorites, count: '${counts[NotePlace.favorites]}'),
+      t(NotePlace.notebooks, count: '${ref.watch(noteNotebooksProvider).length}'),
+      t(NotePlace.templates),
+      t(NotePlace.shared, count: '${counts[NotePlace.shared]}'),
+      t(NotePlace.personal, count: '${counts[NotePlace.personal]}'),
+      t(NotePlace.trash, count: '${counts[NotePlace.trash]}'),
+    ];
+    return SizedBox(
+      height: 126,
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        scrollDirection: Axis.horizontal,
+        itemCount: tiles.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (_, i) => SizedBox(width: 84, child: tiles[i]),
+      ),
+    );
   }
 
   int _folderCount(List<NoteView> all, List<NoteFolder> folders, NoteFolder f) {
@@ -1413,7 +1379,7 @@ class _FolderTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(folder.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
-                      Text(tr(context, '$count notes', '$count notas'), style: theme.textTheme.labelSmall),
+                      Text(count == 1 ? tr(context, '1 note', '1 nota') : tr(context, '$count notes', '$count notas'), style: theme.textTheme.labelSmall),
                     ],
                   ),
                 ),
@@ -1568,6 +1534,7 @@ class _NoteCard extends ConsumerWidget {
             children: [
               Row(
                 children: [
+                  if (v.pinned) Padding(padding: const EdgeInsets.only(right: 6), child: Icon(PhosphorIcons.pushPin(), size: 16, color: cs.primary)),
                   Expanded(
                     child: Text(
                       v.title.isEmpty ? tr(context, 'Untitled', 'Sin título') : v.title,

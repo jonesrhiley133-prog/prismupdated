@@ -110,8 +110,8 @@ String firstLine(String body) {
 String notePreview(String body, {int max = 140}) {
   final text = body
       .replaceAll(RegExp(r'!\[[^\]]*\]\([^)]*\)'), '')
-      .replaceAll(RegExp(r'\[([^\]]*)\]\([^)]*\)'), r'$1')
-      .replaceAll(RegExp(r'\[\[([^\]]+)\]\]'), r'$1')
+      .replaceAllMapped(RegExp(r'\[\[([^\]]+)\]\]'), (m) => m[1]!)
+      .replaceAllMapped(RegExp(r'\[([^\]]*)\]\([^)]*\)'), (m) => m[1]!)
       .replaceAll(RegExp(r'^\s*[-*]\s+\[[ xX]\]\s*', multiLine: true), '')
       .replaceAll(RegExp(r'[#>*_`~]'), '')
       .replaceAll(RegExp(r'\s+'), ' ')

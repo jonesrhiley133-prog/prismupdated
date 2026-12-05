@@ -2,6 +2,18 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.55.0] - 2026-12-05
+
+### Changed
+
+- **Home redesign**: Home is built from a saved layout. Your existing card choices and their order carry over. The page has a welcome header (system name, date and time, a greeting in your chosen personality, a notification centre, quick create and customize), a Currently Fronting card in four styles, a status board, a quick-action dock with your own shortcuts, Today at a glance, Upcoming, a system motto, a compact music bar and an activity timeline. The Currently Fronting card shows only who is recorded as fronting and never guesses. The timeline includes Finance only when you allow it and can hide private entries.
+- **Home Studio**: 12 presets, drag to reorder, section sizes, renamed titles, density, a banner with crop, layouts for each headmate (with an option to follow whoever is fronting), a system default, restore, and import or export of a layout.
+- **Finances redesign**: an Overview with your balance, quick actions, accounts, this month's cash flow, spending, budgets, categories and goals. There are tabs for Accounts, Transactions, Budgets, Savings, Bills, Subscriptions, Income, Calendar, Reports, Wishlist and Settings. Every number comes from your own records. Transfers never count as income or spending. Entries are never credited to a headmate automatically. Finances stay private by default. Bill, renewal and trial reminders and budget alerts follow your privacy settings, and can leave out amounts or names.
+- **Notes redesign**: a new Notes tab with search, count tiles, a quick note, pinned notes with tickable checklists, folders with covers, and recent notes with sorting and a layout switch. Large screens get a sidebar. Existing notes, their ids and their headmate links are untouched; folders, tags and the other extras are stored alongside them.
+- **Organising notes**: All, Pinned, Favorites, Recent, Folders (nested, plus smart folders, shown as covers, a tree, paths or chips), Notebooks, Shared, Personal, Reminders, Templates, Archive, Trash and Tags. There is also an optional map of linked notes. Ten layouts (list, compact, grid, cards, gallery, masonry, timeline, table, board by tag and checklists) are remembered for each place. You can select several notes at once.
+- **Note page**: formatted text, tickable checklists, `[[links]]` and backlinks, appearance (a cover with the image cropper, icon, colour, paper style), who wrote it and whether it is shared or personal, version history with restore, and export to Markdown, text, PDF or JSON. Editing keeps the previous version.
+- **Writing**: a formatting bar in the note editor (headings, bold, italic, strikethrough, checklists, lists, quotes, code, dividers and note links), 63 templates in 7 categories plus your own, and note reminders. Trashed notes are removed after 30 days.
+
 ## [0.54.0] - 2026-12-04
 
 ### Changed

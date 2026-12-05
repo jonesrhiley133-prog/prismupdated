@@ -118,6 +118,7 @@ void main() {
       expect(toggleChecklistItem(v.note.body, 0), contains('- [x] Buy seeds'));
       expect(wikiLinks(_notes[1].body), ['Garden plans']);
       expect(inlineTags(_notes[0].body), contains('garden'));
+      expect(notePreview('See [[Garden plans]] and [site](https://example.com)'), 'See Garden plans and site');
     });
 
     test('backlinks, folders and smart folders', () {

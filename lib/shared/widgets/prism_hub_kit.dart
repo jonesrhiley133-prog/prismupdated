@@ -375,15 +375,28 @@ class HubTile extends StatelessWidget {
                     color: selected ? cs.onPrimaryContainer : cs.onSurface,
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: selected ? cs.onPrimaryContainer : null,
+                  // One word never breaks mid-word: it shrinks to fit.
+                  if (!label.trim().contains(' '))
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: selected ? cs.onPrimaryContainer : null,
+                        ),
+                      ),
+                    )
+                  else
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: selected ? cs.onPrimaryContainer : null,
+                      ),
                     ),
-                  ),
                   if (count != null)
                     Text(
                       count!,
