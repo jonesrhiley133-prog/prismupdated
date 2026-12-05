@@ -1,56 +1,237 @@
-import 'package:prism_plurality/shared/theme/prism_shapes.dart';
-import 'package:prism_plurality/shared/widgets/section_switcher.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'dart:convert';
+import 'dart:io';
 
-import 'package:prism_plurality/features/settings/views/feature_data_screen.dart';
-import 'package:prism_plurality/features/trackers/widgets/member_picker.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
 import 'package:prism_plurality/core/database/database_providers.dart';
-import 'package:prism_plurality/domain/models/tracker_record.dart';
+import 'package:prism_plurality/core/services/files/prism_file_dialog_service.dart';
+import 'package:prism_plurality/features/settings/providers/pin_lock_providers.dart';
 import 'package:prism_plurality/domain/preferences/finance_preferences.dart';
+import 'package:prism_plurality/features/finance/hub/finance_charts.dart';
 import 'package:prism_plurality/features/finance/providers/finance_providers.dart';
 import 'package:prism_plurality/features/finance/utils/finance.dart';
 import 'package:prism_plurality/features/finance/views/finance_editors.dart';
 import 'package:prism_plurality/features/finance/views/finance_labels.dart';
-import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
-import 'package:prism_plurality/features/trackers/tracker_kinds.dart';
-import 'package:prism_plurality/features/trackers/widgets/tracker_widgets.dart';
+import 'package:prism_plurality/features/links/models/record_ref.dart';
+import 'package:prism_plurality/features/links/widgets/related_records.dart';
+import 'package:prism_plurality/features/members/providers/members_providers.dart';
+import 'package:prism_plurality/features/settings/views/feature_data_screen.dart';
 import 'package:prism_plurality/features/work/providers/work_providers.dart';
 import 'package:prism_plurality/features/work/utils/money.dart';
 import 'package:prism_plurality/features/work/utils/work_stats.dart';
+import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
-import 'package:prism_plurality/shared/theme/app_icons.dart';
-import 'package:prism_plurality/shared/theme/prism_tokens.dart';
-import 'package:prism_plurality/shared/widgets/app_shell.dart';
-import 'package:prism_plurality/shared/widgets/prism_button.dart';
-import 'package:prism_plurality/shared/widgets/prism_chip.dart';
-import 'package:prism_plurality/shared/widgets/prism_dialog.dart';
-import 'package:prism_plurality/shared/widgets/prism_page_scaffold.dart';
-import 'package:prism_plurality/shared/widgets/prism_sheet.dart';
-import 'package:prism_plurality/shared/widgets/prism_surface.dart';
-import 'package:prism_plurality/shared/widgets/prism_text_field.dart';
-import 'package:prism_plurality/shared/widgets/prism_top_bar.dart';
-import 'package:prism_plurality/shared/widgets/prism_top_bar_action.dart';
+import 'package:prism_plurality/shared/media/prism_media.dart';
+import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
+import 'package:prism_plurality/shared/widgets/prism_hub_kit.dart';
 
-enum FinanceTab { overview, transactions, budgets, goals, recurring }
+part 'fin_overview.dart';
+part 'fin_money_tabs.dart';
+part 'fin_plan_tabs.dart';
+part 'fin_recurring_tabs.dart';
+part 'fin_insight_tabs.dart';
+part 'fin_settings_tab.dart';
+
+enum FinTab {
+  overview,
+  accounts,
+  transactions,
+  budgets,
+  savings,
+  bills,
+  subscriptions,
+  income,
+  calendar,
+  reports,
+  wishlist,
+  settings,
+}
+
+String finTabLabel(BuildContext c, FinTab t) => switch (t) {
+  FinTab.overview => tr(c, 'Overview', 'Resumen'),
+  FinTab.accounts => tr(c, 'Accounts', 'Cuentas'),
+  FinTab.transactions => tr(c, 'Transactions', 'Movimientos'),
+  FinTab.budgets => tr(c, 'Budgets', 'Presupuestos'),
+  FinTab.savings => tr(c, 'Savings', 'Ahorros'),
+  FinTab.bills => tr(c, 'Bills', 'Facturas'),
+  FinTab.subscriptions => tr(c, 'Subscriptions', 'Suscripciones'),
+  FinTab.income => tr(c, 'Income', 'Ingresos'),
+  FinTab.calendar => tr(c, 'Calendar', 'Calendario'),
+  FinTab.reports => tr(c, 'Reports', 'Informes'),
+  FinTab.wishlist => tr(c, 'Wishlist', 'Deseos'),
+  FinTab.settings => tr(c, 'Settings', 'Ajustes'),
+};
+
+IconData finTabIcon(FinTab t) => switch (t) {
+  FinTab.overview => PhosphorIcons.squaresFour(),
+  FinTab.accounts => PhosphorIcons.bank(),
+  FinTab.transactions => PhosphorIcons.arrowsLeftRight(),
+  FinTab.budgets => PhosphorIcons.chartPie(),
+  FinTab.savings => PhosphorIcons.piggyBank(),
+  FinTab.bills => PhosphorIcons.receipt(),
+  FinTab.subscriptions => PhosphorIcons.repeat(),
+  FinTab.income => PhosphorIcons.arrowDownLeft(),
+  FinTab.calendar => PhosphorIcons.calendarBlank(),
+  FinTab.reports => PhosphorIcons.chartBar(),
+  FinTab.wishlist => PhosphorIcons.star(),
+  FinTab.settings => PhosphorIcons.gear(),
+};
+
+/// Everything a tab needs to render, computed once per build.
+class FinView {
+  FinView({
+    required this.ref,
+    required this.range,
+    required this.bounds,
+    required this.member,
+    required this.now,
+  });
+
+  final WidgetRef ref;
+  final FinRange range;
+  final (DateTime, DateTime) bounds;
+  final String? member;
+  final DateTime now;
+
+  bool _mine(TrackerRecord r) => member == null || r.memberId == member;
+
+  late final money = ref.watch(financeMoneyFormatterProvider);
+  late final moneyIn = ref.watch(financeMoneyInProvider);
+  late final base = ref.watch(financeCurrencyProvider).value ?? 'USD';
+  late final settings = ref.watch(financeSettingsProvider);
+  late final allTxns = ref.watch(financeTxnsProvider);
+  late final txns = [for (final t in allTxns) if (_mine(t)) t];
+  late final baseTxns = [
+    for (final t in ref.watch(financeBaseTxnsProvider))
+      if (_mine(t)) t,
+  ];
+  late final accounts = ref.watch(financeAccountsProvider);
+  late final activeAccounts = [for (final a in accounts) if (!isArchived(a)) a];
+  late final currencies = ref.watch(financeAccountCurrencyProvider);
+  late final budgets = [
+    for (final b in ref.watch(financeBudgetsProvider))
+      if (!isArchived(b) && _mine(b)) b,
+  ];
+  late final goals = [
+    for (final g in ref.watch(financeGoalsProvider))
+      if (!isArchived(g) && (_mine(g) || g.memberId == null)) g,
+  ];
+  late final recurring = ref.watch(financeRecurringProvider);
+  late final wishes = ref.watch(financeWishesProvider);
+  late final totals = periodTotals(baseTxns, bounds.$1, bounds.$2);
+
+  int balanceOf(TrackerRecord a) => accountBalance(a, allTxns);
+
+  /// Accounts that count towards the headline balance: active, visible,
+  /// in the Finance currency.
+  late final countedAccounts = [
+    for (final a in activeAccounts)
+      if (!a.flag(FinField.hidden) && (currencies[a.id] ?? base) == base) a,
+  ];
+  late final available = countedAccounts.fold<int>(
+    0,
+    (s, a) => s + balanceOf(a),
+  );
+  late final assets = countedAccounts.fold<int>(
+    0,
+    (s, a) => s + (balanceOf(a) > 0 ? balanceOf(a) : 0),
+  );
+  late final owed = countedAccounts.fold<int>(
+    0,
+    (s, a) => s + (balanceOf(a) < 0 ? -balanceOf(a) : 0),
+  );
+  late final allocatedSavings = goals.fold<int>(
+    0,
+    (s, g) => s + goalSaved(g, allTxns),
+  );
+  late final budgetStates = [for (final b in budgets) budgetStatus(b, baseTxns, now)];
+  late final availableBudget = budgetStates.fold<int>(
+    0,
+    (s, b) => s + (b.remaining > 0 ? b.remaining : 0),
+  );
+  late final bills = [
+    for (final r in recurring)
+      if (recurKind(r) == RecurKind.bill) billView(r, allTxns, now),
+  ];
+  late final subscriptions = [
+    for (final r in recurring)
+      if (recurKind(r) == RecurKind.subscription) r,
+  ];
+  late final incomeSourcesList = [
+    for (final r in recurring)
+      if (recurKind(r) == RecurKind.income) r,
+  ];
+
+  /// Bills and active subscriptions due in the next [days] days (plus
+  /// anything overdue).
+  List<(DateTime, TrackerRecord, BillView?)> upcoming({int days = 14}) {
+    final end = DateTime(now.year, now.month, now.day + days + 1);
+    final out = <(DateTime, TrackerRecord, BillView?)>[];
+    for (final b in bills) {
+      if (b.state == BillState.cancelled || b.due == null) continue;
+      if (b.due!.isBefore(end)) out.add((b.due!, b.bill, b));
+    }
+    for (final s in subscriptions) {
+      if (!recurActive(s) || s.occurredAt == null) continue;
+      if (s.occurredAt!.isBefore(end)) out.add((s.occurredAt!, s, null));
+    }
+    out.sort((a, b) => a.$1.compareTo(b.$1));
+    return out;
+  }
+
+  String rangeLabel(BuildContext context) {
+    final loc = context.dateLocale;
+    final (s, e) = bounds;
+    final last = e.subtract(const Duration(days: 1));
+    return switch (range) {
+      FinRange.month => DateFormat.yMMMM(loc).format(s),
+      FinRange.year => DateFormat.y(loc).format(s),
+      FinRange.quarter => 'Q${(s.month - 1) ~/ 3 + 1} ${s.year}',
+      _ =>
+        '${DateFormat.MMMd(loc).format(s)} – ${DateFormat.MMMd(loc).format(last)}',
+    };
+  }
+}
 
 class FinanceScreen extends ConsumerStatefulWidget {
-  const FinanceScreen({super.key, this.showBackButton = false});
+  const FinanceScreen({super.key, this.showBackButton = false, this.initialTab});
 
   final bool showBackButton;
+  final FinTab? initialTab;
 
   @override
   ConsumerState<FinanceScreen> createState() => _FinanceScreenState();
 }
 
 class _FinanceScreenState extends ConsumerState<FinanceScreen> {
-  FinanceTab _tab = FinanceTab.overview;
-  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
-  final _search = TextEditingController();
-  String? _typeFilter;
-  bool _postedRecurring = false;
+  late FinTab _tab = widget.initialTab ?? FinTab.overview;
+  FinRange? _range;
+  DateTime _anchor = DateTime.now();
+  DateTime? _customStart;
+  DateTime? _customEnd;
   String? _member;
+  bool _postedRecurring = false;
+  bool _unlocked = false;
+
+  // Transactions tab state lives here so it survives tab switches.
+  final _search = TextEditingController();
+  String _query = '';
+  final Set<String> _txnTypes = {};
+  String? _txnAccount;
+  String? _txnCategory;
+  bool _onlyShared = false;
+  String _sort = 'newest';
+  final Set<String> _selected = {};
+  int _txnLimit = 60;
+  bool _showArchived = false;
+  int _chartMonths = 6;
+  DateTime _calMonth = DateTime(DateTime.now().year, DateTime.now().month);
+  DateTime? _calDay;
 
   @override
   void dispose() {
@@ -58,1024 +239,417 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     super.dispose();
   }
 
-  List<TrackerRecord> _txns() => [
-    for (final t in ref.watch(financeTxnsProvider))
-      if (_member == null || t.memberId == _member) t,
-  ];
-
   void _postAutoRecurring(List<TrackerRecord> recurring) {
     if (_postedRecurring) return;
     _postedRecurring = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref
-          .read(financeRecurringRunnerProvider)
-          .postDue(recurring, DateTime.now());
+      ref.read(financeRecurringRunnerProvider).postDue(recurring, DateTime.now());
     });
   }
 
+  void _go(FinTab t) => setState(() {
+    _tab = t;
+    _selected.clear();
+  });
+
+  FinRange get _effectiveRange =>
+      _range ??
+      FinRange.values.firstWhere(
+        (r) => r.name == ref.read(financeSettingsProvider).range,
+        orElse: () => FinRange.month,
+      );
+
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final records = ref.watch(trackerRecordsProvider);
-    final hide = ref.watch(financeHideAmountsProvider).value ?? false;
-    final recurring = ref.watch(financeRecurringProvider);
-    if (records.hasValue) _postAutoRecurring(recurring);
-    return PrismPageScaffold(
-      topBar: PrismTopBar(
-        title: l10n.navFinance,
-        showBackButton: widget.showBackButton,
-        actions: [
-          FeatureDataAction(featureId: 'finance'),
-          PrismTopBarAction(
-            icon: hide ? AppIcons.privateEyeSlash : AppIcons.visibility,
-            tooltip: hide ? l10n.finShowAmounts : l10n.finHideAmounts,
-            onPressed: () => ref
-                .read(appPreferenceRepositoryProvider)
-                .set(financeHideAmountsPreference, !hide),
-          ),
-          PrismTopBarAction(
-            icon: AppIcons.add,
-            tooltip: l10n.finNewTxn,
-            onPressed: () => switch (_tab) {
-              FinanceTab.budgets => showBudgetEditor(context),
-              FinanceTab.goals => showGoalEditor(context),
-              FinanceTab.recurring => showRecurringEditor(context),
-              _ => showTxnEditor(context),
-            },
-          ),
-        ],
-      ),
-      topBarMaxWidth: PrismTokens.contentMaxWidth,
-      bodyPadding: EdgeInsets.zero,
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, NavBarInset.of(context) + 24),
-        children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: PrismTokens.contentMaxWidth,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final t in FinanceTab.values)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: PrismChip(
-                              label: switch (t) {
-                                FinanceTab.overview => l10n.finTabOverview,
-                                FinanceTab.transactions =>
-                                  l10n.finTabTransactions,
-                                FinanceTab.budgets => l10n.finTabBudgets,
-                                FinanceTab.goals => l10n.finTabGoals,
-                                FinanceTab.recurring => l10n.finTabRecurring,
-                              },
-                              selected: _tab == t,
-                              onTap: () => setState(() => _tab = t),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  TrackerMemberFilter(
-                    value: _member,
-                    onChanged: (m) => setState(() => _member = m),
-                    onlyIds: {
-                      for (final t in ref.watch(financeTxnsProvider))
-                        ?t.memberId,
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  if (_tab == FinanceTab.overview || _tab == FinanceTab.budgets)
-                    _MonthSwitcher(
-                      month: _month,
-                      onChanged: (m) => setState(() => _month = m),
-                    ),
-                  SectionSwitcher(
-                    id: _tab,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ...switch (_tab) {
-                          FinanceTab.overview => _overview(context),
-                          FinanceTab.transactions => _transactions(context),
-                          FinanceTab.budgets => _budgets(context),
-                          FinanceTab.goals => _goals(context),
-                          FinanceTab.recurring => _recurring(context),
-                        },
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _overview(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final money = ref.watch(financeMoneyFormatterProvider);
-    final txns = _txns();
-    final accounts = ref.watch(financeAccountsProvider);
-    final m = monthTotals(txns, _month);
-    final history = monthHistory(txns, _month);
-    final maxBar = history.fold<int>(
-      1,
-      (a, h) => [a, h.income, h.expenses].reduce((x, y) => x > y ? x : y),
-    );
-    final cats = m.byCategory.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final rate = m.savingsRate;
-    return [
-      TrackerStatGrid(
-        children: [
-          TrackerStatTile(
-            label: l10n.finIncome,
-            value: money(m.income),
-            icon: AppIcons.arrowDownward,
-            color: financeTypeColor(theme, TxnType.income),
-          ),
-          TrackerStatTile(
-            label: l10n.finSpent,
-            value: money(m.expenses),
-            icon: AppIcons.arrowUpward,
-            color: financeTypeColor(theme, TxnType.expense),
-          ),
-          TrackerStatTile(
-            label: l10n.finNet,
-            value: money(m.net),
-            icon: AppIcons.navFinance,
-          ),
-          TrackerStatTile(
-            label: l10n.finSavingsRate,
-            value: rate == null ? '–' : '${(rate * 100).round()}%',
-            icon: AppIcons.navAchievements,
-          ),
-        ],
-      ),
-      TrackerLabel(l10n.finSixMonths),
-      PrismSurface(
-        child: SizedBox(
-          height: 140,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (final h in history)
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (final (v, type) in [
-                              (h.income, TxnType.income),
-                              (h.expenses, TxnType.expense),
-                            ])
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 1.5,
-                                ),
-                                child: FractionallySizedBox(
-                                  heightFactor: (v / maxBar).clamp(0.02, 1),
-                                  child: Container(
-                                    width: 10,
-                                    decoration: BoxDecoration(
-                                      color: financeTypeColor(theme, type),
-                                      borderRadius: prismCorners(context, 3),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        DateFormat.MMM(context.dateLocale).format(h.month),
-                        style: theme.textTheme.labelSmall,
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-      TrackerLabel(l10n.finSpendingByCategory),
-      if (cats.isEmpty)
-        Text(l10n.finNoSpending, style: theme.textTheme.bodySmall)
-      else
-        PrismSurface(
-          child: Column(
-            children: [
-              for (final c in cats)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(financeCategoryLabel(l10n, c.key)),
-                          ),
-                          Text(money(c.value)),
-                          const SizedBox(width: 8),
-                          SizedBox(
-                            width: 40,
-                            child: Text(
-                              '${(c.value * 100 / m.expenses).round()}%',
-                              textAlign: TextAlign.end,
-                              style: theme.textTheme.labelSmall,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      TrackerBar(
-                        value: c.value / m.expenses,
-                        color: financeCategoryColor(c.key),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ..._spendingByMember(context, money),
-      TrackerLabel(
-        l10n.finAccounts,
-        trailing: PrismButton(
-          label: l10n.finNewAccount,
-          icon: AppIcons.add,
-          density: PrismControlDensity.compact,
-          onPressed: () => showAccountEditor(context),
-        ),
-      ),
-      if (accounts.isEmpty)
-        Text(l10n.finNoAccounts, style: theme.textTheme.bodySmall)
-      else ...[
-        for (final a in accounts)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: PrismSurface(
-              onTap: () => showAccountEditor(context, editing: a),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(a.title, style: theme.textTheme.titleSmall),
-                        Text(
-                          financeAccountTypeLabel(
-                            l10n,
-                            a.str(FinField.accountType) ?? 'checking',
-                          ),
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    money(accountBalance(a, txns)),
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Text(
-            l10n.finTotalBalance(
-              money(accounts.fold(0, (s, a) => s + accountBalance(a, txns))),
-            ),
-            style: theme.textTheme.labelLarge,
-          ),
-        ),
-      ],
-      const _WorkEarningsCard(),
-      const SizedBox(height: 12),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: PrismButton(
-          label: l10n.finSettings,
-          icon: AppIcons.navSettings,
-          density: PrismControlDensity.compact,
-          onPressed: () => PrismSheet.show(
-            context: context,
-            title: l10n.finSettings,
-            builder: (_) => const _FinanceSettingsSheet(),
-          ),
-        ),
-      ),
-    ];
-  }
-
-  List<Widget> _spendingByMember(
-    BuildContext context,
-    String Function(int) money,
-  ) {
-    if (_member != null) return const [];
-    final m = monthTotals(const [], _month);
-    final start = m.month;
-    final end = DateTime(start.year, start.month + 1);
-    final by = <String?, int>{};
-    for (final t in ref.watch(financeTxnsProvider)) {
-      final d = t.occurredAt ?? t.createdAt;
-      if (txnType(t) != TxnType.expense ||
-          d.isBefore(start) ||
-          !d.isBefore(end)) {
-        continue;
-      }
-      by[t.memberId] = (by[t.memberId] ?? 0) + (t.amount ?? 0);
-    }
-    if (by.keys.every((k) => k == null)) return const [];
-    final total = by.values.fold(0, (a, b) => a + b);
-    final rows = by.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final l10n = context.l10n;
-    return [
-      TrackerLabel(l10n.finSpendingByMember),
-      PrismSurface(
-        child: Column(
-          children: [
-            for (final e in rows)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            memberNameFor(ref, e.key) ??
-                                l10n.trackerWholeSystem,
-                          ),
-                        ),
-                        Text(money(e.value)),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    TrackerBar(value: total == 0 ? 0 : e.value / total),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    ];
-  }
-
-  List<Widget> _transactions(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final money = ref.watch(financeMoneyFormatterProvider);
-    final accounts = {
-      for (final a in ref.watch(financeAccountsProvider)) a.id: a.title,
-    };
-    final q = _search.text.trim().toLowerCase();
-    final txns = [
-      for (final t in _txns())
-        if ((_typeFilter == null || txnType(t) == _typeFilter) &&
-            (q.isEmpty ||
-                t.title.toLowerCase().contains(q) ||
-                (t.body ?? '').toLowerCase().contains(q) ||
-                financeCategoryLabel(
-                  l10n,
-                  t.str(FinField.category) ?? '',
-                ).toLowerCase().contains(q) ||
-                t.tags.any((x) => x.toLowerCase().contains(q))))
-          t,
-    ];
-    final out = <Widget>[
-      PrismTextField(
-        controller: _search,
-        hintText: l10n.finSearch,
-        prefixIcon: Icon(AppIcons.search),
-        onChanged: (_) => setState(() {}),
-      ),
-      const SizedBox(height: 8),
-      Wrap(
-        spacing: 6,
-        children: [
-          PrismChip(
-            label: l10n.journalFilterAll,
-            selected: _typeFilter == null,
-            onTap: () => setState(() => _typeFilter = null),
-          ),
-          for (final t in [TxnType.expense, TxnType.income, TxnType.transfer])
-            PrismChip(
-              label: financeTypeLabel(l10n, t),
-              selected: _typeFilter == t,
-              onTap: () => setState(() => _typeFilter = t),
-            ),
-        ],
-      ),
-      if (txns.isEmpty)
-        Padding(
-          padding: const EdgeInsets.all(24),
-          child: Center(child: Text(l10n.finNoTxns)),
-        ),
-    ];
-    String? day;
-    for (final t in txns) {
-      final d = t.occurredAt ?? t.createdAt;
-      final label = DateFormat.yMMMEd(context.dateLocale).format(d);
-      if (label != day) {
-        day = label;
-        out.add(TrackerLabel(label));
-      }
-      final type = txnType(t);
-      final sign = switch (type) {
-        TxnType.income => '+',
-        TxnType.expense => '−',
-        _ => '',
-      };
-      out.add(
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: PrismSurface(
-            onTap: () => showTxnEditor(context, editing: t),
-            child: Row(
-              children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    borderRadius: prismRound(context),
-                    color: type == TxnType.transfer
-                        ? theme.colorScheme.outline
-                        : financeCategoryColor(
-                            t.str(FinField.category) ?? 'other',
-                          ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(t.title, style: theme.textTheme.titleSmall),
-                      Text(
-                        [
-                          if (type == TxnType.transfer)
-                            '${accounts[t.str(FinField.account)] ?? '?'} → ${accounts[t.str(FinField.toAccount)] ?? '?'}'
-                          else ...[
-                            financeCategoryLabel(
-                              l10n,
-                              t.str(FinField.category) ?? 'other',
-                            ),
-                            ?accounts[t.str(FinField.account)],
-                          ],
-                          if (t.str(FinField.recurringId) != null)
-                            l10n.finRecurringBadge,
-                          ?memberNameFor(ref, t.memberId),
-                        ].join(' · '),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  '$sign${money(t.amount ?? 0)}',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: financeTypeColor(theme, type),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+    final settings = ref.watch(financeSettingsProvider);
+    if (records.hasValue) _postAutoRecurring(ref.watch(financeRecurringProvider));
+    if (settings.lock && !_unlocked) {
+      return PrismPageScaffold(
+        bodyPadding: EdgeInsets.zero,
+        body: _FinanceLockGate(onUnlocked: () => setState(() => _unlocked = true), showBack: widget.showBackButton),
       );
     }
-    return out;
+    final range = _effectiveRange;
+    final view = FinView(
+      ref: ref,
+      range: range,
+      bounds: rangeBounds(range, _anchor, customStart: _customStart, customEnd: _customEnd),
+      member: _member,
+      now: DateTime.now(),
+    );
+    return PrismPageScaffold(
+      bodyPadding: EdgeInsets.zero,
+      body: LayoutBuilder(
+        builder: (context, c) {
+          final wide = c.maxWidth >= 1000;
+          final scroll = CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(child: _header(context, view)),
+              if (!wide) SliverToBoxAdapter(child: _tabStrip(context)),
+              ..._content(context, view),
+              SliverPadding(padding: EdgeInsets.only(bottom: NavBarInset.of(context) + 24)),
+            ],
+          );
+          if (!wide) return scroll;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(width: 232, child: _sidebar(context)),
+              Expanded(child: scroll),
+            ],
+          );
+        },
+      ),
+    );
   }
 
-  List<Widget> _budgets(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final money = ref.watch(financeMoneyFormatterProvider);
-    final m = monthTotals(_txns(), _month);
-    final statuses = budgetStatuses(ref.watch(financeBudgetsProvider), m);
-    final totalLimit = statuses.fold(0, (s, b) => s + b.limit);
-    final totalSpent = statuses.fold(0, (s, b) => s + b.spent);
-    final unbudgeted = {
-      for (final e in m.byCategory.entries)
-        if (!statuses.any((s) => s.category == e.key)) e.key: e.value,
-    };
-    return [
-      if (statuses.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Text(l10n.finNoBudgets),
-        )
-      else ...[
-        PrismSurface(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _header(BuildContext context, FinView v) {
+    final hide = ref.watch(financeHideAmountsProvider).value ?? false;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1100),
+        child: HubHeader(
+          title: context.l10n.navFinance,
+          subtitle: tr(context, 'Money • Budgets • Goals • Tracking', 'Dinero • Presupuestos • Metas • Seguimiento'),
+          onBack: widget.showBackButton ? () => Navigator.of(context).maybePop() : null,
+          actions: [
+            HubRoundButton(
+              icon: hide ? AppIcons.privateEyeSlash : AppIcons.visibility,
+              tooltip: hide ? context.l10n.finShowAmounts : context.l10n.finHideAmounts,
+              onTap: () => ref.read(appPreferenceRepositoryProvider).set(financeHideAmountsPreference, !hide),
+            ),
+            HubRoundButton(
+              icon: PhosphorIcons.chartBar(),
+              tooltip: finTabLabel(context, FinTab.reports),
+              onTap: () => _go(FinTab.reports),
+            ),
+            HubRoundButton(
+              icon: AppIcons.add,
+              filled: true,
+              tooltip: tr(context, 'Add', 'Añadir'),
+              onTap: () => _addForTab(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _addForTab(BuildContext context) {
+    switch (_tab) {
+      case FinTab.accounts:
+        showAccountEditor(context);
+      case FinTab.budgets:
+        showBudgetEditor(context);
+      case FinTab.savings:
+        showGoalEditor(context);
+      case FinTab.bills:
+        showRecurringEditor(context);
+      case FinTab.subscriptions:
+        showRecurringEditor(context, kind: RecurKind.subscription);
+      case FinTab.income:
+        showRecurringEditor(context, kind: RecurKind.income);
+      case FinTab.wishlist:
+        showWishEditor(context);
+      default:
+        showHubActions(
+          context,
+          title: tr(context, 'Add', 'Añadir'),
+          actions: [
+            HubAction(finTypeIcon(TxnType.expense), finTypeLabel(context, context.l10n, TxnType.expense), () => showTxnEditor(context)),
+            HubAction(finTypeIcon(TxnType.income), finTypeLabel(context, context.l10n, TxnType.income),
+                () => showTxnEditor(context, type: TxnType.income)),
+            HubAction(finTypeIcon(TxnType.transfer), finTypeLabel(context, context.l10n, TxnType.transfer),
+                () => showTxnEditor(context, type: TxnType.transfer)),
+            HubAction(PhosphorIcons.bank(), tr(context, 'Account', 'Cuenta'), () => showAccountEditor(context)),
+            HubAction(PhosphorIcons.chartPie(), tr(context, 'Budget', 'Presupuesto'), () => showBudgetEditor(context)),
+            HubAction(PhosphorIcons.piggyBank(), tr(context, 'Savings goal', 'Meta de ahorro'), () => showGoalEditor(context)),
+            HubAction(PhosphorIcons.receipt(), tr(context, 'Bill', 'Factura'), () => showRecurringEditor(context)),
+            HubAction(PhosphorIcons.repeat(), tr(context, 'Subscription', 'Suscripción'),
+                () => showRecurringEditor(context, kind: RecurKind.subscription)),
+            HubAction(PhosphorIcons.star(), tr(context, 'Wishlist item', 'Deseo'), () => showWishEditor(context)),
+          ],
+        );
+    }
+  }
+
+  Widget _tabStrip(BuildContext context) {
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: [
+          for (final t in FinTab.values)
+            Padding(
+              padding: const EdgeInsets.only(right: 6, bottom: 6),
+              child: PrismChip(
+                label: finTabLabel(context, t),
+                selected: _tab == t,
+                avatar: Icon(finTabIcon(t), size: 14),
+                onTap: () => _go(t),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sidebar(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 84, 0, NavBarInset.of(context) + 12),
+      child: ListView(
+        children: [
+          for (final t in FinTab.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Material(
+                color: _tab == t ? cs.primaryContainer : Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => _go(t),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    child: Row(
+                      children: [
+                        Icon(finTabIcon(t), size: 20, color: _tab == t ? cs.onPrimaryContainer : null),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            finTabLabel(context, t),
+                            style: TextStyle(
+                              color: _tab == t ? cs.onPrimaryContainer : null,
+                              fontWeight: _tab == t ? FontWeight.w600 : null,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Range selector (week/month/quarter/year/custom + previous/next).
+  Widget _rangeBar(BuildContext context, FinView v) {
+    final range = v.range;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
             children: [
-              Text(
-                l10n.finBudgetTotal(money(totalSpent), money(totalLimit)),
-                style: theme.textTheme.titleSmall,
-              ),
-              const SizedBox(height: 6),
-              TrackerBar(
-                value: totalLimit == 0 ? 0 : totalSpent / totalLimit,
-                height: 10,
-                color: totalSpent > totalLimit
-                    ? theme.colorScheme.error
-                    : theme.colorScheme.primary,
-              ),
+              for (final r in FinRange.values)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: PrismChip(
+                    label: finRangeLabel(context, r),
+                    selected: range == r,
+                    onTap: () async {
+                      if (r == FinRange.custom) {
+                        final s = await showPrismDatePicker(
+                          context: context,
+                          initialDate: _customStart ?? DateTime.now().subtract(const Duration(days: 30)),
+                          firstDate: DateTime(1990),
+                          lastDate: DateTime.now().add(const Duration(days: 3650)),
+                        );
+                        if (s == null || !context.mounted) return;
+                        final e = await showPrismDatePicker(
+                          context: context,
+                          initialDate: _customEnd ?? DateTime.now(),
+                          firstDate: s,
+                          lastDate: DateTime.now().add(const Duration(days: 3650)),
+                        );
+                        if (e == null) return;
+                        setState(() {
+                          _customStart = s;
+                          _customEnd = e;
+                          _range = r;
+                        });
+                      } else {
+                        setState(() {
+                          _range = r;
+                          _anchor = DateTime.now();
+                        });
+                      }
+                    },
+                  ),
+                ),
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        for (final b in statuses)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: PrismSurface(
-              onTap: () => showBudgetEditor(context, editing: b.budget),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          financeCategoryLabel(l10n, b.category),
-                          style: theme.textTheme.titleSmall,
-                        ),
-                      ),
-                      Text('${money(b.spent)} / ${money(b.limit)}'),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  TrackerBar(
-                    value: b.fraction,
-                    color: b.over
-                        ? theme.colorScheme.error
-                        : b.fraction > 0.85
-                        ? const Color(0xFFFFA726)
-                        : financeCategoryColor(b.category),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    b.over
-                        ? l10n.finOverBudget(money(-b.remaining))
-                        : l10n.finLeftInBudget(money(b.remaining)),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: b.over ? theme.colorScheme.error : null,
-                    ),
-                  ),
-                ],
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            if (range != FinRange.custom)
+              PrismIconButton(
+                icon: PhosphorIcons.caretLeft(),
+                tooltip: tr(context, 'Previous', 'Anterior'),
+                onPressed: () => setState(() => _anchor = shiftRange(range, _anchor, -1)),
+              ),
+            Expanded(
+              child: Text(
+                v.rangeLabel(context),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
-          ),
-      ],
-      if (unbudgeted.isNotEmpty) ...[
-        TrackerLabel(l10n.finUnbudgeted),
-        for (final e in unbudgeted.entries)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Row(
-              children: [
-                Expanded(child: Text(financeCategoryLabel(l10n, e.key))),
-                Text(money(e.value)),
-              ],
-            ),
-          ),
-      ],
-      const SizedBox(height: 12),
-      PrismButton(
-        label: l10n.finNewBudget,
-        icon: AppIcons.add,
-        onPressed: () => showBudgetEditor(context),
-      ),
-    ];
-  }
-
-  List<Widget> _goals(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final money = ref.watch(financeMoneyFormatterProvider);
-    final goals = ref.watch(financeGoalsProvider);
-    final now = DateTime.now();
-    return [
-      if (goals.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Text(l10n.finNoGoals),
-        ),
-      for (final g in goals)
-        Builder(
-          builder: (context) {
-            final saved = g.integer(FinField.saved) ?? 0;
-            final target = g.amount ?? 0;
-            final left = target - saved;
-            final deadline = g.endedAt;
-            final months = deadline == null
-                ? null
-                : ((deadline.year - now.year) * 12 + deadline.month - now.month)
-                      .clamp(1, 1200);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: PrismSurface(
-                onTap: () => showGoalEditor(context, editing: g),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            g.title,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ),
-                        Text(
-                          '${target == 0 ? 0 : (saved * 100 / target).round()}%',
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    TrackerBar(
-                      value: target == 0 ? 0 : saved / target,
-                      height: 10,
-                      color: Color(
-                        g.integer(FinField.color) ?? trackerPalette[2],
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${money(saved)} / ${money(target)}',
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    if (left > 0 && months != null)
-                      Text(
-                        l10n.finGoalPerMonth(
-                          money((left / months).ceil()),
-                          DateFormat.yMMM(context.dateLocale).format(deadline!),
-                        ),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    if (left <= 0)
-                      Text(
-                        l10n.finGoalReached,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                    const SizedBox(height: 8),
-                    PrismButton(
-                      label: l10n.finAddToGoal,
-                      icon: AppIcons.add,
-                      density: PrismControlDensity.compact,
-                      onPressed: () => _contribute(context, g),
-                    ),
-                  ],
-                ),
+            if (range != FinRange.custom)
+              PrismIconButton(
+                icon: AppIcons.chevronRight,
+                tooltip: tr(context, 'Next', 'Siguiente'),
+                onPressed: () => setState(() => _anchor = shiftRange(range, _anchor, 1)),
               ),
-            );
-          },
-        ),
-      const SizedBox(height: 12),
-      PrismButton(
-        label: l10n.finNewGoal,
-        icon: AppIcons.add,
-        onPressed: () => showGoalEditor(context),
-      ),
-    ];
-  }
-
-  Future<void> _contribute(BuildContext context, TrackerRecord goal) async {
-    final l10n = context.l10n;
-    final c = TextEditingController();
-    final ok = await PrismDialog.show<bool>(
-      context: context,
-      title: l10n.finAddToGoalTitle(goal.title),
-      builder: (_) => MoneyField(controller: c, label: l10n.finAmount),
-      actions: [
-        PrismButton(
-          label: l10n.cancel,
-          onPressed: () =>
-              Navigator.of(context, rootNavigator: true).pop(false),
-        ),
-        PrismButton(
-          label: l10n.save,
-          tone: PrismButtonTone.filled,
-          onPressed: () => Navigator.of(context, rootNavigator: true).pop(true),
+          ],
         ),
       ],
     );
-    final cents = MoneyField.read(c);
-    c.dispose();
-    if (ok != true || cents == null || cents <= 0) return;
-    await ref
-        .read(trackerNotifierProvider.notifier)
-        .save(
-          goal.withFields({
-            FinField.saved: (goal.integer(FinField.saved) ?? 0) + cents,
-          }),
-        );
   }
 
-  List<Widget> _recurring(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final money = ref.watch(financeMoneyFormatterProvider);
-    final items = ref.watch(financeRecurringProvider);
-    final runner = ref.read(financeRecurringRunnerProvider);
-    final today = DateTime.now();
-    final monthlyOut = items
-        .where((r) => r.str(FinField.type) != TxnType.income)
-        .fold(0, (s, r) => s + monthlyEquivalent(r));
-    final monthlyIn = items
-        .where((r) => r.str(FinField.type) == TxnType.income)
-        .fold(0, (s, r) => s + monthlyEquivalent(r));
-    return [
-      TrackerStatGrid(
-        children: [
-          TrackerStatTile(
-            label: l10n.finFixedCosts,
-            value: money(monthlyOut),
-            color: financeTypeColor(theme, TxnType.expense),
+  Widget _memberFilter(FinView v) => TrackerMemberFilter(
+    value: _member,
+    onChanged: (m) => setState(() => _member = m),
+    onlyIds: {for (final t in v.allTxns) ?t.memberId},
+  );
+
+  List<Widget> _content(BuildContext context, FinView v) {
+    Widget box(List<Widget> children) => SliverToBoxAdapter(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1100),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: SectionSwitcher(
+              id: _tab,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+            ),
           ),
-          TrackerStatTile(
-            label: l10n.finRegularIncome,
-            value: money(monthlyIn),
-            color: financeTypeColor(theme, TxnType.income),
-          ),
-        ],
-      ),
-      const SizedBox(height: 8),
-      if (items.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Text(l10n.finNoRecurring),
         ),
-      for (final r in items)
-        Builder(
-          builder: (context) {
-            final due = dueOccurrences(r, today);
-            final next = r.occurredAt;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: PrismSurface(
-                onTap: () => showRecurringEditor(context, editing: r),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            r.title,
-                            style: theme.textTheme.titleSmall,
-                          ),
-                        ),
-                        Text(
-                          money(r.amount ?? 0),
-                          style: TextStyle(
-                            color: financeTypeColor(
-                              theme,
-                              r.str(FinField.type) ?? TxnType.expense,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      [
-                        financeIntervalLabel(
-                          l10n,
-                          r.str(FinField.interval) ?? RecurInterval.monthly,
-                        ),
-                        if (next != null)
-                          l10n.finNextOn(
-                            DateFormat.MMMd(context.dateLocale).format(next),
-                          ),
-                        if (r.flag(FinField.autoAdd)) l10n.finAutoAdd,
-                      ].join(' · '),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    if (due.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.finDueNow(due.length),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.error,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          PrismButton(
-                            label: l10n.finAddNow,
-                            tone: PrismButtonTone.filled,
-                            density: PrismControlDensity.compact,
-                            onPressed: () =>
-                                runner.postOccurrence(r, due.first),
-                          ),
-                          PrismButton(
-                            label: l10n.finSkip,
-                            density: PrismControlDensity.compact,
-                            onPressed: () =>
-                                runner.skipOccurrence(r, due.first),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      const SizedBox(height: 12),
-      PrismButton(
-        label: l10n.finNewRecurring,
-        icon: AppIcons.add,
-        onPressed: () => showRecurringEditor(context),
       ),
-    ];
+    );
+    return switch (_tab) {
+      FinTab.overview => [box(_overview(context, v))],
+      FinTab.accounts => [box(_accountsTab(context, v))],
+      FinTab.transactions => _transactionsTab(context, v),
+      FinTab.budgets => [box(_budgetsTab(context, v))],
+      FinTab.savings => [box(_savingsTab(context, v))],
+      FinTab.bills => [box(_billsTab(context, v))],
+      FinTab.subscriptions => [box(_subscriptionsTab(context, v))],
+      FinTab.income => [box(_incomeTab(context, v))],
+      FinTab.calendar => [box(_calendarTab(context, v))],
+      FinTab.reports => [box(_reportsTab(context, v))],
+      FinTab.wishlist => [box(_wishlistTab(context, v))],
+      FinTab.settings => [box(_settingsTab(context, v))],
+    };
   }
 }
 
-class _MonthSwitcher extends StatelessWidget {
-  const _MonthSwitcher({required this.month, required this.onChanged});
+/// Asks for the app PIN before showing Finance (when Finance lock is on).
+class _FinanceLockGate extends ConsumerStatefulWidget {
+  const _FinanceLockGate({required this.onUnlocked, required this.showBack});
 
-  final DateTime month;
-  final ValueChanged<DateTime> onChanged;
+  final VoidCallback onUnlocked;
+  final bool showBack;
+
+  @override
+  ConsumerState<_FinanceLockGate> createState() => _FinanceLockGateState();
+}
+
+class _FinanceLockGateState extends ConsumerState<_FinanceLockGate> {
+  final _pin = TextEditingController();
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _pin.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final svc = ref.read(pinLockServiceProvider);
+    final hasPin = await svc.isPinSet();
+    final ok = !hasPin || await svc.verifyStoredPin(_pin.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) {
+      widget.onUnlocked();
+    } else {
+      setState(() => _error = tr(context, 'That PIN doesn’t match.', 'Ese PIN no coincide.'));
+    }
+  }
+
+  Future<void> _bio() async {
+    final svc = ref.read(pinLockServiceProvider);
+    if (await svc.isBiometricAvailable() && await svc.authenticateBiometric()) {
+      widget.onUnlocked();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: l10n.finPreviousMonth,
-            icon: Icon(AppIcons.arrowBackIos),
-            onPressed: () => onChanged(DateTime(month.year, month.month - 1)),
-          ),
-          Expanded(
-            child: Text(
-              DateFormat.yMMMM(context.dateLocale).format(month),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          IconButton(
-            tooltip: l10n.finNextMonth,
-            icon: Icon(AppIcons.chevronRight),
-            onPressed: () => onChanged(DateTime(month.year, month.month + 1)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Estimated earnings from Work this month, with a button to record them
-/// as income (once per job and month).
-class _WorkEarningsCard extends ConsumerWidget {
-  const _WorkEarningsCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
     final theme = Theme.of(context);
-    final sessions = ref.watch(workSessionsProvider).value ?? const [];
-    final jobs = ref.watch(jobByIdProvider);
-    if (sessions.isEmpty) return const SizedBox.shrink();
-    final now = DateTime.now();
-    final from = DateTime(now.year, now.month);
-    final stats = WorkStats.of(
-      sessions,
-      now: now,
-      from: from,
-      to: DateTime(now.year, now.month + 1),
-    );
-    final monthKey = DateFormat('yyyy-MM').format(from);
-    final txns = ref.watch(financeTxnsProvider);
-    final rows = [
-      for (final e in stats.byJob.entries)
-        if (e.value.earningsCents > 0) e,
-    ];
-    if (rows.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: PrismSurface(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(AppIcons.navWork, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.finWorkEarnings,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            for (final e in rows)
-              Builder(
-                builder: (context) {
-                  final job = jobs[e.key];
-                  final recorded = txns.any(
-                    (t) => t.str(FinField.workJobId) == '${e.key}:$monthKey',
-                  );
-                  final amount = formatMoneyCents(
-                    e.value.earningsCents,
-                    job?.currencyCode ?? 'USD',
-                  );
-                  return Row(
-                    children: [
-                      Expanded(child: Text(job?.name ?? '?')),
-                      Text(amount),
-                      const SizedBox(width: 8),
-                      PrismButton(
-                        label: recorded ? l10n.finRecorded : l10n.finRecord,
-                        density: PrismControlDensity.compact,
-                        enabled: !recorded,
-                        onPressed: () => ref
-                            .read(trackerNotifierProvider.notifier)
-                            .create(
-                              kind: TrackerKind.financeTxn,
-                              title: job?.name ?? l10n.navWork,
-                              amount: e.value.earningsCents,
-                              occurredAt: now,
-                              fields: {
-                                FinField.type: TxnType.income,
-                                FinField.category: 'salary',
-                                FinField.workJobId: '${e.key}:$monthKey',
-                              },
-                            ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            Text(l10n.finWorkEarningsHelp, style: theme.textTheme.bodySmall),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FinanceSettingsSheet extends ConsumerWidget {
-  const _FinanceSettingsSheet();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final current = ref.watch(financeCurrencyProvider).value ?? 'USD';
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.finCurrency),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final c in commonCurrencies)
-              PrismChip(
-                label: c,
-                selected: current == c,
-                onTap: () => ref
-                    .read(appPreferenceRepositoryProvider)
-                    .set(financeCurrencyPreference, c),
-              ),
-          ],
+        HubHeader(
+          title: context.l10n.navFinance,
+          onBack: widget.showBack ? () => Navigator.of(context).maybePop() : null,
         ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.finCurrencyHelp,
-          style: Theme.of(context).textTheme.bodySmall,
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Icon(AppIcons.privateLock, size: 40, color: theme.colorScheme.primary),
+                    const SizedBox(height: 12),
+                    Text(
+                      tr(context, 'Finance is locked', 'Finanzas está bloqueado'),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 16),
+                    PrismTextField(
+                      controller: _pin,
+                      labelText: tr(context, 'App PIN', 'PIN de la app'),
+                      obscureText: true,
+                      keyboardType: TextInputType.number,
+                      errorText: _error,
+                      onSubmitted: (_) => _check(),
+                      autofocus: true,
+                    ),
+                    const SizedBox(height: 12),
+                    PrismButton(
+                      label: tr(context, 'Unlock', 'Desbloquear'),
+                      tone: PrismButtonTone.filled,
+                      onPressed: _check,
+                    ),
+                    const SizedBox(height: 8),
+                    PrismButton(
+                      label: tr(context, 'Use biometrics', 'Usar biometría'),
+                      icon: PhosphorIcons.fingerprint(),
+                      onPressed: _bio,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );
