@@ -5,7 +5,19 @@ import 'package:prism_plurality/features/members/widgets/note_editor.dart';
 
 /// Create or edit a note inside a full-screen [PrismSheet].
 class NoteSheet extends StatelessWidget {
-  const NoteSheet({super.key, this.note, this.memberId, this.scrollController});
+  const NoteSheet({
+    super.key,
+    this.note,
+    this.memberId,
+    this.scrollController,
+    this.initialTitle,
+    this.initialBody,
+    this.onSaved,
+  });
+
+  final String? initialTitle;
+  final String? initialBody;
+  final ValueChanged<Note>? onSaved;
 
   final Note? note;
   final String? memberId;
@@ -17,6 +29,9 @@ class NoteSheet extends StatelessWidget {
       note: note,
       memberId: memberId,
       scrollController: scrollController,
+      initialTitle: initialTitle,
+      initialBody: initialBody,
+      onSaved: onSaved,
     );
   }
 }

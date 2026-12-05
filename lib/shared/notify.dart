@@ -11,6 +11,7 @@ abstract final class PrismNotify {
   static const schoolBase = 1500005000;
   static const pollBase = 1500006000;
   static const financeBase = 1500007000;
+  static const notesBase = 1500008000;
   static const range = 1000;
 
   static NotificationDetails details(String channelId, String channelName) {

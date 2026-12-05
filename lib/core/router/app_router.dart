@@ -190,7 +190,7 @@ import '../../features/settings/views/analytics_screen.dart'
 import '../../features/members/views/note_detail_screen.dart';
 import '../../features/settings/views/pin_lock_settings_screen.dart';
 import '../../features/reminders/views/reminders_screen.dart';
-import '../../features/notes/views/notes_list_screen.dart';
+import '../../features/notes/views/notes_workspace.dart';
 import '../../features/settings/views/system_info_screen.dart';
 import '../../features/settings/views/navigation_settings_screen.dart';
 import '../../features/settings/utils/tag_usage_scan.dart';
@@ -1427,15 +1427,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                   final flags = ref.read(featureFlagsProvider);
                   return flags.notes ? null : AppRoutePaths.home;
                 },
-                builder: (context, state) => const NotesListScreen(
-                  showBackButton: false,
-                  branch: NotesListBranch.notes,
-                ),
+                builder: (context, state) =>
+                    const NotesWorkspaceScreen(showBackButton: false),
                 routes: [
                   GoRoute(
                     path: ':id',
                     builder: (context, state) =>
-                        NoteDetailScreen(noteId: state.pathParameters['id']!),
+                        NotePage(noteId: state.pathParameters['id']!),
                   ),
                 ],
               ),

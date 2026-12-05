@@ -27,6 +27,7 @@ import 'package:prism_plurality/shared/theme/prism_tokens.dart';
 import 'package:prism_plurality/shared/utils/modal_insets.dart';
 import 'package:prism_plurality/shared/widgets/image_first_paste.dart';
 import 'package:prism_plurality/shared/widgets/markdown_editing_controller.dart';
+import 'package:prism_plurality/shared/widgets/markdown_format_bar.dart';
 import 'package:prism_plurality/shared/widgets/member_avatar.dart';
 import 'package:prism_plurality/shared/widgets/member_mention_text_field.dart';
 import 'package:prism_plurality/shared/widgets/member_search_sheet.dart';
@@ -52,7 +53,13 @@ class NoteEditor extends ConsumerStatefulWidget {
     this.controller,
     this.onSaved,
     this.onCancel,
+    this.initialTitle,
+    this.initialBody,
   });
+
+  /// Starting text for a new note (from a template).
+  final String? initialTitle;
+  final String? initialBody;
 
   final Note? note;
   final String? memberId;
@@ -125,8 +132,8 @@ class _NoteEditorState extends ConsumerState<NoteEditor> {
   void initState() {
     super.initState();
     widget.controller?._attach(this);
-    _initialTitle = widget.note?.title ?? '';
-    _initialBody = widget.note?.body ?? '';
+    _initialTitle = widget.note?.title ?? widget.initialTitle ?? '';
+    _initialBody = widget.note?.body ?? widget.initialBody ?? '';
     _initialDate = widget.note?.date ?? DateTime.now();
     _initialMemberId = widget.note != null
         ? widget.note!.memberId
@@ -433,6 +440,8 @@ class _NoteEditorState extends ConsumerState<NoteEditor> {
                     ],
                   ),
                 ),
+                if (!_showPreview)
+                  MarkdownFormatBar(controller: _bodyController, focusNode: _bodyFocusNode),
                 _BottomToolbar(
                   date: _date,
                   memberId: _selectedMemberId,
