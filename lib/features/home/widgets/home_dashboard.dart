@@ -11,7 +11,6 @@ import 'package:prism_plurality/features/companions/companion_home_card.dart';
 import 'package:prism_plurality/features/experiences/experiences_hub.dart';
 import 'package:prism_plurality/features/fitness/health/health_home_card.dart';
 import 'package:prism_plurality/features/fronting_roles/roles_widgets.dart';
-import 'package:prism_plurality/shared/theme/prism_tokens.dart';
 import 'package:prism_plurality/features/alter_status/status_widgets.dart'
     show StatusesDashboardCard;
 import 'package:prism_plurality/features/automations/automations_screen.dart'
@@ -41,6 +40,11 @@ import 'package:prism_plurality/features/cycle/providers/cycle_providers.dart';
 import 'package:prism_plurality/features/cycle/views/cycle_screen.dart';
 import 'package:prism_plurality/features/fronting/views/add_front_session_sheet.dart';
 import 'package:prism_plurality/features/home/widgets/home_now_section.dart';
+import 'package:prism_plurality/features/home/hub/home_data.dart';
+import 'package:prism_plurality/features/home/hub/home_sections.dart';
+import 'package:prism_plurality/features/home/hub/home_studio.dart';
+import 'package:prism_plurality/shared/widgets/prism_hub_kit.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:prism_plurality/features/insights/providers/insight_providers.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/members/utils/birthday.dart';
@@ -59,8 +63,6 @@ import 'package:prism_plurality/shared/extensions/app_localizations_extension.da
 import 'package:prism_plurality/shared/extensions/duration_extensions.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
 import 'package:prism_plurality/shared/widgets/prism_button.dart';
-import 'package:prism_plurality/shared/widgets/prism_chip.dart';
-import 'package:prism_plurality/shared/widgets/prism_sheet.dart';
 import 'package:prism_plurality/shared/widgets/prism_surface.dart';
 
 final dashboardWidgetsProvider = StreamProvider<List<String>>((ref) {
@@ -288,105 +290,103 @@ void runQuickAction(BuildContext context, WidgetRef ref, String id) {
   }
 }
 
-/// The configurable dashboard on Home: widgets in the order the system
-/// chose, with a customise sheet to show, hide, reorder or reset them.
+/// Home: the sections the system arranged in Home Studio (or the Primary
+/// fronter's own layout), with the older dashboard cards among them.
 class HomeDashboard extends ConsumerWidget {
   const HomeDashboard({super.key});
 
+  static const _fullWidth = {
+    HomeSection.welcome,
+    HomeSection.fronting,
+    HomeSection.stories,
+    HomeSection.dock,
+    HomeSection.activity,
+    HomeSection.statusBoard,
+    DashboardWidgetId.now,
+    DashboardWidgetId.frontingRoles,
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final ids =
-        ref.watch(dashboardWidgetsProvider).value ?? DashboardWidgetId.defaults;
+    final layout = ref.watch(effectiveHomeLayoutProvider);
+    final owner = ref.watch(homeLayoutOwnerProvider);
+    final gap = HomeDensity.gap(layout.density);
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final ids = layout.visible;
+    void customize() => showHomeStudio(context, owner: owner);
+
+    bool half(String id) =>
+        wide && !_fullWidth.contains(id) && layout.sizeOf(id) != HomeSize.large;
+
+    final children = <Widget>[
+      const AppUpdateBanner(),
+      const WhatsNewLauncher(),
+    ];
+    for (var i = 0; i < ids.length; i++) {
+      final id = ids[i];
+      final w = _sectionFor(context, id, layout, customize);
+      if (half(id) && i + 1 < ids.length && half(ids[i + 1])) {
+        final next = _sectionFor(context, ids[i + 1], layout, customize);
+        children.add(Padding(
+          padding: EdgeInsets.only(bottom: gap),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: RepaintBoundary(child: w)),
+              SizedBox(width: gap + 2),
+              Expanded(child: RepaintBoundary(child: next)),
+            ],
+          ),
+        ));
+        i++;
+        continue;
+      }
+      children.add(Padding(
+        padding: EdgeInsets.only(bottom: gap),
+        child: RepaintBoundary(child: w),
+      ));
+    }
+    if (!ids.contains(HomeSection.welcome)) {
+      children.add(Align(
+        alignment: Alignment.centerRight,
+        child: HubPill(
+          tr(context, 'Customize Home', 'Personalizar inicio'),
+          icon: PhosphorIcons.slidersHorizontal(),
+          onTap: customize,
+        ),
+      ));
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  DateFormat.MMMMEEEEd(
-                    context.dateLocale,
-                  ).format(DateTime.now()),
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: l10n.dashboardCustomize,
-                icon: Icon(AppIcons.dashboardCustomize, size: 20),
-                onPressed: () => PrismSheet.show(
-                  context: context,
-                  title: l10n.dashboardCustomize,
-                  builder: (_) => const _CustomizeSheet(),
-                ),
-              ),
-            ],
-          ),
-          const AppUpdateBanner(),
-          const WhatsNewLauncher(),
-          ..._cards(context, ids),
-        ],
+        children: children,
       ),
     );
   }
 
-  /// Phones: one column. Wide web windows: the "now" card across the top,
-  /// then the rest in two balanced columns, like a web dashboard.
-  List<Widget> _cards(BuildContext context, List<String> ids) {
-    final wide =
-        PrismTokens.desktopWebContentWidth != null &&
-        MediaQuery.sizeOf(context).width >= 1180;
-    if (!wide || ids.length < 3)
-      return [for (final id in ids) _widgetFor(context, id)];
-    final full = {
-      DashboardWidgetId.now,
-      DashboardWidgetId.quickActions,
-      DashboardWidgetId.stories,
-    };
-    final top = [
-      for (final id in ids)
-        if (full.contains(id)) id,
-    ];
-    final rest = [
-      for (final id in ids)
-        if (!full.contains(id)) id,
-    ];
-    final left = <Widget>[], right = <Widget>[];
-    for (final (i, id) in rest.indexed) {
-      (i.isEven ? left : right).add(_widgetFor(context, id));
-    }
-    return [
-      for (final id in top) _widgetFor(context, id),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: left,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: right,
-            ),
-          ),
-        ],
+  Widget _sectionFor(
+    BuildContext context,
+    String id,
+    HomeLayout layout,
+    VoidCallback customize,
+  ) {
+    final title = homeSectionTitle(context, id, layout);
+    final size = layout.sizeOf(id);
+    return switch (id) {
+      HomeSection.welcome => HomeWelcome(onCustomize: customize),
+      HomeSection.fronting => FrontingHero(
+        style: size == HomeSize.compact ? FrontingStyle.compact : layout.frontingStyle,
+        title: title,
       ),
-    ];
-  }
-
-  Widget _widgetFor(BuildContext context, String id) {
-    final child = switch (id) {
+      HomeSection.statusBoard => HomeStatusBoard(title: title),
+      HomeSection.dock => HomeDock(title: layout.titles[id], size: size, onEdit: customize),
+      HomeSection.today => TodayGlance(title: title, size: size),
+      HomeSection.upcoming => UpcomingCard(title: title, size: size),
+      HomeSection.motto => const MottoCard(),
+      HomeSection.music => const HomeMusicBar(),
+      HomeSection.activity => ActivityTimelineCard(title: title, size: size),
       DashboardWidgetId.now => const HomeNowSection(showQuickChips: false),
-      DashboardWidgetId.quickActions => const _QuickActions(),
       DashboardWidgetId.howWeFeel => const _HowWeFeelWidget(),
       DashboardWidgetId.insight => const _InsightWidget(),
       DashboardWidgetId.stats => const _StatsWidget(),
@@ -422,40 +422,6 @@ class HomeDashboard extends ConsumerWidget {
       DashboardWidgetId.pollsToday => const PollsHomeCard(),
       _ => const SizedBox.shrink(),
     };
-    // Each card repaints on its own (stories, timers, charts animate).
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: RepaintBoundary(child: child),
-    );
-  }
-}
-
-class _QuickActions extends ConsumerWidget {
-  const _QuickActions();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ids =
-        ref.watch(dashboardQuickActionsProvider).value ??
-        QuickActionId.defaults;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final id in ids)
-          Builder(
-            builder: (context) {
-              final (icon, label) = quickActionMeta(context, id);
-              return PrismChip(
-                label: label,
-                selected: false,
-                avatar: Icon(icon, size: 16),
-                onTap: () => runQuickAction(context, ref, id),
-              );
-            },
-          ),
-      ],
-    );
   }
 }
 
@@ -754,170 +720,6 @@ class _EventsWidget extends ConsumerWidget {
                 ),
               ),
         ],
-      ),
-    );
-  }
-}
-
-class _CustomizeSheet extends ConsumerStatefulWidget {
-  const _CustomizeSheet();
-
-  @override
-  ConsumerState<_CustomizeSheet> createState() => _CustomizeSheetState();
-}
-
-class _CustomizeSheetState extends ConsumerState<_CustomizeSheet> {
-  late List<String> _widgets = [
-    ...(ref.read(dashboardWidgetsProvider).value ?? DashboardWidgetId.defaults),
-  ];
-  late List<String> _actions = [
-    ...(ref.read(dashboardQuickActionsProvider).value ??
-        QuickActionId.defaults),
-  ];
-
-  Future<void> _persist() async {
-    final repo = ref.read(appPreferenceRepositoryProvider);
-    await repo.set(dashboardWidgetsPreference, _widgets);
-    await repo.set(dashboardQuickActionsPreference, _actions);
-  }
-
-  void _move(List<String> list, int index, int delta) {
-    final to = index + delta;
-    if (to < 0 || to >= list.length) return;
-    setState(() {
-      final item = list.removeAt(index);
-      list.insert(to, item);
-    });
-    _persist();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final hiddenWidgets = DashboardWidgetId.all
-        .where((w) => !_widgets.contains(w))
-        .toList();
-    final hiddenActions = QuickActionId.all
-        .where((a) => !_actions.contains(a))
-        .toList();
-
-    final sizes = ref.watch(homeCardSizesProvider);
-    Widget orderedRow(List<String> list, int i, String label) => Row(
-      children: [
-        Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
-        if (identical(list, _widgets) &&
-            DashboardWidgetId.resizable.contains(list[i]))
-          IconButton(
-            tooltip: sizes[list[i]] == 'compact'
-                ? 'Make full size'
-                : 'Make compact',
-            icon: Icon(
-              sizes[list[i]] == 'compact'
-                  ? Icons.unfold_more
-                  : Icons.unfold_less,
-              size: 18,
-            ),
-            onPressed: () =>
-                ref.read(homeCardSizesProvider.notifier).toggle(list[i]),
-          ),
-        IconButton(
-          tooltip: l10n.dashboardMoveUp,
-          icon: const Icon(Icons.arrow_upward, size: 18),
-          onPressed: i == 0 ? null : () => _move(list, i, -1),
-        ),
-        IconButton(
-          tooltip: l10n.dashboardMoveDown,
-          icon: const Icon(Icons.arrow_downward, size: 18),
-          onPressed: i == list.length - 1 ? null : () => _move(list, i, 1),
-        ),
-        IconButton(
-          tooltip: l10n.dashboardHide,
-          icon: Icon(AppIcons.close, size: 18),
-          onPressed: () {
-            setState(() => list.removeAt(i));
-            _persist();
-          },
-        ),
-      ],
-    );
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.dashboardWidgetsLabel, style: theme.textTheme.titleSmall),
-            for (var i = 0; i < _widgets.length; i++)
-              orderedRow(
-                _widgets,
-                i,
-                dashboardWidgetLabel(context, _widgets[i]),
-              ),
-            if (hiddenWidgets.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(l10n.dashboardAddWidget, style: theme.textTheme.labelLarge),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final w in hiddenWidgets)
-                    PrismChip(
-                      label: dashboardWidgetLabel(context, w),
-                      selected: false,
-                      avatar: Icon(AppIcons.add, size: 14),
-                      onTap: () {
-                        setState(() => _widgets.add(w));
-                        _persist();
-                      },
-                    ),
-                ],
-              ),
-            ],
-            const SizedBox(height: 16),
-            Text(
-              l10n.dashboardWidgetQuickActions,
-              style: theme.textTheme.titleSmall,
-            ),
-            for (var i = 0; i < _actions.length; i++)
-              orderedRow(_actions, i, quickActionMeta(context, _actions[i]).$2),
-            if (hiddenActions.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(l10n.dashboardAddAction, style: theme.textTheme.labelLarge),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final a in hiddenActions)
-                    PrismChip(
-                      label: quickActionMeta(context, a).$2,
-                      selected: false,
-                      avatar: Icon(quickActionMeta(context, a).$1, size: 14),
-                      onTap: () {
-                        setState(() => _actions.add(a));
-                        _persist();
-                      },
-                    ),
-                ],
-              ),
-            ],
-            const SizedBox(height: 16),
-            PrismButton(
-              label: l10n.dashboardReset,
-              onPressed: () async {
-                setState(() {
-                  _widgets = [...DashboardWidgetId.defaults];
-                  _actions = [...QuickActionId.defaults];
-                });
-                final repo = ref.read(appPreferenceRepositoryProvider);
-                await repo.reset(dashboardWidgetsPreference);
-                await repo.reset(dashboardQuickActionsPreference);
-              },
-            ),
-          ],
-        ),
       ),
     );
   }
