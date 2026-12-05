@@ -638,6 +638,8 @@ final List<PrismFeature> prismFeatures = [
         TrackerKind.financeBudget,
         TrackerKind.financeGoal,
         TrackerKind.financeRecurring,
+        TrackerKind.financeWish,
+        TrackerKind.financeSettings,
       ],
     ),
   ),

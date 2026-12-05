@@ -27,6 +27,8 @@ abstract final class TrackerKind {
   static const financeBudget = 'finance.budget';
   static const financeGoal = 'finance.goal';
   static const financeRecurring = 'finance.recurring';
+  static const financeWish = 'finance.wish';
+  static const financeSettings = 'finance.settings';
 
   static const schoolTerm = 'school.term';
   static const schoolClass = 'school.class';
