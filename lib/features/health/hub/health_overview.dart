@@ -302,7 +302,7 @@ class HealthTodayCard extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          FinRing(fraction: d.loggedCount / 5, size: 112),
+          FinRing(fraction: d.loggedCount / 5, size: 112, showLabel: false),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1136,7 +1136,7 @@ class HealthMedsCard extends ConsumerWidget {
                     width: 52,
                     height: 52,
                     child: Stack(alignment: Alignment.center, children: [
-                      FinRing(fraction: summary.taken / summary.scheduled, size: 52),
+                      FinRing(fraction: summary.taken / summary.scheduled, size: 52, showLabel: false),
                       Text('${(summary.taken * 100 / summary.scheduled).round()}%', style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
                     ]),
                   ),

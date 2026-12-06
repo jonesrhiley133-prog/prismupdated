@@ -27,7 +27,6 @@ import 'package:prism_plurality/shared/utils/animations.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 import 'package:prism_plurality/shared/widgets/prism_inline_icon_button.dart';
 
-
 /// Timeline filters.
 class _Filter {
   const _Filter({
@@ -229,8 +228,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                       HubRoundButton(
                         icon: PhosphorIcons.calendarBlank(),
                         tooltip: es ? 'Citas' : 'Appointments',
-                        onTap: () =>
-                            setState(() => _tab = HealthSection.appts),
+                        onTap: () => setState(() => _tab = HealthSection.appts),
                       ),
                       HubRoundButton(
                         icon: PhosphorIcons.stack(),
@@ -283,28 +281,32 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                             followups: followups,
                             members: members,
                           ),
-                        const SizedBox(height: 12),
-                        HealthHeroBanner(onLog: data.onLog),
-                        const SizedBox(height: 12),
-                        HealthQuickActions(data: data),
-                        const SizedBox(height: 12),
-                        HealthShortcutRow(data: data),
-                        const SizedBox(height: 12),
-                        if (showToday && showSnap)
-                          HubPair(
-                            left: HealthTodayCard(digest: digest, data: data),
-                            right: HealthSnapshotCard(
-                              digest: digest,
-                              data: data,
-                            ),
-                            leftFlex: 3,
-                            rightFlex: 2,
-                            minWidth: 720,
-                          )
-                        else if (showToday)
-                          HealthTodayCard(digest: digest, data: data)
-                        else if (showSnap)
-                          HealthSnapshotCard(digest: digest, data: data),
+                        // The banner, tiles and today cards belong to the
+                        // overview; other sections open straight on their content.
+                        if (_tab == HealthSection.overview) ...[
+                          const SizedBox(height: 12),
+                          HealthHeroBanner(onLog: data.onLog),
+                          const SizedBox(height: 12),
+                          HealthQuickActions(data: data),
+                          const SizedBox(height: 12),
+                          HealthShortcutRow(data: data),
+                          const SizedBox(height: 12),
+                          if (showToday && showSnap)
+                            HubPair(
+                              left: HealthTodayCard(digest: digest, data: data),
+                              right: HealthSnapshotCard(
+                                digest: digest,
+                                data: data,
+                              ),
+                              leftFlex: 3,
+                              rightFlex: 2,
+                              minWidth: 720,
+                            )
+                          else if (showToday)
+                            HealthTodayCard(digest: digest, data: data)
+                          else if (showSnap)
+                            HealthSnapshotCard(digest: digest, data: data),
+                        ],
                         const SizedBox(height: 14),
                         HealthSectionBar(
                           selected: _tab,
@@ -362,28 +364,32 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
 
   void _more(BuildContext context) {
     final es = healthEs(context);
-    showHubActions(context, title: es ? 'Salud' : 'Health', actions: [
-      HubAction(
-        PhosphorIcons.squaresFour(),
-        es ? 'Personalizar el resumen' : 'Customize overview',
-        () => showHealthCustomize(context),
-      ),
-      HubAction(
-        PhosphorIcons.clipboardText(),
-        es ? 'Plantillas de registro' : 'Logging templates',
-        () => showTemplatePicker(context),
-      ),
-      HubAction(
-        PhosphorIcons.lockSimple(),
-        es ? 'Privacidad y avisos' : 'Privacy & notifications',
-        () => showHealthPrivacySettings(context),
-      ),
-      HubAction(
-        PhosphorIcons.database(),
-        es ? 'Gestión de datos' : 'Data management',
-        () => openFeatureData(context, 'health'),
-      ),
-    ]);
+    showHubActions(
+      context,
+      title: es ? 'Salud' : 'Health',
+      actions: [
+        HubAction(
+          PhosphorIcons.squaresFour(),
+          es ? 'Personalizar el resumen' : 'Customize overview',
+          () => showHealthCustomize(context),
+        ),
+        HubAction(
+          PhosphorIcons.clipboardText(),
+          es ? 'Plantillas de registro' : 'Logging templates',
+          () => showTemplatePicker(context),
+        ),
+        HubAction(
+          PhosphorIcons.lockSimple(),
+          es ? 'Privacidad y avisos' : 'Privacy & notifications',
+          () => showHealthPrivacySettings(context),
+        ),
+        HubAction(
+          PhosphorIcons.database(),
+          es ? 'Gestión de datos' : 'Data management',
+          () => openFeatureData(context, 'health'),
+        ),
+      ],
+    );
   }
 
   /// Insights section: trends, breakdown, observations, the most-logged
@@ -424,7 +430,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                           children: [
                             Expanded(child: Text(label)),
                             Text(
-                              es ? '$n veces' : '$n times',
+                              es ? (n == 1 ? '1 vez' : '$n veces') : (n == 1 ? '1 time' : '$n times'),
                               style: theme.textTheme.labelLarge,
                             ),
                           ],
@@ -441,7 +447,9 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             alignment: Alignment.centerLeft,
             child: checkins.isEmpty
                 ? Text(
-                    es ? 'Nada que comparar todavía.' : 'Nothing to compare yet.',
+                    es
+                        ? 'Nada que comparar todavía.'
+                        : 'Nothing to compare yet.',
                     style: theme.textTheme.bodyMedium,
                   )
                 : _ComparePeriods(checkins: checkins),

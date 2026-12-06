@@ -105,9 +105,10 @@ class _BarPainter extends CustomPainter {
   final TextStyle text;
   final Color grid;
 
-  TextPainter _tp(String s) =>
-      TextPainter(text: TextSpan(text: s, style: text), textDirection: TextDirection.ltr)
-        ..layout();
+  TextPainter _tp(String s) => TextPainter(
+    text: TextSpan(text: s, style: text),
+    textDirection: TextDirection.ltr,
+  )..layout();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -120,7 +121,9 @@ class _BarPainter extends CustomPainter {
     }
     final step = _niceStep(maxV <= 0 ? 100 : maxV / 4);
     final top = step * 4;
-    final labels = [for (var i = 0; i <= 4; i++) _tp(format((step * i).round()))];
+    final labels = [
+      for (var i = 0; i <= 4; i++) _tp(format((step * i).round())),
+    ];
     final leftW = labels.map((l) => l.width).reduce(math.max) + 6;
     final bottomH = _tp('M').height + 6;
     final chartH = size.height - bottomH;
@@ -161,7 +164,15 @@ class _BarPainter extends CustomPainter {
   static double _niceStep(double raw) {
     final mag = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
     final n = raw / mag;
-    final f = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+    final f = n <= 1
+        ? 1
+        : n <= 2
+        ? 2
+        : n <= 2.5
+        ? 2.5
+        : n <= 5
+        ? 5
+        : 10;
     return f * mag;
   }
 
@@ -402,9 +413,16 @@ class FinProgress extends StatelessWidget {
 
 /// A progress ring (savings goal "ring" style).
 class FinRing extends StatelessWidget {
-  const FinRing({super.key, required this.fraction, this.color, this.size = 56});
+  const FinRing({
+    super.key,
+    required this.fraction,
+    this.color,
+    this.size = 56,
+    this.showLabel = true,
+  });
 
   final double fraction;
+  final bool showLabel;
   final Color? color;
   final double size;
 
@@ -423,12 +441,14 @@ class FinRing extends StatelessWidget {
           [color ?? theme.colorScheme.primary, Colors.transparent],
           theme.colorScheme.surfaceContainerHighest,
         ),
-        child: Center(
-          child: Text(
-            '${(fraction * 100).round()}%',
-            style: theme.textTheme.labelMedium,
-          ),
-        ),
+        child: showLabel
+            ? Center(
+                child: Text(
+                  '${(fraction * 100).round()}%',
+                  style: theme.textTheme.labelMedium,
+                ),
+              )
+            : null,
       ),
     );
   }

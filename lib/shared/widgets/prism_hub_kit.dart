@@ -123,7 +123,11 @@ class HubRoundButton extends StatelessWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  Icon(icon, size: 22, color: filled ? cs.onPrimary : cs.onSurface),
+                  Icon(
+                    icon,
+                    size: 22,
+                    color: filled ? cs.onPrimary : cs.onSurface,
+                  ),
                   if (badge)
                     Positioned(
                       top: 10,
@@ -256,9 +260,7 @@ class HubCard extends StatelessWidget {
               children: [
                 Positioned.fill(child: PrismMediaView(id: background!)),
                 Positioned.fill(
-                  child: ColoredBox(
-                    color: cs.surface.withValues(alpha: 0.55),
-                  ),
+                  child: ColoredBox(color: cs.surface.withValues(alpha: 0.55)),
                 ),
                 content,
               ],
@@ -433,10 +435,30 @@ class HubTileGrid extends StatelessWidget {
           cols--;
         }
         final w = (c.maxWidth - 8 * (cols - 1)) / cols;
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [for (final t in tiles) SizedBox(width: w, child: t)],
+        // Rows keep one height, so a label that wraps doesn't leave its
+        // neighbours shorter.
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var r = 0; r < tiles.length; r += cols)
+              Padding(
+                padding: EdgeInsets.only(top: r == 0 ? 0 : 8),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = r; i < r + cols; i++) ...[
+                        if (i > r) const SizedBox(width: 8),
+                        SizedBox(
+                          width: w,
+                          child: i < tiles.length ? tiles[i] : null,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+          ],
         );
       },
     );
@@ -490,7 +512,11 @@ class HubDashedButton extends StatelessWidget {
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: [ic, const SizedBox(width: 6), Flexible(child: txt)],
+                    children: [
+                      ic,
+                      const SizedBox(width: 6),
+                      Flexible(child: txt),
+                    ],
                   ),
           ),
         ),

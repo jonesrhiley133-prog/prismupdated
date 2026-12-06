@@ -336,7 +336,7 @@ class _HealthMedsPageState extends ConsumerState<HealthMedsPage> {
                   width: 56,
                   height: 56,
                   child: Stack(alignment: Alignment.center, children: [
-                    FinRing(fraction: summary.taken / summary.scheduled, size: 56),
+                    FinRing(fraction: summary.taken / summary.scheduled, size: 56, showLabel: false),
                     Text('${(summary.taken * 100 / summary.scheduled).round()}%', style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
                   ]),
                 ),
