@@ -2,6 +2,16 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.56.1] - 2026-12-06
+
+### Fixed
+
+- **Lag after opening the app**: Prism no longer stays sluggish for minutes after launch, whatever your graphics settings.
+  - Reminders are no longer cancelled and rescheduled one by one on every launch. Prism now only touches reminders that are actually scheduled, and skips a module entirely when its reminders haven't changed.
+  - Each module keeps at most its next 64 one-time reminders scheduled, and schedules more as those pass. This also stays within Android's limit on scheduled alarms.
+  - Saved records are read once instead of being re-read for every detail, which removes most of the work done on screen while you use the app.
+  - Background start-up tasks and the Health Connect sync now start a little later and spread out, so the first minute stays responsive.
+
 ## [0.56.0] - 2026-12-06
 
 ### Changed
