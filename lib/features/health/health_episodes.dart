@@ -148,6 +148,17 @@ class _EpisodeEditorState extends ConsumerState<_EpisodeEditor> {
   late bool _approx = widget.existing?.flag('approxStart') ?? false;
   late DateTime? _end = widget.existing?.endedAt?.toLocal();
   late EpisodeState _state = widget.existing?.episodeState ?? EpisodeState.open;
+
+  /// An optional description of the episode as a whole (Recurring, Stable,
+  /// Archived or your own word), kept apart from its open/resolved state.
+  late String? _profile = widget.existing?.str('profile');
+  late final _customProfile = TextEditingController(
+    text:
+        _profile != null &&
+            !const ['recurring', 'stable', 'archived'].contains(_profile)
+        ? _profile
+        : '',
+  );
   late final String _clientId =
       widget.existing?.str('clientId') ?? const Uuid().v4();
   late Set<String> _members;
@@ -171,6 +182,7 @@ class _EpisodeEditorState extends ConsumerState<_EpisodeEditor> {
   void dispose() {
     _title.dispose();
     _note.dispose();
+    _customProfile.dispose();
     super.dispose();
   }
 
@@ -205,6 +217,11 @@ class _EpisodeEditorState extends ConsumerState<_EpisodeEditor> {
       end: _end,
       state: _state,
       note: _note.text,
+      profile:
+          _profile == null ||
+              const ['recurring', 'stable', 'archived'].contains(_profile)
+          ? _profile
+          : _customProfile.text,
     );
     for (final c in checkins) {
       final inIt = _members.contains(c.id);
@@ -273,6 +290,54 @@ class _EpisodeEditorState extends ConsumerState<_EpisodeEditor> {
                           ),
                       ],
                     ),
+                    HealthFormLabel(es ? 'Perfil' : 'Profile', optional: true),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final (id, en, esl) in const [
+                          ('recurring', 'Recurring', 'Recurrente'),
+                          ('stable', 'Stable', 'Estable'),
+                          ('archived', 'Archived', 'Archivado'),
+                          ('custom', 'Custom', 'Propio'),
+                        ])
+                          PrismChip(
+                            label: es ? esl : en,
+                            selected: id == 'custom'
+                                ? (_profile != null &&
+                                      !const [
+                                        'recurring',
+                                        'stable',
+                                        'archived',
+                                      ].contains(_profile))
+                                : _profile == id,
+                            onTap: () => setState(() {
+                              final on = id == 'custom'
+                                  ? (_profile != null &&
+                                        !const [
+                                          'recurring',
+                                          'stable',
+                                          'archived',
+                                        ].contains(_profile))
+                                  : _profile == id;
+                              _profile = on ? null : id;
+                            }),
+                          ),
+                      ],
+                    ),
+                    if (_profile != null &&
+                        !const [
+                          'recurring',
+                          'stable',
+                          'archived',
+                        ].contains(_profile)) ...[
+                      const SizedBox(height: 8),
+                      PrismTextField(
+                        controller: _customProfile,
+                        hintText: es ? 'Tu propia palabra' : 'Your own word',
+                        textCapitalization: TextCapitalization.sentences,
+                      ),
+                    ],
                     if (stateChanged) ...[
                       HealthFormLabel(
                         es ? 'Nota sobre el cambio' : 'Note about this change',
@@ -585,6 +650,16 @@ class _EpisodeDetail extends ConsumerWidget {
                           text: episodeStateLabel(ep.episodeState, es),
                           active: active,
                         ),
+                        if (ep.str('profile') case final pr?)
+                          StatusTag(
+                            text: switch (pr) {
+                              'recurring' => es ? 'Recurrente' : 'Recurring',
+                              'stable' => es ? 'Estable' : 'Stable',
+                              'archived' => es ? 'Archivado' : 'Archived',
+                              _ => pr,
+                            },
+                            active: false,
+                          ),
                         Text(
                           [
                             '${es ? 'Desde' : 'Since'} ${DateFormat.yMMMd(context.dateLocale).format(ep.occurredAt?.toLocal() ?? ep.createdAt)}${ep.flag('approxStart') ? (es ? ' (aprox.)' : ' (approx.)') : ''}',

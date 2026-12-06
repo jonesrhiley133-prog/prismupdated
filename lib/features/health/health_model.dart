@@ -426,7 +426,8 @@ extension HealthEpisodeX on TrackerRecord {
   EpisodeState get episodeState =>
       EpisodeState.values.where((s) => s.name == fields['state']).firstOrNull ??
       EpisodeState.open;
-  bool get episodeActive => episodeState != EpisodeState.resolved && fields['state'] != 'archived';
+  bool get episodeActive =>
+      episodeState != EpisodeState.resolved && fields['state'] != 'archived';
 
   /// The raw stored status, including the newer ones (recurring, stable,
   /// archived, or a custom label).
@@ -873,6 +874,7 @@ class HealthStore {
     DateTime? end,
     required EpisodeState state,
     String? note,
+    String? profile,
   }) async {
     final log = [
       ...?(existing?.fields['log'] as List?),
@@ -891,7 +893,12 @@ class HealthStore {
       title: title.trim(),
       occurredAt: start,
       endedAt: end,
-      fields: {'state': state.name, 'approxStart': approxStart, 'log': log},
+      fields: {
+        'state': state.name,
+        'approxStart': approxStart,
+        'log': log,
+        'profile': _blank(profile),
+      },
     );
   }
 

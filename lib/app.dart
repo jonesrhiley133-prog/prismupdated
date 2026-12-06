@@ -61,6 +61,8 @@ import 'package:prism_plurality/features/finance/hub/finance_notifications.dart'
     show financeBootProvider;
 import 'package:prism_plurality/features/notes/hub/notes_notifications.dart'
     show notesBootProvider;
+import 'package:prism_plurality/features/health/hub/health_notifications.dart'
+    show healthBootProvider;
 import 'package:prism_plurality/features/relationships/hub/rel_profile.dart'
     show relRoute;
 import 'package:prism_plurality/features/subsystems/hub/subsystem_data.dart'
@@ -702,6 +704,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listen(pollBootProvider, (_, _) {});
     ref.listen(financeBootProvider, (_, _) {});
     ref.listen(notesBootProvider, (_, _) {});
+    ref.listen(healthBootProvider, (_, _) {});
     ref.listen(subsystemFrontNotifierProvider, (_, _) {});
     ref.listen(isolationSyncProvider, (_, _) {});
     ref.listen(healthAutoSyncProvider, (_, _) {});

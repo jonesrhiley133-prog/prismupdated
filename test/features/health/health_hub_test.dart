@@ -9,11 +9,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:prism_plurality/domain/models/models.dart';
 import 'package:prism_plurality/domain/models/tracker_record.dart';
 import 'package:prism_plurality/features/contacts/providers/contact_providers.dart';
+import 'package:prism_plurality/features/health/health_export.dart';
 import 'package:prism_plurality/features/health/health_model.dart';
 import 'package:prism_plurality/features/health/health_screen.dart';
 import 'package:prism_plurality/features/health/hub/health_appts.dart';
 import 'package:prism_plurality/features/health/hub/health_digest.dart';
 import 'package:prism_plurality/features/health/hub/health_hub_data.dart';
+import 'package:prism_plurality/features/health/hub/health_notifications.dart';
 import 'package:prism_plurality/features/health/hub/health_overview.dart';
 import 'package:prism_plurality/features/health/hub/health_templates.dart';
 import 'package:prism_plurality/features/health/symptom_catalog.dart';
@@ -203,6 +205,40 @@ void main() {
       expect(text, contains('Ask about the cough'));
       expect(text, contains('Examplamine'));
       expect(text, isNot(contains('RECENT SYMPTOMS')));
+    });
+
+    test('reminders skip recorded doses, follow up once, and stay private', () {
+      final appts = [for (final r in _records) if (r.kind == TrackerKind.healthAppt) Appointment(r)];
+      final early = _today.add(const Duration(hours: 6));
+      final priv = planHealthReminders(meds: _meds(), events: _events(), appts: appts, settings: const HealthSettings(null), now: early, days: 1);
+      final doses = priv.where((p) => p.kind == 'dose').toList();
+      expect(doses.length, 1, reason: 'the 8:00 dose is already recorded');
+      expect(doses.single.at.hour, 20);
+      expect(priv.where((p) => p.kind == 'followup').single.at, _today.add(const Duration(hours: 20, minutes: 10)));
+      expect(priv.any((p) => p.kind == 'refill'), isTrue);
+      expect(priv.any((p) => p.kind == 'appt'), isTrue);
+      final all = priv.map((p) => '${p.title} ${p.body}').join(' ');
+      expect(all, isNot(contains('Examplamine')));
+      expect(all, isNot(contains('Check-up')));
+      final open = planHealthReminders(
+        meds: _meds(),
+        events: _events(),
+        appts: appts,
+        settings: HealthSettings(_rec('hs', TrackerKind.healthSettings, f: {'privateNotify': false, 'apptReminders': false})),
+        now: early,
+        days: 1,
+      );
+      expect(open.map((p) => p.title), contains('Examplamine'));
+      expect(open.any((p) => p.kind == 'appt'), isFalse);
+      expect(open.map((p) => p.body).join(' '), isNot(matches(RegExp(r'\btake\b', caseSensitive: false))));
+    });
+
+    test('export CSV escapes cells and PDF text stays in Latin-1', () {
+      final csv = healthRowsCsv([HealthExportRow('dose', DateTime.utc(2026, 1, 2), 'A, "B"', notes: 'line\nbreak')]);
+      expect(csv.split('\n').first, 'section,at,item,detail,value,who,notes');
+      expect(csv, contains('"A, ""B"""'));
+      expect(csv, contains('"line\nbreak"'));
+      expect(pdfSafe('■ Fever • 38° → better’'), "# Fever - 38° -> better'");
     });
 
     test('updates read the raw status, so richer statuses survive', () {
