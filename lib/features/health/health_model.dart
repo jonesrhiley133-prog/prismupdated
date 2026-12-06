@@ -426,7 +426,11 @@ extension HealthEpisodeX on TrackerRecord {
   EpisodeState get episodeState =>
       EpisodeState.values.where((s) => s.name == fields['state']).firstOrNull ??
       EpisodeState.open;
-  bool get episodeActive => episodeState != EpisodeState.resolved;
+  bool get episodeActive => episodeState != EpisodeState.resolved && fields['state'] != 'archived';
+
+  /// The raw stored status, including the newer ones (recurring, stable,
+  /// archived, or a custom label).
+  String get episodeStatus => (fields['state'] as String?) ?? 'open';
 
   /// State changes recorded by the user, oldest first.
   List<({EpisodeState state, DateTime at, String? note})> get episodeLog => [

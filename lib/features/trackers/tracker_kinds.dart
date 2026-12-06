@@ -137,6 +137,14 @@ abstract final class TrackerKind {
   static const healthFollowup = 'health.followup';
   static const healthEpisode = 'health.episode';
   static const healthVocab = 'health.vocab';
+  static const healthMed = 'health.med';
+  static const healthMedEvent = 'health.medEvent';
+  static const healthAppt = 'health.appt';
+  static const healthMeasure = 'health.measure';
+  static const healthDoc = 'health.doc';
+  static const healthCondition = 'health.condition';
+  static const healthTemplate = 'health.template';
+  static const healthSettings = 'health.settings';
 
   // Astro: per-alter birth details and privacy (one profile each), the
   // astrology journal, saved tarot readings, and system-wide settings.
