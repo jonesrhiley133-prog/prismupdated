@@ -70,11 +70,12 @@ class NotesNotificationScheduler {
       if (sig == _sig) return;
       _sig = sig;
       final svc = ref.read(localNotificationServiceProvider);
-      await svc.cancelRange(PrismNotify.notesBase, PrismNotify.range);
-      final details = PrismNotify.details('prism_notes', 'Notes');
-      for (final (i, p) in plan.indexed) {
-        await svc.scheduleOneShot(id: PrismNotify.notesBase + i, title: p.title, body: p.body, scheduledFor: p.at, details: details);
-      }
+      await PrismNotify.syncOneShots(
+        svc,
+        base: PrismNotify.notesBase,
+        plan: [for (final p in plan) PrismOneShot(at: p.at, title: p.title, body: p.body)],
+        details: PrismNotify.details('prism_notes', 'Notes'),
+      );
     } catch (e) {
       debugPrint('[Notes] reminders failed: $e');
     } finally {
@@ -91,7 +92,7 @@ final notesNotificationSchedulerProvider = Provider<NotesNotificationScheduler>(
 
 /// Starts note reminders and the trash clean-up a little after launch.
 final notesBootProvider = Provider<void>((ref) {
-  final t = Timer(const Duration(seconds: 14), () {
+  final t = Timer(const Duration(seconds: 45), () {
     if (!ref.mounted || !isFeatureOn(ref, 'notes')) return;
     ref.read(notesNotificationSchedulerProvider);
   });

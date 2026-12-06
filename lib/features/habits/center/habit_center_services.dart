@@ -87,20 +87,12 @@ class HabitReminderScheduler {
     _sig = sig;
     try {
       final svc = ref.read(localNotificationServiceProvider);
-      await svc.cancelRange(PrismNotify.habitBase, PrismNotify.range);
-      for (final (i, p) in plan.take(PrismNotify.range).indexed) {
-        await svc.scheduleOneShot(
-          id: PrismNotify.habitBase + i,
-          title: p.$2,
-          body: p.$3,
-          scheduledFor: p.$1,
-          details: PrismNotify.details(
-            'prism_habit_routines',
-            'Habit reminders',
-          ),
-          payload: 'prism:habits',
-        );
-      }
+      await PrismNotify.syncOneShots(
+        svc,
+        base: PrismNotify.habitBase,
+        plan: [for (final p in plan) PrismOneShot(at: p.$1, title: p.$2, body: p.$3, payload: 'prism:habits')],
+        details: PrismNotify.details('prism_habit_routines', 'Habit reminders'),
+      );
     } catch (e) {
       debugPrint('[Habits] reminder scheduling failed: $e');
     }
@@ -236,7 +228,7 @@ final habitAutoLoggerProvider = Provider<HabitAutoLogger>(
 
 /// Starts the habit services a few seconds after launch.
 final habitCenterBootProvider = Provider<void>((ref) {
-  final t = Timer(const Duration(seconds: 6), () {
+  final t = Timer(const Duration(seconds: 25), () {
     if (!ref.mounted) return;
     ref.read(habitReminderSchedulerProvider);
     ref.read(habitAutoLoggerProvider);

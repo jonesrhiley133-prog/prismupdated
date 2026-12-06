@@ -173,18 +173,12 @@ class HealthNotificationScheduler {
       if (sig == _sig) return;
       _sig = sig;
       final svc = ref.read(localNotificationServiceProvider);
-      await svc.cancelRange(PrismNotify.healthBase, PrismNotify.range);
-      final details = PrismNotify.details('prism_health', 'Health');
-      for (final (i, p) in plan.indexed) {
-        await svc.scheduleOneShot(
-          id: PrismNotify.healthBase + i,
-          title: p.title,
-          body: p.body,
-          scheduledFor: p.at,
-          details: details,
-          payload: 'prism:health',
-        );
-      }
+      await PrismNotify.syncOneShots(
+        svc,
+        base: PrismNotify.healthBase,
+        plan: [for (final p in plan) PrismOneShot(at: p.at, title: p.title, body: p.body, payload: 'prism:health')],
+        details: PrismNotify.details('prism_health', 'Health'),
+      );
     } catch (e) {
       debugPrint('[Health] reminders failed: $e');
     } finally {
@@ -202,7 +196,7 @@ final healthNotificationSchedulerProvider =
 
 /// Starts Health reminders a little after launch.
 final healthBootProvider = Provider<void>((ref) {
-  final t = Timer(const Duration(seconds: 16), () {
+  final t = Timer(const Duration(seconds: 50), () {
     if (!ref.mounted || !isFeatureOn(ref, 'health')) return;
     ref.read(healthNotificationSchedulerProvider);
   });

@@ -890,7 +890,7 @@ final automationEngineProvider = Provider<AutomationEngine>((ref) {
 /// Starts the engine a few seconds after launch so it never competes with
 /// opening the app.
 final automationBootProvider = Provider<void>((ref) {
-  final t = Timer(const Duration(seconds: 5), () {
+  final t = Timer(const Duration(seconds: 20), () {
     if (ref.mounted) ref.read(automationEngineProvider);
   });
   ref.onDispose(t.cancel);

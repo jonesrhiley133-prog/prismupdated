@@ -182,17 +182,13 @@ class FinanceNotificationScheduler {
     if (sig == _sig) return;
     _sig = sig;
     final svc = ref.read(localNotificationServiceProvider);
-    await svc.cancelRange(PrismNotify.financeBase, 500);
-    final details = PrismNotify.details('prism_finance', 'Finance');
-    for (final (i, p) in plan.take(500).indexed) {
-      await svc.scheduleOneShot(
-        id: PrismNotify.financeBase + i,
-        title: p.title,
-        body: p.body,
-        scheduledFor: p.at,
-        details: details,
-      );
-    }
+    await PrismNotify.syncOneShots(
+      svc,
+      base: PrismNotify.financeBase,
+      count: 500,
+      plan: [for (final p in plan) PrismOneShot(at: p.at, title: p.title, body: p.body)],
+      details: PrismNotify.details('prism_finance', 'Finance'),
+    );
   }
 
   Future<void> _alerts() async {
@@ -235,7 +231,7 @@ final financeNotificationSchedulerProvider = Provider<FinanceNotificationSchedul
 
 /// Starts Finance notifications a little after launch.
 final financeBootProvider = Provider<void>((ref) {
-  final t = Timer(const Duration(seconds: 12), () {
+  final t = Timer(const Duration(seconds: 40), () {
     if (!ref.mounted || !isFeatureOn(ref, 'finance')) return;
     ref.read(financeNotificationSchedulerProvider);
   });

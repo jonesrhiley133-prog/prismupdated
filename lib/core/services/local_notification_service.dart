@@ -493,10 +493,35 @@ class LocalNotificationService {
   /// Use this to clean up interval occurrence IDs and weekly-per-weekday
   /// IDs before rescheduling, so stale slots don't linger when frequency
   /// or timing changes.
+  ///
+  /// Only ids that are actually pending are sent to the platform. Each
+  /// native cancel rewrites the plugin's stored schedule list, so cancelling
+  /// every id in a 1000-wide range on each launch cost minutes of jank.
   Future<void> cancelRange(int base, int count) async {
-    if (kIsWeb) return;
-    final cancellations = List.generate(count, (i) => cancel(base + i));
-    await Future.wait(cancellations);
+    if (kIsWeb || count <= 0) return;
+    final end = base + count;
+    // Invalidate in-flight schedules (and desktop timers) for the whole range;
+    // this is in-memory and cheap.
+    final generations = <int, int>{
+      for (var id = base; id < end; id++) id: _replace(id),
+    };
+    await _ensureInitialized();
+    if (_usesTimers) return;
+    Iterable<int> targets;
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      targets = {
+        for (final p in pending)
+          if (p.id >= base && p.id < end) p.id,
+      };
+    } catch (_) {
+      // Platforms that can't list pending requests keep the old behaviour.
+      targets = generations.keys;
+    }
+    for (final id in targets) {
+      if (!_isCurrent(id, generations[id]!)) continue;
+      await _plugin.cancel(id: id);
+    }
   }
 
   /// Returns all future notifications currently scheduled with the platform.

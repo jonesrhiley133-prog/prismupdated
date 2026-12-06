@@ -109,17 +109,12 @@ class SchoolReminderScheduler {
     _sig = sig;
     try {
       final svc = ref.read(localNotificationServiceProvider);
-      await svc.cancelRange(PrismNotify.schoolBase, PrismNotify.range);
-      for (final (i, p) in plan.take(PrismNotify.range).indexed) {
-        await svc.scheduleOneShot(
-          id: PrismNotify.schoolBase + i,
-          title: p.$2,
-          body: p.$3,
-          scheduledFor: p.$1,
-          details: PrismNotify.details('prism_school', 'School Life'),
-          payload: 'prism:school',
-        );
-      }
+      await PrismNotify.syncOneShots(
+        svc,
+        base: PrismNotify.schoolBase,
+        plan: [for (final p in plan) PrismOneShot(at: p.$1, title: p.$2, body: p.$3, payload: 'prism:school')],
+        details: PrismNotify.details('prism_school', 'School Life'),
+      );
     } catch (e) {
       debugPrint('[School] reminder scheduling failed: $e');
     }
@@ -134,7 +129,7 @@ final schoolReminderSchedulerProvider = Provider<SchoolReminderScheduler>((ref) 
 
 /// Starts School Life reminders a few seconds after launch.
 final schoolBootProvider = Provider<void>((ref) {
-  final t = Timer(const Duration(seconds: 8), () {
+  final t = Timer(const Duration(seconds: 30), () {
     if (!ref.mounted) return;
     ref.read(schoolReminderSchedulerProvider);
   });

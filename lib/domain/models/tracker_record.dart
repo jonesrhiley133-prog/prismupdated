@@ -32,37 +32,51 @@ abstract class TrackerRecord with _$TrackerRecord {
   factory TrackerRecord.fromJson(Map<String, dynamic> json) =>
       _$TrackerRecordFromJson(json);
 
-  /// [data] decoded; an empty map when absent or unreadable.
-  Map<String, dynamic> get fields {
+  /// Decoded [data], parsed once per record. Feature code reads many keys
+  /// per record (often inside sorts), and decoding the JSON on every read
+  /// kept the main isolate busy for minutes after launch.
+  static final _decoded = Expando<Map<String, dynamic>>('trackerFields');
+
+  Map<String, dynamic> get _parsed {
+    final cached = _decoded[this];
+    if (cached != null) return cached;
     final d = data;
-    if (d == null || d.isEmpty) return const {};
-    try {
-      final v = jsonDecode(d);
-      return v is Map<String, dynamic> ? v : const {};
-    } on FormatException {
-      return const {};
+    Map<String, dynamic> out = const {};
+    if (d != null && d.isNotEmpty) {
+      try {
+        final v = jsonDecode(d);
+        if (v is Map<String, dynamic>) out = v;
+      } on FormatException {
+        // Unreadable data reads as empty.
+      }
     }
+    _decoded[this] = out;
+    return out;
   }
 
+  /// [data] decoded; an empty map when absent or unreadable. A fresh
+  /// top-level copy each time, so callers may change it freely.
+  Map<String, dynamic> get fields => Map<String, dynamic>.of(_parsed);
+
   String? str(String key) {
-    final v = fields[key];
+    final v = _parsed[key];
     return v is String && v.isNotEmpty ? v : null;
   }
 
   int? integer(String key) {
-    final v = fields[key];
+    final v = _parsed[key];
     return v is int ? v : (v is num ? v.round() : null);
   }
 
   double? number(String key) {
-    final v = fields[key];
+    final v = _parsed[key];
     return v is num ? v.toDouble() : null;
   }
 
-  bool flag(String key) => fields[key] == true;
+  bool flag(String key) => _parsed[key] == true;
 
   List<String> strings(String key) {
-    final v = fields[key];
+    final v = _parsed[key];
     return v is List
         ? [
             for (final x in v)

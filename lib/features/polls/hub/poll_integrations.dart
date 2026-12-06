@@ -439,17 +439,14 @@ class PollReminderScheduler {
     if (sig == _sig) return;
     _sig = sig;
     final svc = ref.read(localNotificationServiceProvider);
-    await svc.cancelRange(PrismNotify.pollBase, 500);
-    for (final (i, p) in plan.take(500).indexed) {
-      await svc.scheduleOneShot(
-        id: PrismNotify.pollBase + i,
-        title: p.title,
-        body: p.body,
-        scheduledFor: p.at,
-        details: _pollDetails(s.notifySilently),
-        payload: 'prism:poll:${p.pollId}',
-      );
-    }
+    await PrismNotify.syncOneShots(
+      svc,
+      base: PrismNotify.pollBase,
+      count: 500,
+      plan: [for (final p in plan) PrismOneShot(at: p.at, title: p.title, body: p.body, payload: 'prism:poll:${p.pollId}')],
+      details: _pollDetails(s.notifySilently),
+      salt: '${s.notifySilently}',
+    );
   }
 
   Future<void> _immediate() async {
@@ -518,7 +515,7 @@ final pollReminderSchedulerProvider = Provider<PollReminderScheduler>((ref) {
 /// Starts poll notifications, recurring polls and trash clean-up a few
 /// seconds after launch.
 final pollBootProvider = Provider<void>((ref) {
-  final t = Timer(const Duration(seconds: 10), () async {
+  final t = Timer(const Duration(seconds: 35), () async {
     if (!ref.mounted || !isFeatureOn(ref, 'polls')) return;
     ref.read(pollReminderSchedulerProvider);
     try {

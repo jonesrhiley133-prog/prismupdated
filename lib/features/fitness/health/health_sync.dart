@@ -1224,7 +1224,7 @@ final healthSyncProvider = Provider<HealthSyncService>(HealthSyncService.new);
 /// open, when connected with automatic sync on. "Sync now" always works.
 final healthAutoSyncProvider = Provider<void>((ref) {
   Timer? periodic;
-  final first = Timer(const Duration(seconds: 8), () {
+  final first = Timer(const Duration(seconds: 60), () {
     if (!ref.mounted) return;
     Future<void> tick() async {
       final s = ref.read(healthSettingsProvider);
