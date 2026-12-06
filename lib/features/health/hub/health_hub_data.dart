@@ -439,7 +439,8 @@ abstract final class DocKind {
   static const instructions = 'instructions';
   static const referral = 'referral';
   static const note = 'note';
-  static const values = [image, pdf, summary, lab, letter, instructions, referral, note];
+  static const audio = 'audio';
+  static const values = [image, pdf, summary, lab, letter, instructions, referral, note, audio];
 }
 
 class HealthDoc {

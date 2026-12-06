@@ -8,6 +8,15 @@ import 'package:prism_plurality/features/health/health_export.dart';
 import 'package:prism_plurality/features/health/health_log_sheet.dart';
 import 'package:prism_plurality/features/health/health_model.dart';
 import 'package:prism_plurality/features/health/health_widgets.dart';
+import 'package:prism_plurality/features/health/hub/health_appts.dart';
+import 'package:prism_plurality/features/health/hub/health_digest.dart';
+import 'package:prism_plurality/features/health/hub/health_hub_data.dart';
+import 'package:prism_plurality/features/health/hub/health_lock.dart';
+import 'package:prism_plurality/features/health/hub/health_log_modes.dart';
+import 'package:prism_plurality/features/health/hub/health_meds.dart';
+import 'package:prism_plurality/features/health/hub/health_overview.dart';
+import 'package:prism_plurality/features/health/hub/health_records.dart';
+import 'package:prism_plurality/shared/widgets/prism_hub_kit.dart';
 import 'package:prism_plurality/features/health/sensation_editor.dart';
 import 'package:prism_plurality/features/health/symptom_catalog.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
@@ -18,7 +27,6 @@ import 'package:prism_plurality/shared/utils/animations.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 import 'package:prism_plurality/shared/widgets/prism_inline_icon_button.dart';
 
-enum HealthTab { timeline, map, episodes }
 
 /// Timeline filters.
 class _Filter {
@@ -69,9 +77,13 @@ class HealthScreen extends ConsumerStatefulWidget {
 }
 
 class _HealthScreenState extends ConsumerState<HealthScreen> {
-  late HealthTab _tab =
-      HealthTab.values.where((t) => t.name == widget.tab).firstOrNull ??
-      (widget.moodId != null ? HealthTab.map : HealthTab.timeline);
+  late HealthSection _tab =
+      HealthSection.values.where((t) => t.name == widget.tab).firstOrNull ??
+      (widget.moodId != null
+          ? HealthSection.map
+          : widget.entryId != null
+          ? HealthSection.timeline
+          : HealthSection.overview);
 
   /// 'all', a member id, 'system' or 'unsure'.
   String _alter = 'all';
@@ -144,134 +156,300 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         if (e.episodeActive) e,
     ];
 
+    final data = HealthOverviewData(
+      checkins: checkins,
+      followups: followups,
+      episodes: episodes,
+      spots: spots,
+      onSection: (t) => setState(() => _tab = t),
+      onLog: () => showHealthLog(context),
+      onOpenEntry: (id) => setState(() {
+        _tab = HealthSection.timeline;
+        _expanded.add(id);
+      }),
+    );
+    final settings = ref.watch(healthSettingsProvider);
+    final showToday = !settings.hidden.contains(HealthModule.today);
+    final showSnap = !settings.hidden.contains(HealthModule.snapshot);
+    final digest = watchHealthDigest(ref, checkins);
+
+    final ongoingBlock = (ongoing.isNotEmpty || activeEpisodes.isNotEmpty)
+        ? <Widget>[
+            PrismSectionHeader(title: es ? 'EN CURSO' : 'ONGOING'),
+            PrismSurface(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (final (i, e) in activeEpisodes.indexed) ...[
+                    if (i > 0) _divider(theme),
+                    _OngoingEpisode(
+                      episode: e,
+                      count: checkins.where((c) => c.episodeId == e.id).length,
+                    ),
+                  ],
+                  for (final (i, c) in ongoing.take(5).indexed) ...[
+                    if (i > 0 || activeEpisodes.isNotEmpty) _divider(theme),
+                    _OngoingRow(checkin: c, status: latestStatus(c, followups)),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+          ]
+        : const <Widget>[];
+
+    if (settings.lock && !_unlocked) {
+      return PrismPageScaffold(
+        bodyPadding: EdgeInsets.zero,
+        body: HealthLockGate(
+          showBack: widget.showBackButton || Navigator.of(context).canPop(),
+          onUnlocked: () => setState(() => _unlocked = true),
+        ),
+      );
+    }
+
     return PrismPageScaffold(
-      topBar: PrismTopBar(
-        title: es ? 'Salud' : 'Health',
-        showBackButton: widget.showBackButton || Navigator.of(context).canPop(),
-        actions: [
-          const FeatureDataAction(featureId: 'health'),
-          PrismTopBarAction(
-            icon: PhosphorIcons.export(),
-            tooltip: es ? 'Exportar resumen' : 'Export summary',
-            onPressed: () => showHealthExport(context),
-          ),
-        ],
-      ),
-      topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
       body: !async.hasValue
           ? const PrismLoadingState()
           : ClampedBody(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  8,
-                  16,
-                  32 + NavBarInset.of(context),
-                ),
+                padding: EdgeInsets.only(bottom: 32 + NavBarInset.of(context)),
                 children: [
-                  _Header(
-                    viewerName: viewer == null
-                        ? null
-                        : members[viewer]?.effectiveName(
-                            preferDisplayName: ref.watch(
-                              memberNamePreferDisplayProvider,
-                            ),
-                          ),
-                    alter: _alter,
-                    members: members,
-                    subjects: {
-                      for (final c in checkins) ...Attribution.of(c).subjects,
-                    },
-                    onAlter: (a) => setState(() => _alter = a),
-                    onLog: () => showHealthLog(context),
-                  ),
-                  if (draft != null) ...[
-                    const SizedBox(height: 12),
-                    _DraftBanner(
-                      draft: draft,
-                      onContinue: () => showHealthLog(context, draft: draft),
-                      onDiscard: () async {
-                        await HealthDrafts.clear(viewer);
-                        ref.invalidate(healthDraftProvider);
-                      },
-                    ),
-                  ],
-                  if (widget.entryId != null)
-                    _LinkedEntry(
-                      id: widget.entryId!,
-                      followups: followups,
-                      members: members,
-                    ),
-                  if (ongoing.isNotEmpty || activeEpisodes.isNotEmpty) ...[
-                    PrismSectionHeader(title: es ? 'EN CURSO' : 'ONGOING'),
-                    PrismSurface(
-                      padding: EdgeInsets.zero,
-                      child: Column(
-                        children: [
-                          for (final (i, e) in activeEpisodes.indexed) ...[
-                            if (i > 0) _divider(theme),
-                            _OngoingEpisode(
-                              episode: e,
-                              count: checkins
-                                  .where((c) => c.episodeId == e.id)
-                                  .length,
-                            ),
-                          ],
-                          for (final (i, c) in ongoing.take(5).indexed) ...[
-                            if (i > 0 || activeEpisodes.isNotEmpty)
-                              _divider(theme),
-                            _OngoingRow(
-                              checkin: c,
-                              status: latestStatus(c, followups),
-                            ),
-                          ],
-                        ],
+                  HubHeader(
+                    title: es ? 'Salud' : 'Health',
+                    subtitle: es
+                        ? 'Bienestar • Síntomas • Cuidados • Medicación'
+                        : 'Wellness • Symptoms • Care • Meds',
+                    onBack:
+                        widget.showBackButton || Navigator.of(context).canPop()
+                        ? () => Navigator.of(context).maybePop()
+                        : null,
+                    actions: [
+                      HubRoundButton(
+                        icon: PhosphorIcons.calendarBlank(),
+                        tooltip: es ? 'Citas' : 'Appointments',
+                        onTap: () =>
+                            setState(() => _tab = HealthSection.appts),
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  PrismSegmentedControl<HealthTab>(
-                    segments: [
-                      PrismSegment(
-                        value: HealthTab.timeline,
-                        label: es ? 'Cronología' : 'Timeline',
+                      HubRoundButton(
+                        icon: PhosphorIcons.stack(),
+                        tooltip: es ? 'Más' : 'More',
+                        onTap: () => _more(context),
                       ),
-                      PrismSegment(
-                        value: HealthTab.map,
-                        label: es ? 'Mapa corporal' : 'Body Map',
-                      ),
-                      PrismSegment(
-                        value: HealthTab.episodes,
-                        label: es ? 'Episodios' : 'Episodes',
+                      HubRoundButton(
+                        icon: PhosphorIcons.export(),
+                        tooltip: es ? 'Exportar resumen' : 'Export summary',
+                        onTap: () => showHealthExport(context),
                       ),
                     ],
-                    selected: _tab,
-                    onChanged: (t) => setState(() => _tab = t),
                   ),
-                  const SizedBox(height: 14),
-                  SectionSwitcher(
-                    id: _tab,
-                    child: switch (_tab) {
-                      HealthTab.timeline => _timeline(
-                        context,
-                        checkins,
-                        followups,
-                        spots,
-                        members,
-                      ),
-                      HealthTab.map => _map(context, spots),
-                      HealthTab.episodes => _episodes(
-                        context,
-                        episodes,
-                        checkins,
-                      ),
-                    },
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Header(
+                          viewerName: viewer == null
+                              ? null
+                              : members[viewer]?.effectiveName(
+                                  preferDisplayName: ref.watch(
+                                    memberNamePreferDisplayProvider,
+                                  ),
+                                ),
+                          alter: _alter,
+                          members: members,
+                          subjects: {
+                            for (final c in checkins)
+                              ...Attribution.of(c).subjects,
+                          },
+                          onAlter: (a) => setState(() => _alter = a),
+                        ),
+                        if (draft != null) ...[
+                          const SizedBox(height: 12),
+                          _DraftBanner(
+                            draft: draft,
+                            onContinue: () =>
+                                showHealthLog(context, draft: draft),
+                            onDiscard: () async {
+                              await HealthDrafts.clear(viewer);
+                              ref.invalidate(healthDraftProvider);
+                            },
+                          ),
+                        ],
+                        if (widget.entryId != null)
+                          _LinkedEntry(
+                            id: widget.entryId!,
+                            followups: followups,
+                            members: members,
+                          ),
+                        const SizedBox(height: 12),
+                        HealthHeroBanner(onLog: data.onLog),
+                        const SizedBox(height: 12),
+                        HealthQuickActions(data: data),
+                        const SizedBox(height: 12),
+                        HealthShortcutRow(data: data),
+                        const SizedBox(height: 12),
+                        if (showToday && showSnap)
+                          HubPair(
+                            left: HealthTodayCard(digest: digest, data: data),
+                            right: HealthSnapshotCard(
+                              digest: digest,
+                              data: data,
+                            ),
+                            leftFlex: 3,
+                            rightFlex: 2,
+                            minWidth: 720,
+                          )
+                        else if (showToday)
+                          HealthTodayCard(digest: digest, data: data)
+                        else if (showSnap)
+                          HealthSnapshotCard(digest: digest, data: data),
+                        const SizedBox(height: 14),
+                        HealthSectionBar(
+                          selected: _tab,
+                          onSelect: (t) => setState(() => _tab = t),
+                        ),
+                        const SizedBox(height: 14),
+                        SectionSwitcher(
+                          id: _tab,
+                          child: switch (_tab) {
+                            HealthSection.overview => HealthOverviewModules(
+                              data: data,
+                              digest: digest,
+                            ),
+                            HealthSection.timeline => Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                ...ongoingBlock,
+                                _timeline(
+                                  context,
+                                  checkins,
+                                  followups,
+                                  spots,
+                                  members,
+                                ),
+                              ],
+                            ),
+                            HealthSection.map => _map(context, spots),
+                            HealthSection.episodes => _episodes(
+                              context,
+                              episodes,
+                              checkins,
+                            ),
+                            HealthSection.meds => const HealthMedsPage(),
+                            HealthSection.appts => const HealthApptsPage(),
+                            HealthSection.records => const HealthRecordsPage(),
+                            HealthSection.insights => _insights(
+                              context,
+                              digest,
+                              checkins,
+                              data,
+                            ),
+                          },
+                        ),
+                        _HiddenNote(),
+                      ],
+                    ),
                   ),
-                  _HiddenNote(),
                 ],
               ),
             ),
+    );
+  }
+
+  bool _unlocked = false;
+
+  void _more(BuildContext context) {
+    final es = healthEs(context);
+    showHubActions(context, title: es ? 'Salud' : 'Health', actions: [
+      HubAction(
+        PhosphorIcons.squaresFour(),
+        es ? 'Personalizar el resumen' : 'Customize overview',
+        () => showHealthCustomize(context),
+      ),
+      HubAction(
+        PhosphorIcons.clipboardText(),
+        es ? 'Plantillas de registro' : 'Logging templates',
+        () => showTemplatePicker(context),
+      ),
+      HubAction(
+        PhosphorIcons.lockSimple(),
+        es ? 'Privacidad y avisos' : 'Privacy & notifications',
+        () => showHealthPrivacySettings(context),
+      ),
+      HubAction(
+        PhosphorIcons.database(),
+        es ? 'Gestión de datos' : 'Data management',
+        () => openFeatureData(context, 'health'),
+      ),
+    ]);
+  }
+
+  /// Insights section: trends, breakdown, observations, the most-logged
+  /// symptoms and comparing periods.
+  Widget _insights(
+    BuildContext context,
+    HealthDigest digest,
+    List<TrackerRecord> checkins,
+    HealthOverviewData data,
+  ) {
+    final es = healthEs(context);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HealthTrendsCard(digest: digest),
+        const SizedBox(height: 12),
+        HubPair(
+          left: HealthBreakdownCard(digest: digest),
+          right: HealthInsightsCard(digest: digest, data: data),
+          minWidth: 700,
+        ),
+        const SizedBox(height: 12),
+        HubCard(
+          title: es ? 'Más registrado (7 días)' : 'Most logged (7 days)',
+          icon: PhosphorIcons.listNumbers(),
+          child: digest.topSymptoms.isEmpty
+              ? Text(
+                  es ? 'Nada registrado todavía.' : 'Nothing logged yet.',
+                  style: theme.textTheme.bodyMedium,
+                )
+              : Column(
+                  children: [
+                    for (final (label, n) in digest.topSymptoms)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(label)),
+                            Text(
+                              es ? '$n veces' : '$n times',
+                              style: theme.textTheme.labelLarge,
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+        const SizedBox(height: 12),
+        HubCard(
+          title: es ? 'Comparar periodos' : 'Compare periods',
+          icon: PhosphorIcons.chartBar(),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: checkins.isEmpty
+                ? Text(
+                    es ? 'Nada que comparar todavía.' : 'Nothing to compare yet.',
+                    style: theme.textTheme.bodyMedium,
+                  )
+                : _ComparePeriods(checkins: checkins),
+          ),
+        ),
+        const SizedBox(height: 12),
+        HealthWeekNote(digest: digest),
+      ],
     );
   }
 
@@ -439,7 +617,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                       : _expanded.add(it.id),
                 ),
                 onOpenSpot: (s) => setState(() {
-                  _tab = HealthTab.map;
+                  _tab = HealthSection.map;
                   _focusSpot = s.id;
                 }),
               ),
@@ -783,14 +961,12 @@ class _Header extends ConsumerWidget {
     required this.members,
     required this.subjects,
     required this.onAlter,
-    required this.onLog,
   });
   final String? viewerName;
   final String alter;
   final Map<String, Member> members;
   final Set<String> subjects;
   final ValueChanged<String> onAlter;
-  final VoidCallback onLog;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -927,14 +1103,6 @@ class _Header extends ConsumerWidget {
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 12),
-        PrismButton(
-          label: es ? 'Registrar cómo me siento' : 'Log how I feel',
-          icon: PhosphorIcons.stethoscope(),
-          tone: PrismButtonTone.filled,
-          expanded: true,
-          onPressed: onLog,
         ),
       ],
     );
