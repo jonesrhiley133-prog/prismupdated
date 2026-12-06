@@ -2,6 +2,22 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.56.0] - 2026-12-06
+
+### Changed
+
+- **Health redesign**: Health opens on an Overview with a "How are you feeling today?" banner, quick tiles (Quick Log, Add Symptom, Log Med, Add Visit, Scan, Voice, Custom), a row of shortcuts, Today's Health ("X of 5 logged today", never a score) and Today's Snapshot (mood, energy, pain level, body temperature). Below them are cards for ongoing concerns, current focus, metrics, appointments, medications, the body map, insights, trends, a symptom breakdown, the log timeline, care tools, filters and compare, and a note on the week. Every card can be reordered, hidden or resized. Health uses your theme colours, has no streaks or wellness score, and its wording stays neutral.
+- **Shortcuts, not copies**: Sleep, Hydration, Nutrition, Activity, Mood, Cycle, Goals, Contacts and Calendar open the pages Prism already has, so nothing is recorded twice.
+- **Sections**: Overview, Logs, Body Map, Episodes, Medications, Appointments, Records and Insights. Other sections open straight on their content, without the overview header.
+- **Medications**: a daily agenda grouped by time of day, as-needed medications, and a history for each day. Doses can be recorded as taken (now or at another time, marked late when over an hour after schedule), missed, skipped, not sure or not applicable. Corrections keep the original entry. You're warned if another headmate already logged the same dose, because the body is shared. Profiles cover strength, the amount as prescribed, the schedule, supply and refills. Prism never suggests doses.
+- **Appointments**: an itinerary by day, past visits and providers linked to Contacts. Each visit has Prepare (questions, things to discuss, things to bring, a checklist and a shareable visit summary) and After visit workspaces, and you can book a follow-up. Appointments appear in the Calendar without duplicates, and their titles are hidden there while Health is locked.
+- **Logging**: Quick, Detailed and Custom modes; 25+ templates with conditional questions; a template studio to build, duplicate, pin, assign and share templates as JSON; 21 symptom categories; and updates to ongoing concerns that add to the history instead of overwriting it.
+- **Records**: measurements with history, documents (scans, photos, voice notes, files) with folders, tags and search, and conditions marked as diagnosed or observed.
+- **Episodes**: besides their open, improving or resolved state, episodes can be described as Recurring, Stable, Archived or with your own word.
+- **Privacy**: lock Health with the app PIN or biometrics, and use private notifications that leave out medication and visit names.
+- **Reminders**: dose reminders, with one follow-up after your snooze time if the dose isn't recorded; appointment reminders; and refill reminders. Each can be turned off on its own.
+- **Export**: choose dates, headmates and what to include (medications and doses, appointments, measurements and conditions are now available), then share as text, PDF, CSV or JSON. Headmate names and private notes stay out unless you add them.
+
 ## [0.55.0] - 2026-12-05
 
 ### Changed
