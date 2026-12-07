@@ -2,6 +2,48 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.57.0] - 2026-12-07
+
+### Added
+
+- **Media Library**: one place for every image, GIF, video, audio clip and file in Prism.
+  - Albums can be nested, have covers, and be reordered. Collections group albums. Smart albums fill themselves from rules that can be combined with AND or OR, and a rule can be negated.
+  - Each alter has their own library view. You can also browse Favorites, Recently used, Recently viewed, Unsorted, Downloads, Archived and Recently deleted.
+  - Select many items at once to add them to an album, tag, favorite, archive, delete, restore or export them.
+  - Each item's info page shows rating, color labels, tags, description, alt text, owners, custom fields, file details, its albums, and **Used in**: every place that uses it, each one tappable.
+  - Adding to an album saves a link to the existing file, not a copy.
+- **Universal picker**: wherever Prism asks for an image, you can now pick from the Prism library as well as the device or camera. Choose "Use as is" to reference the existing file, or crop a copy with Prism's usual cropper.
+- **Image editor**: adjustments, filters, crop, rotate and flip, frames, rounded corners, borders, text and drawing, and export size and quality. Editing never overwrites the original. Save as a copy, or save and swap the new version into every place that used the old one.
+- **Video and audio**: play in the app with speed, loop and mute controls, plus trimming that doesn't change the file. You can also pick a video's poster frame.
+- **Media & Storage page**: a breakdown of the space used by each kind of media. Tools to find duplicates (and merge them), large files, unused items and broken references, empty the trash, and clear temporary files. Settings for retention, size limits and download quality. Export the whole library, one alter's library, or a single album.
+- **Custom emojis and stickers**:
+  - Emoji Studio creates emojis from an upload, the library, a GIF or a sticker. Preview at every size on light and dark bubbles.
+  - Each emoji has a name, shortcode, tags, aliases, category, pack and scope (system, alter, conversation and more).
+  - Packs can be reordered, turned off, exported and imported.
+  - In chat, custom emojis show inline, and messages that are only emoji are shown large. Stickers are sent as their own message. Custom emojis also work as reactions.
+  - Type `:` for suggestions. A new picker (from the attachment menu) has tabs for recent, custom, stickers, library GIFs and standard emoji.
+  - Messages store each emoji's ID, so renaming an emoji never breaks old messages. A deleted emoji shows as its `:code:`.
+  - Animation follows the system's reduce-motion setting.
+- **More from a message's menu**: a new **More…** item at the end of the long-press menu lets you:
+  - pin or save a message
+  - bookmark it with a label
+  - forward it to another chat
+  - set it to disappear after 1 hour to 30 days (only after you confirm)
+  - open **Message info**: sent and edited times, who it was first sent as before an author change, forwarding, and attachments
+- **Conversation info**:
+  - new rows at the bottom of the sheet: pin to top, favorite, hide from the list, notes
+  - pinned, saved and bookmarked messages
+  - shared media, files, voice notes and links, each jumping to its message
+  - export as text, Markdown, HTML or JSON
+- **Chat list**: long-press a chat to pin it to the top, favorite it or hide it. **Show hidden chats** in the chat menu brings hidden chats back.
+- **Search filters**: filter by sender, conversation, mentions, date range, attachment type, pinned, saved, edited, links or voice. Results jump to the message, loading older history if needed.
+- **Chat settings**: **Saved messages** across all chats, **Emojis, stickers & reactions**, and **Chat storage & data** (space used by each conversation, and export of one or all chats).
+
+### Changed
+
+- The default chat look and layout are unchanged. Every new chat feature is reached from existing menus, sheets and settings.
+- Changing a message's author now records the original author for Message info.
+
 ## [0.56.2] - 2026-12-07
 
 ### Fixed
