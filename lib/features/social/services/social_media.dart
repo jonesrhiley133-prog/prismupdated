@@ -1,3 +1,4 @@
+import 'package:crypto/crypto.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -100,6 +101,11 @@ class SocialMediaStore {
   }) async {
     final prepared = await compute(prepareSocialImage, bytes);
     if (prepared == null) return null;
+    // Identical images are stored once: reuse the existing record.
+    final hash = await compute(_sha256Hex, prepared.bytes);
+    for (final m in ref.read(socialDataProvider).mediaRecords.values) {
+      if (m.str('hash') == hash && m.str('data') != null) return m.id;
+    }
     final r = await ref
         .read(trackerNotifierProvider.notifier)
         .create(
@@ -110,6 +116,7 @@ class SocialMediaStore {
             'w': prepared.w,
             'h': prepared.h,
             'data': base64Encode(prepared.bytes),
+            'hash': hash,
             'orig': ?original,
           },
         );
@@ -136,6 +143,8 @@ class SocialMediaStore {
     return (id: 'video:$name', error: null);
   }
 }
+
+String _sha256Hex(Uint8List b) => sha256.convert(b).toString();
 
 final socialMediaStoreProvider = Provider<SocialMediaStore>(
   SocialMediaStore.new,
