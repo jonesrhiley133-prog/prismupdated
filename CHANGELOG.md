@@ -2,6 +2,15 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.56.2] - 2026-12-07
+
+### Fixed
+
+- **Text boxes behind the keyboard**: on phones that report the keyboard as shorter than it is (seen on Samsung phones with button navigation), Prism now checks the keyboard's real height with Android. It lifts the chat composer and every other text box by exactly the missing amount. Phones that already reported the right height are unchanged.
+- **Page titles too small or missing**: titles in the top bar no longer shrink to a tiny size on pages with several buttons, and can no longer end up hidden under a wide button. A title stays centred when there is room; otherwise it sits between the buttons, shrinks only to a readable size, then ends in "…".
+- Session, sleep, fronting period, contact and custom field detail pages now show a title.
+- The text size setting no longer cancels out the UI scale setting's layout when both are changed.
+
 ## [0.56.1] - 2026-12-06
 
 ### Fixed
