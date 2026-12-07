@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:prism_plurality/shared/fonts/font_prefs.dart';
 import 'package:prism_plurality/shared/fonts/prism_fonts.dart';
+import 'package:prism_plurality/features/media_hub/views/media_library_screen.dart';
 import 'package:prism_plurality/features/flags/flag_screens.dart'
     show FlagStrip;
 import 'package:prism_plurality/features/wallets/wallet_screens.dart'
@@ -207,6 +208,19 @@ class _MemberDetailBody extends ConsumerWidget {
         title: '',
         showBackButton: showBackButton,
         actions: [
+          PrismTopBarAction(
+            icon: Icons.photo_library_outlined,
+            tooltip: tr(
+              context,
+              '${member.name}\'s media',
+              'Medios de ${member.name}',
+            ),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MediaLibraryScreen(initialOwner: member.id),
+              ),
+            ),
+          ),
           PrismTopBarAction(
             icon: AppIcons.editOutlined,
             tooltip: l10n.memberEditTooltip(terms.singularLower),

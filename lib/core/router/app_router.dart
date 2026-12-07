@@ -1,3 +1,4 @@
+import 'package:prism_plurality/features/media_hub/views/media_library_screen.dart';
 import 'package:prism_plurality/features/appearance/views/appearance_hub.dart';
 import 'package:prism_plurality/features/seasonal/decor_presets_screen.dart';
 import 'package:prism_plurality/features/seasonal/decoration_studio_screen.dart';
@@ -1590,10 +1591,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutePaths.media,
-                builder: (context, state) => const MediaSettingsScreen(
-                  branch: MediaNavigationBranch.media,
-                ),
+                builder: (context, state) => const MediaLibraryScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'tags',
+                    builder: (context, state) => const MediaSettingsScreen(
+                      branch: MediaNavigationBranch.media,
+                    ),
+                  ),
                   GoRoute(
                     path: 'usage',
                     builder: (context, state) => TagUsageScreen(

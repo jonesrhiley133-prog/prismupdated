@@ -70,7 +70,12 @@ class PrismPickedImage {
     required this.bytes,
     this.originalId,
     this.animated = false,
+    this.librarySrc,
   });
+
+  /// Set when an existing library file was chosen unchanged, so callers can
+  /// reference it instead of storing a copy.
+  final String? librarySrc;
 
   /// The cropped result (PNG) — or the untouched file for animated images.
   final Uint8List bytes;
@@ -85,7 +90,98 @@ class PrismPickedImage {
 /// Every picker in the app goes through here, so every crop looks, feels and
 /// behaves the same (it is the same screen, [showPrismImageCropper]) and the
 /// original file is always kept for re-cropping.
+/// Chooses an image from the Prism media library. Registered at startup by
+/// the media library, so shared code doesn't depend on that feature.
+typedef PrismLibraryImagePick =
+    Future<({String src, Uint8List bytes})?> Function(BuildContext context);
+
 abstract final class PrismImageCrop {
+  /// Lets every image picker offer "Prism library" next to the device.
+  static PrismLibraryImagePick? libraryPicker;
+
+  static Future<String?> _chooseSource(BuildContext context) =>
+      PrismSheet.show<String>(
+        context: context,
+        title: tr(context, 'Choose an image', 'Elegir una imagen'),
+        builder: (ctx) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PrismListRow(
+              leading: const Icon(Icons.photo_outlined),
+              title: Text(
+                tr(ctx, 'From this device', 'Desde este dispositivo'),
+              ),
+              onTap: () => Navigator.of(ctx).pop('device'),
+            ),
+            PrismListRow(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(tr(ctx, 'Take a photo', 'Hacer una foto')),
+              onTap: () => Navigator.of(ctx).pop('camera'),
+            ),
+            PrismListRow(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(
+                tr(ctx, 'From Prism library', 'Desde la biblioteca de Prism'),
+              ),
+              subtitle: Text(
+                tr(
+                  ctx,
+                  'Reuse a file you already have',
+                  'Reutiliza un archivo que ya tienes',
+                ),
+              ),
+              onTap: () => Navigator.of(ctx).pop('library'),
+            ),
+          ],
+        ),
+      );
+
+  /// Picks from the library; offers to use the file unchanged (referenced,
+  /// not copied) or to crop it.
+  static Future<PrismPickedImage?> _fromLibrary(
+    BuildContext context,
+    PrismCropSpec spec,
+    bool allowCrop,
+  ) async {
+    final r = await libraryPicker!(context);
+    if (r == null || !context.mounted) return null;
+    var crop = allowCrop && !_isAnimated(r.bytes);
+    if (crop) {
+      final choice = await PrismSheet.show<bool>(
+        context: context,
+        title: tr(context, 'Use this image', 'Usar esta imagen'),
+        builder: (ctx) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PrismListRow(
+              leading: const Icon(Icons.link),
+              title: Text(tr(ctx, 'Use as is', 'Usar tal cual')),
+              subtitle: Text(
+                tr(ctx, 'Refers to the same file', 'Usa el mismo archivo'),
+              ),
+              onTap: () => Navigator.of(ctx).pop(false),
+            ),
+            PrismListRow(
+              leading: const Icon(Icons.crop),
+              title: Text(tr(ctx, 'Crop a copy', 'Recortar una copia')),
+              onTap: () => Navigator.of(ctx).pop(true),
+            ),
+          ],
+        ),
+      );
+      if (choice == null || !context.mounted) return null;
+      crop = choice;
+    }
+    if (!crop) {
+      return PrismPickedImage(
+        bytes: r.bytes,
+        animated: _isAnimated(r.bytes),
+        librarySrc: r.src,
+      );
+    }
+    return fromBytes(context, r.bytes, spec: spec);
+  }
+
   static bool _isAnimated(Uint8List b) {
     if (b.length > 6 && b[0] == 0x47 && b[1] == 0x49 && b[2] == 0x46)
       return true; // GIF
@@ -108,6 +204,12 @@ abstract final class PrismImageCrop {
     bool camera = false,
     bool allowCrop = true,
   }) async {
+    if (!camera && libraryPicker != null) {
+      final source = await _chooseSource(context);
+      if (source == null || !context.mounted) return null;
+      if (source == 'library') return _fromLibrary(context, spec, allowCrop);
+      camera = source == 'camera';
+    }
     final platform = defaultTargetPlatform;
     final desktop =
         !kIsWeb &&

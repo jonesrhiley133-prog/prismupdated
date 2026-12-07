@@ -50,6 +50,10 @@ abstract final class PrismMedia {
       allowCrop: crop,
     );
     if (picked == null) return null;
+    // A Prism image chosen unchanged from the library is referenced, not
+    // stored again.
+    final lib = picked.librarySrc;
+    if (lib != null && !lib.contains(':')) return lib;
     return ref
         .read(socialMediaStoreProvider)
         .addImage(picked.bytes, owner: owner, original: picked.originalId);

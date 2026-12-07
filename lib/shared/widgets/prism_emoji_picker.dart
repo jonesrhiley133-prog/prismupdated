@@ -81,6 +81,10 @@ class PrismIconPicker extends StatelessWidget {
     return completer.future;
   }
 
+  /// The Unicode emoji grid configuration, for pickers that embed it.
+  static Config emojiConfig(ThemeData theme, {required String hintText}) =>
+      _buildEmojiConfig(theme, hintText: hintText);
+
   static Config _buildEmojiConfig(
     ThemeData theme, {
     required String hintText,

@@ -18,6 +18,7 @@ abstract final class AppRoutePaths {
   static const groups = '/groups';
   static const media = '/media';
   static const mediaUsage = '/media/usage';
+  static const mediaTags = '/media/tags';
   static const mood = '/mood';
   static const calendar = '/calendar';
   static const locations = '/locations';

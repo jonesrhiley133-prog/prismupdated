@@ -15,6 +15,7 @@ import 'package:prism_sync/generated/frb_generated.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:prism_plurality/features/astro/astro_licenses.dart';
+import 'package:prism_plurality/features/media_hub/views/media_picker.dart';
 import 'package:timezone/timezone.dart' as tz;
 // import 'package:workmanager/workmanager.dart';
 
@@ -67,6 +68,7 @@ void main() async {
   // Launch screen preferences (device-only) and the launch clock.
   await LaunchBoot.load();
   registerAstroLicenses();
+  registerMediaPicker();
   if (kIsWeb) {
     await runWebApp();
     return;
