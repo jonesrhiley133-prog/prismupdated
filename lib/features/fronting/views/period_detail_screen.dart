@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -293,7 +294,7 @@ class _PeriodDetailScreenState extends ConsumerState<PeriodDetailScreen> {
 
     return PrismPageScaffold(
       topBar: PrismTopBar(
-        title: '',
+        title: tr(context, 'Fronting period', 'Periodo al frente'),
         showBackButton: true,
         actions: [
           if (!widget.isSessionGroup)

@@ -153,62 +153,16 @@ class PrismTopBar extends StatelessWidget implements PreferredSizeWidget {
     Widget? effectiveTrailing,
   ) => Padding(
     padding: horizontalPadding,
-    child: Align(
-      alignment: Alignment.center,
-      child: centerTitle
-          ? Stack(
-              alignment: Alignment.center,
-              children: [
-                // Title centered on the full bar width, kept clear
-                // of the buttons on both sides so long titles shrink
-                // instead of running underneath them.
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal:
-                        (actions == null ||
-                                actions!.length <= 1 ||
-                                trailing != null
-                            ? 1
-                            : actions!.length) *
-                        (PrismTokens.topBarActionSize + 8),
-                  ),
-                  child: titleBlock,
-                ),
-                // Leading and trailing positioned at edges.
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (effectiveLeading != null)
-                      effectiveLeading
-                    else
-                      _slot(null),
-                    const Spacer(),
-                    if (effectiveTrailing != null)
-                      effectiveTrailing
-                    else
-                      _slot(null),
-                  ],
-                ),
-              ],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                effectiveLeading ?? _slot(null),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: titleBlock,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                if (effectiveTrailing != null)
-                  effectiveTrailing
-                else
-                  _slot(null),
-              ],
-            ),
+    // NavigationToolbar centres the title on the full bar when it fits and
+    // otherwise places it in the room left between the buttons, so a title
+    // is never hidden under a wide control or squeezed by space reserved
+    // for buttons on the other side.
+    child: NavigationToolbar(
+      leading: effectiveLeading ?? _slot(null),
+      middle: titleBlock,
+      trailing: effectiveTrailing ?? _slot(null),
+      centerMiddle: centerTitle,
+      middleSpacing: 12,
     ),
   );
 
@@ -255,27 +209,23 @@ class _TitleBlock extends StatelessWidget {
         MediaQuery.sizeOf(context).width >= PrismTokens.desktopBreakpoint;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: centerTitle
           ? CrossAxisAlignment.center
           : CrossAxisAlignment.start,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: alignment,
-            style:
-                titleStyle ??
-                theme.textTheme.headlineLarge?.copyWith(
-                  fontSize: PrismTokens.desktopWebContentWidth != null
-                      ? 24
-                      : (isDesktop ? 18 : 22),
-                  height: 1,
-                ),
-          ),
+        _FitTitle(
+          title: title,
+          textAlign: alignment,
+          style:
+              titleStyle ??
+              theme.textTheme.headlineLarge?.copyWith(
+                fontSize: PrismTokens.desktopWebContentWidth != null
+                    ? 24
+                    : (isDesktop ? 18 : 22),
+                height: 1.1,
+              ),
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 3),
@@ -293,6 +243,57 @@ class _TitleBlock extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// A one-line title that shrinks to fit, but never below a readable size;
+/// past that it ends with an ellipsis instead of turning tiny.
+class _FitTitle extends StatelessWidget {
+  const _FitTitle({
+    required this.title,
+    required this.textAlign,
+    required this.style,
+  });
+
+  final String title;
+  final TextAlign textAlign;
+  final TextStyle? style;
+
+  static const _minSize = 17.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = style ?? DefaultTextStyle.of(context).style;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        var effective = base;
+        final size = base.fontSize ?? 22;
+        if (constraints.hasBoundedWidth && size > _minSize) {
+          final painter = TextPainter(
+            text: TextSpan(text: title, style: base),
+            maxLines: 1,
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout();
+          final width = painter.width;
+          painter.dispose();
+          if (width > constraints.maxWidth && width > 0) {
+            final fitted = size * constraints.maxWidth / width;
+            effective = base.copyWith(
+              fontSize: fitted.clamp(_minSize, size).toDouble(),
+            );
+          }
+        }
+        return Text(
+          title,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          textAlign: textAlign,
+          style: effective,
+        );
+      },
     );
   }
 }

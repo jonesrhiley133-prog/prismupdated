@@ -205,6 +205,33 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
+        // Reports the keyboard's real height (in physical pixels) straight
+        // from the window, so the composer can sit on top of it even when
+        // the engine's reported inset falls short on some devices.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.prismplural.prism/keyboard")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "imeBottom" -> {
+                        try {
+                            val insets = androidx.core.view.ViewCompat.getRootWindowInsets(window.decorView)
+                            if (insets == null) {
+                                result.success(null)
+                            } else {
+                                val t = androidx.core.view.WindowInsetsCompat.Type
+                                result.success(
+                                    mapOf(
+                                        "ime" to insets.getInsets(t.ime()).bottom,
+                                        "visible" to insets.isVisible(t.ime()),
+                                    ),
+                                )
+                            }
+                        } catch (e: Exception) {
+                            result.success(null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.prismplural.prism/app_icon")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

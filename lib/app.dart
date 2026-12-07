@@ -34,6 +34,7 @@ import 'package:prism_plurality/core/graphics/graphics_host.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/features/accessibility/a11y_settings.dart';
 import 'package:prism_plurality/features/accessibility/a11y_theme.dart';
+import 'package:prism_plurality/shared/widgets/keyboard_clearance.dart';
 import 'package:prism_plurality/features/app_update/app_update_provider.dart';
 import 'package:prism_plurality/features/fronting_roles/roles_data.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
@@ -1016,16 +1017,24 @@ class _PrismAppState extends ConsumerState<PrismApp> {
             }
             Widget result = child ?? const SizedBox.shrink();
             if (fontScale != 1.0) {
-              result = MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  textScaler: PrismTextScaler(
-                    MediaQuery.textScalerOf(context),
-                    fontScale,
+              final inner = result;
+              // Builder so it reads the MediaQuery nearest to the page
+              // (after UI scale and keyboard fixes), not the app root's.
+              result = Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: PrismTextScaler(
+                      MediaQuery.textScalerOf(context),
+                      fontScale,
+                    ),
                   ),
+                  child: inner,
                 ),
-                child: result,
               );
             }
+            // Lifts pages fully above the keyboard on devices that report
+            // its height short.
+            result = KeyboardClearance(child: result);
             // The player host sits above the navigator so music and its
             // controls survive every page change.
             result = LaunchOverlay(child: result);

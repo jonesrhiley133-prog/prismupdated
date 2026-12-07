@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,7 +58,9 @@ class SessionDetailScreen extends ConsumerWidget {
 
     return PrismPageScaffold(
       topBar: PrismTopBar(
-        title: '',
+        title: isSleep
+            ? context.l10n.frontingSleeping
+            : tr(context, 'Session', 'Sesión'),
         showBackButton: true,
         actions: session == null
             ? const []

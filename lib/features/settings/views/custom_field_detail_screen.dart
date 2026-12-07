@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -183,7 +184,7 @@ class _CustomFieldDetailBodyState
 
     return PrismPageScaffold(
       topBar: PrismTopBar(
-        title: '',
+        title: tr(context, 'Custom field', 'Campo personalizado'),
         showBackButton: true,
         actions: [
           PrismTopBarAction(

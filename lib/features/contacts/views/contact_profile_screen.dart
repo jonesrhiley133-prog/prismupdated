@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/domain/models/contact.dart';
 import 'package:prism_plurality/features/calendar/providers/calendar_providers.dart';
@@ -199,7 +200,7 @@ class _Profile extends ConsumerWidget {
 
     return PrismPageScaffold(
       topBar: PrismTopBar(
-        title: '',
+        title: tr(context, 'Contact', 'Contacto'),
         showBackButton: true,
         actions: [
           IconButton(
