@@ -217,11 +217,11 @@ class MainActivity : FlutterFragmentActivity() {
                             if (insets == null) {
                                 result.success(null)
                             } else {
-                                val t = androidx.core.view.WindowInsetsCompat.Type
+                                val ime = androidx.core.view.WindowInsetsCompat.Type.ime()
                                 result.success(
                                     mapOf(
-                                        "ime" to insets.getInsets(t.ime()).bottom,
-                                        "visible" to insets.isVisible(t.ime()),
+                                        "ime" to insets.getInsets(ime).bottom,
+                                        "visible" to insets.isVisible(ime),
                                     ),
                                 )
                             }
