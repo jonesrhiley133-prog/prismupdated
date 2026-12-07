@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:prism_plurality/core/constants/app_constants.dart';
 import 'package:prism_plurality/domain/models/models.dart';
+import 'package:prism_plurality/features/media_hub/emoji_data.dart';
+import 'package:prism_plurality/features/media_hub/views/emoji_widgets.dart';
 import 'package:prism_plurality/features/chat/models/conversation_permissions.dart';
 import 'package:prism_plurality/features/members/providers/bio_image_providers.dart';
 import 'package:prism_plurality/features/members/widgets/bio_image_element_builder.dart';
@@ -38,7 +40,6 @@ import 'package:prism_plurality/shared/widgets/member_selector_popup.dart';
 import 'package:prism_plurality/shared/widgets/prism_button.dart';
 import 'package:prism_plurality/shared/widgets/prism_dialog.dart';
 import 'package:prism_plurality/shared/widgets/member_avatar.dart';
-import 'package:prism_plurality/shared/widgets/prism_emoji_picker.dart';
 import 'package:prism_plurality/shared/widgets/prism_text_field.dart';
 import 'package:prism_plurality/shared/widgets/prism_toast.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -155,7 +156,9 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
         icon: AppIcons.copyOutlined,
         label: context.l10n.chatContextCopyText,
         onTap: (close) {
-          Clipboard.setData(ClipboardData(text: widget.message.content));
+          Clipboard.setData(
+            ClipboardData(text: plainCustomEmoji(widget.message.content)),
+          );
           Haptics.light();
           close();
           PrismToast.show(context, message: context.l10n.chatCopied);
@@ -224,10 +227,15 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          for (final emoji in AppConstants.quickReactions)
+          for (final emoji in quickReactionsOf(
+            ref,
+            AppConstants.quickReactions,
+          ))
             Semantics(
               button: true,
-              label: context.l10n.chatMessageToggleReaction(emoji),
+              label: context.l10n.chatMessageToggleReaction(
+                plainCustomEmoji(emoji),
+              ),
               child: GestureDetector(
                 onTap: () {
                   _toggleReaction(emoji);
@@ -235,7 +243,7 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
                 },
                 child: TintedGlassSurface.circle(
                   size: 36,
-                  child: MemberAvatar.centeredEmoji(emoji, fontSize: 20),
+                  child: ReactionGlyph(emoji, fontSize: 20),
                 ),
               ),
             ),
@@ -245,9 +253,14 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
             child: GestureDetector(
               onTap: () async {
                 close();
-                final emoji = await PrismEmojiPicker.showPicker(context);
-                if (emoji != null && mounted) {
-                  _toggleReaction(emoji);
+                final pick = await showChatEmojiPicker(
+                  context,
+                  conversationId: widget.message.conversationId,
+                  memberId: widget.message.authorId,
+                  allowStickers: false,
+                );
+                if (pick != null && pick is! GifPick && mounted) {
+                  _toggleReaction(pick.text);
                 }
               },
               child: TintedGlassSurface.circle(

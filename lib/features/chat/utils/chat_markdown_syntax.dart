@@ -336,8 +336,28 @@ void debugResetChatStylesheetCache() {
 
 /// CommonMark block syntaxes + [SpoilerSyntax] and [MentionSyntax] inline,
 /// for chat rendering.
+/// Custom emoji `<:code:uuid>` and stickers `<sticker:code:uuid>`. Listed
+/// before the defaults so `<sticker:…>` isn't read as an autolink.
+class CustomEmojiSyntax extends md.InlineSyntax {
+  CustomEmojiSyntax()
+    : super(
+        r'<(sticker)?:([a-z0-9_]{2,32}):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})>',
+      );
+
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    final element = md.Element.empty('cemoji');
+    element.attributes['code'] = match.group(2)!;
+    element.attributes['id'] = match.group(3)!;
+    if (match.group(1) != null) element.attributes['sticker'] = '1';
+    parser.addNode(element);
+    return true;
+  }
+}
+
 final md.ExtensionSet chatExtensionSet =
     md.ExtensionSet(md.ExtensionSet.commonMark.blockSyntaxes, [
+      CustomEmojiSyntax(),
       SpoilerSyntax(),
       MentionSyntax(),
       BroadcastMentionSyntax(),

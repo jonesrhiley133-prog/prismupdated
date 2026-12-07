@@ -2,9 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:markdown/markdown.dart' as md;
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/features/chat/utils/chat_markdown_syntax.dart';
 import 'package:prism_plurality/features/chat/utils/mention_utils.dart';
+import 'package:prism_plurality/features/media_hub/emoji_data.dart';
+import 'package:prism_plurality/features/media_hub/views/emoji_widgets.dart';
 import 'package:prism_plurality/shared/theme/app_colors.dart';
 import 'package:prism_plurality/shared/utils/safe_link.dart';
 import 'package:prism_plurality/shared/utils/text_presentation.dart';
@@ -139,6 +142,14 @@ class _ChatMessageTextState extends State<ChatMessageText> {
     }
 
     final effectiveBaseStyle = textStyleForTextPresentation(baseStyle, content);
+
+    // Emoji-only messages that include custom emoji show large, like
+    // Unicode emoji-only messages; a lone sticker shows at sticker size.
+    if (allowEmojiSticker && hasCustomEmojiTokens(content)) {
+      final large = _customEmojiOnly(content, effectiveBaseStyle, defaultColor);
+      if (large != null) return KeyedSubtree(key: renderKey, child: large);
+    }
+
     final stickerFontSize = allowEmojiSticker
         ? emojiStickerFontSize(content, effectiveBaseStyle)
         : null;
@@ -166,7 +177,7 @@ class _ChatMessageTextState extends State<ChatMessageText> {
         key: renderKey,
         child: Text.rich(
           buildMentionSpan(
-            content: redactSpoilers(content),
+            content: plainCustomEmoji(redactSpoilers(content)),
             authorMap: widget.authorMap,
             theme: theme,
             defaultColor: defaultColor,
@@ -198,6 +209,7 @@ class _ChatMessageTextState extends State<ChatMessageText> {
             ),
             'a': SafeLinkBuilder(theme: theme, onTap: _openExternal),
             'spoiler': SpoilerBuilder(theme: theme),
+            'cemoji': CustomEmojiBuilder(),
             // Resolve ![](tag) against the shared encrypted image library
             // when the bubble supplied a builder.
             if (widget.imgElementBuilder != null)
@@ -249,6 +261,79 @@ class _ChatMessageTextState extends State<ChatMessageText> {
       ]);
     }
     return Object.hashAll(values);
+  }
+}
+
+/// Builds the large layout for messages made only of emoji (at least one
+/// custom), or null when the message has other text.
+Widget? _customEmojiOnly(String content, TextStyle style, Color color) {
+  final t = content.trim();
+  final matches = customEmojiTokenRe.allMatches(t).toList();
+  if (matches.isEmpty) return null;
+  final rest = t.replaceAll(customEmojiTokenRe, '').trim();
+  final unicodeCount = rest.isEmpty ? 0 : _emojiGraphemeCount(rest);
+  if (unicodeCount == null) return null;
+  final count = matches.length + unicodeCount;
+  if (count > _emojiStickerMaxGraphemes) return null;
+  final single = matches.length == 1 && unicodeCount == 0;
+  if (single && matches.first.group(1) != null) {
+    return CustomEmojiImage(
+      id: matches.first.group(3)!,
+      code: matches.first.group(2)!,
+      size: 140,
+    );
+  }
+  final size = switch (count) {
+    1 => 48.0,
+    <= 3 => 40.0,
+    _ => 32.0,
+  };
+  final spans = <InlineSpan>[];
+  var last = 0;
+  for (final m in matches) {
+    if (m.start > last) spans.add(TextSpan(text: t.substring(last, m.start)));
+    spans.add(
+      WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: CustomEmojiImage(id: m.group(3)!, code: m.group(2)!, size: size),
+      ),
+    );
+    last = m.end;
+  }
+  if (last < t.length) spans.add(TextSpan(text: t.substring(last)));
+  return Text.rich(
+    TextSpan(
+      style: style.copyWith(color: color, fontSize: size * 0.85, height: 1.0),
+      children: spans,
+    ),
+  );
+}
+
+/// Draws `<:code:uuid>` inline at text size (stickers larger).
+class CustomEmojiBuilder extends MarkdownElementBuilder {
+  @override
+  Widget? visitElementAfterWithContext(
+    BuildContext context,
+    md.Element element,
+    TextStyle? preferredStyle,
+    TextStyle? parentStyle,
+  ) {
+    final base = (parentStyle?.fontSize ?? 15) * 1.35;
+    final sticker = element.attributes['sticker'] != null;
+    return Text.rich(
+      TextSpan(
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: CustomEmojiImage(
+              id: element.attributes['id']!,
+              code: element.attributes['code']!,
+              size: sticker ? 120 : base,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

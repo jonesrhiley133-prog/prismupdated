@@ -5,6 +5,7 @@ import 'package:prism_plurality/features/media_hub/media_data.dart';
 import 'package:prism_plurality/features/media_hub/views/media_widgets.dart';
 import 'package:prism_plurality/features/social/services/social_media.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/widgets/member_avatar.dart';
 import 'package:prism_plurality/shared/widgets/prism_emoji_picker.dart';
 
 /// Whether custom emoji should animate here (setting + system reduced motion).
@@ -669,3 +670,70 @@ const emojiImageGroups = {
   MediaGroup.emojis,
   MediaGroup.stickers,
 };
+
+/// A reaction or quick-reaction glyph: custom emoji image or Unicode.
+class ReactionGlyph extends StatelessWidget {
+  const ReactionGlyph(this.emoji, {super.key, required this.fontSize});
+  final String emoji;
+  final double fontSize;
+  @override
+  Widget build(BuildContext context) {
+    final m = customEmojiTokenRe.matchAsPrefix(emoji);
+    if (m != null) {
+      return CustomEmojiImage(
+        id: m.group(3)!,
+        code: m.group(2)!,
+        size: fontSize * 1.25,
+      );
+    }
+    return MemberAvatar.centeredEmoji(emoji, fontSize: fontSize);
+  }
+}
+
+/// The user's quick reactions (custom ones allowed), or the defaults.
+List<String> quickReactionsOf(WidgetRef ref, List<String> defaults) =>
+    ref.watch(emojiSettingsProvider.select((s) => s.quickReactions)) ??
+    defaults;
+
+/// Suggestions shown above the composer while typing `:code`.
+class EmojiSuggestionStrip extends StatelessWidget {
+  const EmojiSuggestionStrip({
+    super.key,
+    required this.emojis,
+    required this.onSelect,
+    this.maxWidth = 320,
+  });
+  final List<CustomEmoji> emojis;
+  final ValueChanged<CustomEmoji> onSelect;
+  final double maxWidth;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surfaceContainerHigh,
+      elevation: 4,
+      borderRadius: BorderRadius.circular(16),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: 240),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          children: [
+            for (final e in emojis)
+              PrismListRow(
+                dense: true,
+                leading: CustomEmojiImage(
+                  id: e.id,
+                  code: e.shortcode,
+                  size: 26,
+                ),
+                title: Text(':${e.shortcode}:'),
+                subtitle: e.name == e.shortcode ? null : Text(e.name),
+                onTap: () => onSelect(e),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

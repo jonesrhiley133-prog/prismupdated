@@ -16,6 +16,12 @@ import 'package:prism_plurality/core/services/media/media_providers.dart';
 import 'package:prism_plurality/core/services/media/media_service.dart';
 import 'package:prism_plurality/domain/models/media_attachment.dart' as media;
 import 'package:prism_plurality/domain/models/models.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
+import 'package:prism_plurality/features/media_hub/emoji_data.dart';
+import 'package:prism_plurality/features/media_hub/media_data.dart';
+import 'package:prism_plurality/features/media_hub/views/emoji_widgets.dart';
+import 'package:prism_plurality/features/media_hub/views/media_widgets.dart'
+    show loadMediaBytes;
 import 'package:prism_plurality/features/chat/models/conversation_permissions.dart';
 import 'package:prism_plurality/features/chat/providers/chat_providers.dart';
 import 'package:prism_plurality/features/chat/providers/voice_recording_provider.dart';
@@ -93,6 +99,9 @@ class _MessageInputState extends ConsumerState<MessageInput> {
   bool _isSending = false;
   String _mentionFilter = '';
   bool _mentionMenuVisible = false;
+
+  /// Partial `:shortcode` being typed, for custom emoji suggestions.
+  String? _emojiQuery;
   final _mentionOverlayKey = GlobalKey<MentionOverlayState>();
   Uint8List? _stagedImageBytes;
   bool _isRecording = false;
@@ -247,21 +256,27 @@ class _MessageInputState extends ConsumerState<MessageInput> {
     final selection = _controller.selection;
     var nextMentionVisible = false;
     var nextMentionFilter = '';
+    String? nextEmojiQuery;
     if (selection.isValid && selection.isCollapsed) {
       final trigger = detectMentionTrigger(nextText, selection.baseOffset);
       if (trigger != null) {
         nextMentionVisible = true;
         nextMentionFilter = trigger.filter;
+      } else if (nextText.contains(':') &&
+          ref.read(emojiSettingsProvider).autocomplete) {
+        nextEmojiQuery = currentShortcodeQuery(nextText, selection.baseOffset);
       }
     }
 
     if (_lastText == nextText &&
         _mentionMenuVisible == nextMentionVisible &&
-        _mentionFilter == nextMentionFilter) {
+        _mentionFilter == nextMentionFilter &&
+        _emojiQuery == nextEmojiQuery) {
       return;
     }
     if (_mentionMenuVisible == nextMentionVisible &&
         _mentionFilter == nextMentionFilter &&
+        _emojiQuery == nextEmojiQuery &&
         nextText.trim().isNotEmpty == _builtHasText &&
         _proxyKeyFor(nextText) == _builtProxyKey) {
       // Nothing the composer shows depends on this keystroke.
@@ -273,7 +288,64 @@ class _MessageInputState extends ConsumerState<MessageInput> {
       _lastText = nextText;
       _mentionMenuVisible = nextMentionVisible;
       _mentionFilter = nextMentionFilter;
+      _emojiQuery = nextEmojiQuery;
     });
+  }
+
+  List<CustomEmoji> _availableEmojis() => visibleEmojis(
+    ref.read(customEmojisProvider),
+    ref.read(emojiPacksProvider),
+    memberId: ref.read(speakingAsProvider),
+    conversationId: widget.conversationId,
+  );
+
+  void _insertEmojiToken(CustomEmoji e) {
+    final sel = _controller.selection;
+    final cursor = sel.isValid ? sel.baseOffset : _controller.text.length;
+    final r = applyShortcode(_controller.text, cursor, e.token);
+    _controller.value = TextEditingValue(
+      text: r.text,
+      selection: TextSelection.collapsed(offset: r.cursor),
+    );
+    ref.read(emojiActionsProvider).noteUse(e.token);
+    _focusNode.requestFocus();
+  }
+
+  void _insertText(String t) {
+    final sel = _controller.selection;
+    final text = _controller.text;
+    final start = sel.start < 0 ? text.length : sel.start;
+    final end = sel.end < 0 ? text.length : sel.end;
+    _controller.value = _controller.value.copyWith(
+      text: text.replaceRange(start, end, t),
+      selection: TextSelection.collapsed(offset: start + t.length),
+    );
+  }
+
+  /// Emoji, custom emoji, stickers and library GIFs from the attachment menu.
+  Future<void> _openEmojiPicker() async {
+    final pick = await showChatEmojiPicker(
+      context,
+      conversationId: widget.conversationId,
+      memberId: ref.read(speakingAsProvider),
+      allowGifs: true,
+    );
+    if (pick == null || !mounted) return;
+    switch (pick) {
+      case GifPick(:final src):
+        final e = ref.read(mediaEntryProvider(src));
+        final bytes = e == null ? null : await loadMediaBytes(ref, e);
+        if (bytes != null && mounted) _stageImageBytes(bytes);
+      case CustomPick(:final emoji) when emoji.isSticker:
+        // A sticker is sent as its own message; the draft is kept.
+        final draft = _controller.value;
+        _controller.value = TextEditingValue(text: emoji.token);
+        await _sendMessage();
+        if (mounted) _controller.value = draft;
+      default:
+        _insertText(pick.text);
+        _focusNode.requestFocus();
+    }
   }
 
   List<Member> _getMentionCandidates(
@@ -614,6 +686,9 @@ class _MessageInputState extends ConsumerState<MessageInput> {
 
     authorId ??= speakingAs;
     content ??= text;
+    if (content.contains(':') && ref.read(emojiSettingsProvider).autoConvert) {
+      content = convertShortcodes(content, _availableEmojis());
+    }
 
     if (authorId == null) return;
     setState(() => _isSending = true);
@@ -849,7 +924,23 @@ class _MessageInputState extends ConsumerState<MessageInput> {
         !_isRecording &&
         (mentionCandidates.isNotEmpty ||
             MentionOverlay.hasBroadcastAliasMatches(_mentionFilter));
-    _syncMentionOverlayPortal(showMentionOverlay);
+    final emojiSuggestionList = _emojiQuery == null || _isRecording
+        ? const <CustomEmoji>[]
+        : emojiSuggestions(
+            _controller.text,
+            _controller.selection.isValid
+                ? _controller.selection.baseOffset
+                : _controller.text.length,
+            visibleEmojis(
+              ref.watch(customEmojisProvider),
+              ref.watch(emojiPacksProvider),
+              memberId: speakingAs,
+              conversationId: widget.conversationId,
+            ),
+          );
+    final showEmojiSuggestions =
+        !showMentionOverlay && emojiSuggestionList.isNotEmpty;
+    _syncMentionOverlayPortal(showMentionOverlay || showEmojiSuggestions);
     final memberMap = {for (final m in members) m.id: m};
     final prefer = ref.watch(memberNamePreferDisplayProvider);
     _controller.updateMentionMembers(memberMap, preferDisplayName: prefer);
@@ -1021,6 +1112,7 @@ class _MessageInputState extends ConsumerState<MessageInput> {
                     onFile: _pickFile,
                     onGif: _showGifPicker,
                     onLibrary: _insertLibraryImage,
+                    onEmoji: _openEmojiPicker,
                   ),
                 const SizedBox(width: 8),
                 // TextField stays in the tree at all times so the keyboard
@@ -1044,16 +1136,27 @@ class _MessageInputState extends ConsumerState<MessageInput> {
                                 followerAnchor: Alignment.bottomLeft,
                                 offset: const Offset(0, -8),
                                 child: TextFieldTapRegion(
-                                  child: MentionOverlay(
-                                    key: _mentionOverlayKey,
-                                    members: mentionCandidates,
-                                    filter: _mentionFilter,
-                                    availableWidth:
-                                        _mentionOverlayAvailableWidth(context),
-                                    onSelect: _onMemberSelected,
-                                    onBroadcastSelect:
-                                        _onBroadcastMentionSelected,
-                                  ),
+                                  child: showEmojiSuggestions
+                                      ? EmojiSuggestionStrip(
+                                          emojis: emojiSuggestionList,
+                                          maxWidth:
+                                              _mentionOverlayAvailableWidth(
+                                                context,
+                                              ),
+                                          onSelect: _insertEmojiToken,
+                                        )
+                                      : MentionOverlay(
+                                          key: _mentionOverlayKey,
+                                          members: mentionCandidates,
+                                          filter: _mentionFilter,
+                                          availableWidth:
+                                              _mentionOverlayAvailableWidth(
+                                                context,
+                                              ),
+                                          onSelect: _onMemberSelected,
+                                          onBroadcastSelect:
+                                              _onBroadcastMentionSelected,
+                                        ),
                                 ),
                               );
                             },
@@ -1146,6 +1249,7 @@ class AttachmentMenuButton extends StatelessWidget {
     required this.onFile,
     required this.onGif,
     required this.onLibrary,
+    this.onEmoji,
   });
 
   final bool gifEnabled;
@@ -1156,6 +1260,7 @@ class AttachmentMenuButton extends StatelessWidget {
   final VoidCallback onFile;
   final VoidCallback onGif;
   final VoidCallback onLibrary;
+  final VoidCallback? onEmoji;
 
   @override
   Widget build(BuildContext context) {
@@ -1182,6 +1287,12 @@ class AttachmentMenuButton extends StatelessWidget {
         label: 'Prism library',
         onSelected: onLibrary,
       ),
+      if (onEmoji != null)
+        _AttachmentMenuItem(
+          icon: Icons.emoji_emotions_outlined,
+          label: tr(context, 'Emojis & stickers', 'Emojis y stickers'),
+          onSelected: onEmoji!,
+        ),
       if (gifEnabled)
         _AttachmentMenuItem(
           icon: AppIcons.gif,

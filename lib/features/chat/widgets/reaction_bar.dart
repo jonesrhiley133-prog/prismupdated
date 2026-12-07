@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:prism_plurality/domain/models/models.dart';
 import 'package:prism_plurality/features/chat/providers/chat_providers.dart';
+import 'package:prism_plurality/features/media_hub/emoji_data.dart';
+import 'package:prism_plurality/features/media_hub/views/emoji_widgets.dart';
 import 'package:prism_plurality/features/members/providers/members_batch_provider.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/core/constants/app_constants.dart';
@@ -54,7 +56,7 @@ class ReactionBar extends ConsumerWidget {
 
         return Semantics(
           button: true,
-          label: context.l10n.chatReactionAdd(emoji),
+          label: context.l10n.chatReactionAdd(plainCustomEmoji(emoji)),
           child: GestureDetector(
             onTap: () {
               if (!canToggle || speakingAs == null) return;
@@ -87,7 +89,7 @@ class ReactionBar extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    MemberAvatar.centeredEmoji(emoji, fontSize: 14),
+                    ReactionGlyph(emoji, fontSize: 14),
                     if (count > 1) ...[
                       const SizedBox(width: 3),
                       Text(
@@ -122,7 +124,7 @@ class ReactionBar extends ConsumerWidget {
 
     PrismDialog.show<void>(
       context: context,
-      title: context.l10n.chatReactionSheetTitle(emoji),
+      title: context.l10n.chatReactionSheetTitle(plainCustomEmoji(emoji)),
       builder: (ctx) {
         return Consumer(
           builder: (ctx, ref, _) {
@@ -209,13 +211,13 @@ class _ScalePulseState extends State<_ScalePulse>
 }
 
 /// Quick-reaction picker shown when long-pressing a message.
-class QuickReactionPicker extends StatelessWidget {
+class QuickReactionPicker extends ConsumerWidget {
   const QuickReactionPicker({super.key, required this.onReactionSelected});
 
   final ValueChanged<String> onReactionSelected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -232,7 +234,9 @@ class QuickReactionPicker extends StatelessWidget {
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: AppConstants.quickReactions.map((emoji) {
+        children: quickReactionsOf(ref, AppConstants.quickReactions).map((
+          emoji,
+        ) {
           return InkWell(
             borderRadius: BorderRadius.circular(
               PrismShapes.of(context).radius(20),
@@ -240,7 +244,7 @@ class QuickReactionPicker extends StatelessWidget {
             onTap: () => onReactionSelected(emoji),
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: MemberAvatar.centeredEmoji(emoji, fontSize: 22),
+              child: ReactionGlyph(emoji, fontSize: 22),
             ),
           );
         }).toList(),

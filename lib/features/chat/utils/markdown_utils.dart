@@ -55,8 +55,16 @@ final _smallText = RegExp(r'(^|\n)-#\s+(.+)');
 /// while still using the `[image]` String for its semantics label) — i.e. a
 /// change at the provider/DAO layer, not in the widgets. Until that lands, the
 /// chat preview intentionally stays text-only.
+final _customEmoji = RegExp(
+  r'<(sticker)?:([a-z0-9_]{2,32}):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}>',
+);
+
 String stripMarkdownMarkers(String raw) {
   var out = raw;
+  // Custom emoji and stickers read as their :shortcode: in previews.
+  if (out.contains('<')) {
+    out = out.replaceAllMapped(_customEmoji, (m) => ':${m.group(2)}:');
+  }
   out = out.replaceAllMapped(_image, (m) {
     final alt = (m.group(1) ?? '').trim();
     return alt.isNotEmpty ? alt : '[image]';
