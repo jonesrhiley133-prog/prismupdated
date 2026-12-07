@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:flutter/material.dart';
@@ -57,6 +58,34 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     // Pre-warm path_provider so the platform channel is ready if SoLoud needs
     // to initialize its temp directory for voice note playback.
     unawaited(getTemporaryDirectory());
+    // Remove messages whose disappearing timer has passed, now and while open.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(sweepExpiredMessages(ref));
+    });
+    _expirySweep = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) unawaited(sweepExpiredMessages(ref));
+    });
+  }
+
+  Timer? _expirySweep;
+  String? _pendingJump;
+
+  /// Scrolls to [messageId], loading older pages first if it isn't loaded.
+  void _jumpTo(String messageId) {
+    if (_messageKeys.containsKey(messageId)) {
+      _pendingJump = null;
+      _scrollToMessage(messageId);
+      return;
+    }
+    _pendingJump = messageId;
+    final limit = ref.read(messageLimitProvider(widget.conversationId));
+    final loaded =
+        ref.read(messagesProvider(widget.conversationId)).value?.length ?? 0;
+    if (loaded >= limit) {
+      ref.read(messageLimitProvider(widget.conversationId).notifier).loadMore();
+    } else {
+      _pendingJump = null; // Everything is loaded and it isn't here.
+    }
   }
 
   void _onScroll() {
@@ -105,6 +134,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       }
     }
     _highlightTimer?.cancel();
+    _expirySweep?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
@@ -149,6 +179,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     // Capture refs for safe use in dispose().
     _lastSpeakingAs = ref.watch(speakingAsProvider);
     _chatNotifier = ref.read(chatNotifierProvider.notifier);
+    ref.listen(chatJumpRequestProvider(widget.conversationId), (_, id) {
+      if (id == null) return;
+      ref.read(chatJumpRequestProvider(widget.conversationId).notifier).clear();
+      _jumpTo(id);
+    });
 
     final conversationAsync = ref.watch(
       conversationByIdProvider(widget.conversationId),
@@ -283,15 +318,19 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                           (id, _) => !currentMessageIds.contains(id),
                         );
 
+                        if (_pendingJump case final j?) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted && _pendingJump == j) _jumpTo(j);
+                          });
+                        }
+
                         // Auto-scroll to initial message (from search)
+                        // Older targets load extra pages until they appear.
                         if (!_hasScrolledToInitial &&
-                            widget.initialMessageId != null &&
-                            _messageKeys.containsKey(widget.initialMessageId)) {
+                            widget.initialMessageId != null) {
                           _hasScrolledToInitial = true;
                           WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (mounted) {
-                              _scrollToMessage(widget.initialMessageId!);
-                            }
+                            if (mounted) _jumpTo(widget.initialMessageId!);
                           });
                         }
 

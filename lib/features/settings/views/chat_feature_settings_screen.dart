@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/core/sync/prism_sync_providers.dart';
 import 'package:prism_plurality/domain/models/system_settings.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart';
 import 'package:prism_plurality/features/chat/providers/chat_providers.dart';
+import 'package:prism_plurality/features/media_hub/views/emoji_studio_screen.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/features/chat/providers/klipy_providers.dart';
 import 'package:prism_plurality/features/chat/widgets/gif_consent_dialog.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
@@ -182,6 +185,74 @@ class ChatFeatureSettingsScreen extends ConsumerWidget {
                       onChanged: (value) => ref
                           .read(settingsNotifierProvider.notifier)
                           .updateVoiceNotesEnabled(value),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (chatEnabled)
+            PrismSection(
+              title: tr(context, 'Messages & data', 'Mensajes y datos'),
+              child: PrismGroupedSectionCard(
+                child: Column(
+                  children: [
+                    PrismListRow(
+                      leading: const Icon(Icons.bookmark_outline),
+                      title: Text(
+                        tr(context, 'Saved messages', 'Mensajes guardados'),
+                      ),
+                      subtitle: Text(
+                        tr(
+                          context,
+                          'Saved, pinned, bookmarked and timed messages',
+                          'Mensajes guardados, fijados, marcados y temporales',
+                        ),
+                      ),
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SavedMessagesScreen(),
+                        ),
+                      ),
+                    ),
+                    PrismListRow(
+                      leading: const Icon(Icons.emoji_emotions_outlined),
+                      title: Text(
+                        tr(
+                          context,
+                          'Emojis, stickers & reactions',
+                          'Emojis, stickers y reacciones',
+                        ),
+                      ),
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const EmojiStudioScreen(),
+                        ),
+                      ),
+                    ),
+                    PrismListRow(
+                      leading: const Icon(Icons.storage_outlined),
+                      title: Text(
+                        tr(
+                          context,
+                          'Chat storage & data',
+                          'Almacenamiento y datos del chat',
+                        ),
+                      ),
+                      subtitle: Text(
+                        tr(
+                          context,
+                          'Space used and exports',
+                          'Espacio usado y exportaciones',
+                        ),
+                      ),
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ChatStorageScreen(),
+                        ),
+                      ),
                     ),
                   ],
                 ),

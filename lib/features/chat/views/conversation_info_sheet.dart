@@ -7,6 +7,7 @@ import 'package:prism_plurality/core/database/database_providers.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/domain/models/models.dart';
 import 'package:prism_plurality/features/chat/models/conversation_permissions.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart';
 import 'package:prism_plurality/features/chat/providers/chat_providers.dart';
 import 'package:prism_plurality/features/chat/providers/category_providers.dart';
 import 'package:prism_plurality/features/chat/views/add_members_sheet.dart';
@@ -547,6 +548,10 @@ class _ConversationInfoSheetState extends ConsumerState<ConversationInfoSheet> {
                             speakingAsMemberId,
                             theme,
                           ),
+
+                          // Extra tools (pins, saved, shared, export).
+                          const Divider(height: 32),
+                          ConversationExtrasSection(conversation: conversation),
                         ],
                       ),
                     ),

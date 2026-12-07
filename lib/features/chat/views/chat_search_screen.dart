@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart';
+import 'package:prism_plurality/shared/ui_kit.dart' show PrismChip, tr;
 import 'package:prism_plurality/shared/widgets/prism_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,6 +74,8 @@ class _ChatSearchScreenState extends ConsumerState<ChatSearchScreen> {
     final colorScheme = theme.colorScheme;
     final query = ref.watch(chatSearchQueryProvider);
     final resultsAsync = ref.watch(chatSearchResultsProvider);
+    final filter = ref.watch(chatSearchFilterProvider);
+    final filtering = !filter.isEmpty;
 
     return LookBackdrop(
       builder: (bg) => Scaffold(
@@ -152,14 +156,49 @@ class _ChatSearchScreenState extends ConsumerState<ChatSearchScreen> {
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      PrismGlassIconButton(
+                        icon: filtering ? Icons.filter_alt : Icons.tune,
+                        iconSize: 20,
+                        tooltip: tr(context, 'Filters', 'Filtros'),
+                        onPressed: () => showChatSearchFilters(context, ref),
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
+            if (filtering)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final label in describeSearchFilter(
+                        context,
+                        ref,
+                        filter,
+                      ))
+                        PrismChip(
+                          label: label,
+                          selected: true,
+                          onTap: () => showChatSearchFilters(context, ref),
+                        ),
+                      PrismChip(
+                        label: tr(context, 'Clear filters', 'Quitar filtros'),
+                        selected: false,
+                        onTap: () =>
+                            ref.read(chatSearchFilterProvider.notifier).clear(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
 
             // Body
-            if (query.isEmpty)
+            if (query.isEmpty && !filtering)
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
@@ -184,7 +223,7 @@ class _ChatSearchScreenState extends ConsumerState<ChatSearchScreen> {
                   ),
                 ),
               )
-            else if (query.length < 3)
+            else if (query.length < 3 && !filtering)
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(

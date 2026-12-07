@@ -4,6 +4,9 @@ import 'package:prism_plurality/shared/widgets/prism_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:prism_plurality/features/settings/views/feature_data_screen.dart';
@@ -286,6 +289,68 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       });
     }
 
+    final cx = ref.read(conversationExtrasProvider)[conversation.id];
+    final plus = ref.read(chatPlusActionsProvider);
+    Widget plusRow(
+      BuildContext ctx,
+      VoidCallback close,
+      IconData icon,
+      String label,
+      Future<void> Function() run,
+    ) => PrismListRow(
+      dense: true,
+      leading: Icon(icon, size: 20),
+      title: Text(label, style: Theme.of(ctx).textTheme.bodyMedium),
+      onTap: () {
+        close();
+        unawaited(run());
+      },
+    );
+    actions
+      ..add(
+        (ctx, close) => plusRow(
+          ctx,
+          close,
+          (cx?.pinned ?? false) ? Icons.push_pin : Icons.push_pin_outlined,
+          (cx?.pinned ?? false)
+              ? tr(ctx, 'Unpin', 'Desfijar')
+              : tr(ctx, 'Pin to top', 'Fijar arriba'),
+          () => plus.setConvPinned(conversation.id, !(cx?.pinned ?? false)),
+        ),
+      )
+      ..add(
+        (ctx, close) => plusRow(
+          ctx,
+          close,
+          (cx?.favorite ?? false) ? Icons.star : Icons.star_outline,
+          (cx?.favorite ?? false)
+              ? tr(ctx, 'Remove favorite', 'Quitar de favoritas')
+              : tr(ctx, 'Favorite', 'Favorita'),
+          () => plus.setConvField(
+            conversation.id,
+            'fav',
+            !(cx?.favorite ?? false),
+          ),
+        ),
+      )
+      ..add(
+        (ctx, close) => plusRow(
+          ctx,
+          close,
+          (cx?.hidden ?? false)
+              ? Icons.visibility_outlined
+              : Icons.visibility_off_outlined,
+          (cx?.hidden ?? false)
+              ? tr(ctx, 'Unhide', 'Mostrar')
+              : tr(ctx, 'Hide', 'Ocultar'),
+          () => plus.setConvField(
+            conversation.id,
+            'hidden',
+            !(cx?.hidden ?? false),
+          ),
+        ),
+      );
+
     if (permissions.canDeleteConversation) {
       actions.add((ctx, close) {
         final popupTheme = Theme.of(ctx);
@@ -313,7 +378,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     return BlurPopupAnchor(
       trigger: BlurPopupTrigger.longPress,
       width: 240,
-      maxHeight: 180,
+      maxHeight: 340,
       itemCount: actions.length,
       itemBuilder: (ctx, index, close) => actions[index](ctx, close),
       child: ConversationTile(
@@ -550,15 +615,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 data: (conversations) {
                   _seedDefaultConversation(conversations);
 
-                  final visibleConversations = conversations
-                      .where(
-                        (conversation) => _matchesActiveTab(
-                          conversation,
-                          speakingAs,
-                          speakingAsMember,
-                        ),
-                      )
-                      .toList();
+                  final extras = ref.watch(conversationExtrasProvider);
+                  final showHidden = ref.watch(showHiddenChatsProvider);
+                  final visibleConversations = orderConversations(
+                    conversations
+                        .where(
+                          (conversation) =>
+                              _matchesActiveTab(
+                                conversation,
+                                speakingAs,
+                                speakingAsMember,
+                              ) &&
+                              (showHidden ||
+                                  !(extras[conversation.id]?.hidden ?? false)),
+                        )
+                        .toList(),
+                    extras,
+                  );
 
                   // Separate section for admin-only access — keeps "I'm in
                   // this chat" distinct from "I see this because I'm admin".
@@ -1063,7 +1136,13 @@ class _ChatMemberSelectorTrigger extends StatelessWidget {
   }
 }
 
-enum _ChatMenuAction { search, toggleArchived, markAllRead, manageCategories }
+enum _ChatMenuAction {
+  search,
+  toggleArchived,
+  toggleHidden,
+  markAllRead,
+  manageCategories,
+}
 
 class _OverflowMenuButton extends ConsumerWidget {
   const _OverflowMenuButton({
@@ -1085,7 +1164,7 @@ class _OverflowMenuButton extends ConsumerWidget {
     final l10n = context.l10n;
     return PrismPopupMenu<_ChatMenuAction>(
       width: 240,
-      maxHeight: 224,
+      maxHeight: 280,
       items: [
         PrismMenuItem(
           value: _ChatMenuAction.search,
@@ -1099,6 +1178,14 @@ class _OverflowMenuButton extends ConsumerWidget {
             icon: showArchived
                 ? AppIcons.inventoryRounded
                 : AppIcons.inventoryOutlined,
+          ),
+        if (ref.watch(conversationExtrasProvider).values.any((c) => c.hidden))
+          PrismMenuItem(
+            value: _ChatMenuAction.toggleHidden,
+            label: ref.watch(showHiddenChatsProvider)
+                ? tr(context, 'Hide hidden chats', 'Ocultar chats ocultos')
+                : tr(context, 'Show hidden chats', 'Mostrar chats ocultos'),
+            icon: Icons.visibility_outlined,
           ),
         PrismMenuItem(
           value: _ChatMenuAction.markAllRead,
@@ -1117,6 +1204,8 @@ class _OverflowMenuButton extends ConsumerWidget {
             onSearchTap();
           case _ChatMenuAction.toggleArchived:
             onArchiveTap();
+          case _ChatMenuAction.toggleHidden:
+            ref.read(showHiddenChatsProvider.notifier).toggle();
           case _ChatMenuAction.markAllRead:
             final id = speakingAs;
             if (id != null) {

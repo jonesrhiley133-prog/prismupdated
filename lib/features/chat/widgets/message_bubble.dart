@@ -10,6 +10,9 @@ import 'package:prism_plurality/domain/models/models.dart';
 import 'package:prism_plurality/features/media_hub/emoji_data.dart';
 import 'package:prism_plurality/features/media_hub/views/emoji_widgets.dart';
 import 'package:prism_plurality/features/chat/models/conversation_permissions.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/features/members/providers/bio_image_providers.dart';
 import 'package:prism_plurality/features/members/widgets/bio_image_element_builder.dart';
 import 'package:prism_plurality/features/chat/providers/chat_providers.dart';
@@ -213,6 +216,29 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
           onTap: (close) {
             close();
             _confirmDelete(context);
+          },
+        ),
+      );
+    }
+
+    if (!widget.message.isSystemMessage) {
+      actions.add(
+        _ContextAction(
+          icon: Icons.more_horiz,
+          label: tr(context, 'More…', 'Más…'),
+          onTap: (close) {
+            close();
+            Future<void>.delayed(Duration.zero, () {
+              if (!mounted) return;
+              unawaited(
+                showMessageMoreSheet(
+                  context,
+                  ref,
+                  message: widget.message,
+                  permissions: widget.permissions,
+                ),
+              );
+            });
           },
         ),
       );
@@ -735,11 +761,23 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
           selectedMemberId: authorId,
           searchTitle: context.l10n.chatMessageSetAuthorPickerTitle,
           searchLabel: context.l10n.chatMessageSetAuthorPickerTitle,
-          onMemberSelected: (id) => unawaited(
-            ref
-                .read(chatNotifierProvider.notifier)
-                .changeMessageAuthor(widget.message.id, id),
-          ),
+          onMemberSelected: (id) {
+            final before = widget.message;
+            unawaited(
+              ref
+                  .read(chatNotifierProvider.notifier)
+                  .changeMessageAuthor(before.id, id),
+            );
+            if (id != before.authorId) {
+              // Remember who it was first sent as, for Message info.
+              unawaited(
+                ref
+                    .read(chatPlusActionsProvider)
+                    .noteAuthorChange(before)
+                    .catchError((Object _) {}),
+              );
+            }
+          },
           child: const SizedBox.shrink(),
         ),
       );
