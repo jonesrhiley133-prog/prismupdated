@@ -157,6 +157,20 @@ const emotionLibrary = <EmotionCategory>[
     ],
   ),
   EmotionCategory(
+    key: 'neutral',
+    label: 'Neutral',
+    color: Color(0xFF9AA3B5),
+    emotions: [
+      EmotionDef('okay', 'Okay'),
+      EmotionDef('indifferent', 'Indifferent'),
+      EmotionDef('ordinary', 'Ordinary'),
+      EmotionDef('undecided', 'Undecided'),
+      EmotionDef('distracted', 'Distracted'),
+      EmotionDef('unbothered', 'Unbothered'),
+      EmotionDef('neutral', 'Emotionally neutral'),
+    ],
+  ),
+  EmotionCategory(
     key: 'sadness',
     label: 'Sadness',
     color: Color(0xFF5B8DEF),
@@ -257,6 +271,9 @@ const emotionLibrary = <EmotionCategory>[
     label: 'Shame & guilt',
     color: Color(0xFFC77D99),
     emotions: [
+      EmotionDef('sensitive', 'Sensitive'),
+      EmotionDef('uncertain', 'Uncertain'),
+      EmotionDef('misunderstood', 'Misunderstood'),
       EmotionDef('ashamed', 'Ashamed'),
       EmotionDef('guilty', 'Guilty'),
       EmotionDef('embarrassed', 'Embarrassed'),
@@ -299,6 +316,8 @@ const emotionLibrary = <EmotionCategory>[
     label: 'Disconnected',
     color: Color(0xFF8A8F98),
     emotions: [
+      EmotionDef('disconnected', 'Disconnected'),
+      EmotionDef('disoriented', 'Disoriented'),
       EmotionDef('numb', 'Numb'),
       EmotionDef('foggy', 'Foggy'),
       EmotionDef('dissociated', 'Dissociated'),
@@ -326,6 +345,10 @@ const emotionLibrary = <EmotionCategory>[
     label: 'Energy & body',
     color: Color(0xFF7FA34E),
     emotions: [
+      EmotionDef('energetic', 'Energetic'),
+      EmotionDef('hyperactive', 'Hyperactive'),
+      EmotionDef('unmotivated', 'Unmotivated'),
+      EmotionDef('mentally_fatigued', 'Mentally fatigued'),
       EmotionDef('energized', 'Energized'),
       EmotionDef('refreshed', 'Refreshed'),
       EmotionDef('sluggish', 'Sluggish'),
@@ -372,6 +395,10 @@ const emotionLibrary = <EmotionCategory>[
     label: 'Complex',
     color: Color(0xFF5E9C9C),
     emotions: [
+      EmotionDef('cautiously_optimistic', 'Cautiously optimistic'),
+      EmotionDef('emotionally_mixed', 'Emotionally mixed'),
+      EmotionDef('unsure', 'Unsure'),
+      EmotionDef('indescribable', 'Difficult to describe'),
       EmotionDef('bittersweet', 'Bittersweet'),
       EmotionDef('ambivalent', 'Ambivalent'),
       EmotionDef('mixed', 'Mixed'),
