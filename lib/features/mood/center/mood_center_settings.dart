@@ -16,9 +16,8 @@ import 'package:prism_plurality/features/mood/center/mood_center_widgets.dart';
 import 'package:prism_plurality/features/mood/providers/mood_providers.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 
-Future<void> openMoodSettings(BuildContext context) => Navigator.of(
-  context,
-).push(MaterialPageRoute<void>(builder: (_) => const MoodSettingsScreen()));
+Future<void> openMoodSettings(BuildContext context) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MoodSettingsScreen()));
 
 class MoodSettingsScreen extends ConsumerStatefulWidget {
   const MoodSettingsScreen({super.key});
@@ -30,8 +29,7 @@ class MoodSettingsScreen extends ConsumerStatefulWidget {
 class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
   bool _includePrivate = false;
 
-  Future<void> _set(Map<String, Object?> v) =>
-      ref.read(moodCenterActionsProvider).saveSettings(v);
+  Future<void> _set(Map<String, Object?> v) => ref.read(moodCenterActionsProvider).saveSettings(v);
 
   Widget _header(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
@@ -49,13 +47,10 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
       entries: ref.read(moodEntriesProvider).value ?? const [],
       meta: ref.read(moodMetaProvider),
       custom: ref.read(trackerKindProvider(MoodKind.custom)).value ?? const [],
-      influences:
-          ref.read(trackerKindProvider(MoodKind.influence)).value ?? const [],
+      influences: ref.read(trackerKindProvider(MoodKind.influence)).value ?? const [],
       questions: ref.read(moodQuestionsProvider),
-      reflections:
-          ref.read(trackerKindProvider(MoodKind.reflection)).value ?? const [],
-      comfort:
-          ref.read(trackerKindProvider(MoodKind.comfort)).value ?? const [],
+      reflections: ref.read(trackerKindProvider(MoodKind.reflection)).value ?? const [],
+      comfort: ref.read(trackerKindProvider(MoodKind.comfort)).value ?? const [],
       settings: ref.read(moodSettingsProvider).f,
       includePrivate: _includePrivate,
     );
@@ -64,20 +59,11 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
       final dir = await getTemporaryDirectory();
       final f = File(p.join(dir.path, 'prism-mood.json'));
       await f.writeAsString(text);
-      await SharePlus.instance.share(
-        ShareParams(files: [XFile(f.path)], subject: 'Prism mood'),
-      );
+      await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], subject: 'Prism mood'));
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: text));
       if (mounted) {
-        PrismToast.show(
-          context,
-          message: tr(
-            context,
-            'Copied to clipboard',
-            'Copiado al portapapeles',
-          ),
-        );
+        PrismToast.show(context, message: tr(context, 'Copied to clipboard', 'Copiado al portapapeles'));
       }
     }
   }
@@ -115,23 +101,14 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
     );
   }
 
-  Future<void> _time(
-    String key,
-    String? current, {
-    List<String>? list,
-    int? index,
-  }) async {
+  Future<void> _time(String key, String? current, {List<String>? list, int? index}) async {
     final parts = (current ?? '20:00').split(':');
     final t = await showPrismTimePicker(
       context: context,
-      initialTime: TimeOfDay(
-        hour: int.tryParse(parts[0]) ?? 20,
-        minute: int.tryParse(parts.last) ?? 0,
-      ),
+      initialTime: TimeOfDay(hour: int.tryParse(parts[0]) ?? 20, minute: int.tryParse(parts.last) ?? 0),
     );
     if (t == null) return;
-    final v =
-        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+    final v = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
     if (list != null) {
       final next = [...list];
       if (index == null) {
@@ -151,18 +128,12 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
     final theme = Theme.of(context);
     final es = moodEs(context);
     final s = ref.watch(moodSettingsProvider);
-    final members =
-        ref.watch(activeMemberListProvider).value ?? const <Member>[];
+    final members = ref.watch(activeMemberListProvider).value ?? const <Member>[];
     final prefer = ref.watch(memberNamePreferDisplayProvider);
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
 
     return PrismPageScaffold(
-      topBar: PrismTopBar(
-        title: tr(context, 'Mood settings', 'Ajustes de ánimo'),
-        showBackButton: true,
-      ),
+      topBar: PrismTopBar(title: tr(context, 'Mood settings', 'Ajustes de ánimo'), showBackButton: true),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
       body: ClampedBody(
@@ -177,14 +148,9 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                 children: [
                   for (final m in LogMode.values)
                     PrismListRow(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 6,
-                        horizontal: 4,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                       leading: Icon(
-                        s.mode == m
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_off,
+                        s.mode == m ? Icons.radio_button_checked : Icons.radio_button_off,
                         color: s.mode == m ? theme.colorScheme.primary : null,
                       ),
                       title: Text(es ? m.es : m.en),
@@ -233,30 +199,20 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                         index: i,
                         child: const Icon(Icons.drag_indicator),
                       ),
-                      title: Text(
-                        es ? s.sectionOrder[i].es : s.sectionOrder[i].en,
-                      ),
+                      title: Text(es ? s.sectionOrder[i].es : s.sectionOrder[i].en),
                       trailing: s.mode == LogMode.custom
                           ? Switch(
-                              value: s.customSections.contains(
-                                s.sectionOrder[i],
-                              ),
+                              value: s.customSections.contains(s.sectionOrder[i]),
                               onChanged: (v) {
                                 final next = {...s.customSections};
-                                v
-                                    ? next.add(s.sectionOrder[i])
-                                    : next.remove(s.sectionOrder[i]);
+                                v ? next.add(s.sectionOrder[i]) : next.remove(s.sectionOrder[i]);
                                 _set({
                                   'sections': [for (final x in next) x.name],
                                 });
                               },
                             )
                           : (s.sections.contains(s.sectionOrder[i])
-                                ? Icon(
-                                    Icons.check,
-                                    size: 18,
-                                    color: theme.colorScheme.primary,
-                                  )
+                                ? Icon(Icons.check, size: 18, color: theme.colorScheme.primary)
                                 : null),
                     ),
                 ],
@@ -268,18 +224,11 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
               child: Column(
                 children: [
                   PrismSelect<MoodDisplay>(
-                    labelText: tr(
-                      context,
-                      'Show moods as',
-                      'Mostrar ánimos como',
-                    ),
+                    labelText: tr(context, 'Show moods as', 'Mostrar ánimos como'),
                     value: s.display,
                     items: [
                       for (final d in MoodDisplay.values)
-                        PrismSelectItem(
-                          value: d,
-                          label: moodDisplayLabel(d, es),
-                        ),
+                        PrismSelectItem(value: d, label: moodDisplayLabel(d, es)),
                     ],
                     onChanged: (v) => _set({'display': v?.name}),
                   ),
@@ -288,9 +237,7 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                     children: [
                       for (final d in MoodDisplay.values)
                         Expanded(
-                          child: Center(
-                            child: MoodGlyph('calm', size: 34, display: d),
-                          ),
+                          child: Center(child: MoodGlyph('calm', size: 34, display: d)),
                         ),
                     ],
                   ),
@@ -300,10 +247,7 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                     value: s.scaleStyle,
                     items: [
                       for (final d in ScaleStyle.values)
-                        PrismSelectItem(
-                          value: d,
-                          label: scaleStyleLabel(d, es),
-                        ),
+                        PrismSelectItem(value: d, label: scaleStyleLabel(d, es)),
                     ],
                     onChanged: (v) => _set({'scaleStyle': v?.name}),
                   ),
@@ -315,11 +259,7 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
               padding: EdgeInsets.zero,
               child: PrismSwitchRow(
                 icon: Icons.person_pin_outlined,
-                title: tr(
-                  context,
-                  'Fill in who’s fronting',
-                  'Rellenar con quien está al frente',
-                ),
+                title: tr(context, 'Fill in who’s fronting', 'Rellenar con quien está al frente'),
                 subtitle: tr(
                   context,
                   'New check-ins start with the current fronter. You can always change it. Logging a mood never records a switch.',
@@ -359,9 +299,7 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                         value: !s.dashHidden.contains(s.dashOrder[i]),
                         onChanged: (v) {
                           final next = {...s.dashHidden};
-                          v
-                              ? next.remove(s.dashOrder[i])
-                              : next.add(s.dashOrder[i]);
+                          v ? next.remove(s.dashOrder[i]) : next.add(s.dashOrder[i]);
                           _set({
                             'dashHidden': [for (final x in next) x.name],
                           });
@@ -395,11 +333,7 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                 children: [
                   PrismSwitchRow(
                     icon: Icons.notifications_outlined,
-                    title: tr(
-                      context,
-                      'Gentle check-in reminders',
-                      'Recordatorios suaves',
-                    ),
+                    title: tr(context, 'Gentle check-in reminders', 'Recordatorios suaves'),
                     value: s.remindersOn,
                     onChanged: (v) => _set({
                       'reminders': v,
@@ -412,8 +346,7 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                         dense: true,
                         leading: const Icon(Icons.schedule),
                         title: Text(t),
-                        onTap: () =>
-                            _time('times', t, list: s.reminderTimes, index: i),
+                        onTap: () => _time('times', t, list: s.reminderTimes, index: i),
                         trailing: PrismIconButton(
                           icon: Icons.close,
                           size: 32,
@@ -429,23 +362,16 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                         label: tr(context, 'Add a time', 'Añadir hora'),
                         icon: Icons.add,
                         density: PrismControlDensity.compact,
-                        onPressed: () =>
-                            _time('times', null, list: s.reminderTimes),
+                        onPressed: () => _time('times', null, list: s.reminderTimes),
                       ),
                     ),
                     PrismListRow(
                       dense: true,
                       leading: const Icon(Icons.bedtime_outlined),
-                      title: Text(
-                        tr(context, 'Quiet hours', 'Horas de silencio'),
-                      ),
+                      title: Text(tr(context, 'Quiet hours', 'Horas de silencio')),
                       subtitle: Text(
                         s.quietStart == null
-                            ? tr(
-                                context,
-                                'None. Tap to set a start.',
-                                'Ninguna. Toca para fijar el inicio.',
-                              )
+                            ? tr(context, 'None. Tap to set a start.', 'Ninguna. Toca para fijar el inicio.')
                             : '${s.quietStart} – ${s.quietEnd ?? '07:00'}',
                       ),
                       onTap: () async {
@@ -459,18 +385,13 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                               icon: Icons.close,
                               size: 32,
                               tooltip: tr(context, 'Clear', 'Quitar'),
-                              onPressed: () =>
-                                  _set({'quietStart': null, 'quietEnd': null}),
+                              onPressed: () => _set({'quietStart': null, 'quietEnd': null}),
                             ),
                     ),
                   ],
                   PrismSwitchRow(
                     icon: Icons.visibility_off_outlined,
-                    title: tr(
-                      context,
-                      'Private notification previews',
-                      'Vistas previas privadas',
-                    ),
+                    title: tr(context, 'Private notification previews', 'Vistas previas privadas'),
                     subtitle: tr(
                       context,
                       'Reminders just say “Prism · A gentle reminder.” They never show anything you logged either way.',
@@ -503,13 +424,7 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                       leading: MoodHeadmateAvatar(m.id, size: 28),
                       title: Text(m.effectiveName(preferDisplayName: prefer)),
                       subtitle: s.memberPrefs(m.id).isEmpty
-                          ? Text(
-                              tr(
-                                context,
-                                'Same as everyone',
-                                'Igual que todos',
-                              ),
-                            )
+                          ? Text(tr(context, 'Same as everyone', 'Igual que todos'))
                           : Text(s.memberPrefs(m.id).values.join(' · ')),
                       showChevron: true,
                       onTap: () => PrismSheet.show<void>(
@@ -533,11 +448,7 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                 children: [
                   PrismSwitchRow(
                     icon: Icons.lock_outline,
-                    title: tr(
-                      context,
-                      'Include private entries in exports',
-                      'Incluir privados al exportar',
-                    ),
+                    title: tr(context, 'Include private entries in exports', 'Incluir privados al exportar'),
                     value: _includePrivate,
                     onChanged: (v) => setState(() => _includePrivate = v),
                   ),
@@ -547,11 +458,7 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                       children: [
                         Expanded(
                           child: PrismButton(
-                            label: tr(
-                              context,
-                              'Export / back up',
-                              'Exportar / copia',
-                            ),
+                            label: tr(context, 'Export / back up', 'Exportar / copia'),
                             icon: Icons.ios_share,
                             onPressed: _export,
                           ),

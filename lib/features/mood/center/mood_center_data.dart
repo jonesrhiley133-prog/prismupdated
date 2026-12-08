@@ -30,15 +30,7 @@ abstract final class MoodKind {
 /// score, it never labels an emotion as good or bad in the UI.
 @immutable
 class MoodGroup {
-  const MoodGroup(
-    this.key,
-    this.emoji,
-    this.en,
-    this.es,
-    this.color,
-    this.valence,
-    this.keys,
-  );
+  const MoodGroup(this.key, this.emoji, this.en, this.es, this.color, this.valence, this.keys);
   final String key;
   final String emoji;
   final String en;
@@ -86,30 +78,14 @@ const moodGroups = <MoodGroup>[
     'loved', 'appreciated', 'connected', 'affectionate', 'sentimental', //
     'accepted', 'supported',
   ]),
-  MoodGroup(
-    'disconnected',
-    '🌫️',
-    'Disconnected',
-    'Desconexión',
-    Color(0xFF8E9AAF),
-    3,
-    [
-      'distant', 'numb', 'detached', 'foggy', 'confused', 'disconnected', //
-      'disoriented',
-    ],
-  ),
-  MoodGroup(
-    'vulnerable',
-    '🫧',
-    'Vulnerable',
-    'Vulnerable',
-    Color(0xFF7FC4D9),
-    2,
-    [
-      'embarrassed', 'ashamed', 'sensitive', 'guilty', 'uncertain', //
-      'misunderstood', 'exposed',
-    ],
-  ),
+  MoodGroup('disconnected', '🌫️', 'Disconnected', 'Desconexión', Color(0xFF8E9AAF), 3, [
+    'distant', 'numb', 'detached', 'foggy', 'confused', 'disconnected', //
+    'disoriented',
+  ]),
+  MoodGroup('vulnerable', '🫧', 'Vulnerable', 'Vulnerable', Color(0xFF7FC4D9), 2, [
+    'embarrassed', 'ashamed', 'sensitive', 'guilty', 'uncertain', //
+    'misunderstood', 'exposed',
+  ]),
   MoodGroup('mixed', '🌈', 'Mixed', 'Mezcla', Color(0xFFA78BFA), 3, [
     'bittersweet', 'conflicted', 'cautiously_optimistic', //
     'emotionally_mixed', 'unsure', 'indescribable',
@@ -135,9 +111,7 @@ const _categoryGroup = <String, String>{
   'complex': 'mixed',
 };
 
-final Map<String, MoodGroup> _groupByKey = {
-  for (final g in moodGroups) g.key: g,
-};
+final Map<String, MoodGroup> _groupByKey = {for (final g in moodGroups) g.key: g};
 final Map<String, MoodGroup> _groupByEmotion = {
   for (final g in moodGroups.reversed)
     for (final k in g.keys) k: g,
@@ -147,26 +121,19 @@ MoodGroup? moodGroupByKey(String? key) => _groupByKey[key];
 
 /// The group an emotion belongs to. Custom moods carry their own group via
 /// [customGroups]; anything unknown lands in Mixed.
-MoodGroup moodGroupOf(
-  String raw, {
-  Map<String, String> customGroups = const {},
-}) {
+MoodGroup moodGroupOf(String raw, {Map<String, String> customGroups = const {}}) {
   final key = parseEmotionEntry(raw).$1;
   final direct = _groupByEmotion[key];
   if (direct != null) return direct;
   final custom = customGroups[key];
-  if (custom != null && _groupByKey[custom] != null)
-    return _groupByKey[custom]!;
+  if (custom != null && _groupByKey[custom] != null) return _groupByKey[custom]!;
   final cat = emotionCategoryOf(key)?.key;
   return _groupByKey[_categoryGroup[cat] ?? 'mixed']!;
 }
 
 /// The older 1–5 mood score, derived from what was picked when no overall
 /// mood was chosen. Weighted by per-emotion intensity where given.
-int valenceFor(
-  List<String> emotions, {
-  Map<String, String> customGroups = const {},
-}) {
+int valenceFor(List<String> emotions, {Map<String, String> customGroups = const {}}) {
   if (emotions.isEmpty) return 3;
   var sum = 0.0, weight = 0.0;
   for (final raw in emotions) {
@@ -176,6 +143,41 @@ int valenceFor(
   }
   return (sum / weight).round().clamp(1, 5);
 }
+
+// ── Overall mood (7 steps) ───────────────────────────────────────────────────
+
+/// The face row: an optional overall mood from Very Bad to Amazing.
+@immutable
+class MoodLevelDef {
+  const MoodLevelDef(this.value, this.en, this.es, this.emoji, this.color);
+  final int value;
+  final String en;
+  final String es;
+  final String emoji;
+  final Color color;
+  String label(bool spanish) => spanish ? es : en;
+}
+
+const moodLevels = <MoodLevelDef>[
+  MoodLevelDef(1, 'Very Bad', 'Muy mal', '😣', Color(0xFFE5535F)),
+  MoodLevelDef(2, 'Bad', 'Mal', '😞', Color(0xFFF08A4B)),
+  MoodLevelDef(3, 'Low', 'Bajo', '😕', Color(0xFFF2B33D)),
+  MoodLevelDef(4, 'Okay', 'Normal', '😐', Color(0xFFF5D547)),
+  MoodLevelDef(5, 'Good', 'Bien', '🙂', Color(0xFF7BCB5F)),
+  MoodLevelDef(6, 'Great', 'Genial', '😄', Color(0xFF2EC4B6)),
+  MoodLevelDef(7, 'Amazing', 'Increíble', '✨', Color(0xFFA78BFA)),
+];
+
+MoodLevelDef moodLevel(int v) => moodLevels[(v.clamp(1, 7)) - 1];
+
+/// The older 1–5 score stored on the entry for a 7-step level.
+int legacyMoodFor(int level) => const [1, 2, 2, 3, 4, 5, 5][level.clamp(1, 7) - 1];
+
+/// A 7-step level for entries saved before levels existed.
+int levelForLegacy(int mood) => const [1, 2, 4, 5, 6][mood.clamp(1, 5) - 1];
+
+/// The 7-step level of an entry.
+int entryLevel(MoodEntry e, MoodMeta? m) => m?.level ?? levelForLegacy(e.mood);
 
 // ── Check-in scales ──────────────────────────────────────────────────────────
 
@@ -187,18 +189,8 @@ enum MoodScale {
   clarity('Mental clarity', 'Claridad mental', 'Foggy', 'Clear'),
   focus('Concentration', 'Concentración', 'Scattered', 'Focused'),
   social('Social energy', 'Energía social', 'Want space', 'Want company'),
-  sensory(
-    'Sensory comfort',
-    'Comodidad sensorial',
-    'Overstimulated',
-    'Comfortable',
-  ),
-  physical(
-    'Physical comfort',
-    'Comodidad física',
-    'Uncomfortable',
-    'Comfortable',
-  ),
+  sensory('Sensory comfort', 'Comodidad sensorial', 'Overstimulated', 'Comfortable'),
+  physical('Physical comfort', 'Comodidad física', 'Uncomfortable', 'Comfortable'),
   motivation('Motivation', 'Motivación', 'None', 'Driven'),
   stability('Emotional stability', 'Estabilidad', 'Shifting', 'Steady');
 
@@ -265,75 +257,74 @@ const moodNeeds = <(String, String, String, String)>[
 
 /// Built-in influence categories and items. Picking one only records that
 /// it was going on; nothing claims it caused the mood.
-const influenceCategories =
-    <(String, String, String, List<(String, String, String)>)>[
-      (
-        'daily',
-        'Daily life',
-        'Día a día',
-        [
-          ('school', 'School', 'Escuela'),
-          ('work', 'Work', 'Trabajo'),
-          ('homework', 'Homework', 'Deberes'),
-          ('chores', 'Responsibilities', 'Responsabilidades'),
-        ],
-      ),
-      (
-        'social',
-        'Social',
-        'Social',
-        [
-          ('friends', 'Friends', 'Amistades'),
-          ('family', 'Family', 'Familia'),
-          ('relationships', 'Relationships', 'Relaciones'),
-          ('alone', 'Alone time', 'Tiempo a solas'),
-        ],
-      ),
-      (
-        'environment',
-        'Environment',
-        'Entorno',
-        [
-          ('weather', 'Weather', 'Tiempo'),
-          ('noise', 'Noise', 'Ruido'),
-          ('crowds', 'Crowds', 'Multitudes'),
-          ('lighting', 'Lighting', 'Luz'),
-        ],
-      ),
-      (
-        'wellbeing',
-        'Wellbeing',
-        'Bienestar',
-        [
-          ('sleep', 'Sleep', 'Sueño'),
-          ('health', 'Health', 'Salud'),
-          ('rest', 'Rest', 'Descanso'),
-          ('sensory', 'Sensory comfort', 'Comodidad sensorial'),
-        ],
-      ),
-      (
-        'activities',
-        'Activities',
-        'Actividades',
-        [
-          ('music', 'Music', 'Música'),
-          ('gaming', 'Gaming', 'Videojuegos'),
-          ('hobbies', 'Hobbies', 'Aficiones'),
-          ('creativity', 'Creativity', 'Creatividad'),
-        ],
-      ),
-      (
-        'system',
-        'System',
-        'Sistema',
-        [
-          ('fronting', 'Fronting', 'Frente'),
-          ('communication', 'Communication', 'Comunicación'),
-          ('switching', 'Switching', 'Cambios'),
-          ('headspace', 'Headspace', 'Headspace'),
-        ],
-      ),
-    ];
+const influenceCategories = <(String, String, String, List<(String, String, String)>)>[
+  (
+    'daily',
+    'Daily life',
+    'Día a día',
+    [
+      ('school', 'School', 'Escuela'),
+      ('work', 'Work', 'Trabajo'),
+      ('homework', 'Homework', 'Deberes'),
+      ('chores', 'Responsibilities', 'Responsabilidades'),
+    ],
+  ),
+  (
+    'social',
+    'Social',
+    'Social',
+    [
+      ('friends', 'Friends', 'Amistades'),
+      ('family', 'Family', 'Familia'),
+      ('relationships', 'Relationships', 'Relaciones'),
+      ('alone', 'Alone time', 'Tiempo a solas'),
+    ],
+  ),
+  (
+    'environment',
+    'Environment',
+    'Entorno',
+    [
+      ('weather', 'Weather', 'Tiempo'),
+      ('noise', 'Noise', 'Ruido'),
+      ('crowds', 'Crowds', 'Multitudes'),
+      ('lighting', 'Lighting', 'Luz'),
+    ],
+  ),
+  (
+    'wellbeing',
+    'Wellbeing',
+    'Bienestar',
+    [
+      ('sleep', 'Sleep', 'Sueño'),
+      ('health', 'Health', 'Salud'),
+      ('rest', 'Rest', 'Descanso'),
+      ('sensory', 'Sensory comfort', 'Comodidad sensorial'),
+    ],
+  ),
+  (
+    'activities',
+    'Activities',
+    'Actividades',
+    [
+      ('music', 'Music', 'Música'),
+      ('gaming', 'Gaming', 'Videojuegos'),
+      ('hobbies', 'Hobbies', 'Aficiones'),
+      ('creativity', 'Creativity', 'Creatividad'),
+    ],
+  ),
+  (
+    'system',
+    'System',
+    'Sistema',
+    [
+      ('fronting', 'Fronting', 'Frente'),
+      ('communication', 'Communication', 'Comunicación'),
+      ('switching', 'Switching', 'Cambios'),
+      ('headspace', 'Headspace', 'Headspace'),
+    ],
+  ),
+];
 
 /// The explicit "I don't know" influence.
 const unknownInfluence = 'unknown';
@@ -355,16 +346,11 @@ List<MoodInfluence> builtInInfluences({bool es = false}) => [
 
 /// Built-in and custom influences. Custom ones use `c:<record id>` ids and
 /// may sit in a custom category (any string).
-final moodInfluencesProvider = Provider.family<List<MoodInfluence>, bool>((
-  ref,
-  es,
-) {
-  final custom =
-      ref.watch(trackerKindProvider(MoodKind.influence)).value ?? const [];
+final moodInfluencesProvider = Provider.family<List<MoodInfluence>, bool>((ref, es) {
+  final custom = ref.watch(trackerKindProvider(MoodKind.influence)).value ?? const [];
   return [
     ...builtInInfluences(es: es),
-    for (final r in custom)
-      MoodInfluence('c:${r.id}', r.title, r.str('cat') ?? 'custom', record: r),
+    for (final r in custom) MoodInfluence('c:${r.id}', r.title, r.str('cat') ?? 'custom', record: r),
   ];
 });
 
@@ -415,22 +401,16 @@ class CustomMood {
 /// Custom moods from the Mood Library plus the older custom emotions saved
 /// in preferences (shown read-only until edited).
 final customMoodsProvider = Provider<List<CustomMood>>((ref) {
-  final recs =
-      ref.watch(trackerKindProvider(MoodKind.custom)).value ?? const [];
+  final recs = ref.watch(trackerKindProvider(MoodKind.custom)).value ?? const [];
   final out = <String, CustomMood>{};
   for (final c in ref.watch(customEmotionsProvider).value ?? const []) {
-    out[c.key] = CustomMood(
-      key: c.key,
-      label: c.label,
-      group: _categoryGroup[c.categoryKey],
-    );
+    out[c.key] = CustomMood(key: c.key, label: c.label, group: _categoryGroup[c.categoryKey]);
   }
   for (final r in recs) {
     final m = CustomMood.fromRecord(r);
     if (m.label.isNotEmpty) out[m.key] = m;
   }
-  return out.values.toList()
-    ..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
+  return out.values.toList()..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
 });
 
 final customMoodGroupsProvider = Provider<Map<String, String>>(
@@ -442,36 +422,105 @@ final customMoodGroupsProvider = Provider<Map<String, String>>(
 
 /// Emoji for individual moods, so a group's moods don't all look alike.
 const moodEmojiByKey = <String, String>{
-  'happy': '😊', 'joyful': '😄', 'excited': '🤩', 'cheerful': '😁',
-  'hopeful': '🌤️', 'proud': '🥹', 'grateful': '🙏', 'playful': '😜',
-  'amused': '😆', 'delighted': '😃',
-  'calm': '🌿', 'relaxed': '😌', 'comfortable': '🛋️', 'safe': '🏡',
-  'content': '🙂', 'relieved': '😮‍💨', 'grounded': '🌱', 'peaceful': '🕊️',
+  'happy': '😊',
+  'joyful': '😄',
+  'excited': '🤩',
+  'cheerful': '😁',
+  'hopeful': '🌤️',
+  'proud': '🥹',
+  'grateful': '🙏',
+  'playful': '😜',
+  'amused': '😆',
+  'delighted': '😃',
+  'calm': '🌿',
+  'relaxed': '😌',
+  'comfortable': '🛋️',
+  'safe': '🏡',
+  'content': '🙂',
+  'relieved': '😮‍💨',
+  'grounded': '🌱',
+  'peaceful': '🕊️',
   'cozy': '☕',
-  'okay': '👌', 'indifferent': '😶', 'ordinary': '😐', 'undecided': '🤔',
-  'distracted': '🫥', 'unbothered': '🤷', 'neutral': '😐',
-  'sad': '😔', 'lonely': '🥀', 'disappointed': '😞', 'discouraged': '😓',
-  'homesick': '🏠', 'nostalgic': '📼', 'hurt': '💔', 'gloomy': '🌧️',
+  'okay': '👌',
+  'indifferent': '😶',
+  'ordinary': '😐',
+  'undecided': '🤔',
+  'distracted': '🫥',
+  'unbothered': '🤷',
+  'neutral': '😐',
+  'sad': '😔',
+  'lonely': '🥀',
+  'disappointed': '😞',
+  'discouraged': '😓',
+  'homesick': '🏠',
+  'nostalgic': '📼',
+  'hurt': '💔',
+  'gloomy': '🌧️',
   'sorrowful': '😢',
-  'angry': '😠', 'irritated': '😒', 'frustrated': '😤', 'annoyed': '🙄',
-  'resentful': '😾', 'bitter': '🍋', 'impatient': '⏳', 'aggravated': '💢',
-  'worried': '😟', 'nervous': '😬', 'uneasy': '😕', 'restless': '🌀',
-  'apprehensive': '😰', 'overwhelmed': '🫨', 'tense': '😣', 'insecure': '🫣',
+  'angry': '😠',
+  'irritated': '😒',
+  'frustrated': '😤',
+  'annoyed': '🙄',
+  'resentful': '😾',
+  'bitter': '🍋',
+  'impatient': '⏳',
+  'aggravated': '💢',
+  'worried': '😟',
+  'nervous': '😬',
+  'uneasy': '😕',
+  'restless': '🌀',
+  'apprehensive': '😰',
+  'overwhelmed': '🫨',
+  'tense': '😣',
+  'insecure': '🫣',
   'anxious': '😰',
-  'tired': '🥱', 'sleepy': '😴', 'drained': '🪫', 'exhausted': '😩',
-  'sluggish': '🐌', 'unmotivated': '🛌', 'mentally_fatigued': '🧠',
-  'energetic': '⚡', 'enthusiastic': '🙌', 'motivated': '🚀',
-  'hyperactive': '🐇', 'inspired': '💡', 'alert': '👀',
-  'loved': '🥰', 'appreciated': '💐', 'connected': '🤝', 'affectionate': '💜',
-  'sentimental': '💌', 'accepted': '🫂', 'supported': '🤲',
-  'distant': '🌫️', 'numb': '🧊', 'detached': '🎈', 'foggy': '🌁',
-  'confused': '😵‍💫', 'disconnected': '🔌', 'disoriented': '🧭',
-  'embarrassed': '😳', 'ashamed': '🙈', 'sensitive': '🫧', 'guilty': '😖',
-  'uncertain': '❔', 'misunderstood': '🗯️', 'exposed': '🫥',
-  'bittersweet': '🍫', 'conflicted': '⚖️', 'cautiously_optimistic': '🤞',
-  'emotionally_mixed': '🌈', 'unsure': '🤷', 'indescribable': '✨',
-  'scared': '😨', 'lost': '🗺️', 'jealous': '😒', 'bored': '🥱',
-  'curious': '🧐', 'surprised': '😮', 'stressed': '😫',
+  'tired': '🥱',
+  'sleepy': '😴',
+  'drained': '🪫',
+  'exhausted': '😩',
+  'sluggish': '🐌',
+  'unmotivated': '🛌',
+  'mentally_fatigued': '🧠',
+  'energetic': '⚡',
+  'enthusiastic': '🙌',
+  'motivated': '🚀',
+  'hyperactive': '🐇',
+  'inspired': '💡',
+  'alert': '👀',
+  'loved': '🥰',
+  'appreciated': '💐',
+  'connected': '🤝',
+  'affectionate': '💜',
+  'sentimental': '💌',
+  'accepted': '🫂',
+  'supported': '🤲',
+  'distant': '🌫️',
+  'numb': '🧊',
+  'detached': '🎈',
+  'foggy': '🌁',
+  'confused': '😵‍💫',
+  'disconnected': '🔌',
+  'disoriented': '🧭',
+  'embarrassed': '😳',
+  'ashamed': '🙈',
+  'sensitive': '🫧',
+  'guilty': '😖',
+  'uncertain': '❔',
+  'misunderstood': '🗯️',
+  'exposed': '🫥',
+  'bittersweet': '🍫',
+  'conflicted': '⚖️',
+  'cautiously_optimistic': '🤞',
+  'emotionally_mixed': '🌈',
+  'unsure': '🤷',
+  'indescribable': '✨',
+  'scared': '😨',
+  'lost': '🗺️',
+  'jealous': '😒',
+  'bored': '🥱',
+  'curious': '🧐',
+  'surprised': '😮',
+  'stressed': '😫',
 };
 
 /// Emoji for any emotion key: a custom mood's own, else the mood's own,
@@ -515,10 +564,8 @@ class MoodMeta {
     };
   }
 
-  MoodDuration? get duration =>
-      MoodDuration.values.where((d) => d.name == f['duration']).firstOrNull;
-  MoodTrend? get trend =>
-      MoodTrend.values.where((d) => d.name == f['trend']).firstOrNull;
+  MoodDuration? get duration => MoodDuration.values.where((d) => d.name == f['duration']).firstOrNull;
+  MoodTrend? get trend => MoodTrend.values.where((d) => d.name == f['trend']).firstOrNull;
   List<String> _l(String k) => [
     if (f[k] is List)
       for (final x in f[k] as List)
@@ -530,8 +577,7 @@ class MoodMeta {
   /// Every headmate the entry is about (the entry's own member first).
   List<String> get members => _l('members');
   MoodAttribution get attribution =>
-      MoodAttribution.values.where((a) => a.name == f['attr']).firstOrNull ??
-      MoodAttribution.individual;
+      MoodAttribution.values.where((a) => a.name == f['attr']).firstOrNull ?? MoodAttribution.individual;
   bool get isPrivate => record.isPrivate;
 
   /// Answers to custom questions: question record id → text or number.
@@ -542,6 +588,9 @@ class MoodMeta {
 
   /// Emotions marked primary (the rest are secondary).
   List<String> get primary => _l('primary');
+
+  /// The face-row level (1–7), if one was picked.
+  int? get level => f['level'] is num ? (f['level'] as num).toInt().clamp(1, 7) : null;
 }
 
 /// Sidecar details by entry id.
@@ -560,6 +609,7 @@ class MoodDraft {
     this.emotions = const [],
     this.primary = const [],
     this.overall,
+    this.level,
     this.scales = const {},
     this.duration,
     this.trend,
@@ -580,6 +630,9 @@ class MoodDraft {
 
   /// An overall 1–5 mood, if someone chose one.
   final int? overall;
+
+  /// The face-row level (1–7), if picked.
+  final int? level;
   final Map<MoodScale, int> scales;
   final MoodDuration? duration;
   final MoodTrend? trend;
@@ -594,6 +647,7 @@ class MoodDraft {
   final DateTime? at;
 
   bool get hasDetails =>
+      level != null ||
       primary.isNotEmpty ||
       scales.keys.any((s) => s != MoodScale.intensity) ||
       duration != null ||
@@ -605,21 +659,54 @@ class MoodDraft {
       isPrivate ||
       answers.isNotEmpty;
 
+  /// A copy with some parts changed.
+  MoodDraft copyWith({
+    List<String>? emotions,
+    List<String>? primary,
+    int? level,
+    bool clearLevel = false,
+    Map<MoodScale, int>? scales,
+    MoodDuration? duration,
+    bool clearDuration = false,
+    MoodTrend? trend,
+    bool clearTrend = false,
+    List<String>? needs,
+    List<String>? influences,
+    List<String>? members,
+    MoodAttribution? attribution,
+    bool? isPrivate,
+    String? note,
+    Map<String, Object?>? answers,
+    DateTime? at,
+  }) => MoodDraft(
+    emotions: emotions ?? this.emotions,
+    primary: primary ?? this.primary,
+    overall: overall,
+    level: clearLevel ? null : (level ?? this.level),
+    scales: scales ?? this.scales,
+    duration: clearDuration ? null : (duration ?? this.duration),
+    trend: clearTrend ? null : (trend ?? this.trend),
+    needs: needs ?? this.needs,
+    influences: influences ?? this.influences,
+    members: members ?? this.members,
+    attribution: attribution ?? this.attribution,
+    isPrivate: isPrivate ?? this.isPrivate,
+    note: note ?? this.note,
+    answers: answers ?? this.answers,
+    bodySensations: bodySensations,
+    at: at ?? this.at,
+  );
+
   bool get isEmpty =>
-      emotions.isEmpty &&
-      overall == null &&
-      scales.isEmpty &&
-      (note?.trim().isEmpty ?? true) &&
-      !hasDetails;
+      emotions.isEmpty && overall == null && scales.isEmpty && (note?.trim().isEmpty ?? true) && !hasDetails;
 
   /// The [MoodEntry.memberId]: the first headmate for individual entries.
-  String? get entryMember =>
-      attribution == MoodAttribution.individual ? members.firstOrNull : null;
+  String? get entryMember => attribution == MoodAttribution.individual ? members.firstOrNull : null;
 
   Map<String, Object?> metaFields(String entryId) => {
     'entry': entryId,
-    if (scales.isNotEmpty)
-      'scales': {for (final e in scales.entries) e.key.name: e.value},
+    'level': ?level,
+    if (scales.isNotEmpty) 'scales': {for (final e in scales.entries) e.key.name: e.value},
     'duration': ?duration?.name,
     'trend': ?trend?.name,
     if (needs.isNotEmpty) 'needs': needs,
@@ -634,14 +721,12 @@ class MoodDraft {
     emotions: e.emotions,
     primary: m?.primary ?? const [],
     overall: e.mood,
+    level: m?.level,
     scales: {
       ...?m?.scales,
-      if (m?.scales[MoodScale.intensity] == null)
-        MoodScale.intensity: e.intensity,
-      if (m?.scales[MoodScale.energy] == null && e.energy != null)
-        MoodScale.energy: e.energy! * 2,
-      if (m?.scales[MoodScale.stress] == null && e.stress != null)
-        MoodScale.stress: e.stress! * 2,
+      if (m?.scales[MoodScale.intensity] == null) MoodScale.intensity: e.intensity,
+      if (m?.scales[MoodScale.energy] == null && e.energy != null) MoodScale.energy: e.energy! * 2,
+      if (m?.scales[MoodScale.stress] == null && e.stress != null) MoodScale.stress: e.stress! * 2,
     },
     duration: m?.duration,
     trend: m?.trend,
@@ -649,10 +734,7 @@ class MoodDraft {
     influences: m?.influences ?? const [],
     members: m?.members.isNotEmpty == true ? m!.members : [?e.memberId],
     attribution:
-        m?.attribution ??
-        (e.memberId == null
-            ? MoodAttribution.unattributed
-            : MoodAttribution.individual),
+        m?.attribution ?? (e.memberId == null ? MoodAttribution.unattributed : MoodAttribution.individual),
     isPrivate: m?.isPrivate ?? false,
     note: e.note,
     answers: m?.answers ?? const {},
@@ -672,7 +754,9 @@ class MoodCenterActions {
   /// the entry is updated in place. Returns the entry id, or null on error.
   Future<String?> save(MoodDraft d, {MoodEntry? existing}) async {
     final groups = ref.read(customMoodGroupsProvider);
-    final mood = d.overall ?? valenceFor(d.emotions, customGroups: groups);
+    final mood = d.level != null
+        ? legacyMoodFor(d.level!)
+        : d.overall ?? valenceFor(d.emotions, customGroups: groups);
     final intensity = d.scales[MoodScale.intensity] ?? 5;
     final n = ref.read(moodNotifierProvider.notifier);
     String? id;
@@ -710,18 +794,11 @@ class MoodCenterActions {
     final fields = d.metaFields(id);
     if (meta == null) {
       if (d.hasDetails || d.scales.isNotEmpty) {
-        await _t.create(
-          kind: MoodKind.meta,
-          fields: fields,
-          isPrivate: d.isPrivate,
-          memberId: d.entryMember,
-        );
+        await _t.create(kind: MoodKind.meta, fields: fields, isPrivate: d.isPrivate, memberId: d.entryMember);
       }
     } else {
       await _t.save(
-        meta.record
-            .replacingFields(fields)
-            .copyWith(isPrivate: d.isPrivate, memberId: d.entryMember),
+        meta.record.replacingFields(fields).copyWith(isPrivate: d.isPrivate, memberId: d.entryMember),
       );
     }
     return id;
@@ -759,26 +836,16 @@ class MoodCenterActions {
     );
   }
 
-  Future<void> deleteRecord(TrackerRecord r) =>
-      _t.delete(r.id, children: false);
+  Future<void> deleteRecord(TrackerRecord r) => _t.delete(r.id, children: false);
 
   Future<TrackerRecord> addInfluence(String label, String category) =>
-      _t.create(
-        kind: MoodKind.influence,
-        title: label.trim(),
-        fields: {'cat': category},
-      );
+      _t.create(kind: MoodKind.influence, title: label.trim(), fields: {'cat': category});
 
   Future<TrackerRecord> addQuestion(String text, {String type = 'text'}) =>
-      _t.create(
-        kind: MoodKind.question,
-        title: text.trim(),
-        fields: {'type': type},
-      );
+      _t.create(kind: MoodKind.question, title: text.trim(), fields: {'type': type});
 
   Future<void> saveSettings(Map<String, Object?> changes) async {
-    final rows =
-        ref.read(trackerKindProvider(MoodKind.settings)).value ?? const [];
+    final rows = ref.read(trackerKindProvider(MoodKind.settings)).value ?? const [];
     if (rows.isEmpty) {
       await _t.create(kind: MoodKind.settings, fields: changes);
     } else {
@@ -818,19 +885,13 @@ class MoodCenterActions {
   Future<void> saveRecord(TrackerRecord r) => _t.save(r);
 }
 
-final moodCenterActionsProvider = Provider<MoodCenterActions>(
-  MoodCenterActions.new,
-);
+final moodCenterActionsProvider = Provider<MoodCenterActions>(MoodCenterActions.new);
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 
 enum LogMode {
   quick('Quick', 'Rápido', 'Pick a feeling and save'),
-  standard(
-    'Standard',
-    'Estándar',
-    'Feelings, intensity, energy, stress and a note',
-  ),
+  standard('Standard', 'Estándar', 'Feelings, intensity, energy, stress and a note'),
   detailed('Detailed', 'Detallado', 'Every section'),
   custom('Custom', 'Personalizado', 'Only the sections you choose');
 
@@ -860,12 +921,7 @@ enum LogSection {
 
 const _modeSections = <LogMode, Set<LogSection>>{
   LogMode.quick: {LogSection.feelings},
-  LogMode.standard: {
-    LogSection.feelings,
-    LogSection.scales,
-    LogSection.who,
-    LogSection.note,
-  },
+  LogMode.standard: {LogSection.feelings, LogSection.scales, LogSection.who, LogSection.note},
   LogMode.detailed: {...LogSection.values},
 };
 
@@ -915,13 +971,10 @@ class MoodSettings {
   }
 
   LogMode get mode => _enum(LogMode.values, 'mode', LogMode.standard);
-  MoodDisplay get display =>
-      _enum(MoodDisplay.values, 'display', MoodDisplay.emoji);
-  ScaleStyle get scaleStyle =>
-      _enum(ScaleStyle.values, 'scaleStyle', ScaleStyle.numbers);
+  MoodDisplay get display => _enum(MoodDisplay.values, 'display', MoodDisplay.emoji);
+  ScaleStyle get scaleStyle => _enum(ScaleStyle.values, 'scaleStyle', ScaleStyle.numbers);
   List<LogSection> get sectionOrder => _order(LogSection.values, 'order');
-  Set<LogSection> get customSections =>
-      _set(LogSection.values, 'sections', _modeSections[LogMode.standard]!);
+  Set<LogSection> get customSections => _set(LogSection.values, 'sections', _modeSections[LogMode.standard]!);
 
   /// The sections shown, in order, for the current mode.
   List<LogSection> get sections {
@@ -989,8 +1042,7 @@ class MoodSettings {
 }
 
 final moodSettingsProvider = Provider<MoodSettings>((ref) {
-  final rows =
-      ref.watch(trackerKindProvider(MoodKind.settings)).value ?? const [];
+  final rows = ref.watch(trackerKindProvider(MoodKind.settings)).value ?? const [];
   return MoodSettings(rows.isEmpty ? const {} : rows.first.fields);
 });
 

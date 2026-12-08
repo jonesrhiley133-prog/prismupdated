@@ -33,11 +33,7 @@ bool inQuietHours(int minute, String? start, String? end) {
 /// Check-in reminders for the next [days] days. Times inside quiet hours
 /// are skipped. With private previews on (the default), the notification
 /// doesn't say it's about mood; it never includes anything logged.
-List<PrismOneShot> planMoodReminders(
-  MoodSettings s,
-  DateTime now, {
-  int days = 7,
-}) {
+List<PrismOneShot> planMoodReminders(MoodSettings s, DateTime now, {int days = 7}) {
   if (!s.remindersOn) return const [];
   final out = <PrismOneShot>[];
   for (var d = 0; d < days; d++) {
@@ -50,9 +46,7 @@ List<PrismOneShot> planMoodReminders(
         PrismOneShot(
           at: at,
           title: s.privatePreviews ? 'Prism' : 'Mood check-in',
-          body: s.privatePreviews
-              ? 'A gentle reminder.'
-              : 'How are you feeling right now? Tap to check in.',
+          body: s.privatePreviews ? 'A gentle reminder.' : 'How are you feeling right now? Tap to check in.',
           payload: 'mood',
         ),
       );
@@ -199,6 +193,7 @@ MoodDraft draftFromExport(Map<String, dynamic> e) {
     emotions: l(e['emotions']),
     primary: m.primary,
     overall: (e['mood'] as num?)?.toInt(),
+    level: m.level,
     scales: {
       ...m.scales,
       if (m.scales[MoodScale.intensity] == null && e['intensity'] is num)
@@ -210,9 +205,7 @@ MoodDraft draftFromExport(Map<String, dynamic> e) {
     influences: m.influences,
     members: m.members.isNotEmpty ? m.members : l([?e['memberId']]),
     attribution: d['attr'] == null
-        ? (e['memberId'] == null
-              ? MoodAttribution.unattributed
-              : MoodAttribution.individual)
+        ? (e['memberId'] == null ? MoodAttribution.unattributed : MoodAttribution.individual)
         : m.attribution,
     isPrivate: e['private'] == true,
     note: e['note'] as String?,
@@ -230,15 +223,10 @@ Future<int?> importMoodExport(WidgetRef ref, Map<String, dynamic> data) async {
   final actions = ref.read(moodCenterActionsProvider);
   final t = ref.read(trackerNotifierProvider.notifier);
   final existing = ref.read(moodEntriesProvider).value ?? const <MoodEntry>[];
-  final seen = {
-    for (final e in existing)
-      '${e.recordedAt.millisecondsSinceEpoch}|${e.emotions.join(',')}',
-  };
+  final seen = {for (final e in existing) '${e.recordedAt.millisecondsSinceEpoch}|${e.emotions.join(',')}'};
   Future<void> recs(String key, String kind) async {
     final have = {
-      for (final r
-          in ref.read(trackerKindProvider(kind)).value ??
-              const <TrackerRecord>[])
+      for (final r in ref.read(trackerKindProvider(kind)).value ?? const <TrackerRecord>[])
         '${r.title}|${r.body}',
     };
     for (final x in (data[key] as List?) ?? const []) {
@@ -252,8 +240,7 @@ Future<int?> importMoodExport(WidgetRef ref, Map<String, dynamic> data) async {
         memberId: x['memberId'] as String?,
         isPrivate: x['private'] == true,
         occurredAt: DateTime.tryParse('${x['at']}'),
-        fields:
-            (x['fields'] as Map?)?.map((k, v) => MapEntry('$k', v)) ?? const {},
+        fields: (x['fields'] as Map?)?.map((k, v) => MapEntry('$k', v)) ?? const {},
       );
     }
   }

@@ -6,9 +6,7 @@ import 'package:prism_plurality/features/mood/providers/mood_providers.dart';
 
 /// Session toggle: private check-ins stay hidden on Mood pages until this
 /// is turned on. It resets when the app restarts.
-final moodShowPrivateProvider = NotifierProvider<_ShowPrivate, bool>(
-  _ShowPrivate.new,
-);
+final moodShowPrivateProvider = NotifierProvider<_ShowPrivate, bool>(_ShowPrivate.new);
 
 class _ShowPrivate extends Notifier<bool> {
   @override

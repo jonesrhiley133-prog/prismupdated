@@ -6,6 +6,7 @@ import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/domain/models/mood_entry.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/mood/center/mood_center_data.dart';
+import 'package:prism_plurality/features/mood/center/mood_center_parts.dart';
 import 'package:prism_plurality/features/mood/center/mood_center_state.dart';
 import 'package:prism_plurality/features/mood/center/mood_center_stats.dart';
 import 'package:prism_plurality/features/mood/center/mood_center_widgets.dart';
@@ -24,10 +25,7 @@ List<Observation> observations(
 }) {
   String g(String key) => settings.groupLabel(moodGroupByKey(key)!, es);
   final out = <Observation>[];
-  for (final ((a, b), n) in transitions(
-    entries,
-    customGroups: customGroups,
-  ).take(2)) {
+  for (final ((a, b), n) in transitions(entries, customGroups: customGroups).take(2)) {
     if (n < 2) continue;
     out.add(
       Observation(
@@ -64,11 +62,7 @@ List<Observation> observations(
       ),
     );
   }
-  for (final (inf, n, group) in influencePairs(
-    entries,
-    meta,
-    customGroups: customGroups,
-  ).take(2)) {
+  for (final (inf, n, group) in influencePairs(entries, meta, customGroups: customGroups).take(2)) {
     final label = influenceLabel(inf, influences, es: es);
     out.add(
       Observation(
@@ -83,8 +77,7 @@ List<Observation> observations(
   final days = intensityByDay(entries);
   if (days.length >= 6) {
     final half = days.length ~/ 2;
-    double avg(Iterable<(DateTime, double)> l) =>
-        l.map((e) => e.$2).sum / l.length;
+    double avg(Iterable<(DateTime, double)> l) => l.map((e) => e.$2).sum / l.length;
     final a = avg(days.take(half));
     final b = avg(days.skip(half));
     if ((b - a).abs() >= 1) {
@@ -140,34 +133,18 @@ class _MoodInsightsPageState extends ConsumerState<MoodInsightsPage> {
       customGroups: groups,
       influences: influences,
     );
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final d in _ranges)
-              PrismChip(
-                label: d == 0
-                    ? (es ? 'Todo' : 'All time')
-                    : (es ? '$d días' : '$d days'),
-                selected: _days == d,
-                onTap: () => setState(() => _days = d),
-              ),
+        MoodPillRow<int>(
+          items: [
+            for (final d in _ranges) (d, d == 0 ? (es ? 'Todo' : 'All time') : (es ? '$d días' : '$d days')),
           ],
+          selected: _days,
+          onChanged: (d) => setState(() => _days = d),
         ),
-        const SizedBox(height: 10),
-        Text(
-          es
-              ? '${entries.length} registros en este periodo.'
-              : '${entries.length} check-ins in this range.',
-          style: muted,
-        ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
         if (entries.length < 3)
           MoodCard(
             child: Text(
@@ -180,22 +157,70 @@ class _MoodInsightsPageState extends ConsumerState<MoodInsightsPage> {
             ),
           )
         else ...[
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: MoodStatCard(
+                    lead: Text(
+                      moodLevel(
+                        levelForLegacy((entries.map((e) => e.mood).sum / entries.length).round()),
+                      ).emoji,
+                      style: const TextStyle(fontSize: 22),
+                    ),
+                    value: (entries.map((e) => e.mood).sum / entries.length).toStringAsFixed(1),
+                    label: tr(context, 'Average mood', 'Ánimo medio'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: MoodStatCard(
+                    lead: Icon(Icons.bar_chart_rounded, color: theme.colorScheme.primary, size: 24),
+                    value: '${entries.length}',
+                    label: tr(context, 'Check-ins', 'Registros'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: MoodStatCard(
+                    lead: const Text('🔥', style: TextStyle(fontSize: 22)),
+                    value: '${currentStreak(entries)}',
+                    label: tr(context, 'Day streak', 'Racha'),
+                    note: '${tr(context, 'Best', 'Mejor')}: ${bestStreak(entries)}',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          MoodCard(
+            title: tr(context, 'Mood over time', 'Ánimo en el tiempo'),
+            subtitle: tr(context, 'Average mood per day', 'Ánimo medio por día'),
+            child: SizedBox(
+              height: 200,
+              child: MoodTimeChart(
+                entries: entries,
+                meta: meta,
+                from: _days > 0
+                    ? DateUtils.dateOnly(DateTime.now()).subtract(Duration(days: _days - 1))
+                    : DateUtils.dateOnly(entries.map((e) => e.recordedAt).min.toLocal()),
+                to: DateUtils.dateOnly(DateTime.now()).add(const Duration(days: 1)),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: MoodDistributionCard(entries: entries, meta: meta, wide: true),
+          ),
           if (obs.isNotEmpty)
             MoodCard(
               title: tr(context, 'What stands out', 'Lo que destaca'),
               child: Column(children: [for (final o in obs) ObservationRow(o)]),
             ),
           MoodCard(
-            title: tr(
-              context,
-              'Intensity over time',
-              'Intensidad en el tiempo',
-            ),
-            subtitle: tr(
-              context,
-              'Average logged intensity per day',
-              'Intensidad media registrada por día',
-            ),
+            title: tr(context, 'Intensity over time', 'Intensidad en el tiempo'),
+            subtitle: tr(context, 'Average logged intensity per day', 'Intensidad media registrada por día'),
             child: SizedBox(
               height: 120,
               child: CustomPaint(
@@ -226,13 +251,7 @@ class _MoodInsightsPageState extends ConsumerState<MoodInsightsPage> {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
-                        SizedBox(
-                          width: 96,
-                          child: Text(
-                            es ? p.es : p.en,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ),
+                        SizedBox(width: 96, child: Text(es ? p.es : p.en, style: theme.textTheme.bodyMedium)),
                         if (timeOfDay(entries)[p] case (final n, final k?)) ...[
                           MoodGlyph(k, size: 22),
                           const SizedBox(width: 8),
@@ -246,8 +265,7 @@ class _MoodInsightsPageState extends ConsumerState<MoodInsightsPage> {
               ],
             ),
           ),
-          if (transitions(entries, customGroups: groups) case final t
-              when t.isNotEmpty)
+          if (transitions(entries, customGroups: groups) case final t when t.isNotEmpty)
             MoodCard(
               title: tr(context, 'Moves between moods', 'Cambios entre ánimos'),
               subtitle: tr(
@@ -278,26 +296,17 @@ class _MoodInsightsPageState extends ConsumerState<MoodInsightsPage> {
             ),
           if (coOccurring(entries) case final c when c.isNotEmpty)
             MoodCard(
-              title: tr(
-                context,
-                'Often logged together',
-                'Registrados juntos a menudo',
-              ),
+              title: tr(context, 'Often logged together', 'Registrados juntos a menudo'),
               child: Wrap(
                 spacing: 6,
                 runSpacing: 6,
                 children: [
                   for (final ((a, b), n) in c)
-                    PrismChip(
-                      label: '${emotionLabel(a)} + ${emotionLabel(b)} · $n',
-                      selected: false,
-                      onTap: null,
-                    ),
+                    MoodPill(dense: true, label: '${emotionLabel(a)} + ${emotionLabel(b)} · $n'),
                 ],
               ),
             ),
-          if (influencePairs(entries, meta, customGroups: groups) case final p
-              when p.isNotEmpty)
+          if (influencePairs(entries, meta, customGroups: groups) case final p when p.isNotEmpty)
             MoodCard(
               title: tr(context, 'Logged alongside', 'Registrado junto a'),
               subtitle: tr(
@@ -312,11 +321,7 @@ class _MoodInsightsPageState extends ConsumerState<MoodInsightsPage> {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
-                          Expanded(
-                            child: Text(
-                              influenceLabel(inf, influences, es: es),
-                            ),
-                          ),
+                          Expanded(child: Text(influenceLabel(inf, influences, es: es))),
                           _GroupPill(g),
                           const SizedBox(width: 8),
                           Text('$n×', style: muted),
@@ -356,10 +361,7 @@ class _GroupPill extends ConsumerWidget {
     final c = s.groupColor(g);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: c.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(12)),
       child: Text(
         '${g.emoji} ${s.groupLabel(g, moodEs(context))}',
         style: Theme.of(context).textTheme.labelMedium,
@@ -388,10 +390,7 @@ class _LinePainter extends CustomPainter {
     final dx = values.length == 1 ? 0.0 : size.width / (values.length - 1);
     final path = Path();
     for (var i = 0; i < values.length; i++) {
-      final p = Offset(
-        values.length == 1 ? size.width / 2 : i * dx,
-        y(values[i]),
-      );
+      final p = Offset(values.length == 1 ? size.width / 2 : i * dx, y(values[i]));
       i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
     }
     canvas.drawPath(
@@ -413,8 +412,7 @@ class _LinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LinePainter old) =>
-      old.values != values || old.color != color;
+  bool shouldRepaint(_LinePainter old) => old.values != values || old.color != color;
 }
 
 class _DayStrips extends ConsumerWidget {
@@ -425,14 +423,9 @@ class _DayStrips extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final settings = ref.watch(moodSettingsProvider);
-    final by = groupsByDay(
-      entries,
-      customGroups: ref.watch(customMoodGroupsProvider),
-    );
+    final by = groupsByDay(entries, customGroups: ref.watch(customMoodGroupsProvider));
     final now = DateTime.now();
-    final days = [
-      for (var i = 13; i >= 0; i--) DateTime(now.year, now.month, now.day - i),
-    ];
+    final days = [for (var i = 13; i >= 0; i--) DateTime(now.year, now.month, now.day - i)];
     return SizedBox(
       height: 96,
       child: Row(
@@ -458,9 +451,7 @@ class _DayStrips extends ConsumerWidget {
                       Container(
                         height: 4,
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.onSurface.withValues(
-                            alpha: 0.08,
-                          ),
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -497,16 +488,10 @@ class _SleepActivities extends ConsumerWidget {
     final rows = <(String, MoodGroup, int)>[];
     final low = entries.where((e) => (e.sleepQuality ?? 3) <= 2).toList();
     final high = entries.where((e) => (e.sleepQuality ?? 3) >= 4).toList();
-    if (groupFrequency(low, customGroups: groups).firstOrNull case (
-      final g,
-      final n,
-    ) when n >= 2) {
+    if (groupFrequency(low, customGroups: groups).firstOrNull case (final g, final n) when n >= 2) {
       rows.add((es ? 'Con poco descanso' : 'With poor sleep', g, n));
     }
-    if (groupFrequency(high, customGroups: groups).firstOrNull case (
-      final g,
-      final n,
-    ) when n >= 2) {
+    if (groupFrequency(high, customGroups: groups).firstOrNull case (final g, final n) when n >= 2) {
       rows.add((es ? 'Con buen descanso' : 'With good sleep', g, n));
     }
     final activityIds = {
@@ -515,27 +500,16 @@ class _SleepActivities extends ConsumerWidget {
           for (final (id, _, _) in items) id,
     };
     final influences = ref.watch(moodInfluencesProvider(es));
-    final shown = {
-      for (final (i, _, _) in influencePairs(entries, meta, customGroups: groups)) i,
-    };
+    final shown = {for (final (i, _, _) in influencePairs(entries, meta, customGroups: groups)) i};
     for (final id in activityIds.difference(shown)) {
-      final with_ = entries
-          .where((e) => meta[e.id]?.influences.contains(id) ?? false)
-          .toList();
-      if (groupFrequency(with_, customGroups: groups).firstOrNull case (
-        final g,
-        final n,
-      ) when n >= 2) {
+      final with_ = entries.where((e) => meta[e.id]?.influences.contains(id) ?? false).toList();
+      if (groupFrequency(with_, customGroups: groups).firstOrNull case (final g, final n) when n >= 2) {
         rows.add((influenceLabel(id, influences, es: es), g, n));
       }
     }
     if (rows.isEmpty) return const SizedBox.shrink();
     return MoodCard(
-      title: tr(
-        context,
-        'Sleep, wellbeing and activities',
-        'Sueño, bienestar y actividades',
-      ),
+      title: tr(context, 'Sleep, wellbeing and activities', 'Sueño, bienestar y actividades'),
       subtitle: tr(
         context,
         'The mood group logged most often with each',
@@ -548,9 +522,7 @@ class _SleepActivities extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  Expanded(
-                    child: Text(label, style: theme.textTheme.bodyMedium),
-                  ),
+                  Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
                   _GroupPill(g),
                   const SizedBox(width: 8),
                   Text('$n×', style: theme.textTheme.bodySmall),
@@ -574,8 +546,7 @@ class _HeadmateTrends extends ConsumerWidget {
     final members = ref.watch(allMembersProvider).value ?? const [];
     final prefer = ref.watch(memberNamePreferDisplayProvider);
     if (per.length < 2) return const SizedBox.shrink();
-    final rows = per.entries.toList()
-      ..sort((a, b) => b.value.$1.compareTo(a.value.$1));
+    final rows = per.entries.toList()..sort((a, b) => b.value.$1.compareTo(a.value.$1));
     return MoodCard(
       title: tr(context, 'Headmate trends', 'Tendencias por headmate'),
       child: Column(
@@ -592,19 +563,12 @@ class _HeadmateTrends extends ConsumerWidget {
                       members
                               .firstWhereOrNull((m) => m.id == r.key)
                               ?.effectiveName(preferDisplayName: prefer) ??
-                          tr(
-                            context,
-                            'Collective / unattributed',
-                            'Colectivo / sin atribuir',
-                          ),
+                          tr(context, 'Collective / unattributed', 'Colectivo / sin atribuir'),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   for (final k in r.value.$2)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 2),
-                      child: MoodGlyph(k, size: 20),
-                    ),
+                    Padding(padding: const EdgeInsets.only(left: 2), child: MoodGlyph(k, size: 20)),
                   const SizedBox(width: 8),
                   Text('${r.value.$1}', style: theme.textTheme.bodySmall),
                 ],

@@ -4,10 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/domain/models/mood_entry.dart';
 import 'package:prism_plurality/features/fronting/providers/fronting_providers.dart';
-import 'package:prism_plurality/features/media_hub/views/media_widgets.dart'
-    show mediaAskText;
-import 'package:prism_plurality/features/members/groups_hub/group_sheets.dart'
-    show pickMembers;
+import 'package:prism_plurality/features/media_hub/views/media_widgets.dart' show mediaAskText;
+import 'package:prism_plurality/features/members/groups_hub/group_sheets.dart' show pickMembers;
 import 'package:prism_plurality/features/mood/center/mood_center_data.dart';
 import 'package:prism_plurality/features/mood/center/mood_center_widgets.dart';
 import 'package:prism_plurality/features/mood/data/emotion_library.dart';
@@ -25,6 +23,8 @@ Future<void> showMoodCheckIn(
   String? emotion,
   String? memberId,
   DateTime? at,
+  int? level,
+  LogSection? focus,
 }) {
   return PrismSheet.showFullScreen(
     context: context,
@@ -33,6 +33,8 @@ Future<void> showMoodCheckIn(
       emotion: emotion,
       memberId: memberId,
       at: at,
+      level: level,
+      focus: focus,
       scrollController: scroll,
     ),
   );
@@ -48,12 +50,25 @@ class MoodCheckInSheet extends ConsumerStatefulWidget {
     this.emotion,
     this.memberId,
     this.at,
+    this.level,
+    this.focus,
+    this.embedded = false,
     this.scrollController,
   });
   final MoodEntry? editing;
   final String? emotion;
   final String? memberId;
   final DateTime? at;
+
+  /// A face-row level to start with.
+  final int? level;
+
+  /// A section to show expanded and scroll to.
+  final LogSection? focus;
+
+  /// Shown inline (the Log Mood tab) instead of as a sheet: no top bar,
+  /// and saving clears the form instead of closing.
+  final bool embedded;
   final ScrollController? scrollController;
 
   @override
@@ -72,6 +87,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
   String? _autoFronter;
 
   bool get _editing => widget.editing != null;
+  final _focusKey = GlobalKey();
 
   @override
   void initState() {
@@ -83,17 +99,13 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
     } else {
       final settings = ref.read(moodSettingsProvider);
       final fronter =
-          widget.memberId ??
-          (settings.autoFronter
-              ? ref.read(currentFronterProvider).value?.id
-              : null);
+          widget.memberId ?? (settings.autoFronter ? ref.read(currentFronterProvider).value?.id : null);
       _autoFronter = widget.memberId == null ? fronter : null;
       _d = MoodDraft(
         emotions: [?widget.emotion],
         members: [?fronter],
-        attribution: fronter == null
-            ? MoodAttribution.unattributed
-            : MoodAttribution.individual,
+        attribution: fronter == null ? MoodAttribution.unattributed : MoodAttribution.individual,
+        level: widget.level,
         at: widget.at ?? DateTime.now(),
       );
       _whoTouched = widget.memberId != null;
@@ -104,6 +116,14 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
     if (favs.isNotEmpty) _tab = _favTab;
     if (widget.emotion != null) {
       _tab = moodGroupOf(widget.emotion!).key;
+    }
+    if (widget.focus != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final c = _focusKey.currentContext;
+        if (c != null && c.mounted) {
+          Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300), alignment: 0.05);
+        }
+      });
     }
   }
 
@@ -131,14 +151,14 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
     _d.at?.millisecondsSinceEpoch,
   ].join('|');
 
-  bool get _dirty =>
-      _sig() != _start || _note.text != (widget.editing?.note ?? '');
+  bool get _dirty => _sig() != _start || _note.text != (widget.editing?.note ?? '');
 
   void _set(MoodDraft Function(MoodDraft d) f) => setState(() => _d = f(_d));
 
   MoodDraft _copy({
     List<String>? emotions,
     List<String>? primary,
+    Object? level = _keep,
     Map<MoodScale, int>? scales,
     Object? duration = _keep,
     Object? trend = _keep,
@@ -153,6 +173,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
     emotions: emotions ?? _d.emotions,
     primary: primary ?? _d.primary,
     overall: _d.overall,
+    level: level == _keep ? _d.level : level as int?,
     scales: scales ?? _d.scales,
     duration: duration == _keep ? _d.duration : duration as MoodDuration?,
     trend: trend == _keep ? _d.trend : trend as MoodTrend?,
@@ -169,8 +190,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
 
   // ── Feelings ──
   Map<String, int?> get _selected => {
-    for (final raw in _d.emotions)
-      parseEmotionEntry(raw).$1: parseEmotionEntry(raw).$2,
+    for (final raw in _d.emotions) parseEmotionEntry(raw).$1: parseEmotionEntry(raw).$2,
   };
 
   void _toggleEmotion(String key) {
@@ -182,9 +202,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
     }
     _set(
       (_) => _copy(
-        emotions: [
-          for (final e in sel.entries) encodeEmotionEntry(e.key, e.value),
-        ],
+        emotions: [for (final e in sel.entries) encodeEmotionEntry(e.key, e.value)],
         primary: _d.primary.where(sel.containsKey).toList(),
       ),
     );
@@ -192,13 +210,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
 
   void _setIntensity(String key, int? v) {
     final sel = _selected..[key] = v;
-    _set(
-      (_) => _copy(
-        emotions: [
-          for (final e in sel.entries) encodeEmotionEntry(e.key, e.value),
-        ],
-      ),
-    );
+    _set((_) => _copy(emotions: [for (final e in sel.entries) encodeEmotionEntry(e.key, e.value)]));
   }
 
   void _togglePrimary(String key) {
@@ -226,12 +238,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
               child: ListView(
                 controller: scroll,
                 padding: const EdgeInsets.all(16),
-                children: [
-                  EmotionPicker(
-                    selected: sel,
-                    onChanged: (v) => setLocal(() => sel = v),
-                  ),
-                ],
+                children: [EmotionPicker(selected: sel, onChanged: (v) => setLocal(() => sel = v))],
               ),
             ),
           ],
@@ -240,10 +247,8 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
     );
     if (!mounted) return;
     _set(
-      (_) => _copy(
-        emotions: encodeEmotionSelection(sel),
-        primary: _d.primary.where(sel.containsKey).toList(),
-      ),
+      (_) =>
+          _copy(emotions: encodeEmotionSelection(sel), primary: _d.primary.where(sel.containsKey).toList()),
     );
   }
 
@@ -261,9 +266,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
         members: picked.toList(),
         attribution: picked.isEmpty
             ? MoodAttribution.unattributed
-            : (_d.attribution == MoodAttribution.unattributed
-                  ? MoodAttribution.individual
-                  : _d.attribution),
+            : (_d.attribution == MoodAttribution.unattributed ? MoodAttribution.individual : _d.attribution),
       ),
     );
   }
@@ -275,9 +278,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
       hint: tr(context, 'e.g. Band practice', 'p. ej. Ensayo'),
     );
     if (label == null || label.trim().isEmpty || !mounted) return;
-    final r = await ref
-        .read(moodCenterActionsProvider)
-        .addInfluence(label, category);
+    final r = await ref.read(moodCenterActionsProvider).addInfluence(label, category);
     if (!mounted) return;
     _set((_) => _copy(influences: [..._d.influences, 'c:${r.id}']));
   }
@@ -288,6 +289,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
       emotions: _d.emotions,
       primary: _d.primary,
       overall: _d.overall,
+      level: _d.level,
       scales: _d.scales,
       duration: _d.duration,
       trend: _d.trend,
@@ -317,20 +319,22 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
       return;
     }
     setState(() => _saving = true);
-    final id = await ref
-        .read(moodCenterActionsProvider)
-        .save(d, existing: widget.editing);
+    final id = await ref.read(moodCenterActionsProvider).save(d, existing: widget.editing);
     if (!mounted) return;
     setState(() => _saving = false);
     if (id == null) {
-      PrismToast.error(
-        context,
-        message: tr(
-          context,
-          'Couldn’t save that check-in.',
-          'No se pudo guardar.',
-        ),
-      );
+      PrismToast.error(context, message: tr(context, 'Couldn’t save that check-in.', 'No se pudo guardar.'));
+      return;
+    }
+    if (widget.embedded) {
+      PrismToast.show(context, message: tr(context, 'Check-in saved', 'Registro guardado'));
+      _note.clear();
+      for (final c in _answerText.values) {
+        c.clear();
+      }
+      setState(() {
+        _d = MoodDraft(members: _d.members, attribution: _d.attribution, at: DateTime.now());
+      });
       return;
     }
     Navigator.of(context).pop();
@@ -357,11 +361,76 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final es = moodEs(context);
-    final settings = ref
-        .watch(moodSettingsProvider)
-        .forMember(_d.members.firstOrNull);
+    final settings = ref.watch(moodSettingsProvider).forMember(_d.members.firstOrNull);
     final mode = _mode ?? settings.mode;
-    final sections = MoodSettings({...settings.f, 'mode': mode.name}).sections;
+    final sections = [
+      ...MoodSettings({...settings.f, 'mode': mode.name}).sections,
+    ];
+    final f = widget.focus;
+    if (f != null && !sections.contains(f) && _mode == null) {
+      sections.add(f);
+    }
+    final body = <Widget>[
+      Text(
+        tr(
+          context,
+          'Every part is optional. Fill in as much or as little as feels right.',
+          'Todo es opcional. Rellena lo que te parezca bien.',
+        ),
+        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      ),
+      const SizedBox(height: 10),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final m in LogMode.values)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: MoodPill(
+                  label: es ? m.es : m.en,
+                  selected: m == mode,
+                  onTap: () => setState(() => _mode = m),
+                ),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 14),
+      for (final s in sections)
+        KeyedSubtree(
+          key: s == f ? _focusKey : ValueKey(s),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _section(s, settings)),
+        ),
+      _privacyCard(),
+      if (!sections.contains(LogSection.note)) _whenRow(),
+      if (_editing) ...[
+        const SizedBox(height: 12),
+        PrismButton(
+          label: tr(context, 'Delete check-in', 'Borrar registro'),
+          icon: AppIcons.deleteOutline,
+          tone: PrismButtonTone.destructive,
+          onPressed: _delete,
+        ),
+      ],
+    ];
+    if (widget.embedded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ...body,
+          const SizedBox(height: 4),
+          PrismButton(
+            label: tr(context, 'Save check-in', 'Guardar registro'),
+            icon: AppIcons.check,
+            tone: PrismButtonTone.filled,
+            expanded: true,
+            isLoading: _saving,
+            onPressed: _save,
+          ),
+        ],
+      );
+    }
 
     return ListenableBuilder(
       listenable: _note,
@@ -386,58 +455,8 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
               Expanded(
                 child: ListView(
                   controller: widget.scrollController,
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    4,
-                    16,
-                    MediaQuery.of(context).viewInsets.bottom + 32,
-                  ),
-                  children: [
-                    Text(
-                      tr(
-                        context,
-                        'Every part is optional. Fill in as much or as little as feels right.',
-                        'Todo es opcional. Rellena lo que te parezca bien.',
-                      ),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (final m in LogMode.values)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: PrismChip(
-                                label: es ? m.es : m.en,
-                                selected: m == mode,
-                                onTap: () => setState(() => _mode = m),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    for (final s in sections) ..._section(s, settings),
-                    _privacyCard(),
-                    if (!sections.contains(LogSection.note)) _whenRow(),
-                    if (_editing) ...[
-                      const SizedBox(height: 12),
-                      PrismButton(
-                        label: tr(
-                          context,
-                          'Delete check-in',
-                          'Borrar registro',
-                        ),
-                        icon: AppIcons.deleteOutline,
-                        tone: PrismButtonTone.destructive,
-                        onPressed: _delete,
-                      ),
-                    ],
-                  ],
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.of(context).viewInsets.bottom + 32),
+                  children: body,
                 ),
               ),
               Padding(
@@ -482,12 +501,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
             title: title,
             child: Column(
               children: [
-                for (final sc in const [
-                  MoodScale.intensity,
-                  MoodScale.energy,
-                  MoodScale.stress,
-                ])
-                  _scale(sc),
+                for (final sc in const [MoodScale.intensity, MoodScale.energy, MoodScale.stress]) _scale(sc),
               ],
             ),
           ),
@@ -496,14 +510,8 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
         return [
           MoodCard(
             title: title,
-            subtitle: tr(
-              context,
-              'Skip any that don’t fit right now.',
-              'Salta las que no encajen ahora.',
-            ),
-            child: Column(
-              children: [for (final sc in MoodScale.values.skip(3)) _scale(sc)],
-            ),
+            subtitle: tr(context, 'Skip any that don’t fit right now.', 'Salta las que no encajen ahora.'),
+            child: Column(children: [for (final sc in MoodScale.values.skip(3)) _scale(sc)]),
           ),
         ];
       case LogSection.duration:
@@ -539,11 +547,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
               children: [
                 PrismTextField(
                   controller: _note,
-                  hintText: tr(
-                    context,
-                    'Write as much or as little as you like',
-                    'Escribe lo que quieras',
-                  ),
+                  hintText: tr(context, 'Write as much or as little as you like', 'Escribe lo que quieras'),
                   maxLines: 5,
                   minLines: 2,
                 ),
@@ -563,10 +567,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
       low: s.lowEn,
       high: s.highEn,
       value: _d.scales[s],
-      style: ref
-          .watch(moodSettingsProvider)
-          .forMember(_d.members.firstOrNull)
-          .scaleStyle,
+      style: ref.watch(moodSettingsProvider).forMember(_d.members.firstOrNull).scaleStyle,
       onChanged: (v) {
         final next = {..._d.scales};
         if (v == null) {
@@ -588,9 +589,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
     final groups = ref.watch(customMoodGroupsProvider);
     final settings = ref.watch(moodSettingsProvider);
     final who = _d.members.toSet();
-    final mine = custom
-        .where((c) => c.memberId == null || who.contains(c.memberId))
-        .toList();
+    final mine = custom.where((c) => c.memberId == null || who.contains(c.memberId)).toList();
     final sel = _selected;
     final keys = switch (_tab) {
       _favTab => favs,
@@ -609,6 +608,11 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        MoodFaceRow(
+          selected: _d.level,
+          onTap: (v) => _set((_) => _copy(level: _d.level == v ? null : v)),
+        ),
+        const SizedBox(height: 14),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -619,9 +623,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
                   child: PrismChip(
                     label: '$e  $l',
                     selected: _tab == k,
-                    selectedColor: moodGroupByKey(k) == null
-                        ? null
-                        : settings.groupColor(moodGroupByKey(k)!),
+                    selectedColor: moodGroupByKey(k) == null ? null : settings.groupColor(moodGroupByKey(k)!),
                     onTap: () => setState(() => _tab = k),
                   ),
                 ),
@@ -630,10 +632,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
         ),
         const SizedBox(height: 12),
         if (keys.isEmpty)
-          Text(
-            tr(context, 'Nothing here yet.', 'Nada todavía.'),
-            style: theme.textTheme.bodySmall,
-          )
+          Text(tr(context, 'Nothing here yet.', 'Nada todavía.'), style: theme.textTheme.bodySmall)
         else
           Wrap(
             spacing: 6,
@@ -667,9 +666,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
               'Star the main feeling. Each one can have its own intensity.',
               'Marca el sentimiento principal. Cada uno puede tener su intensidad.',
             ),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 6),
           for (final e in sel.entries)
@@ -692,17 +689,12 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
                     divisions: 10,
                     activeColor: watchMoodColor(ref, e.key),
                     label: e.value == null ? '–' : '${e.value}',
-                    onChanged: (v) =>
-                        _setIntensity(e.key, v == 0 ? null : v.round()),
+                    onChanged: (v) => _setIntensity(e.key, v == 0 ? null : v.round()),
                   ),
                 ),
                 PrismIconButton(
-                  icon: _d.primary.contains(e.key)
-                      ? Icons.star_rounded
-                      : Icons.star_outline_rounded,
-                  color: _d.primary.contains(e.key)
-                      ? const Color(0xFFF2B33D)
-                      : null,
+                  icon: _d.primary.contains(e.key) ? Icons.star_rounded : Icons.star_outline_rounded,
+                  color: _d.primary.contains(e.key) ? const Color(0xFFF2B33D) : null,
                   size: 34,
                   tooltip: tr(context, 'Main feeling', 'Principal'),
                   onPressed: () => _togglePrimary(e.key),
@@ -721,11 +713,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          tr(
-            context,
-            'How long has it been like this?',
-            '¿Cuánto tiempo lleva así?',
-          ),
+          tr(context, 'How long has it been like this?', '¿Cuánto tiempo lleva así?'),
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 6),
@@ -737,16 +725,12 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
               PrismChip(
                 label: es ? d.es : d.en,
                 selected: _d.duration == d,
-                onTap: () =>
-                    _set((_) => _copy(duration: _d.duration == d ? null : d)),
+                onTap: () => _set((_) => _copy(duration: _d.duration == d ? null : d)),
               ),
           ],
         ),
         const SizedBox(height: 14),
-        Text(
-          tr(context, 'Which way is it going?', '¿Hacia dónde va?'),
-          style: theme.textTheme.bodyMedium,
-        ),
+        Text(tr(context, 'Which way is it going?', '¿Hacia dónde va?'), style: theme.textTheme.bodyMedium),
         const SizedBox(height: 6),
         Wrap(
           spacing: 6,
@@ -757,8 +741,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
                 avatar: Icon(t.icon, size: 16),
                 label: es ? t.es : t.en,
                 selected: _d.trend == t,
-                onTap: () =>
-                    _set((_) => _copy(trend: _d.trend == t ? null : t)),
+                onTap: () => _set((_) => _copy(trend: _d.trend == t ? null : t)),
               ),
           ],
         ),
@@ -786,8 +769,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
       for (final (k, en, sp, _) in influenceCategories) (k, es ? sp : en),
       for (final c in {
         for (final i in all)
-          if (i.custom && !influenceCategories.any((x) => x.$1 == i.category))
-            i.category,
+          if (i.custom && !influenceCategories.any((x) => x.$1 == i.category)) i.category,
       })
         (c, c == 'custom' ? (es ? 'Tuyas' : 'Your own') : c),
     ];
@@ -797,9 +779,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
         for (final (cat, label) in cats) ...[
           Text(
             label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 6),
           Wrap(
@@ -807,11 +787,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
             runSpacing: 6,
             children: [
               for (final i in all.where((i) => i.category == cat))
-                PrismChip(
-                  label: i.label,
-                  selected: on.contains(i.id),
-                  onTap: () => toggle(i.id),
-                ),
+                PrismChip(label: i.label, selected: on.contains(i.id), onTap: () => toggle(i.id)),
               PrismChip(
                 avatar: const Icon(Icons.add, size: 16),
                 label: es ? 'Añadir' : 'Add',
@@ -865,18 +841,9 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
       children: [
         PrismSegmentedControl<MoodAttribution>(
           segments: [
-            PrismSegment(
-              value: MoodAttribution.individual,
-              label: es ? 'Individual' : 'Individual',
-            ),
-            PrismSegment(
-              value: MoodAttribution.collective,
-              label: es ? 'Colectivo' : 'Collective',
-            ),
-            PrismSegment(
-              value: MoodAttribution.unattributed,
-              label: es ? 'Sin atribuir' : 'Unattributed',
-            ),
+            PrismSegment(value: MoodAttribution.individual, label: es ? 'Individual' : 'Individual'),
+            PrismSegment(value: MoodAttribution.collective, label: es ? 'Colectivo' : 'Collective'),
+            PrismSegment(value: MoodAttribution.unattributed, label: es ? 'Sin atribuir' : 'Unattributed'),
           ],
           selected: attr,
           onChanged: (a) {
@@ -885,28 +852,23 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
           },
         ),
         const SizedBox(height: 8),
-        Text(
-          switch (attr) {
-            MoodAttribution.individual => tr(
-              context,
-              'Felt by the headmates below. Pick more than one if several feel it.',
-              'Lo sienten los headmates de abajo. Elige varios si hace falta.',
-            ),
-            MoodAttribution.collective => tr(
-              context,
-              'Shared by the system as a whole, or by everyone listed.',
-              'Compartido por el sistema entero o por quienes aparecen.',
-            ),
-            MoodAttribution.unattributed => tr(
-              context,
-              'Not sure who, or rather not say. That’s fine.',
-              'No se sabe quién, o prefieres no decirlo. Está bien.',
-            ),
-          },
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        Text(switch (attr) {
+          MoodAttribution.individual => tr(
+            context,
+            'Felt by the headmates below. Pick more than one if several feel it.',
+            'Lo sienten los headmates de abajo. Elige varios si hace falta.',
           ),
-        ),
+          MoodAttribution.collective => tr(
+            context,
+            'Shared by the system as a whole, or by everyone listed.',
+            'Compartido por el sistema entero o por quienes aparecen.',
+          ),
+          MoodAttribution.unattributed => tr(
+            context,
+            'Not sure who, or rather not say. That’s fine.',
+            'No se sabe quién, o prefieres no decirlo. Está bien.',
+          ),
+        }, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         if (attr != MoodAttribution.unattributed) ...[
           const SizedBox(height: 10),
           Wrap(
@@ -934,9 +896,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
               'Filled in from who’s fronting. Change it if it’s someone else. Logging a mood never records a switch.',
               'Rellenado con quien está al frente. Cámbialo si es otra persona. Registrar un ánimo nunca registra un cambio.',
             ),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
       ],
@@ -1013,9 +973,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
                   PrismTextField(
                     controller: _answerText.putIfAbsent(
                       q.id,
-                      () => TextEditingController(
-                        text: '${_d.answers[q.id] ?? ''}',
-                      ),
+                      () => TextEditingController(text: '${_d.answers[q.id] ?? ''}'),
                     ),
                     minLines: 1,
                     maxLines: 3,
@@ -1048,9 +1006,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
                 'Private check-ins stay hidden on Mood pages until someone taps “Show private”, and are left out of exports unless you include them. Reminders never show what you logged. They are not encrypted separately: anyone who can open Prism on this device can reveal them.',
                 'Los registros privados quedan ocultos en las páginas de Ánimo hasta que alguien toca «Mostrar privados», y no se exportan salvo que los incluyas. Los recordatorios nunca muestran lo que registraste. No se cifran aparte: quien pueda abrir Prism en este dispositivo puede verlos.',
               ),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
         ],

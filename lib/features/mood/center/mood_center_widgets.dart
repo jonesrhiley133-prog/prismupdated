@@ -12,8 +12,7 @@ import 'package:prism_plurality/features/mood/data/emotion_library.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 import 'package:prism_plurality/shared/widgets/member_avatar.dart';
 
-bool moodEs(BuildContext context) =>
-    Localizations.localeOf(context).languageCode == 'es';
+bool moodEs(BuildContext context) => Localizations.localeOf(context).languageCode == 'es';
 
 /// Icons for the icon display style, one per group.
 const moodGroupIcons = <String, IconData>{
@@ -33,11 +32,7 @@ const moodGroupIcons = <String, IconData>{
 
 /// The colour an emotion is drawn in: a custom mood's own, else its
 /// group's.
-Color moodColorOf(
-  String raw,
-  List<CustomMood> custom, [
-  MoodSettings settings = const MoodSettings({}),
-]) {
+Color moodColorOf(String raw, List<CustomMood> custom, [MoodSettings settings = const MoodSettings({})]) {
   final key = parseEmotionEntry(raw).$1;
   final c = custom.firstWhereOrNull((m) => m.key == key);
   if (c?.color != null) return Color(c!.color!);
@@ -53,11 +48,8 @@ Color moodColorOf(
 }
 
 /// [moodColorOf] with the current settings.
-Color watchMoodColor(WidgetRef ref, String raw) => moodColorOf(
-  raw,
-  ref.watch(customMoodsProvider),
-  ref.watch(moodSettingsProvider),
-);
+Color watchMoodColor(WidgetRef ref, String raw) =>
+    moodColorOf(raw, ref.watch(customMoodsProvider), ref.watch(moodSettingsProvider));
 
 /// One emotion drawn in the chosen display style.
 class MoodGlyph extends ConsumerWidget {
@@ -86,23 +78,13 @@ class MoodGlyph extends ConsumerWidget {
           ),
         );
       case MoodDisplay.face:
-        return CustomPaint(
-          size: Size.square(size),
-          painter: _FacePainter(color, group.valence),
-        );
+        return CustomPaint(size: Size.square(size), painter: _FacePainter(color, group.valence));
       case MoodDisplay.icon:
         return Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.18),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            moodGroupIcons[group.key] ?? Icons.circle_outlined,
-            size: size * 0.58,
-            color: color,
-          ),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.18), shape: BoxShape.circle),
+          child: Icon(moodGroupIcons[group.key] ?? Icons.circle_outlined, size: size * 0.58, color: color),
         );
       case MoodDisplay.text:
         return Container(
@@ -143,8 +125,7 @@ class _FacePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FacePainter old) =>
-      old.color != color || old.valence != valence;
+  bool shouldRepaint(_FacePainter old) => old.color != color || old.valence != valence;
 }
 
 /// A rounded section with a quiet title. Used across the Mood Center
@@ -156,7 +137,7 @@ class MoodCard extends StatelessWidget {
     this.subtitle,
     this.trailing,
     required this.child,
-    this.padding = const EdgeInsets.fromLTRB(16, 14, 16, 16),
+    this.padding = const EdgeInsets.all(16),
     this.onTap,
   });
   final String? title;
@@ -170,9 +151,10 @@ class MoodCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 14),
       child: PrismSurface(
         padding: padding,
+        borderRadius: 22,
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -183,9 +165,7 @@ class MoodCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title!,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                   ?trailing,
@@ -196,9 +176,7 @@ class MoodCard extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
                     subtitle!,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),
               const SizedBox(height: 12),
@@ -264,36 +242,23 @@ class MoodScaleInput extends ConsumerWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => tap(v),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 2,
-                      vertical: 4,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
                       height: s == ScaleStyle.dots ? 14 : 32,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: value != null && v <= value!
-                            ? accent.withValues(
-                                alpha: v == value ? 1 : 0.35 + v * 0.04,
-                              )
-                            : theme.colorScheme.onSurface.withValues(
-                                alpha: 0.07,
-                              ),
-                        borderRadius: BorderRadius.circular(
-                          s == ScaleStyle.dots ? 7 : 10,
-                        ),
+                            ? accent.withValues(alpha: v == value ? 1 : 0.35 + v * 0.04)
+                            : theme.colorScheme.onSurface.withValues(alpha: 0.07),
+                        borderRadius: BorderRadius.circular(s == ScaleStyle.dots ? 7 : 10),
                       ),
                       child: s == ScaleStyle.numbers
                           ? Text(
                               '$v',
                               style: theme.textTheme.labelMedium?.copyWith(
-                                color: value != null && v <= value!
-                                    ? Colors.white
-                                    : muted,
-                                fontWeight: v == value
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
+                                color: value != null && v <= value! ? Colors.white : muted,
+                                fontWeight: v == value ? FontWeight.w700 : FontWeight.w500,
                               ),
                             )
                           : null,
@@ -316,12 +281,8 @@ class MoodScaleInput extends ConsumerWidget {
               Text(
                 value == null
                     ? (moodEs(context) ? 'Sin marcar' : 'Not set')
-                    : (s == ScaleStyle.numbers
-                          ? '$value/10'
-                          : scaleWord(value!)),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: value == null ? muted : accent,
-                ),
+                    : (s == ScaleStyle.numbers ? '$value/10' : scaleWord(value!)),
+                style: theme.textTheme.labelMedium?.copyWith(color: value == null ? muted : accent),
               ),
             ],
           ),
@@ -332,15 +293,9 @@ class MoodScaleInput extends ConsumerWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Row(
                 children: [
-                  Text(
-                    low,
-                    style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                  ),
+                  Text(low, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
                   const Spacer(),
-                  Text(
-                    high,
-                    style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                  ),
+                  Text(high, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
                 ],
               ),
             ),
@@ -363,8 +318,7 @@ class MoodMemberTag extends ConsumerWidget {
     final prefer = ref.watch(memberNamePreferDisplayProvider);
     final m = members.firstWhereOrNull((x) => x.id == memberId);
     final name =
-        m?.effectiveName(preferDisplayName: prefer) ??
-        (moodEs(context) ? 'Todo el sistema' : 'Whole system');
+        m?.effectiveName(preferDisplayName: prefer) ?? (moodEs(context) ? 'Todo el sistema' : 'Whole system');
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -378,19 +332,13 @@ class MoodMemberTag extends ConsumerWidget {
             size: size,
           )
         else
-          Icon(
-            Icons.groups_2_outlined,
-            size: size,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          Icon(Icons.groups_2_outlined, size: size, color: theme.colorScheme.onSurfaceVariant),
         const SizedBox(width: 6),
         Flexible(
           child: Text(
             name,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ),
       ],
@@ -422,9 +370,7 @@ class MoodEntryCard extends ConsumerWidget {
     final custom = ref.watch(customMoodsProvider);
     final primary = primaryEmotion(entry, meta);
     final t = entry.recordedAt.toLocal();
-    final time = showDate
-        ? DateFormat('EEE d MMM · HH:mm').format(t)
-        : DateFormat('HH:mm').format(t);
+    final time = showDate ? DateFormat('EEE d MMM · HH:mm').format(t) : DateFormat('HH:mm').format(t);
     final others = [
       for (final k in entry.emotions)
         if (parseEmotionEntry(k).$1 != primary) emotionLabel(k),
@@ -448,16 +394,10 @@ class MoodEntryCard extends ConsumerWidget {
             Container(
               width: 4,
               height: 40,
-              decoration: BoxDecoration(
-                color: accent,
-                borderRadius: BorderRadius.circular(2),
-              ),
+              decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(2)),
             ),
             const SizedBox(width: 10),
-            if (primary != null)
-              MoodGlyph(primary, size: 32)
-            else
-              const SizedBox(width: 32),
+            if (primary != null) MoodGlyph(primary, size: 32) else const SizedBox(width: 32),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -467,12 +407,8 @@ class MoodEntryCard extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          primary == null
-                              ? (es ? 'Registro' : 'Check-in')
-                              : emotionLabel(primary),
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          primary == null ? (es ? 'Registro' : 'Check-in') : emotionLabel(primary),
+                          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -488,9 +424,7 @@ class MoodEntryCard extends ConsumerWidget {
                       const SizedBox(width: 6),
                       Text(
                         time,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -505,15 +439,9 @@ class MoodEntryCard extends ConsumerWidget {
                   Row(
                     children: [
                       if (attr == MoodAttribution.collective)
-                        _Hint(
-                          Icons.diversity_3_outlined,
-                          es ? 'Colectivo' : 'Collective',
-                        )
+                        _Hint(Icons.diversity_3_outlined, es ? 'Colectivo' : 'Collective')
                       else if (attr == MoodAttribution.unattributed)
-                        _Hint(
-                          Icons.help_outline,
-                          es ? 'Sin atribuir' : 'Unattributed',
-                        )
+                        _Hint(Icons.help_outline, es ? 'Sin atribuir' : 'Unattributed')
                       else
                         Flexible(
                           child: Wrap(
@@ -521,20 +449,13 @@ class MoodEntryCard extends ConsumerWidget {
                             children: [
                               for (final m in members.take(3)) MoodMemberTag(m),
                               if (members.length > 3)
-                                Text(
-                                  '+${members.length - 3}',
-                                  style: theme.textTheme.bodySmall,
-                                ),
+                                Text('+${members.length - 3}', style: theme.textTheme.bodySmall),
                             ],
                           ),
                         ),
                       if (entry.note?.isNotEmpty ?? false) ...[
                         const SizedBox(width: 8),
-                        Icon(
-                          Icons.notes,
-                          size: 14,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                        Icon(Icons.notes, size: 14, color: theme.colorScheme.onSurfaceVariant),
                       ],
                     ],
                   ),
@@ -561,10 +482,7 @@ class _Hint extends StatelessWidget {
       children: [
         Icon(icon, size: 14, color: c),
         const SizedBox(width: 4),
-        Text(
-          text,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c),
-        ),
+        Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c)),
       ],
     );
   }
@@ -593,11 +511,7 @@ class MoodBars extends StatelessWidget {
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 104,
-                  child: Text(
-                    label,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium,
-                  ),
+                  child: Text(label, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium),
                 ),
                 Expanded(
                   child: LayoutBuilder(
@@ -647,9 +561,7 @@ class MoodHeadmateAvatar extends ConsumerWidget {
     }
     return MemberAvatar(
       avatarImageData: m.avatarImageData,
-      memberName: m.effectiveName(
-        preferDisplayName: ref.watch(memberNamePreferDisplayProvider),
-      ),
+      memberName: m.effectiveName(preferDisplayName: ref.watch(memberNamePreferDisplayProvider)),
       emoji: m.emoji,
       customColorEnabled: m.customColorEnabled,
       customColorHex: m.customColorHex,
@@ -683,10 +595,7 @@ class ObservationRow extends StatelessWidget {
           Container(
             width: 30,
             height: 30,
-            decoration: BoxDecoration(
-              color: c.withValues(alpha: 0.14),
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: c.withValues(alpha: 0.14), shape: BoxShape.circle),
             child: Icon(o.icon, size: 16, color: c),
           ),
           const SizedBox(width: 10),
@@ -697,6 +606,171 @@ class ObservationRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Icons for the common-emotion chips on the Overview.
+const quickEmotionIcons = <String, String>{
+  'anxious': '⛈️',
+  'overwhelmed': '🌀',
+  'tired': '💤',
+  'calm': '🍃',
+  'focused': '🎯',
+  'happy': '☀️',
+  'sad': '💧',
+  'angry': '💢',
+  'numb': '➖',
+  'excited': '✨',
+};
+
+/// A face from the 7-step row: a tinted circle with a coloured ring.
+class MoodFace7 extends StatelessWidget {
+  const MoodFace7(this.level, {super.key, this.size = 52, this.selected = false});
+  final int level;
+  final double size;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = moodLevel(level);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [
+            l.color.withValues(alpha: selected ? 0.55 : 0.38),
+            l.color.withValues(alpha: selected ? 0.30 : 0.16),
+          ],
+        ),
+        border: Border.all(
+          color: selected ? Colors.white.withValues(alpha: 0.9) : l.color.withValues(alpha: 0.85),
+          width: selected ? 2.5 : 2,
+        ),
+      ),
+      alignment: Alignment.center,
+      child: Text(l.emoji, style: TextStyle(fontSize: size * 0.52, height: 1)),
+    );
+  }
+}
+
+/// Very Bad → Amazing, with labels.
+class MoodFaceRow extends StatelessWidget {
+  const MoodFaceRow({super.key, required this.selected, required this.onTap});
+  final int? selected;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final es = moodEs(context);
+    return LayoutBuilder(
+      builder: (context, c) {
+        final size = ((c.maxWidth / 7) - 8).clamp(34.0, 58.0);
+        return Row(
+          children: [
+            for (final l in moodLevels)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: selected == l.value,
+                  label: l.label(es),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onTap(l.value),
+                    child: Column(
+                      children: [
+                        MoodFace7(l.value, size: size, selected: selected == l.value),
+                        const SizedBox(height: 6),
+                        Text(
+                          l.label(es),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            fontWeight: selected == l.value ? FontWeight.w700 : FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A rounded navy panel, as used by the Overview.
+class MoodPanel extends StatelessWidget {
+  const MoodPanel({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap});
+  final Widget child;
+  final EdgeInsets padding;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) =>
+      PrismSurface(padding: padding, borderRadius: 22, onTap: onTap, child: child);
+}
+
+/// A small outlined pill (range chips, influence tags, links).
+class MoodPill extends StatelessWidget {
+  const MoodPill({
+    super.key,
+    required this.label,
+    this.leading,
+    this.trailing,
+    this.selected = false,
+    this.onTap,
+    this.dense = false,
+  });
+  final String label;
+  final Widget? leading;
+  final Widget? trailing;
+  final bool selected;
+  final VoidCallback? onTap;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final p = theme.colorScheme.primary;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(40),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: EdgeInsets.symmetric(horizontal: dense ? 10 : 16, vertical: dense ? 6 : 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(40),
+            color: selected ? p.withValues(alpha: 0.22) : theme.colorScheme.onSurface.withValues(alpha: 0.04),
+            border: Border.all(
+              color: selected
+                  ? p.withValues(alpha: 0.9)
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.16),
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (leading != null) ...[leading!, SizedBox(width: dense ? 5 : 8)],
+              Text(
+                label,
+                style: (dense ? theme.textTheme.labelMedium : theme.textTheme.labelLarge)?.copyWith(
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -2,6 +2,25 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.59.1] - 2026-12-08
+
+### Changed
+
+- **Mood page redesign.** The Mood page now opens on five tabs: Overview, Log Mood, Insights, Calendar and History. Headmates, Mood Library, Reflections, Comfort Space, Mood settings and data management have moved to the layers button in the top bar.
+- **Overview:**
+  - A seven-face mood row (Very Bad to Amazing) with Quick Log.
+  - Quick emotion chips.
+  - Log Details shortcuts that open the check-in at the right section.
+  - Range pills: Today, 7, 30, 90 or 365 days, or a custom range.
+  - Average mood, check-in and streak cards, each with its change from the previous period.
+  - A "Mood over time" chart with line and bar views and a full-screen view.
+  - A mood distribution donut, top emotions and recent check-ins.
+- **Log Mood tab:** the full check-in sits inside the page. It starts with the seven-face row.
+- **Insights:** now opens with the same stat cards, mood chart and distribution.
+- **Calendar:** each day is shaded by its average mood and shows that mood's face. Below the calendar are the month's totals and the day's check-ins.
+- **History:** filters are more compact, and check-in rows use the new design.
+- Check-ins can now record one of seven mood levels. Older entries are mapped onto the new scale.
+
 ## [0.59.0] - 2026-12-08
 
 ### Added
