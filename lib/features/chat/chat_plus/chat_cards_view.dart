@@ -21,7 +21,7 @@ import 'package:prism_plurality/shared/widgets/member_avatar.dart';
 
 /// Extra renderers registered by later phases (letters, capsules, …) so this
 /// file doesn't depend on them.
-final Map<CardType, Widget Function(BuildContext, WidgetRef, ChatCard)>
+final Map<CardType, Widget Function(BuildContext, WidgetRef, CardContext)>
 cardRenderers = {};
 
 String cardTypeLabel(BuildContext c, CardType t) => switch (t) {
@@ -177,7 +177,7 @@ class ChatCardView extends ConsumerWidget {
       CardType.memory => _MemoryBody(ctx),
       CardType.share => _ShareBody(ctx),
       _ =>
-        cardRenderers[type]?.call(context, ref, card) ??
+        cardRenderers[type]?.call(context, ref, ctx) ??
             plain(
               tr(
                 context,

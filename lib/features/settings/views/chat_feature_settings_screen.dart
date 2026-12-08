@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_capsule_handover.dart'
+    show HandoverHistoryScreen;
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_tools.dart'
+    show MailboxesScreen;
+import 'package:prism_plurality/features/chat/chat_plus/chat_schedule_view.dart'
+    show ScheduledMessagesScreen;
 
 import 'package:prism_plurality/features/chat/chat_plus/chat_threads_view.dart'
     show MessageCollectionsScreen;
@@ -237,6 +243,63 @@ class ChatFeatureSettingsScreen extends ConsumerWidget {
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const MessageCollectionsScreen(),
+                        ),
+                      ),
+                    ),
+                    PrismListRow(
+                      leading: const Icon(Icons.schedule_send_outlined),
+                      title: Text(
+                        tr(
+                          context,
+                          'Scheduled messages',
+                          'Mensajes programados',
+                        ),
+                      ),
+                      subtitle: Text(
+                        tr(
+                          context,
+                          'Pending, delivered, canceled and failed',
+                          'Pendientes, enviados, cancelados y fallidos',
+                        ),
+                      ),
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ScheduledMessagesScreen(),
+                        ),
+                      ),
+                    ),
+                    PrismListRow(
+                      leading: const Icon(Icons.swap_horiz),
+                      title: Text(tr(context, 'Handovers', 'Relevos')),
+                      subtitle: Text(
+                        tr(
+                          context,
+                          'Notes left for whoever fronts next',
+                          'Notas para quien esté al frente después',
+                        ),
+                      ),
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const HandoverHistoryScreen(),
+                        ),
+                      ),
+                    ),
+                    PrismListRow(
+                      leading: const Icon(Icons.markunread_mailbox_outlined),
+                      title: Text(tr(context, 'Mailboxes', 'Buzones')),
+                      subtitle: Text(
+                        tr(
+                          context,
+                          'Letters between headmates',
+                          'Cartas entre miembros',
+                        ),
+                      ),
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const MailboxesScreen(),
                         ),
                       ),
                     ),

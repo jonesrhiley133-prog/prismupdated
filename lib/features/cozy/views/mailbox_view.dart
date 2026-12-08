@@ -1,7 +1,9 @@
 import 'package:intl/intl.dart' show DateFormat;
 
 import 'package:prism_plurality/features/cozy/data/cozy_data.dart';
+import 'package:prism_plurality/features/cozy/letter_studio.dart';
 import 'package:prism_plurality/features/cozy/views/cozy_widgets.dart';
+import 'package:prism_plurality/features/cozy/views/letter_design_panel.dart';
 import 'package:prism_plurality/features/games/core/games_data.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 
@@ -132,7 +134,9 @@ class _MailboxViewState extends ConsumerState<MailboxView> {
                 child: Row(
                   children: [
                     Text(
-                      stationery[l.stationery]?.$1 ?? '📄',
+                      stampById(l.r.fields['stamp'] as String?)?.$2 ??
+                          stationery[l.stationery]?.$1 ??
+                          '✉️',
                       style: const TextStyle(fontSize: 26),
                     ),
                     const SizedBox(width: 10),
@@ -192,56 +196,74 @@ Future<void> openLetter(
   );
 }
 
-class _LetterView extends ConsumerWidget {
+class _LetterView extends ConsumerStatefulWidget {
   const _LetterView({required this.letterId, this.viewer});
   final String letterId;
   final String? viewer;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_LetterView> createState() => _LetterViewState();
+}
+
+class _LetterViewState extends ConsumerState<_LetterView> {
+  bool _open = false;
+  final _sheetKey = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    final viewer = widget.viewer;
     final l = ref
         .watch(lettersProvider)
-        .where((x) => x.r.id == letterId)
+        .where((x) => x.r.id == widget.letterId)
         .firstOrNull;
     if (l == null) return const SizedBox(height: 80);
     final names = ref.watch(gameNamesProvider);
-    final (emoji, bg, fg) = stationery[l.stationery] ?? stationery['plain']!;
+    final design = LetterDesign.fromFields(l.r.fields);
     final fav = viewer != null && l.favoritedBy.contains(viewer);
+    final toNames = l.to.map((t) => names[t] ?? '?').join(', ');
+    final fromName = l.anonymous
+        ? tr(context, 'someone who cares', 'alguien que te quiere')
+        : names[l.from] ?? tr(context, 'the system', 'el sistema');
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: prismCorners(context, 14),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Text(emoji, style: const TextStyle(fontSize: 24)),
-                ),
-                Text(
-                  '${tr(context, 'Dear', 'Querido/a')} ${l.to.map((t) => names[t] ?? '?').join(', ')},',
-                  style: TextStyle(color: fg, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  '${l.mood == null ? '' : '${l.mood} '}${l.body}',
-                  style: TextStyle(color: fg, height: 1.5),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  '— ${l.anonymous ? tr(context, 'someone who cares', 'alguien que te quiere') : names[l.from] ?? tr(context, 'the system', 'el sistema')}',
-                  textAlign: TextAlign.right,
-                  style: TextStyle(color: fg, fontStyle: FontStyle.italic),
-                ),
-              ],
-            ),
+          AnimatedSwitcher(
+            duration: MediaQuery.of(context).disableAnimations
+                ? Duration.zero
+                : const Duration(milliseconds: 350),
+            child: !_open
+                ? Column(
+                    key: const ValueKey('env'),
+                    children: [
+                      LetterEnvelope(
+                        design: design,
+                        to: toNames,
+                        from: fromName,
+                        subject: l.subject,
+                        onOpen: () => setState(() => _open = true),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        tr(
+                          context,
+                          'Tap the envelope to open it',
+                          'Toca el sobre para abrirlo',
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  )
+                : RepaintBoundary(
+                    key: _sheetKey,
+                    child: LetterSheet(
+                      design: design,
+                      to: '${tr(context, 'Dear', 'Querido/a')} $toNames,',
+                      body: '${l.mood == null ? '' : '${l.mood} '}${l.body}',
+                      signoff: '— $fromName',
+                    ),
+                  ),
           ),
           const SizedBox(height: 10),
           ReactionBar(record: l.r),
@@ -260,7 +282,7 @@ class _LetterView extends ConsumerWidget {
                       : tr(context, 'Add to favourites', 'Añadir a favoritas'),
                   onPressed: () => ref
                       .read(cozyActionsProvider)
-                      .toggleIn(l.r, 'fav', viewer!),
+                      .toggleIn(l.r, 'fav', viewer),
                 ),
               if (viewer != null && l.from != null && !l.anonymous)
                 PrismButton(
@@ -278,6 +300,16 @@ class _LetterView extends ConsumerWidget {
                           : 'Re: ${l.subject}',
                     );
                   },
+                ),
+              if (_open)
+                PrismButton(
+                  icon: PhosphorIcons.export(),
+                  label: tr(context, 'Export image', 'Exportar imagen'),
+                  onPressed: () => exportLetterImage(
+                    context,
+                    _sheetKey,
+                    name: l.subject.isEmpty ? 'letter' : l.subject,
+                  ),
                 ),
               PrismButton(
                 icon: PhosphorIcons.notebook(),
@@ -354,7 +386,9 @@ class _LetterComposerState extends ConsumerState<_LetterComposer> {
   late List<String> _to = [...widget.to];
   late final _subject = TextEditingController(text: widget.subject);
   late final _body = TextEditingController(text: widget.draft?.body ?? '');
-  late String _paper = widget.draft?.stationery ?? 'plain';
+  late LetterDesign _design = widget.draft == null
+      ? const LetterDesign(stamp: 'heart', envelope: 'cream')
+      : LetterDesign.fromFields(widget.draft!.r.fields);
   late bool _anon = widget.draft?.anonymous ?? false;
   late DateTime? _deliverAt = widget.draft?.deliverAt;
   late String? _mood = widget.draft?.mood;
@@ -380,7 +414,8 @@ class _LetterComposerState extends ConsumerState<_LetterComposer> {
     }
     final fields = {
       'to': _to,
-      'stationery': _paper,
+      'stationery': _design.paper,
+      ..._design.toFields(),
       'anonymous': _anon,
       'draft': draft,
       'deliverAt': _deliverAt?.toIso8601String(),
@@ -483,17 +518,35 @@ class _LetterComposerState extends ConsumerState<_LetterComposer> {
             hintText: tr(context, 'Your letter…', 'Tu carta…'),
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 4,
-            children: [
-              for (final e in stationery.entries)
-                PrismChip(
-                  label: e.value.$1,
-                  selected: _paper == e.key,
-                  onTap: () => setState(() => _paper = e.key),
-                ),
-            ],
+          LetterDesignPanel(
+            design: _design,
+            onChanged: (d) => setState(() => _design = d),
+            onTemplate: (t) => setState(() {
+              final es = tr(context, 'en', 'es') == 'es';
+              _design = LetterDesign(
+                paper: t.paper,
+                font: t.font,
+                stamp: t.stamp,
+                envelope: t.envelope,
+              );
+              final subj = es ? t.subjectEs : t.subjectEn;
+              final body = es ? t.bodyEs : t.bodyEn;
+              if (_subject.text.trim().isEmpty && subj.isNotEmpty) {
+                _subject.text = subj;
+              }
+              if (_body.text.trim().isEmpty && body.isNotEmpty) {
+                _body.text = body;
+              }
+            }),
+            preview: () => LetterSheet(
+              design: _design,
+              to: '${tr(context, 'Dear', 'Querido/a')} ${_to.map((t) => names[t] ?? '?').join(', ')},',
+              body: _body.text,
+              signoff:
+                  '— ${_anon ? tr(context, 'someone who cares', 'alguien que te quiere') : names[_from] ?? tr(context, 'the system', 'el sistema')}',
+            ),
           ),
+          const SizedBox(height: 4),
           Wrap(
             spacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,

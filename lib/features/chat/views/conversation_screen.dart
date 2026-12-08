@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:prism_plurality/features/chat/chat_plus/chat_card_hooks.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_tools.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_threads_view.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart';
 import 'package:path_provider/path_provider.dart';
@@ -57,6 +58,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   void initState() {
     super.initState();
     registerChatCardHooks();
+    registerChatPlusTools();
     _scrollController.addListener(_onScroll);
     // Pre-warm path_provider so the platform channel is ready if SoLoud needs
     // to initialize its temp directory for voice note playback.
