@@ -59,10 +59,14 @@ final _customEmoji = RegExp(
   r'<(sticker)?:([a-z0-9_]{2,32}):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}>',
 );
 
+final _cardToken = RegExp(r'^<card:[a-z_]+:[0-9a-f-]{36}>\n?');
+
 String stripMarkdownMarkers(String raw) {
   var out = raw;
   // Custom emoji and stickers read as their :shortcode: in previews.
   if (out.contains('<')) {
+    // Interactive cards preview as their plain fallback text.
+    out = out.replaceFirst(_cardToken, '');
     out = out.replaceAllMapped(_customEmoji, (m) => ':${m.group(2)}:');
   }
   out = out.replaceAllMapped(_image, (m) {

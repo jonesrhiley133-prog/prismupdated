@@ -206,8 +206,13 @@ int customEmojiCount(String content) =>
 }
 
 /// Replaces tokens with `:code:` for previews, copying and notifications.
-String plainCustomEmoji(String content) =>
-    content.replaceAllMapped(customEmojiTokenRe, (m) => ':${m.group(2)}:');
+String plainCustomEmoji(String content) => content
+    .replaceFirst(_cardTokenLine, '')
+    .replaceAllMapped(customEmojiTokenRe, (m) => ':${m.group(2)}:');
+
+/// Interactive card messages start with this line; their plain fallback
+/// text follows it (see chat_cards_data.dart).
+final _cardTokenLine = RegExp(r'^<card:[a-z_]+:[0-9a-f-]{36}>\n?');
 
 /// Replaces typed `:code:` with tokens for known emojis (when automatic
 /// conversion is on). Leaves unknown codes alone.

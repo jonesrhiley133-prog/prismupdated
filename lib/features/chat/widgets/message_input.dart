@@ -22,6 +22,7 @@ import 'package:prism_plurality/features/media_hub/media_data.dart';
 import 'package:prism_plurality/features/media_hub/views/emoji_widgets.dart';
 import 'package:prism_plurality/features/media_hub/views/media_widgets.dart'
     show loadMediaBytes;
+import 'package:prism_plurality/features/chat/chat_plus/chat_tools.dart';
 import 'package:prism_plurality/features/chat/models/conversation_permissions.dart';
 import 'package:prism_plurality/features/chat/providers/chat_providers.dart';
 import 'package:prism_plurality/features/chat/providers/voice_recording_provider.dart';
@@ -1113,6 +1114,14 @@ class _MessageInputState extends ConsumerState<MessageInput> {
                     onGif: _showGifPicker,
                     onLibrary: _insertLibraryImage,
                     onEmoji: _openEmojiPicker,
+                    onTools: () => showChatTools(
+                      context,
+                      ref,
+                      conversationId: widget.conversationId,
+                      replyToId: ref
+                          .read(replyingToProvider(widget.conversationId))
+                          ?.id,
+                    ),
                   ),
                 const SizedBox(width: 8),
                 // TextField stays in the tree at all times so the keyboard
@@ -1250,6 +1259,7 @@ class AttachmentMenuButton extends StatelessWidget {
     required this.onGif,
     required this.onLibrary,
     this.onEmoji,
+    this.onTools,
   });
 
   final bool gifEnabled;
@@ -1261,6 +1271,7 @@ class AttachmentMenuButton extends StatelessWidget {
   final VoidCallback onGif;
   final VoidCallback onLibrary;
   final VoidCallback? onEmoji;
+  final VoidCallback? onTools;
 
   @override
   Widget build(BuildContext context) {
@@ -1298,6 +1309,12 @@ class AttachmentMenuButton extends StatelessWidget {
           icon: AppIcons.gif,
           label: context.l10n.chatGifsTitle,
           onSelected: onGif,
+        ),
+      if (onTools != null)
+        _AttachmentMenuItem(
+          icon: Icons.widgets_outlined,
+          label: tr(context, 'Tools', 'Herramientas'),
+          onSelected: onTools!,
         ),
     ];
 

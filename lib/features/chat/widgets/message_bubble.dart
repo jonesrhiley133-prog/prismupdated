@@ -12,6 +12,8 @@ import 'package:prism_plurality/features/media_hub/views/emoji_widgets.dart';
 import 'package:prism_plurality/features/chat/models/conversation_permissions.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_cards_data.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_cards_view.dart';
 import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/features/members/providers/bio_image_providers.dart';
 import 'package:prism_plurality/features/members/widgets/bio_image_element_builder.dart';
@@ -136,6 +138,19 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
     final baseCount = _buildActions().length;
     final canReact = widget.permissions.canReact;
     return canReact ? baseCount + 1 : baseCount;
+  }
+
+  /// Interactive card messages render as cards inside the usual bubble.
+  Widget? _maybeCard(Color textColor) {
+    final card = parseCardContent(widget.message.content);
+    if (card == null) return null;
+    return ChatCardView(
+      cardId: card.id,
+      typeName: card.type,
+      fallback: card.fallback,
+      canInteract: widget.permissions.canSendMessages,
+      textColor: textColor,
+    );
   }
 
   List<_ContextAction> _buildActions() {
@@ -672,28 +687,30 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
                               right: 8,
                               top: widget.showAuthorInfo ? 4 : 1,
                             ),
-                            child: ChatMessageText(
-                              content: widget.message.content,
-                              authorMap: widget.authorMap,
-                              preferDisplayName: prefer,
-                              baseStyle:
-                                  (theme.textTheme.bodyLarge ??
-                                          const TextStyle())
-                                      .copyWith(
-                                        fontSize: 15.5,
-                                        fontWeight: FontWeight.w400,
-                                        height: 1.24,
-                                      ),
-                              defaultColor: messageTextColor,
-                              imgElementBuilder: BioImageElementBuilder(
-                                library:
-                                    ref.watch(imageLibraryProvider).value ??
-                                    const [],
-                              ),
-                              imageLibraryVersion: ref.watch(
-                                imageLibraryVersionProvider,
-                              ),
-                            ),
+                            child:
+                                _maybeCard(messageTextColor) ??
+                                ChatMessageText(
+                                  content: widget.message.content,
+                                  authorMap: widget.authorMap,
+                                  preferDisplayName: prefer,
+                                  baseStyle:
+                                      (theme.textTheme.bodyLarge ??
+                                              const TextStyle())
+                                          .copyWith(
+                                            fontSize: 15.5,
+                                            fontWeight: FontWeight.w400,
+                                            height: 1.24,
+                                          ),
+                                  defaultColor: messageTextColor,
+                                  imgElementBuilder: BioImageElementBuilder(
+                                    library:
+                                        ref.watch(imageLibraryProvider).value ??
+                                        const [],
+                                  ),
+                                  imageLibraryVersion: ref.watch(
+                                    imageLibraryVersionProvider,
+                                  ),
+                                ),
                           ),
                         ..._buildAttachments(context, theme, authorColor),
                         if (widget.message.reactions.isNotEmpty)
