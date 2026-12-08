@@ -208,40 +208,36 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
     }
 
     return PrismPageScaffold(
+      topBar: PrismTopBar(
+        title: es ? 'Salud' : 'Health',
+        subtitle: es ? 'Bienestar • Síntomas • Cuidados • Medicación' : 'Wellness • Symptoms • Care • Meds',
+        showBackButton: widget.showBackButton || Navigator.of(context).canPop(),
+        actions: [
+          PrismTopBarAction(
+            icon: PhosphorIcons.calendarBlank(),
+            tooltip: es ? 'Citas' : 'Appointments',
+            onPressed: () => setState(() => _tab = HealthSection.appts),
+          ),
+          PrismTopBarAction(
+            icon: PhosphorIcons.stack(),
+            tooltip: es ? 'Más' : 'More',
+            onPressed: () => _more(context),
+          ),
+          PrismTopBarAction(
+            icon: PhosphorIcons.export(),
+            tooltip: es ? 'Exportar resumen' : 'Export summary',
+            onPressed: () => showHealthExport(context),
+          ),
+        ],
+      ),
+      topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
       body: !async.hasValue
           ? const PrismLoadingState()
           : ClampedBody(
               child: ListView(
-                padding: EdgeInsets.only(bottom: 32 + NavBarInset.of(context)),
+                padding: EdgeInsets.only(top: 8, bottom: 32 + NavBarInset.of(context)),
                 children: [
-                  HubHeader(
-                    title: es ? 'Salud' : 'Health',
-                    subtitle: es
-                        ? 'Bienestar • Síntomas • Cuidados • Medicación'
-                        : 'Wellness • Symptoms • Care • Meds',
-                    onBack:
-                        widget.showBackButton || Navigator.of(context).canPop()
-                        ? () => Navigator.of(context).maybePop()
-                        : null,
-                    actions: [
-                      HubRoundButton(
-                        icon: PhosphorIcons.calendarBlank(),
-                        tooltip: es ? 'Citas' : 'Appointments',
-                        onTap: () => setState(() => _tab = HealthSection.appts),
-                      ),
-                      HubRoundButton(
-                        icon: PhosphorIcons.stack(),
-                        tooltip: es ? 'Más' : 'More',
-                        onTap: () => _more(context),
-                      ),
-                      HubRoundButton(
-                        icon: PhosphorIcons.export(),
-                        tooltip: es ? 'Exportar resumen' : 'Export summary',
-                        onTap: () => showHealthExport(context),
-                      ),
-                    ],
-                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Column(
