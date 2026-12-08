@@ -175,7 +175,7 @@ import '../../features/import_center/views/import_center_screen.dart';
 import '../../features/insights/views/daily_insights_screen.dart';
 import '../../features/locations/views/locations_screen.dart';
 import '../../features/locations/hub/location_profile.dart';
-import '../../features/work/views/work_screen.dart';
+import '../../features/work/center/work_center_screen.dart';
 import '../../features/mood/views/mood_screen.dart';
 import '../../features/data_management/views/import_export_screen.dart';
 import '../../features/settings/views/features_settings_screen.dart';
@@ -1655,7 +1655,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutePaths.work,
-                builder: (context, state) => const WorkScreen(),
+                builder: (context, state) => const WorkCenterScreen(),
               ),
             ],
           ),

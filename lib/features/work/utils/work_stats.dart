@@ -7,21 +7,15 @@ class WorkTotals {
   final int seconds;
   final int earningsCents;
 
-  WorkTotals operator +(WorkTotals o) => WorkTotals(
-    seconds: seconds + o.seconds,
-    earningsCents: earningsCents + o.earningsCents,
-  );
+  WorkTotals operator +(WorkTotals o) =>
+      WorkTotals(seconds: seconds + o.seconds, earningsCents: earningsCents + o.earningsCents);
 
   double get hours => seconds / 3600;
 }
 
 /// One session's slice of worked time on a single local calendar day.
 class WorkSlice {
-  const WorkSlice({
-    required this.session,
-    required this.day,
-    required this.seconds,
-  });
+  const WorkSlice({required this.session, required this.day, required this.seconds});
 
   final WorkSession session;
   final DateTime day;
@@ -58,9 +52,7 @@ List<WorkSlice> sliceWorkSessionByDay(WorkSession session, DateTime now) {
   var assigned = 0;
   for (var i = 0; i < raw.length; i++) {
     final (day, elapsed) = raw[i];
-    final seconds = i == raw.length - 1
-        ? totalWorked - assigned
-        : (elapsed * totalWorked) ~/ totalElapsed;
+    final seconds = i == raw.length - 1 ? totalWorked - assigned : (elapsed * totalWorked) ~/ totalElapsed;
     assigned += seconds;
     out.add(WorkSlice(session: session, day: day, seconds: seconds));
   }
@@ -78,12 +70,7 @@ class WorkStats {
   final Map<String, WorkTotals> byJob;
   final WorkTotals total;
 
-  static WorkStats of(
-    Iterable<WorkSession> sessions, {
-    required DateTime now,
-    DateTime? from,
-    DateTime? to,
-  }) {
+  static WorkStats of(Iterable<WorkSession> sessions, {required DateTime now, DateTime? from, DateTime? to}) {
     final byDay = <DateTime, WorkTotals>{};
     final byJob = <String, WorkTotals>{};
     var total = const WorkTotals();
@@ -93,10 +80,7 @@ class WorkStats {
         if (to != null && !slice.day.isBefore(_day(to))) continue;
         final t = WorkTotals(
           seconds: slice.seconds,
-          earningsCents: estimateEarningsCents(
-            slice.seconds,
-            s.hourlyRateCents,
-          ),
+          earningsCents: estimateEarningsCents(slice.seconds, s.hourlyRateCents),
         );
         byDay[slice.day] = (byDay[slice.day] ?? const WorkTotals()) + t;
         byJob[s.jobId] = (byJob[s.jobId] ?? const WorkTotals()) + t;
@@ -114,10 +98,7 @@ class WorkStats {
     final start = DateTime(d.year, d.month, d.day - offset);
     var sum = const WorkTotals();
     for (var i = 0; i < 7; i++) {
-      sum =
-          sum +
-          (byDay[DateTime(start.year, start.month, start.day + i)] ??
-              const WorkTotals());
+      sum = sum + (byDay[DateTime(start.year, start.month, start.day + i)] ?? const WorkTotals());
     }
     return sum;
   }

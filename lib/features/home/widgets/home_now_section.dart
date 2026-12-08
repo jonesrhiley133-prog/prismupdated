@@ -11,8 +11,8 @@ import 'package:prism_plurality/features/locations/views/locations_screen.dart';
 import 'package:prism_plurality/features/mood/views/log_mood_sheet.dart';
 import 'package:prism_plurality/features/work/providers/work_providers.dart';
 import 'package:prism_plurality/features/work/utils/money.dart';
-import 'package:prism_plurality/features/work/views/job_editor_sheet.dart';
-import 'package:prism_plurality/features/work/views/work_screen.dart';
+import 'package:prism_plurality/features/work/center/work_sheets.dart';
+import 'package:prism_plurality/features/work/widgets/active_work_card.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
 import 'package:prism_plurality/shared/widgets/prism_chip.dart';
@@ -199,8 +199,8 @@ class HomeNowSection extends ConsumerWidget {
                         ? Text(l10n.workClockedIn)
                         : null,
                     onTap: () {
-                      ref.read(workNotifierProvider.notifier).clockIn(job);
                       Navigator.of(sheetContext).pop();
+                      workClockIn(context, ref, job);
                     },
                   ),
                 PrismListRow(
@@ -208,7 +208,7 @@ class HomeNowSection extends ConsumerWidget {
                   title: Text(l10n.workNewJob),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
-                    showJobEditor(context);
+                    showWorkJobEditor(context);
                   },
                 ),
                 PrismListRow(

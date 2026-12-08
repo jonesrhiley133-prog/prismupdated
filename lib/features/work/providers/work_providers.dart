@@ -48,9 +48,7 @@ class WorkNotifier extends AsyncNotifier<void> {
       createdAt: now,
       modifiedAt: now,
     );
-    state = await AsyncValue.guard(
-      () => ref.read(jobRepositoryProvider).create(job),
-    );
+    state = await AsyncValue.guard(() => ref.read(jobRepositoryProvider).create(job));
     return state.hasError ? null : job;
   }
 
@@ -58,17 +56,13 @@ class WorkNotifier extends AsyncNotifier<void> {
   /// open sessions keep the rate they started with.
   Future<void> saveJob(Job job) async {
     state = await AsyncValue.guard(
-      () => ref
-          .read(jobRepositoryProvider)
-          .update(job.copyWith(modifiedAt: DateTime.now())),
+      () => ref.read(jobRepositoryProvider).update(job.copyWith(modifiedAt: DateTime.now())),
     );
   }
 
   Future<void> deleteJob(String id) async {
     await clockOut(jobId: id);
-    state = await AsyncValue.guard(
-      () => ref.read(jobRepositoryProvider).delete(id),
-    );
+    state = await AsyncValue.guard(() => ref.read(jobRepositoryProvider).delete(id));
   }
 
   /// Clocks in to [job] at its current rate. No-op if already clocked in.
@@ -76,9 +70,7 @@ class WorkNotifier extends AsyncNotifier<void> {
     final repo = ref.read(workSessionRepositoryProvider);
     final now = at ?? DateTime.now();
     state = await AsyncValue.guard(() async {
-      final open = (await repo.getAll()).any(
-        (s) => s.isActive && s.jobId == job.id,
-      );
+      final open = (await repo.getAll()).any((s) => s.isActive && s.jobId == job.id);
       if (open) return;
       await repo.create(
         WorkSession(
@@ -109,9 +101,7 @@ class WorkNotifier extends AsyncNotifier<void> {
 
   Future<void> saveSession(WorkSession session) async {
     state = await AsyncValue.guard(
-      () => ref
-          .read(workSessionRepositoryProvider)
-          .update(session.copyWith(modifiedAt: DateTime.now())),
+      () => ref.read(workSessionRepositoryProvider).update(session.copyWith(modifiedAt: DateTime.now())),
     );
   }
 
@@ -144,15 +134,11 @@ class WorkNotifier extends AsyncNotifier<void> {
   }
 
   Future<void> deleteSession(String id) async {
-    state = await AsyncValue.guard(
-      () => ref.read(workSessionRepositoryProvider).delete(id),
-    );
+    state = await AsyncValue.guard(() => ref.read(workSessionRepositoryProvider).delete(id));
   }
 }
 
-final workNotifierProvider = AsyncNotifierProvider<WorkNotifier, void>(
-  WorkNotifier.new,
-);
+final workNotifierProvider = AsyncNotifierProvider<WorkNotifier, void>(WorkNotifier.new);
 
 String? _blank(String? s) {
   final t = s?.trim();
