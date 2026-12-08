@@ -1233,10 +1233,12 @@ class _WorkShiftEditorState extends ConsumerState<WorkShiftEditor> {
 
   List<String> _warnings(List<WorkSession> all) {
     final w = <String>[];
-    if (_end != null && !_end!.isAfter(_start))
+    if (_end != null && !_end!.isAfter(_start)) {
       w.add(tr(context, 'The end is before the start.', 'El final es antes del inicio.'));
-    if (_unpaid > _elapsed)
+    }
+    if (_unpaid > _elapsed) {
       w.add(tr(context, 'Breaks are longer than the shift.', 'Los descansos superan el turno.'));
+    }
     for (final b in _breaks) {
       if (b.start.isBefore(_start) || (_end != null && b.end.isAfter(_end!))) {
         w.add(tr(context, 'A break is outside the shift.', 'Un descanso está fuera del turno.'));
@@ -1256,10 +1258,11 @@ class _WorkShiftEditorState extends ConsumerState<WorkShiftEditor> {
         ),
       );
     }
-    if (_paid > 16 * 3600)
+    if (_paid > 16 * 3600) {
       w.add(
         tr(context, 'That’s a very long shift. Is the end right?', 'Turno muy largo. ¿Es correcto el final?'),
       );
+    }
     return w;
   }
 
@@ -1847,8 +1850,9 @@ class WorkShiftDetail extends ConsumerWidget {
                     icon: Icons.copy_all_outlined,
                     onPressed: () async {
                       await ref.read(workActionsProvider).duplicateShift(s);
-                      if (context.mounted)
+                      if (context.mounted) {
                         PrismToast.show(context, message: tr(context, 'Shift duplicated', 'Turno duplicado'));
+                      }
                     },
                   ),
                   PrismButton(
@@ -2004,8 +2008,8 @@ class WorkShiftRow extends ConsumerWidget {
             : null,
         child: Row(
           children: [
-            WorkJobLogo(profile: p, size: 46, radius: 10),
-            const SizedBox(width: 12),
+            WorkJobLogo(profile: p, size: 40, radius: 10),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2017,14 +2021,22 @@ class WorkShiftRow extends ConsumerWidget {
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   Text(
-                    breakSec > 0
-                        ? '$times  •  ${tr(context, 'Break', 'Descanso')}: ${fmtDuration(breakSec)}'
-                        : times,
-                    maxLines: 2,
+                    times,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.85),
                     ),
                   ),
+                  if (breakSec > 0)
+                    Text(
+                      '${tr(context, 'Break', 'Descanso')}: ${fmtDuration(breakSec)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                      ),
+                    ),
                 ],
               ),
             ),

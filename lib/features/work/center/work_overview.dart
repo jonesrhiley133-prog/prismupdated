@@ -232,27 +232,30 @@ class _JobCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: openSession != null
+                      ? WorkBadge(
+                          icon: Icons.timer_outlined,
+                          label:
+                              '${fmtDuration(openSession.workedAt(now).inSeconds, seconds: true)} · ${workMoney(_live(openSession, meta?.extras, now), currency)}',
+                        )
+                      : WorkBadge(
+                          icon: Icons.sell_outlined,
+                          label: p == null
+                              ? tr(context, 'Combined', 'Combinado')
+                              : p.compType == 'shift'
+                              ? '${workMoney(p.perShiftCents, currency)} / ${tr(context, 'shift', 'turno')}'
+                              : '${workMoney(p.job.hourlyRateCents, currency)} / ${tr(context, 'hour', 'hora')}',
+                        ),
+                ),
+                const SizedBox(height: 10),
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Flexible(
-                      child: openSession != null
-                          ? WorkBadge(
-                              icon: Icons.timer_outlined,
-                              label:
-                                  '${fmtDuration(openSession.workedAt(now).inSeconds, seconds: true)} · ${workMoney(_live(openSession, meta?.extras, now), currency)}',
-                            )
-                          : WorkBadge(
-                              icon: Icons.sell_outlined,
-                              label: p == null
-                                  ? tr(context, 'Combined', 'Combinado')
-                                  : p.compType == 'shift'
-                                  ? '${workMoney(p.perShiftCents, currency)} / ${tr(context, 'shift', 'turno')}'
-                                  : '${workMoney(p.job.hourlyRateCents, currency)} / ${tr(context, 'hour', 'hora')}',
-                            ),
+                      child: _ClockButton(profile: p, session: openSession, jobs: jobs),
                     ),
-                    const SizedBox(width: 8),
-                    const Spacer(),
-                    _ClockButton(profile: p, session: openSession, jobs: jobs),
                     const SizedBox(width: 8),
                     WorkCircleButton(
                       icon: Icons.edit_outlined,
@@ -368,13 +371,12 @@ class _RangeRow extends StatelessWidget {
       (WorkRange.month, Icons.calendar_month_outlined, tr(context, 'This Month', 'Este mes')),
       (WorkRange.custom, Icons.tune, tr(context, 'Custom', 'Personalizado')),
     ];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final (r, icon, label) in items)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
+    return Row(
+      children: [
+        for (final (i, (r, icon, label)) in items.indexed)
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(right: i == items.length - 1 ? 0 : 6),
               child: WorkRangeButton(
                 icon: icon,
                 label: label,
@@ -383,8 +385,8 @@ class _RangeRow extends StatelessWidget {
                 onTap: () => onPick(r),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -460,7 +462,7 @@ class _EarningsOverview extends ConsumerWidget {
             children: [
               Expanded(
                 child: SizedBox(
-                  height: 200,
+                  height: 226,
                   child: WorkEarningsChart(
                     summary: summary,
                     now: now,
@@ -751,36 +753,21 @@ class WorkEarningsChart extends ConsumerWidget {
       ),
     );
     if (!showLegend) return chart;
-    return Stack(
+    return Column(
       children: [
-        Positioned.fill(child: chart),
-        Positioned(
-          top: 0,
-          right: 6,
-          child: IgnorePointer(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surface.withValues(alpha: 0.75),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: c.onSurface.withValues(alpha: 0.14)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _Legend(
-                    filled: true,
-                    label: hourly
-                        ? tr(context, 'Worked', 'Trabajado')
-                        : tr(context, 'Worked Day', 'Día trabajado'),
-                  ),
-                  const SizedBox(height: 4),
-                  _Legend(filled: false, label: tr(context, 'Projected', 'Previsto')),
-                ],
-              ),
+        Expanded(child: chart),
+        const SizedBox(height: 6),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 16,
+          runSpacing: 4,
+          children: [
+            _Legend(
+              filled: true,
+              label: hourly ? tr(context, 'Worked', 'Trabajado') : tr(context, 'Worked Day', 'Día trabajado'),
             ),
-          ),
+            _Legend(filled: false, label: tr(context, 'Projected', 'Previsto')),
+          ],
         ),
       ],
     );
@@ -912,40 +899,41 @@ class _PredictorState extends ConsumerState<_Predictor> {
       PredictPeriod.year => tr(context, 'last year', 'el año pasado'),
     };
 
+    final header = Row(
+      children: [
+        Icon(Icons.auto_awesome_outlined, size: 24, color: c.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            tr(context, 'Earnings Predictor', 'Predicción'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
+        SizedBox(
+          width: 118,
+          child: PrismSelect<PredictPeriod>.compact(
+            value: _period,
+            items: [
+              PrismSelectItem(value: PredictPeriod.day, label: tr(context, 'Today', 'Hoy')),
+              PrismSelectItem(value: PredictPeriod.week, label: tr(context, 'This Week', 'Semana')),
+              PrismSelectItem(value: PredictPeriod.month, label: tr(context, 'This Month', 'Mes')),
+              PrismSelectItem(value: PredictPeriod.year, label: tr(context, 'This Year', 'Año')),
+            ],
+            onChanged: (v) {
+              if (v == null) return;
+              setState(() => _period = v);
+              _save();
+            },
+          ),
+        ),
+      ],
+    );
+
     final left = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Icon(Icons.auto_awesome_outlined, size: 24, color: c.primary),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                tr(context, 'Earnings Predictor', 'Predicción'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-              ),
-            ),
-            SizedBox(
-              width: 118,
-              child: PrismSelect<PredictPeriod>.compact(
-                value: _period,
-                items: [
-                  PrismSelectItem(value: PredictPeriod.day, label: tr(context, 'Today', 'Hoy')),
-                  PrismSelectItem(value: PredictPeriod.week, label: tr(context, 'This Week', 'Semana')),
-                  PrismSelectItem(value: PredictPeriod.month, label: tr(context, 'This Month', 'Mes')),
-                  PrismSelectItem(value: PredictPeriod.year, label: tr(context, 'This Year', 'Año')),
-                ],
-                onChanged: (v) {
-                  if (v == null) return;
-                  setState(() => _period = v);
-                  _save();
-                },
-              ),
-            ),
-          ],
-        ),
         const SizedBox(height: 4),
         Text(
           tr(
@@ -1056,6 +1044,7 @@ class _PredictorState extends ConsumerState<_Predictor> {
         if (last > 0 || diff != 0)
           WorkBadge(
             filled: true,
+            maxLines: 3,
             leading: Icon(Icons.auto_awesome, size: 14, color: c.primary),
             label:
                 '${diff >= 0 ? '+' : '−'}${workMoney(diff.abs(), cur)} ${tr(context, 'from', 'vs')} $lastName',
@@ -1082,20 +1071,29 @@ class _PredictorState extends ConsumerState<_Predictor> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          header,
+          const SizedBox(height: 10),
           LayoutBuilder(
             builder: (context, box) {
               if (box.maxWidth < 330) {
                 return Column(children: [left, const Divider(height: 24), right]);
               }
-              return IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(flex: 62, child: left),
-                    VerticalDivider(width: 20, color: c.onSurface.withValues(alpha: 0.25)),
-                    Expanded(flex: 38, child: right),
-                  ],
-                ),
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 62, child: left),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 38,
+                    child: Container(
+                      padding: const EdgeInsets.only(left: 10),
+                      decoration: BoxDecoration(
+                        border: Border(left: BorderSide(color: c.onSurface.withValues(alpha: 0.25))),
+                      ),
+                      child: right,
+                    ),
+                  ),
+                ],
               );
             },
           ),

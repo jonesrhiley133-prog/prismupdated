@@ -163,6 +163,7 @@ class _WorkEarningsPageState extends ConsumerState<WorkEarningsPage> {
                   children: [
                     Expanded(
                       child: WorkStatTile(
+                        stacked: true,
                         icon: Icons.check_circle_outline,
                         label: tr(context, 'Completed', 'Completado'),
                         value: workMoney(sum.completed.cents, cur),
@@ -171,6 +172,7 @@ class _WorkEarningsPageState extends ConsumerState<WorkEarningsPage> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: WorkStatTile(
+                        stacked: true,
                         icon: Icons.timelapse,
                         label: tr(context, 'In progress', 'En curso'),
                         value: workMoney(sum.active.cents, cur),
@@ -179,6 +181,7 @@ class _WorkEarningsPageState extends ConsumerState<WorkEarningsPage> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: WorkStatTile(
+                        stacked: true,
                         icon: Icons.event_outlined,
                         label: tr(context, 'Scheduled', 'Programado'),
                         value: workMoney(sum.scheduled.cents, cur),
@@ -458,8 +461,9 @@ class _TimeChart extends StatelessWidget {
                 borderData: FlBorderData(show: false),
                 barTouchData: BarTouchData(
                   touchCallback: (e, r) {
-                    if (e is FlTapUpEvent && r?.spot != null && !weekly)
+                    if (e is FlTapUpEvent && r?.spot != null && !weekly) {
                       showWorkDay(context, points[r!.spot!.touchedBarGroupIndex].$1);
+                    }
                   },
                   touchTooltipData: BarTouchTooltipData(
                     getTooltipItem: (g, _, _, _) => BarTooltipItem(
@@ -584,8 +588,9 @@ class _EmployerBars extends StatelessWidget {
     final theme = Theme.of(context);
     final entries = summary.byJob.entries.where((e) => e.value.cents > 0).toList()
       ..sort((a, b) => b.value.cents.compareTo(a.value.cents));
-    if (entries.isEmpty)
+    if (entries.isEmpty) {
       return Text(tr(context, 'No earnings in this period.', 'Sin ganancias en este periodo.'));
+    }
     final maxC = entries.first.value.cents;
     return Column(
       children: [
@@ -642,8 +647,9 @@ class _WageHistory extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final withHistory = jobs.where((j) => j.rateHistory.isNotEmpty).toList();
-    if (withHistory.isEmpty)
+    if (withHistory.isEmpty) {
       return Text(tr(context, 'No wage changes recorded yet.', 'Aún no hay cambios de salario.'));
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

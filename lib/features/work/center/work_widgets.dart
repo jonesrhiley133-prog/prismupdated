@@ -193,7 +193,7 @@ class WorkRangeButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(22),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.fromLTRB(12, 9, 14, 9),
+            padding: const EdgeInsets.fromLTRB(8, 9, 8, 9),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
               color: selected ? c.primary.withValues(alpha: 0.18) : c.surface.withValues(alpha: 0.30),
@@ -203,20 +203,34 @@ class WorkRangeButton extends StatelessWidget {
               ),
             ),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 22, color: c.onSurface.withValues(alpha: 0.9)),
-                const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(label, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.labelSmall?.copyWith(color: c.onSurface.withValues(alpha: 0.75)),
-                    ),
-                  ],
+                Icon(icon, size: 18, color: c.onSurface.withValues(alpha: 0.9)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          label,
+                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          subtitle,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: c.onSurface.withValues(alpha: 0.75),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -229,7 +243,17 @@ class WorkRangeButton extends StatelessWidget {
 
 /// An icon + label + value tile (Time Worked, Total Earnings, Shifts).
 class WorkStatTile extends StatelessWidget {
-  const WorkStatTile({super.key, required this.icon, required this.label, required this.value, this.onTap});
+  const WorkStatTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.onTap,
+    this.stacked = false,
+  });
+
+  /// Icon above the text, for tiles too narrow to sit side by side.
+  final bool stacked;
   final IconData icon;
   final String label;
   final String value;
@@ -238,47 +262,61 @@ class WorkStatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final circle = Container(
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
+      ),
+      child: Icon(icon, size: 20),
+    );
+    Widget texts(CrossAxisAlignment align) => Column(
+      crossAxisAlignment: align,
+      children: [
+        Text(
+          label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: align == CrossAxisAlignment.center ? TextAlign.center : null,
+          style: theme.textTheme.labelSmall?.copyWith(height: 1.15),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: align == CrossAxisAlignment.center ? Alignment.center : Alignment.centerLeft,
+          child: Text(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+        ),
+      ],
+    );
     return WorkInset(
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
-            ),
-            child: Icon(icon, size: 20),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: stacked
+          ? Column(children: [circle, const SizedBox(height: 6), texts(CrossAxisAlignment.center)])
+          : Row(
               children: [
-                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                ),
+                circle,
+                const SizedBox(width: 8),
+                Expanded(child: texts(CrossAxisAlignment.start)),
               ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }
 
 /// Small rounded badge (duration outlined, money tinted).
 class WorkBadge extends StatelessWidget {
-  const WorkBadge({super.key, required this.label, this.icon, this.leading, this.filled = false, this.color});
+  const WorkBadge({
+    super.key,
+    required this.label,
+    this.icon,
+    this.leading,
+    this.filled = false,
+    this.color,
+    this.maxLines = 1,
+  });
+  final int maxLines;
   final String label;
   final IconData? icon;
   final Widget? leading;
@@ -303,7 +341,15 @@ class WorkBadge extends StatelessWidget {
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: 6)],
           if (icon != null) ...[Icon(icon, size: 16), const SizedBox(width: 6)],
-          Text(label, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: maxLines,
+              textAlign: maxLines > 1 ? TextAlign.center : null,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       ),
     );

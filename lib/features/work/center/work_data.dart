@@ -206,8 +206,11 @@ const shiftStatuses = [
 ];
 
 class ScheduledShift {
-  ScheduledShift(this.record) : f = record.fields;
+  ScheduledShift(this.record, {this.jobRateCents = 0}) : f = record.fields;
   final TrackerRecord record;
+
+  /// The job's current wage, used when the shift has no wage of its own.
+  final int jobRateCents;
   final Map<String, dynamic> f;
 
   String get id => record.id;
@@ -216,7 +219,8 @@ class ScheduledShift {
   DateTime get end => record.endedAt ?? start.add(const Duration(hours: 4));
   int get breakMin => _int(f['breakMin']);
   bool get breakPaid => f['breakPaid'] == true;
-  int get rateCents => _int(f['rate']);
+  int get ownRateCents => _int(f['rate']);
+  int get rateCents => ownRateCents > 0 ? ownRateCents : jobRateCents;
   String get status => _str(f['status']) ?? 'scheduled';
   String? get position => _str(f['position']);
   String? get location => _str(f['location']);
@@ -340,11 +344,10 @@ class Availability {
   /// weekday (1–7) → [(startMin, endMin)].
   Map<int, List<(int, int)>> get slots => {
     for (final e in _map(f['slots']).entries)
-      if (int.tryParse(e.key) case final d?)
-        d: [
-          for (final r in _list(e.value))
-            if (r is List && r.length == 2) (_int(r[0]), _int(r[1])),
-        ],
+      ?int.tryParse(e.key): [
+        for (final r in _list(e.value))
+          if (r is List && r.length == 2) (_int(r[0]), _int(r[1])),
+      ],
   };
 
   /// Recurring commitments: (weekday, startMin, endMin, label, type).
@@ -492,11 +495,10 @@ class WorkSettings {
   /// weekday → [{s, e, breakMin}] in minutes, for the custom-week mode.
   Map<int, List<(int, int, int)>> get predWeek => {
     for (final e in _map(f['pWeek']).entries)
-      if (int.tryParse(e.key) case final d?)
-        d: [
-          for (final r in _list(e.value))
-            if (r is List && r.length >= 2) (_int(r[0]), _int(r[1]), r.length > 2 ? _int(r[2]) : 0),
-        ],
+      ?int.tryParse(e.key): [
+        for (final r in _list(e.value))
+          if (r is List && r.length >= 2) (_int(r[0]), _int(r[1]), r.length > 2 ? _int(r[2]) : 0),
+      ],
   };
 
   // Reminders.
@@ -522,10 +524,7 @@ final workSettingsProvider = Provider<WorkSettings>((ref) {
 
 final jobProfilesProvider = Provider<List<JobProfile>>((ref) {
   final jobs = ref.watch(jobsProvider).value ?? const <Job>[];
-  final meta = {
-    for (final r in _kind(ref, WorkKind.job))
-      if (_str(r.fields['job']) case final id?) id: r,
-  };
+  final meta = {for (final r in _kind(ref, WorkKind.job)) ?_str(r.fields['job']): r};
   return [for (final j in jobs) JobProfile(j, meta[j.id])];
 });
 
@@ -534,17 +533,16 @@ final jobProfileByIdProvider = Provider<Map<String, JobProfile>>(
 );
 
 final shiftMetaProvider = Provider<Map<String, ShiftMeta>>((ref) {
-  return {
-    for (final r in _kind(ref, WorkKind.shift))
-      if (_str(r.fields['session']) case final id?) id: ShiftMeta(r),
-  };
+  return {for (final r in _kind(ref, WorkKind.shift)) ?_str(r.fields['session']): ShiftMeta(r)};
 });
 
-final scheduledShiftsProvider = Provider<List<ScheduledShift>>(
-  (ref) =>
-      [for (final r in _kind(ref, WorkKind.schedule)) ScheduledShift(r)]
-        ..sort((a, b) => a.start.compareTo(b.start)),
-);
+final scheduledShiftsProvider = Provider<List<ScheduledShift>>((ref) {
+  final rates = {for (final j in ref.watch(jobsProvider).value ?? const <Job>[]) j.id: j.hourlyRateCents};
+  return [
+    for (final r in _kind(ref, WorkKind.schedule))
+      ScheduledShift(r, jobRateCents: rates[_str(r.fields['job']) ?? ''] ?? 0),
+  ]..sort((a, b) => a.start.compareTo(b.start));
+});
 
 final paychecksProvider = Provider<List<Paycheck>>(
   (ref) =>
@@ -788,7 +786,7 @@ class WorkActions {
         s.firstWhereOrNull((x) => x.isActive && x.jobId == job.id);
     if (open == null) return null;
     await saveShiftMeta(open.id, {
-      if (scheduleKey != null) 'schedule': scheduleKey,
+      'schedule': ?scheduleKey,
       if (memberId != null) 'members': [memberId],
       if (memberId != null)
         'segments': [

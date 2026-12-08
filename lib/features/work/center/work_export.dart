@@ -247,8 +247,9 @@ Future<void> shareWorkFile(BuildContext context, String name, {String? text, Lis
   } catch (_) {
     if (text == null) return;
     await Clipboard.setData(ClipboardData(text: text));
-    if (context.mounted)
+    if (context.mounted) {
       PrismToast.show(context, message: tr(context, 'Copied to clipboard', 'Copiado al portapapeles'));
+    }
   }
 }
 

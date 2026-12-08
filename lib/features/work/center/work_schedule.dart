@@ -242,8 +242,9 @@ class _WorkSchedulePageState extends ConsumerState<WorkSchedulePage> {
             onTap: () async {
               Navigator.of(ctx).pop();
               final n = await ref.read(workActionsProvider).copyWeek(weekStart(_day, inputs.firstWeekday));
-              if (mounted)
+              if (mounted) {
                 PrismToast.show(context, message: tr(context, 'Copied $n shift(s)', '$n turno(s) copiados'));
+              }
             },
           ),
           PrismListRow(
@@ -308,8 +309,9 @@ class _WorkSchedulePageState extends ConsumerState<WorkSchedulePage> {
           );
       n++;
     }
-    if (mounted)
+    if (mounted) {
       PrismToast.show(context, message: tr(context, 'Imported $n shift(s)', '$n turno(s) importados'));
+    }
   }
 }
 
@@ -565,8 +567,9 @@ class _PlannedTile extends ConsumerWidget {
                   final job = ref.read(jobByIdProvider)[shift.jobId];
                   if (job == null) return;
                   final s = await ref.read(workActionsProvider).clockIn(job, scheduleKey: shift.id);
-                  if (context.mounted && s != null)
+                  if (context.mounted && s != null) {
                     PrismToast.show(context, message: tr(context, 'Clocked in', 'Entrada registrada'));
+                  }
                 }),
               ),
             if (!done)
@@ -660,7 +663,7 @@ class _ScheduleEditorState extends ConsumerState<_ScheduleEditor> {
   late bool _breakPaid = e?.breakPaid ?? ref.read(jobProfileByIdProvider)[_job]?.defaultBreakPaid ?? false;
   late String _status = e?.status ?? 'scheduled';
   late String _freq = e?.freq ?? 'none';
-  late List<int> _days = e?.weekdays.isNotEmpty == true ? [...e!.weekdays] : [_start.weekday];
+  late final List<int> _days = e?.weekdays.isNotEmpty == true ? [...e!.weekdays] : [_start.weekday];
   late int _interval = e?.intervalWeeks ?? 2;
   late DateTime? _until = e?.until;
   late int? _remind = e?.reminderMin ?? ref.read(workSettingsProvider).remindBeforeMin;
@@ -669,7 +672,7 @@ class _ScheduleEditorState extends ConsumerState<_ScheduleEditor> {
   late final _location = TextEditingController(text: e?.location ?? '');
   late final _note = TextEditingController(text: e?.note ?? '');
   late final _rate = TextEditingController(
-    text: e == null || e!.rateCents == 0 ? '' : (e!.rateCents / 100).toStringAsFixed(2),
+    text: e == null || e!.ownRateCents == 0 ? '' : (e!.ownRateCents / 100).toStringAsFixed(2),
   );
 
   DateTime _defaultStart() {

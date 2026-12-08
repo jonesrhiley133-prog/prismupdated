@@ -10,10 +10,7 @@ import 'package:prism_plurality/features/finance/providers/finance_providers.dar
 import 'package:prism_plurality/features/finance/utils/finance.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/school/hub/school_model.dart';
-import 'package:prism_plurality/features/trackers/tracker_kinds.dart';
-import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'package:prism_plurality/features/voice/voice_engine.dart';
-import 'package:prism_plurality/features/voice/voice_library.dart';
 import 'package:prism_plurality/features/work/center/work_calc.dart';
 import 'package:prism_plurality/features/work/center/work_data.dart';
 import 'package:prism_plurality/features/work/center/work_export.dart';
@@ -87,6 +84,7 @@ class WorkPaychecksPage extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: WorkStatTile(
+                            stacked: true,
                             icon: Icons.check,
                             label: tr(context, 'Worked so far', 'Trabajado'),
                             value: workMoney(sum.worked.cents, j.job.currencyCode),
@@ -95,6 +93,7 @@ class WorkPaychecksPage extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: WorkStatTile(
+                            stacked: true,
                             icon: Icons.auto_graph,
                             label: tr(context, 'With schedule', 'Con horario'),
                             value: workMoney(sum.projected.cents, j.job.currencyCode),
@@ -103,6 +102,7 @@ class WorkPaychecksPage extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: WorkStatTile(
+                            stacked: true,
                             icon: Icons.event,
                             label: tr(context, 'Est. payday', 'Cobro est.'),
                             value: DateFormat.MMMd().format(pp.payday),
@@ -794,7 +794,7 @@ class _WorkTimesheetsPageState extends ConsumerState<WorkTimesheetsPage> {
               child: PrismButton(
                 label: 'CSV',
                 icon: Icons.table_chart_outlined,
-                enabled: !(rows.isEmpty),
+                enabled: rows.isNotEmpty,
                 onPressed: () => _export(rows, from, to, job, pdf: false),
               ),
             ),
@@ -804,7 +804,7 @@ class _WorkTimesheetsPageState extends ConsumerState<WorkTimesheetsPage> {
                 label: 'PDF',
                 icon: Icons.picture_as_pdf_outlined,
                 tone: PrismButtonTone.filled,
-                enabled: !(rows.isEmpty),
+                enabled: rows.isNotEmpty,
                 onPressed: () => _export(rows, from, to, job, pdf: true),
               ),
             ),
@@ -915,8 +915,9 @@ class WorkAvailabilityPage extends ConsumerWidget {
     final events = ref.watch(calendarEventsProvider).value ?? const <CalendarEvent>[];
     final clashes = <(PlannedShift, String)>[];
     for (final p in upcoming) {
-      if (!av.isAvailable(p.start, p.end))
+      if (!av.isAvailable(p.start, p.end)) {
         clashes.add((p, tr(context, 'outside availability', 'fuera de disponibilidad')));
+      }
       for (final x in agendaFor(school, schoolSettings, dayOf(p.start))) {
         if (x.end != null &&
             (x.kind == AgendaKind.classMeeting || x.kind == AgendaKind.activity) &&
@@ -927,8 +928,9 @@ class WorkAvailabilityPage extends ConsumerWidget {
       }
       for (final ev in events) {
         if (ev.isAllDay || ev.recurrence != CalendarRecurrence.none) continue;
-        if (ev.startAt.isBefore(p.end) && ev.endAt.isAfter(p.start))
+        if (ev.startAt.isBefore(p.end) && ev.endAt.isAfter(p.start)) {
           clashes.add((p, tr(context, 'Calendar: ${ev.title}', 'Calendario: ${ev.title}')));
+        }
       }
     }
     final weekly = av.slots.values.expand((x) => x).fold<int>(0, (n, r) => n + (r.$2 - r.$1));
@@ -998,13 +1000,14 @@ class WorkAvailabilityPage extends ConsumerWidget {
                               selected: false,
                               onTap: () async {
                                 final r = await _range(context);
-                                if (r != null)
+                                if (r != null) {
                                   await a.saveAvailability(
                                     slotsJson({
                                       ...av.slots,
                                       wd: [...?av.slots[wd], r],
                                     }),
                                   );
+                                }
                               },
                             ),
                           ],
@@ -1537,11 +1540,12 @@ class _TimeOffEditorState extends ConsumerState<_TimeOffEditor> {
                     value: DateFormat.yMMMd().format(_start),
                     onTap: () async {
                       final d = await showPrismDatePicker(context: context, initialDate: _start);
-                      if (d != null)
+                      if (d != null) {
                         setState(() {
                           _start = d;
                           if (_end.isBefore(d)) _end = d;
                         });
+                      }
                     },
                   ),
                 ),
@@ -1828,8 +1832,8 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
   late String _folder = e?.folder ?? widget.folder ?? 'general';
   late String? _job = e?.jobId ?? ref.read(workJobFilterProvider);
   late bool _pinned = e?.pinned ?? false;
-  late List<(String, bool)> _check = [...?e?.checklist];
-  late List<String> _files = [...?e?.attachments];
+  late final List<(String, bool)> _check = [...?e?.checklist];
+  late final List<String> _files = [...?e?.attachments];
   final _newItem = TextEditingController();
 
   @override
@@ -1856,8 +1860,9 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
     };
     final a = ref.read(workActionsProvider);
     if (e == null) {
-      if (_title.text.trim().isEmpty && _body.text.trim().isEmpty && _check.isEmpty)
+      if (_title.text.trim().isEmpty && _body.text.trim().isEmpty && _check.isEmpty) {
         return Navigator.of(context).pop();
+      }
       await a.create(
         WorkKind.note,
         title: _title.text.trim(),

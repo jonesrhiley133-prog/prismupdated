@@ -186,7 +186,7 @@ class _GoalCard extends ConsumerWidget {
       _ => workMoney(x, cur),
     };
     final color = g.color == null ? theme.colorScheme.primary : Color(g.color!);
-    final daysLeft = to == null ? null : to.difference(dayOf(now)).inDays;
+    final daysLeft = to?.difference(dayOf(now)).inDays;
     String? pace;
     if (g.status == 'active' && daysLeft != null && daysLeft > 0 && v < target) {
       final perWeek = (target - v) / daysLeft * 7;
