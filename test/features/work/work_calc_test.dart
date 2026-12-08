@@ -3,17 +3,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_plurality/domain/models/work.dart';
 import 'package:prism_plurality/features/work/center/work_calc.dart';
 
-WorkSession _s(String id, DateTime start, DateTime end, {int rate = 925, int breakSec = 0, String job = 'j'}) =>
-    WorkSession(
-      id: id,
-      jobId: job,
-      startedAt: start,
-      endedAt: end,
-      hourlyRateCents: rate,
-      breakSeconds: breakSec,
-      createdAt: start,
-      modifiedAt: start,
-    );
+WorkSession _s(
+  String id,
+  DateTime start,
+  DateTime end, {
+  int rate = 925,
+  int breakSec = 0,
+  String job = 'j',
+}) => WorkSession(
+  id: id,
+  jobId: job,
+  startedAt: start,
+  endedAt: end,
+  hourlyRateCents: rate,
+  breakSeconds: breakSec,
+  createdAt: start,
+  modifiedAt: start,
+);
 
 void main() {
   final now = DateTime(2026, 12, 8, 13, 20);
@@ -61,12 +67,20 @@ void main() {
   test('timed unpaid break comes off its own day; paid break does not', () {
     final s = [_s('t', DateTime(2026, 12, 1, 22), DateTime(2026, 12, 2, 2), rate: 1000, breakSec: 1800)];
     final x = {
-      't': ShiftExtras(breaks: [
-        WorkBreak(DateTime(2026, 12, 2, 0, 30), DateTime(2026, 12, 2, 1)),
-        WorkBreak(DateTime(2026, 12, 1, 23), DateTime(2026, 12, 1, 23, 15), paid: true),
-      ]),
+      't': ShiftExtras(
+        breaks: [
+          WorkBreak(DateTime(2026, 12, 2, 0, 30), DateTime(2026, 12, 2, 1)),
+          WorkBreak(DateTime(2026, 12, 1, 23), DateTime(2026, 12, 1, 23, 15), paid: true),
+        ],
+      ),
     };
-    final r = summarize(sessions: s, from: DateTime(2026, 12, 1), to: DateTime(2026, 12, 3), now: now, extras: x);
+    final r = summarize(
+      sessions: s,
+      from: DateTime(2026, 12, 1),
+      to: DateTime(2026, 12, 3),
+      now: now,
+      extras: x,
+    );
     expect(r.byDay[DateTime(2026, 12, 1)]!.seconds, 7200);
     expect(r.byDay[DateTime(2026, 12, 2)]!.seconds, 5400);
   });
@@ -98,7 +112,13 @@ void main() {
 
   test('scheduled shifts do not count as worked', () {
     final p = [
-      PlannedShift(id: 'x', jobId: 'j', start: DateTime(2026, 12, 9, 17), end: DateTime(2026, 12, 9, 21), rateCents: 925),
+      PlannedShift(
+        id: 'x',
+        jobId: 'j',
+        start: DateTime(2026, 12, 9, 17),
+        end: DateTime(2026, 12, 9, 21),
+        rateCents: 925,
+      ),
     ];
     final (f, t) = rangeBounds(WorkRange.week, now);
     final r = summarize(sessions: sessions, from: f, to: t, now: now, planned: p);
@@ -108,10 +128,22 @@ void main() {
   });
 
   test('simple predictor', () {
-    final p = predictSimple(hoursPerDay: 4, daysPerWeek: 5, rateCents: 925, period: PredictPeriod.week, now: now);
+    final p = predictSimple(
+      hoursPerDay: 4,
+      daysPerWeek: 5,
+      rateCents: 925,
+      period: PredictPeriod.week,
+      now: now,
+    );
     expect(p.seconds, 20 * 3600);
     expect(p.cents, 18500);
-    final m = predictSimple(hoursPerDay: 4, daysPerWeek: 5, rateCents: 925, period: PredictPeriod.month, now: now);
+    final m = predictSimple(
+      hoursPerDay: 4,
+      daysPerWeek: 5,
+      rateCents: 925,
+      period: PredictPeriod.month,
+      now: now,
+    );
     expect(m.cents, (18500 * 31 / 7).round());
   });
 
@@ -130,7 +162,10 @@ void main() {
   });
 
   test('pay periods', () {
-    final b = payPeriodFor(PaySchedule(type: 'biweekly', anchor: DateTime(2026, 11, 30)), DateTime(2026, 12, 8));
+    final b = payPeriodFor(
+      PaySchedule(type: 'biweekly', anchor: DateTime(2026, 11, 30)),
+      DateTime(2026, 12, 8),
+    );
     expect(b.start, DateTime(2026, 11, 30));
     expect(b.end, DateTime(2026, 12, 14));
     final sm = payPeriodFor(const PaySchedule(type: 'semimonthly'), DateTime(2026, 12, 20));
@@ -139,6 +174,13 @@ void main() {
   });
 
   test('historical needs two weeks', () {
-    expect(predictHistorical(byWeek: {DateTime(2026): const WorkAmount(seconds: 3600, regularCents: 900)}, period: PredictPeriod.week, now: now).insufficient, true);
+    expect(
+      predictHistorical(
+        byWeek: {DateTime(2026): const WorkAmount(seconds: 3600, regularCents: 900)},
+        period: PredictPeriod.week,
+        now: now,
+      ).insufficient,
+      true,
+    );
   });
 }

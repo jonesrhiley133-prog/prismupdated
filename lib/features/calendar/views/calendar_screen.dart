@@ -1,3 +1,5 @@
+import 'package:prism_plurality/features/work/center/work_schedule.dart'
+    show CalendarWorkForDay;
 import 'package:prism_plurality/features/school/hub/school_customize.dart'
     show CalendarSchoolForDay;
 import 'package:prism_plurality/features/polls/hub/poll_integrations.dart'
@@ -594,6 +596,7 @@ class _DayPanel extends ConsumerWidget {
         if (data.overlays.habits) CalendarHabitsForDay(day: day),
         CalendarAstroForDay(day: day),
         CalendarSchoolForDay(day: day),
+        CalendarWorkForDay(day: day),
         CalendarPollsForDay(day: day),
         CalendarHealthForDay(day: day),
         if (occurrences.isEmpty &&

@@ -1,6 +1,8 @@
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/core/features/feature_state.dart';
+
 import 'package:prism_plurality/features/work/center/work_calc.dart';
 import 'package:prism_plurality/features/work/center/work_data.dart';
 import 'package:prism_plurality/features/work/center/work_export.dart';
@@ -944,6 +946,79 @@ class _ScheduleEditorState extends ConsumerState<_ScheduleEditor> {
           children: [WorkMemberPicker(selected: _members, onChanged: (v) => setState(() => _members = v))],
         ),
       ],
+    );
+  }
+}
+
+/// Work in the Calendar day view: scheduled shifts (when Calendar sync is on)
+/// and shifts logged that day. Read-only here; taps open the Work editors.
+class CalendarWorkForDay extends ConsumerWidget {
+  const CalendarWorkForDay({super.key, required this.day});
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(featureEnabledProvider('work'))) return const SizedBox.shrink();
+    final settings = ref.watch(workSettingsProvider);
+    if (!settings.calendarSync) return const SizedBox.shrink();
+    final from = dayOf(day);
+    final to = addDays(from, 1);
+    final inputs = ref.watch(workInputsProvider);
+    final jobs = ref.watch(jobProfileByIdProvider);
+    final rules = {for (final r in inputs.schedule) r.id: r};
+    final planned = plannedBetween(inputs.schedule, inputs.metas, from, to);
+    final logged = [
+      for (final w in inputs.sessions)
+        if (w.startedAt.isBefore(to) && (w.endedAt ?? DateTime.now()).isAfter(from)) w,
+    ]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+    if (planned.isEmpty && logged.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final fmt = settings.time24 ? DateFormat.Hm() : DateFormat.jm();
+    Widget row(JobProfile? j, String times, String trailing, VoidCallback onTap) => InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            WorkJobLogo(profile: j, size: 24, radius: 6),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '${j?.name ?? tr(context, 'Work', 'Trabajo')} · $times',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Text(
+              trailing,
+              style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(tr(context, 'Work', 'Trabajo'), style: theme.textTheme.labelLarge),
+          for (final w in logged)
+            row(
+              jobs[w.jobId],
+              '${fmt.format(w.startedAt)} – ${w.endedAt == null ? tr(context, 'now', 'ahora') : fmt.format(w.endedAt!)}',
+              w.endedAt == null ? tr(context, 'on shift', 'en turno') : tr(context, 'logged', 'registrado'),
+              () => openWorkShift(context, w),
+            ),
+          for (final p in planned)
+            row(
+              jobs[p.jobId],
+              '${fmt.format(p.start)} – ${fmt.format(p.end)}',
+              shiftStatusLabel(context, p.status).toLowerCase(),
+              () => showScheduleEditor(context, editing: rules[p.id.split('@').first], day: p.start),
+            ),
+        ],
+      ),
     );
   }
 }

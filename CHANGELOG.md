@@ -2,6 +2,65 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.60.0] - 2026-12-08
+
+### Added
+
+- **Work: Shift & Earnings Tracker** replaces the Work page. Your existing jobs and shifts carry over unchanged.
+- **Tabs:** Overview, Shifts, Earnings, Schedule and Goals. More pages are under the "More" pill: Jobs, Paychecks, Timesheets, Availability, Time off, Notes, Insights and Work settings.
+- **Overview:**
+  - A job card with the hourly wage, status and a Clock In button.
+  - Today, This Week, This Month and Custom range buttons.
+  - Earnings Overview: time worked, total earnings, shift count, a daily chart and averages.
+  - An Earnings Predictor.
+  - Quick actions and the shift history.
+- **Accurate totals:**
+  - Work is counted to the second.
+  - Paid and unpaid breaks are handled.
+  - Overnight shifts are split at midnight.
+  - Daylight-saving changes are handled.
+  - Duplicate shifts are not counted twice.
+  - Each shift uses the wage that applied on its date.
+  - The week can start on any day.
+  - Completed, in-progress and scheduled amounts are kept separate. All amounts are labelled as gross estimates.
+- **Shifts:**
+  - A live tracker with breaks, a front-change log and notes.
+  - Manual logging with tips, bonuses, mood and attachments.
+  - Edit, duplicate, delete and restore.
+  - List, calendar and timeline views.
+- **Earnings:**
+  - Week, month, year and custom periods, with a like-for-like comparison to the previous period.
+  - Charts: bar, line, area and heatmap, plus by-employer, wage history, and projected vs completed.
+  - CSV export.
+- **Predictor:**
+  - Five modes: simple, custom week, from schedule, from history, and pay period.
+  - Optional tips, differentials and overtime.
+  - Saved scenarios to compare side by side.
+- **Schedule:**
+  - Repeating shifts with statuses.
+  - Day, week and month views.
+  - Copy a week.
+  - Conflict warnings.
+  - ICS import and export, with no duplicate entries.
+- **Goals:** earnings goals and savings goals, kept separate. Pace hints are gentle and never suggest working more.
+- **Paychecks:** record payslips and compare them with logged hours in neutral terms. You can add received pay to Finance once; predictions never change your balance.
+- **Timesheets:** CSV and PDF export. Headmates are left out unless you include them.
+- **Jobs:**
+  - Full profiles: logo with cropper, positions, pay schedule, differentials and overtime rules.
+  - Availability, with School Life and Calendar conflicts.
+  - Time off with PTO balance.
+  - Workplace notes.
+- **Insights:** written in your chosen dialogue style.
+- **Reminders:**
+  - Before a scheduled shift.
+  - A missed clock-in.
+  - A shift that runs very long.
+  - Breaks.
+  - Payday, time off and goals reached.
+  - An optional ongoing notification while on shift.
+- **Calendar:** shows scheduled and logged shifts in the day view. You can turn this off in Work settings.
+- **Work settings:** tab order and visibility, section visibility, calculations, plurality, connections, reminders and recently deleted.
+
 ## [0.59.1] - 2026-12-08
 
 ### Changed

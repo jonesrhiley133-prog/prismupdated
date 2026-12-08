@@ -6,12 +6,7 @@ import 'package:prism_plurality/core/services/local_notification_service.dart';
 
 /// One planned one-shot notification.
 class PrismOneShot {
-  const PrismOneShot({
-    required this.at,
-    required this.title,
-    required this.body,
-    this.payload,
-  });
+  const PrismOneShot({required this.at, required this.title, required this.body, this.payload});
   final DateTime at;
   final String title;
   final String body;
@@ -33,6 +28,7 @@ abstract final class PrismNotify {
   static const healthBase = 1500009000;
   static const chatBase = 1500010000;
   static const moodBase = 1500011000;
+  static const workBase = 1500012000;
   static const range = 1000;
 
   /// How many one-shots a module keeps scheduled at once. Android allows an

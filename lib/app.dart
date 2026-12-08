@@ -19,14 +19,11 @@ import 'package:prism_plurality/core/diagnostics/perf_probe.dart';
 import 'package:prism_plurality/features/music/services/music_player.dart';
 import 'package:prism_plurality/core/web/render_mode.dart';
 import 'package:prism_plurality/features/prism_social/social_device_notifications.dart';
-import 'package:prism_plurality/features/prism_social/social_remote.dart'
-    show socialSyncProvider;
-import 'package:prism_plurality/features/dictionary/importer/import_job.dart'
-    show importJobProvider;
+import 'package:prism_plurality/features/prism_social/social_remote.dart' show socialSyncProvider;
+import 'package:prism_plurality/features/dictionary/importer/import_job.dart' show importJobProvider;
 import 'package:prism_plurality/features/locations/hub/location_tracking.dart'
     show locationTrackingBootProvider;
-import 'package:prism_plurality/features/fitness/health/health_sync.dart'
-    show healthAutoSyncProvider;
+import 'package:prism_plurality/features/fitness/health/health_sync.dart' show healthAutoSyncProvider;
 import 'package:prism_plurality/features/trackers/tracker_kinds.dart';
 import 'package:prism_plurality/features/music/views/mini_player.dart';
 import 'package:prism_plurality/core/graphics/graphics_engine.dart';
@@ -46,46 +43,32 @@ import 'package:prism_plurality/features/appearance/services/appearance_store.da
 import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/features/social/services/social_onboarding.dart';
 import 'package:prism_plurality/features/automations/automation_engine.dart';
-import 'package:prism_plurality/features/connections/connections_screens.dart'
-    show registerConnOpeners;
-import 'package:prism_plurality/features/demo/demo_mode_screen.dart'
-    show DemoBanner;
-import 'package:prism_plurality/features/dreams/dream_journal.dart'
-    show registerDreamOpener;
+import 'package:prism_plurality/features/connections/connections_screens.dart' show registerConnOpeners;
+import 'package:prism_plurality/features/demo/demo_mode_screen.dart' show DemoBanner;
+import 'package:prism_plurality/features/dreams/dream_journal.dart' show registerDreamOpener;
 import 'package:prism_plurality/features/habits/center/habit_center_services.dart'
     show habitCenterBootProvider;
-import 'package:prism_plurality/features/school/hub/school_notifications.dart'
-    show schoolBootProvider;
-import 'package:prism_plurality/features/polls/hub/poll_integrations.dart'
-    show pollBootProvider;
-import 'package:prism_plurality/features/finance/hub/finance_notifications.dart'
-    show financeBootProvider;
+import 'package:prism_plurality/features/school/hub/school_notifications.dart' show schoolBootProvider;
+import 'package:prism_plurality/features/polls/hub/poll_integrations.dart' show pollBootProvider;
+import 'package:prism_plurality/features/finance/hub/finance_notifications.dart' show financeBootProvider;
+import 'package:prism_plurality/features/work/center/work_notifications.dart' show workBootProvider;
 import 'package:prism_plurality/features/chat/chat_plus/chat_schedule_data.dart'
     show chatScheduleBootProvider;
-import 'package:prism_plurality/features/chat/chat_plus/chat_reminders.dart'
-    show chatRemindersBootProvider;
+import 'package:prism_plurality/features/chat/chat_plus/chat_reminders.dart' show chatRemindersBootProvider;
 import 'package:prism_plurality/features/mood/center/mood_center_transfer.dart'
     show moodRemindersBootProvider;
-import 'package:prism_plurality/features/notes/hub/notes_notifications.dart'
-    show notesBootProvider;
-import 'package:prism_plurality/features/health/hub/health_notifications.dart'
-    show healthBootProvider;
-import 'package:prism_plurality/features/relationships/hub/rel_profile.dart'
-    show relRoute;
-import 'package:prism_plurality/features/subsystems/hub/subsystem_data.dart'
-    show isolationSyncProvider;
+import 'package:prism_plurality/features/notes/hub/notes_notifications.dart' show notesBootProvider;
+import 'package:prism_plurality/features/health/hub/health_notifications.dart' show healthBootProvider;
+import 'package:prism_plurality/features/relationships/hub/rel_profile.dart' show relRoute;
+import 'package:prism_plurality/features/subsystems/hub/subsystem_data.dart' show isolationSyncProvider;
 import 'package:prism_plurality/features/subsystems/hub/subsystem_profile.dart'
     show subsystemFrontNotifierProvider;
-import 'package:prism_plurality/features/habits/center/habit_sheets.dart'
-    show openHabitCompletion;
-import 'package:prism_plurality/features/links/models/record_ref.dart'
-    show RecordRef;
+import 'package:prism_plurality/features/habits/center/habit_sheets.dart' show openHabitCompletion;
+import 'package:prism_plurality/features/links/models/record_ref.dart' show RecordRef;
 import 'package:prism_plurality/features/links/views/record_opener.dart'
     show recordKindOpeners, recordTypeOpeners;
-import 'package:prism_plurality/features/nutrition/nutrition_meals.dart'
-    show registerNutritionOpeners;
-import 'package:prism_plurality/features/scrapbook/scrapbook_screens.dart'
-    show registerScrapOpeners;
+import 'package:prism_plurality/features/nutrition/nutrition_meals.dart' show registerNutritionOpeners;
+import 'package:prism_plurality/features/scrapbook/scrapbook_screens.dart' show registerScrapOpeners;
 import 'package:prism_plurality/features/home_widgets/services/home_widget_controller.dart';
 import 'package:prism_plurality/features/fronting_notification/services/fronting_notification_actions.dart';
 import 'package:prism_plurality/features/fronting_notification/services/fronting_notification_controller.dart';
@@ -96,8 +79,7 @@ import 'package:prism_sync/generated/api.dart' as ffi;
 import 'core/database/app_database.dart';
 import 'core/database/database_providers.dart' show memberRepositoryProvider;
 import 'package:prism_plurality/features/astro/data/astro_model.dart';
-import 'package:prism_plurality/features/astro/engine/chart.dart'
-    show BirthPlace;
+import 'package:prism_plurality/features/astro/engine/chart.dart' show BirthPlace;
 import 'core/database/database_encryption.dart';
 import 'core/database/database_provider.dart';
 import 'core/diagnostics/main_isolate_stalls.dart';
@@ -134,9 +116,7 @@ import 'shared/widgets/prism_toast.dart';
 
 const _databaseStartupStatusDelay = Duration(milliseconds: 500);
 
-final _databaseStartupStatusDelayProvider = FutureProvider.autoDispose<void>((
-  ref,
-) {
+final _databaseStartupStatusDelayProvider = FutureProvider.autoDispose<void>((ref) {
   final completer = Completer<void>();
   final timer = Timer(_databaseStartupStatusDelay, completer.complete);
   ref.onDispose(timer.cancel);
@@ -175,8 +155,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     // to Home.
     _scheduleWhosThere(const Duration(milliseconds: 3500));
     _updateCheckTimer = Timer(const Duration(seconds: 8), () {
-      if (mounted)
-        unawaited(ref.read(appUpdateNotifierProvider.notifier).autoCheck());
+      if (mounted) unawaited(ref.read(appUpdateNotifierProvider.notifier).autoCheck());
     });
     if (kPerfMode) {
       PerfProbe.register('go', (path) {
@@ -191,9 +170,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
         unawaited(() async {
           // The library loads lazily (normally when Music opens).
           await ref.read(musicLibraryProvider.future);
-          await ref.read(musicControllerProvider.notifier).playTracks([
-            'perf-track',
-          ]);
+          await ref.read(musicControllerProvider.notifier).playTracks(['perf-track']);
         }());
         return 'ok';
       });
@@ -202,27 +179,17 @@ class _PrismAppState extends ConsumerState<PrismApp> {
         return 'playing=${st.playing} loaded=${st.loaded} id=${st.currentId}';
       });
       PerfProbe.register('banners', (on) {
-        unawaited(
-          ref
-              .read(appearanceProvider.notifier)
-              .setShowMemberBanners(on == 'on'),
-        );
+        unawaited(ref.read(appearanceProvider.notifier).setShowMemberBanners(on == 'on'));
         return 'ok';
       });
       PerfProbe.register('brightness', (v) {
         unawaited(
-          ref
-              .read(settingsNotifierProvider.notifier)
-              .updateThemeBrightness(ThemeBrightness.values.byName(v)),
+          ref.read(settingsNotifierProvider.notifier).updateThemeBrightness(ThemeBrightness.values.byName(v)),
         );
         return 'ok';
       });
       PerfProbe.register('style', (v) {
-        unawaited(
-          ref
-              .read(settingsNotifierProvider.notifier)
-              .updateThemeStyle(ThemeStyle.values.byName(v)),
-        );
+        unawaited(ref.read(settingsNotifierProvider.notifier).updateThemeStyle(ThemeStyle.values.byName(v)));
         return 'ok';
       });
       PerfProbe.register('mood', (v) {
@@ -236,15 +203,11 @@ class _PrismAppState extends ConsumerState<PrismApp> {
       PerfProbe.register('pageMode', (arg) {
         // arg: "<memberId> <app|light|medium|dark>"
         final parts = arg.split(' ');
-        final cfg =
-            ref.read(memberProfileProvider(parts[0])) ?? ProfileConfig.empty();
+        final cfg = ref.read(memberProfileProvider(parts[0])) ?? ProfileConfig.empty();
         unawaited(
           ref
               .read(profileStudioActionsProvider)
-              .saveProfile(
-                parts[0],
-                cfg.withLook('pageMode', parts[1] == 'app' ? null : parts[1]),
-              ),
+              .saveProfile(parts[0], cfg.withLook('pageMode', parts[1] == 'app' ? null : parts[1])),
         );
         return 'ok';
       });
@@ -255,17 +218,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
         // Birth details for a few stress-fixture alters (harness only).
         unawaited(() async {
           const seeds = [
-            (
-              'stress-member-0',
-              '1994-02-03',
-              14,
-              20,
-              'London',
-              51.507,
-              -0.128,
-              'Europe/London',
-              'system',
-            ),
+            ('stress-member-0', '1994-02-03', 14, 20, 'London', 51.507, -0.128, 'Europe/London', 'system'),
             (
               'stress-member-1',
               '1988-10-12',
@@ -277,39 +230,9 @@ class _PrismAppState extends ConsumerState<PrismApp> {
               'America/New_York',
               'system',
             ),
-            (
-              'stress-member-2',
-              '2001-07-28',
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              'system',
-            ),
-            (
-              'stress-member-3',
-              '1979-05-15',
-              22,
-              40,
-              'Madrid',
-              40.417,
-              -3.704,
-              'Europe/Madrid',
-              'shareable',
-            ),
-            (
-              'stress-member-4',
-              '0004-12-01',
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              'private',
-            ),
+            ('stress-member-2', '2001-07-28', null, null, null, null, null, null, 'system'),
+            ('stress-member-3', '1979-05-15', 22, 40, 'Madrid', 40.417, -3.704, 'Europe/Madrid', 'shareable'),
+            ('stress-member-4', '0004-12-01', null, null, null, null, null, null, 'private'),
           ];
           final members = ref.read(membersNotifierProvider.notifier);
           final repo = ref.read(memberRepositoryProvider);
@@ -326,12 +249,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
                     minute: x.$4,
                     place: x.$5 == null
                         ? null
-                        : BirthPlace(
-                            name: x.$5!,
-                            lat: x.$6!,
-                            lon: x.$7!,
-                            timeZone: x.$8!,
-                          ),
+                        : BirthPlace(name: x.$5!, lat: x.$6!, lon: x.$7!, timeZone: x.$8!),
                     visibility: AstroVisibility.parse(x.$9),
                   ),
                 );
@@ -359,9 +277,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
             'member_board_posts',
           ]) {
             try {
-              final rows = await db
-                  .customSelect('SELECT id FROM $t LIMIT 1')
-                  .get();
+              final rows = await db.customSelect('SELECT id FROM $t LIMIT 1').get();
               if (rows.isNotEmpty) out.add('$t=${rows.first.data['id']}');
             } catch (_) {}
           }
@@ -375,9 +291,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
         void walk(List<RouteBase> routes, String parent) {
           for (final r in routes) {
             if (r is GoRoute) {
-              final full = r.path.startsWith('/')
-                  ? r.path
-                  : '${parent == '/' ? '' : parent}/${r.path}';
+              final full = r.path.startsWith('/') ? r.path : '${parent == '/' ? '' : parent}/${r.path}';
               out.add(full);
               walk(r.routes, full);
             } else if (r is ShellRouteBase) {
@@ -508,9 +422,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
       }
       _watchRouter();
       // Wait until role data has loaded, so defaults never trigger it early.
-      final settingsLoaded = ref
-          .read(trackerKindProvider(TrackerKind.frontRoleSettings))
-          .hasValue;
+      final settingsLoaded = ref.read(trackerKindProvider(TrackerKind.frontRoleSettings)).hasValue;
       final sessionsLoaded = ref.read(activeSessionsProvider).hasValue;
       final membersLoaded = ref.read(userVisibleMembersProvider).hasValue;
       if (!settingsLoaded || !sessionsLoaded || !membersLoaded) {
@@ -521,8 +433,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
           );
         return;
       }
-      if ((ref.read(userVisibleMembersProvider).value ?? const []).isEmpty)
-        return;
+      if ((ref.read(userVisibleMembersProvider).value ?? const []).isEmpty) return;
       if (!whosThereDue(
         settings: ref.read(roleSettingsProvider),
         lastChange: ref.read(lastFrontingChangeProvider),
@@ -531,12 +442,10 @@ class _PrismAppState extends ConsumerState<PrismApp> {
         return;
       final router = ref.read(routerProvider);
       final c = router.routerDelegate.currentConfiguration;
-      if (c.isEmpty || c.uri.path != AppRoutePaths.home || router.canPop())
-        return;
+      if (c.isEmpty || c.uri.path != AppRoutePaths.home || router.canPop()) return;
       final focus = FocusManager.instance.primaryFocus?.context;
       if (focus != null &&
-          (focus.widget is EditableText ||
-              focus.findAncestorWidgetOfExactType<EditableText>() != null))
+          (focus.widget is EditableText || focus.findAncestorWidgetOfExactType<EditableText>() != null))
         return;
       router.push(AppRoutePaths.whosThere);
     } catch (_) {}
@@ -567,8 +476,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     // onResume before pairing / unlock produces `sync not configured` error
     // spam that's not actionable. `reconnecting` is a transient sibling of
     // `healthy` (credentials + relay config intact), so we nudge in both.
-    if (health == SyncHealthState.healthy ||
-        health == SyncHealthState.reconnecting) {
+    if (health == SyncHealthState.healthy || health == SyncHealthState.reconnecting) {
       unawaited(_nudgeSyncOnResume(handle));
     }
   }
@@ -589,8 +497,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
       triggerSync: () => unawaited(triggerSync(handle)),
       takeLastPanic: ffi.takeLastPanic,
       readHealth: () => ref.read(syncHealthProvider),
-      setHealth: (state) =>
-          ref.read(syncHealthProvider.notifier).setState(state),
+      setHealth: (state) => ref.read(syncHealthProvider.notifier).setState(state),
     );
   }
 
@@ -624,9 +531,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
           exception: e,
           stack: st,
           library: 'prism_plurality',
-          context: ErrorDescription(
-            'repairing primary database key slot from verified memory',
-          ),
+          context: ErrorDescription('repairing primary database key slot from verified memory'),
         ),
       );
     }
@@ -710,6 +615,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listen(schoolBootProvider, (_, _) {});
     ref.listen(pollBootProvider, (_, _) {});
     ref.listen(financeBootProvider, (_, _) {});
+    ref.listen(workBootProvider, (_, _) {});
     ref.listen(notesBootProvider, (_, _) {});
     ref.listen(chatRemindersBootProvider, (_, _) {});
     ref.listen(moodRemindersBootProvider, (_, _) {});
@@ -768,12 +674,8 @@ class _PrismAppState extends ConsumerState<PrismApp> {
       onboardingProvider.select(
         (state) => (
           active: state.hasAppearancePreview,
-          accentColorHex: state.hasAccentColorPreview
-              ? state.accentColorHex
-              : null,
-          brightness: state.hasThemeBrightnessPreview
-              ? state.themeBrightness
-              : null,
+          accentColorHex: state.hasAccentColorPreview ? state.accentColorHex : null,
+          brightness: state.hasThemeBrightnessPreview ? state.themeBrightness : null,
           style: state.hasThemeStylePreview ? state.themeStyle : null,
           cornerStyle: state.hasCornerStylePreview ? state.cornerStyle : null,
         ),
@@ -784,19 +686,14 @@ class _PrismAppState extends ConsumerState<PrismApp> {
       brightness = onboardingAppearance.brightness ?? brightness;
       final draftStyle = onboardingAppearance.style;
       if (draftStyle != null) {
-        style = effectiveThemeStyleForPlatform(
-          draftStyle,
-          ref.watch(targetPlatformProvider),
-        );
+        style = effectiveThemeStyleForPlatform(draftStyle, ref.watch(targetPlatformProvider));
       }
       final draftCornerStyle = onboardingAppearance.cornerStyle;
       if (draftCornerStyle != null) {
         cornerStyle = ui_shapes.CornerStyle.values[draftCornerStyle.index];
       }
     }
-    final accentColor = accentHex != null
-        ? AppColors.fromHex(accentHex)
-        : AppColors.prismPurple;
+    final accentColor = accentHex != null ? AppColors.fromHex(accentHex) : AppColors.prismPurple;
 
     final fontFamily = ref.watch(fontFamilySettingProvider);
     final fontPrefs = ref.watch(fontPrefsProvider);
@@ -805,18 +702,14 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     final useDisplayFont = ref.watch(displayFontInAppBarProvider);
     final rawFontScale = ref.watch(fontScaleSettingProvider);
     final letterSpacing =
-        ref
-            .watch(typographyLetterSpacingProvider)
-            .whenOrNull(data: (value) => value) ??
+        ref.watch(typographyLetterSpacingProvider).whenOrNull(data: (value) => value) ??
         typographyLetterSpacingPreference.defaultValue;
     final appFontFamily = fontFamily.assetFontFamily;
     final a11y = ref.watch(a11ySettingsProvider);
     final lightLook = ref.watch(activeLookProvider(false));
     final darkLook = ref.watch(activeLookProvider(true));
     final backgroundDir = ref.watch(backgroundsDirProvider).value?.path;
-    final fontScale = rawFontScale
-        .clamp(fontFamily.minimumScale, fontFamily.maximumScale)
-        .toDouble();
+    final fontScale = rawFontScale.clamp(fontFamily.minimumScale, fontFamily.maximumScale).toDouble();
 
     return DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
@@ -858,34 +751,16 @@ class _PrismAppState extends ConsumerState<PrismApp> {
                       paletteCustom: paletteCustom,
                     );
             case ThemeStyle.oled:
-              lightTheme = AppTheme.light(
-                accentColor: accentColor,
-                cornerStyle: cornerStyle,
-              );
+              lightTheme = AppTheme.light(accentColor: accentColor, cornerStyle: cornerStyle);
               // OLED is about true black; the medium tone replaces it.
               darkTheme = medium
-                  ? AppTheme.medium(
-                      accentColor: accentColor,
-                      cornerStyle: cornerStyle,
-                    )
-                  : AppTheme.oled(
-                      accentColor: accentColor,
-                      cornerStyle: cornerStyle,
-                    );
+                  ? AppTheme.medium(accentColor: accentColor, cornerStyle: cornerStyle)
+                  : AppTheme.oled(accentColor: accentColor, cornerStyle: cornerStyle);
             case ThemeStyle.standard:
-              lightTheme = AppTheme.light(
-                accentColor: accentColor,
-                cornerStyle: cornerStyle,
-              );
+              lightTheme = AppTheme.light(accentColor: accentColor, cornerStyle: cornerStyle);
               darkTheme = medium
-                  ? AppTheme.medium(
-                      accentColor: accentColor,
-                      cornerStyle: cornerStyle,
-                    )
-                  : AppTheme.dark(
-                      accentColor: accentColor,
-                      cornerStyle: cornerStyle,
-                    );
+                  ? AppTheme.medium(accentColor: accentColor, cornerStyle: cornerStyle)
+                  : AppTheme.dark(accentColor: accentColor, cornerStyle: cornerStyle);
           }
 
           // Strip Unbounded from display/headline roles when the user opts out.
@@ -920,11 +795,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
           // transition renders whole pages into offscreen layers). At low
           // animation quality every platform uses a plain cross-fade:
           // opacity only, composited on the GPU, no offscreen page layers.
-          final lightTransitions =
-              ref.watch(
-                graphicsEngineProvider.select((q) => q.animationDetail),
-              ) <
-              0.5;
+          final lightTransitions = ref.watch(graphicsEngineProvider.select((q) => q.animationDetail)) < 0.5;
           const fade = PageTransitionsTheme(
             builders: {
               TargetPlatform.android: LightFadePageTransitionsBuilder(),
@@ -983,9 +854,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
         final variants = PrismThemeVariants(
           light: lightTheme,
           dark: appMedium ? () => buildPair(medium: false).$2 : () => darkTheme,
-          medium: appMedium
-              ? () => darkTheme
-              : () => buildPair(medium: true).$2,
+          medium: appMedium ? () => darkTheme : () => buildPair(medium: true).$2,
           appTone: switch (brightness) {
             ThemeBrightness.light => PageTone.light,
             ThemeBrightness.dark => PageTone.dark,
@@ -1020,9 +889,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
             if (kIsWeb) {
               markWebStage('app');
               // Safari tints its top bar from the page; keep it on-theme.
-              setWebChromeColor(
-                Theme.of(context).scaffoldBackgroundColor.toARGB32(),
-              );
+              setWebChromeColor(Theme.of(context).scaffoldBackgroundColor.toARGB32());
             }
             Widget result = child ?? const SizedBox.shrink();
             if (fontScale != 1.0) {
@@ -1031,12 +898,9 @@ class _PrismAppState extends ConsumerState<PrismApp> {
               // (after UI scale and keyboard fixes), not the app root's.
               result = Builder(
                 builder: (context) => MediaQuery(
-                  data: MediaQuery.of(context).copyWith(
-                    textScaler: PrismTextScaler(
-                      MediaQuery.textScalerOf(context),
-                      fontScale,
-                    ),
-                  ),
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: PrismTextScaler(MediaQuery.textScalerOf(context), fontScale)),
                   child: inner,
                 ),
               );
@@ -1060,17 +924,13 @@ class _PrismAppState extends ConsumerState<PrismApp> {
             // adaptive quality and the optional performance monitor.
             result = GraphicsHost(child: result);
             return A11yScope(
-              onOpenQuickPanel: () =>
-                  router.push(AppRoutePaths.accessibilityQuick),
+              onOpenQuickPanel: () => router.push(AppRoutePaths.accessibilityQuick),
               child: PrismKeyboardDismissScope(
                 child: PrismToastHost(
                   child: MusicPlayerHost(
                     child: DemoBanner(
                       child: _ThemeSwitchObserver(
-                        child: PrismThemeVariantsScope(
-                          variants: variants,
-                          child: result,
-                        ),
+                        child: PrismThemeVariantsScope(variants: variants, child: result),
                       ),
                     ),
                   ),
@@ -1099,13 +959,9 @@ class _DatabaseStartupApp extends ConsumerWidget {
     );
     final cornerStyle = ref.watch(cachedCornerStyleProvider);
     final accentHex = ref.watch(cachedAccentColorHexProvider);
-    final accentColor = accentHex != null
-        ? AppColors.fromHex(accentHex)
-        : AppColors.prismPurple;
+    final accentColor = accentHex != null ? AppColors.fromHex(accentHex) : AppColors.prismPurple;
 
-    final schemaVersionBeforeOpen = ref.watch(
-      databaseSchemaVersionBeforeOpenProvider,
-    );
+    final schemaVersionBeforeOpen = ref.watch(databaseSchemaVersionBeforeOpenProvider);
 
     return DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
@@ -1114,32 +970,14 @@ class _DatabaseStartupApp extends ConsumerWidget {
 
         switch (style) {
           case ThemeStyle.materialYou:
-            lightTheme = AppTheme.materialYouLight(
-              lightDynamic,
-              cornerStyle: cornerStyle,
-            );
-            darkTheme = AppTheme.materialYouDark(
-              darkDynamic,
-              cornerStyle: cornerStyle,
-            );
+            lightTheme = AppTheme.materialYouLight(lightDynamic, cornerStyle: cornerStyle);
+            darkTheme = AppTheme.materialYouDark(darkDynamic, cornerStyle: cornerStyle);
           case ThemeStyle.oled:
-            lightTheme = AppTheme.light(
-              accentColor: accentColor,
-              cornerStyle: cornerStyle,
-            );
-            darkTheme = AppTheme.oled(
-              accentColor: accentColor,
-              cornerStyle: cornerStyle,
-            );
+            lightTheme = AppTheme.light(accentColor: accentColor, cornerStyle: cornerStyle);
+            darkTheme = AppTheme.oled(accentColor: accentColor, cornerStyle: cornerStyle);
           case ThemeStyle.standard:
-            lightTheme = AppTheme.light(
-              accentColor: accentColor,
-              cornerStyle: cornerStyle,
-            );
-            darkTheme = AppTheme.dark(
-              accentColor: accentColor,
-              cornerStyle: cornerStyle,
-            );
+            lightTheme = AppTheme.light(accentColor: accentColor, cornerStyle: cornerStyle);
+            darkTheme = AppTheme.dark(accentColor: accentColor, cornerStyle: cornerStyle);
         }
 
         return MaterialApp(
@@ -1174,28 +1012,19 @@ class _DatabaseStartupApp extends ConsumerWidget {
 }
 
 class _DatabaseStartupScreen extends ConsumerWidget {
-  const _DatabaseStartupScreen({
-    required this.databaseReady,
-    required this.schemaVersionBeforeOpen,
-  });
+  const _DatabaseStartupScreen({required this.databaseReady, required this.schemaVersionBeforeOpen});
 
   final AsyncValue<DatabaseReadyReport> databaseReady;
   final AsyncValue<int?> schemaVersionBeforeOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final schemaVersion = schemaVersionBeforeOpen.whenOrNull(
-      data: (version) => version,
-    );
-    final isKnownMigration =
-        schemaVersion != null &&
-        schemaVersion < AppDatabase.currentSchemaVersion;
+    final schemaVersion = schemaVersionBeforeOpen.whenOrNull(data: (version) => version);
+    final isKnownMigration = schemaVersion != null && schemaVersion < AppDatabase.currentSchemaVersion;
     final canStartFallbackDelay =
-        !isKnownMigration &&
-        (schemaVersionBeforeOpen.hasValue || schemaVersionBeforeOpen.hasError);
+        !isKnownMigration && (schemaVersionBeforeOpen.hasValue || schemaVersionBeforeOpen.hasError);
     final showDelayedStatus =
-        canStartFallbackDelay &&
-        ref.watch(_databaseStartupStatusDelayProvider).hasValue;
+        canStartFallbackDelay && ref.watch(_databaseStartupStatusDelayProvider).hasValue;
 
     return Scaffold(
       body: SafeArea(
@@ -1203,21 +1032,14 @@ class _DatabaseStartupScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
             child: databaseReady.when(
-              data: (_) => PrismSpinner(
-                color: Theme.of(context).colorScheme.primary,
-                size: 52,
-              ),
+              data: (_) => PrismSpinner(color: Theme.of(context).colorScheme.primary, size: 52),
               loading: () {
                 if (isKnownMigration || showDelayedStatus || kIsWeb) {
-                  return _DatabaseStartupStatus(
-                    schemaVersionBeforeOpen: schemaVersion,
-                  );
+                  return _DatabaseStartupStatus(schemaVersionBeforeOpen: schemaVersion);
                 }
                 // The launch animation starts here and carries on over the
                 // app once the database is ready.
-                return LaunchBoot.shouldPlay
-                    ? const LaunchMark(liveData: false)
-                    : const SizedBox.shrink();
+                return LaunchBoot.shouldPlay ? const LaunchMark(liveData: false) : const SizedBox.shrink();
               },
               error: (error, _) => _DatabaseStartupError(
                 error: error,
@@ -1265,9 +1087,7 @@ class _DatabaseStartupStatus extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
+            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
           Text(
@@ -1298,18 +1118,12 @@ class _DatabaseStartupError extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            AppIcons.errorOutlineRounded,
-            size: 44,
-            color: theme.colorScheme.error,
-          ),
+          Icon(AppIcons.errorOutlineRounded, size: 44, color: theme.colorScheme.error),
           const SizedBox(height: 20),
           Text(
             'Prism could not finish opening its database.',
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
           Text(
@@ -1346,8 +1160,7 @@ void registerAdvancedRecordOpeners() {
   registerScrapOpeners(recordKindOpeners);
   registerConnOpeners(recordKindOpeners);
   recordTypeOpeners[RecordRef.habitLog] = openHabitCompletion;
-  recordKindOpeners[TrackerKind.relationship] = (context, id) =>
-      GoRouter.of(context).push(relRoute(id));
+  recordKindOpeners[TrackerKind.relationship] = (context, id) => GoRouter.of(context).push(relRoute(id));
   recordKindOpeners[TrackerKind.yumeShip] = (context, id) =>
       GoRouter.of(context).push(AppRoutePaths.yumeShip(id));
   recordKindOpeners[TrackerKind.yumeSona] = (context, id) =>
