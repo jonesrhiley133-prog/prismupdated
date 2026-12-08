@@ -177,6 +177,9 @@ abstract final class AppRoutePaths {
 
   /// Yumeships: the organizer and one ship / sona / collection / creation.
   static const yumeships = '/yumeships';
+
+  /// Dissociation tracker (private, local-first).
+  static const dissociation = '/dissociation';
   static String yumeShip(String id) =>
       '/yumeships/ship/${Uri.encodeComponent(id)}';
   static String yumeSona(String id) =>
@@ -349,6 +352,7 @@ enum AppShellTabId {
   cozy,
   experiences,
   yumeships,
+  dissociation,
 }
 
 class AppShellTab {
@@ -442,6 +446,8 @@ class AppShellTab {
       AppShellTabId.experiences =>
         l10n.localeName.startsWith('es') ? 'Experiencias' : 'Experiences',
       AppShellTabId.yumeships => 'Yumeships',
+      AppShellTabId.dissociation =>
+        l10n.localeName.startsWith('es') ? 'Disociación' : 'Dissociation',
     };
   }
 
@@ -503,6 +509,7 @@ class AppShellTab {
       AppShellTabId.cozy => true,
       AppShellTabId.experiences => true,
       AppShellTabId.yumeships => true,
+      AppShellTabId.dissociation => true,
     };
   }
 }
@@ -869,6 +876,14 @@ final appShellTabs = [
     branchIndex: 44,
     rootLocation: AppRoutePaths.yumeships,
   ),
+  AppShellTab(
+    id: AppShellTabId.dissociation,
+    label: 'Dissociation',
+    icon: AppIcons.navDissociation,
+    activeIcon: AppIcons.navDissociationActive,
+    branchIndex: 45,
+    rootLocation: AppRoutePaths.dissociation,
+  ),
 ];
 
 /// The default nav bar tab IDs when no custom configuration exists.
@@ -889,6 +904,7 @@ const defaultNavBarOverflowTabIds = [
   'cozy',
   'experiences',
   'yumeships',
+  'dissociation',
   'insights',
   'locations',
   'work',

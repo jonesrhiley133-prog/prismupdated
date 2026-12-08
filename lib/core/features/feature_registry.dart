@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'package:prism_plurality/core/router/app_routes.dart';
+import 'package:prism_plurality/features/dissociation/dx_library.dart' show DxKind;
 import 'package:prism_plurality/features/prism_social/social_core.dart'
     show SocKind;
 import 'package:prism_plurality/features/social/models/social.dart';
@@ -444,6 +445,27 @@ final List<PrismFeature> prismFeatures = [
       note: (
         'Ships, sonas and collections are long-term creative work and are never reset by date.',
         'Los ships, sonas y colecciones son trabajo creativo a largo plazo y nunca se restablecen por fecha.',
+      ),
+    ),
+  ),
+  PrismFeature(
+    id: 'dissociation',
+    name: ('Dissociation', 'Disociación'),
+    description: (
+      'A private, flexible tracker for dissociative experiences: quick or detailed logs, an ongoing timer, a customizable log builder, a grounding toolkit, a timeline and neutral insights. Local-first and never shared.',
+      'Un registro privado y flexible de experiencias disociativas: registros rápidos o detallados, temporizador en curso, constructor de registros, herramientas de anclaje, línea de tiempo y patrones neutrales. Local y nunca compartido.',
+    ),
+    category: FeatureCategory.tracking,
+    icon: PhosphorIcons.cloudFog(),
+    tabs: const [AppShellTabId.dissociation],
+    route: AppRoutePaths.dissociation,
+    defaultEnabled: false,
+    data: const FeatureData(
+      activityKinds: [DxKind.entry, DxKind.feedback],
+      permanentKinds: [DxKind.descriptor, DxKind.template, DxKind.grounding, DxKind.settings],
+      note: (
+        'Custom descriptors, templates, grounding cards and settings are never reset by date.',
+        'Los descriptores, plantillas, tarjetas de anclaje y ajustes nunca se restablecen por fecha.',
       ),
     ),
   ),

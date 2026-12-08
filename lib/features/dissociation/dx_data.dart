@@ -3,21 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:prism_plurality/domain/models/tracker_record.dart';
 import 'package:prism_plurality/features/dissociation/dx_library.dart';
+
+export 'package:prism_plurality/features/dissociation/dx_library.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
-
-/// Dissociation tracker storage. Every record is a tracker record of one of
-/// these kinds, so it stays local-first, goes into backups and encrypted
-/// sync like the rest of Prism, and never reaches social or public surfaces.
-abstract final class DxKind {
-  static const entry = 'dx.entry';
-  static const descriptor = 'dx.descriptor';
-  static const template = 'dx.template';
-  static const grounding = 'dx.grounding';
-  static const feedback = 'dx.feedback';
-  static const settings = 'dx.settings';
-
-  static const all = [entry, descriptor, template, grounding, feedback, settings];
-}
 
 /// Bumped when the stored shape changes; readers accept every older version.
 const dxSchemaVersion = 1;

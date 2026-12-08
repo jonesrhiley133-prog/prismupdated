@@ -147,6 +147,10 @@ abstract final class AppIcons {
   static final navYumeshipsActive = PhosphorIcons.heartHalf(
     PhosphorIconsStyle.fill,
   );
+  static final navDissociation = PhosphorIcons.cloudFog();
+  static final navDissociationActive = PhosphorIcons.cloudFog(
+    PhosphorIconsStyle.fill,
+  );
   static final navExperiences = PhosphorIcons.sparkle();
   static final navExperiencesActive = PhosphorIcons.sparkle(
     PhosphorIconsStyle.fill,

@@ -1,5 +1,19 @@
 import 'package:flutter/material.dart';
 
+/// Dissociation tracker storage. Every record is a tracker record of one of
+/// these kinds, so it stays local-first, goes into backups and encrypted
+/// sync like the rest of Prism, and never reaches social or public surfaces.
+abstract final class DxKind {
+  static const entry = 'dx.entry';
+  static const descriptor = 'dx.descriptor';
+  static const template = 'dx.template';
+  static const grounding = 'dx.grounding';
+  static const feedback = 'dx.feedback';
+  static const settings = 'dx.settings';
+
+  static const all = [entry, descriptor, template, grounding, feedback, settings];
+}
+
 /// Built-in content for the Dissociation tracker. Everything here is a
 /// self-reported observation, never a diagnosis. Keys are stable: entries
 /// store keys plus a label snapshot, so renaming never rewrites history.

@@ -26,6 +26,8 @@ import 'package:prism_plurality/features/settings/views/font_studio_screen.dart'
 import 'package:prism_plurality/features/voice/voice_settings_screen.dart';
 import 'package:prism_plurality/features/passport/passport_screens.dart';
 import 'package:prism_plurality/features/settings/views/graphics_settings_screen.dart';
+import 'package:prism_plurality/features/dissociation/dx_screen.dart'
+    show DissociationScreen;
 import 'package:prism_plurality/features/yumeships/yume_collections.dart'
     show YumeCollectionScreen, YumeCollectionsArrangeScreen;
 import 'package:prism_plurality/features/yumeships/yume_export.dart'
@@ -280,6 +282,7 @@ final _socialNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'social');
 final _healthNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'health');
 final _astroNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'astro');
 final _yumeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'yumeships');
+final _dxNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'dissociation');
 final _gamesNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'games');
 final _cozyNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'cozy');
 final _experiencesNavigatorKey = GlobalKey<NavigatorState>(
@@ -2121,6 +2124,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                         YumeExportScreen(shipId: state.pathParameters['id']!),
                   ),
                 ],
+              ),
+            ],
+          ),
+          // Branch 45: Dissociation tracker
+          StatefulShellBranch(
+            navigatorKey: _dxNavigatorKey,
+            routes: [
+              GoRoute(
+                path: AppRoutePaths.dissociation,
+                builder: (context, state) => DissociationScreen(
+                  key: ValueKey(state.uri.query),
+                  initialTab: state.uri.queryParameters['tab'],
+                ),
               ),
             ],
           ),
