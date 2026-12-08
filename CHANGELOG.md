@@ -2,6 +2,48 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.59.0] - 2026-12-08
+
+### Added
+
+- **Mood & Emotional Wellbeing Center** replaces the Mood page. Its pages are Overview, Calendar, History, Insights, Headmates, Mood Library, Reflections and Comfort Space.
+- **New check-in**, used by every mood button in the app. Every section is optional.
+  - Feelings come from 12 groups (Positive, Peaceful, Neutral, Sad, Angry, Anxious, Low energy, High energy, Affectionate, Disconnected, Vulnerable, Mixed), plus favourites, recent emotions and the full library.
+  - Mark a main feeling, and give each feeling its own intensity.
+  - Scales for intensity, energy, stress, mental clarity, concentration, social energy, sensory comfort, physical comfort, motivation and stability, shown as numbers, words or dots.
+  - How long a feeling has lasted, and whether it's getting better, getting harder, staying the same or going up and down.
+  - What's going on: Daily life, Social, Environment, Wellbeing, Activities and System influences, plus your own influences and categories, and "I don't know".
+  - What you need, your own text or scale questions, and a note with the date and time.
+- **Plural check-ins**:
+  - Check-ins start with the current fronter, and you can change who it's about.
+  - An entry can be about several headmates, about the system as a whole (collective), or about no one in particular (unattributed).
+  - A change in mood is never treated as a switch.
+- **Private check-ins** stay hidden on Mood pages until "Show private" is on, and are left out of exports unless you include them. The app explains that they are not encrypted separately.
+- **Modes**: Quick, Standard, Detailed and Custom. In Custom mode you choose which sections appear, and you can drag sections into any order.
+- **Overview**:
+  - the latest check-in, quick check-in buttons, today's timeline and mood frequency
+  - recent patterns, headmates this week and earlier check-ins
+  - sections can be shown, hidden and reordered
+- **Calendar**: a monthly heatmap that shows every mood group logged each day.
+- **History**: search, filters by group, headmate and influence, editing, and bulk changes (private, collective, unattributed, delete).
+- **Insights**:
+  - intensity over time, moods by day and time of day
+  - moves between moods, emotions logged together and influences logged alongside moods
+  - sleep and activities, and headmate trends
+  - Insights describe patterns; they never claim causes or diagnose.
+- **Headmates**: each headmate has their own patterns, history, mood library and check-in preferences.
+- **Mood Library**:
+  - custom moods with a name, emoji, colour, meaning, group and owner (whole system or one headmate)
+  - favourites, renamed and recoloured groups, and custom influences and questions
+- **Reflections** with gentle prompts, and private reflections.
+- **Comfort Space**:
+  - box breathing and a 5-4-3-2-1 senses exercise
+  - your own lists: things that help, people to reach, a safe place, comfort media and kind words
+- **Display options**: show moods as emoji, an illustrated face, an icon or text.
+- **Optional streaks**, off by default, with no guilt messages.
+- **Reminders** with several times a day and quiet hours. With private previews on, they don't say they're about mood.
+- **Export, backup and import** as JSON. Everything works offline.
+
 ## [0.58.0] - 2026-12-08
 
 ### Added
