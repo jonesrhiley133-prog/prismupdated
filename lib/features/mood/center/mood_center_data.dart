@@ -440,12 +440,49 @@ final customMoodGroupsProvider = Provider<Map<String, String>>(
   },
 );
 
-/// Emoji for any emotion key: a custom mood's own, else its group's.
+/// Emoji for individual moods, so a group's moods don't all look alike.
+const moodEmojiByKey = <String, String>{
+  'happy': '😊', 'joyful': '😄', 'excited': '🤩', 'cheerful': '😁',
+  'hopeful': '🌤️', 'proud': '🥹', 'grateful': '🙏', 'playful': '😜',
+  'amused': '😆', 'delighted': '😃',
+  'calm': '🌿', 'relaxed': '😌', 'comfortable': '🛋️', 'safe': '🏡',
+  'content': '🙂', 'relieved': '😮‍💨', 'grounded': '🌱', 'peaceful': '🕊️',
+  'cozy': '☕',
+  'okay': '👌', 'indifferent': '😶', 'ordinary': '😐', 'undecided': '🤔',
+  'distracted': '🫥', 'unbothered': '🤷', 'neutral': '😐',
+  'sad': '😔', 'lonely': '🥀', 'disappointed': '😞', 'discouraged': '😓',
+  'homesick': '🏠', 'nostalgic': '📼', 'hurt': '💔', 'gloomy': '🌧️',
+  'sorrowful': '😢',
+  'angry': '😠', 'irritated': '😒', 'frustrated': '😤', 'annoyed': '🙄',
+  'resentful': '😾', 'bitter': '🍋', 'impatient': '⏳', 'aggravated': '💢',
+  'worried': '😟', 'nervous': '😬', 'uneasy': '😕', 'restless': '🌀',
+  'apprehensive': '😰', 'overwhelmed': '🫨', 'tense': '😣', 'insecure': '🫣',
+  'anxious': '😰',
+  'tired': '🥱', 'sleepy': '😴', 'drained': '🪫', 'exhausted': '😩',
+  'sluggish': '🐌', 'unmotivated': '🛌', 'mentally_fatigued': '🧠',
+  'energetic': '⚡', 'enthusiastic': '🙌', 'motivated': '🚀',
+  'hyperactive': '🐇', 'inspired': '💡', 'alert': '👀',
+  'loved': '🥰', 'appreciated': '💐', 'connected': '🤝', 'affectionate': '💜',
+  'sentimental': '💌', 'accepted': '🫂', 'supported': '🤲',
+  'distant': '🌫️', 'numb': '🧊', 'detached': '🎈', 'foggy': '🌁',
+  'confused': '😵‍💫', 'disconnected': '🔌', 'disoriented': '🧭',
+  'embarrassed': '😳', 'ashamed': '🙈', 'sensitive': '🫧', 'guilty': '😖',
+  'uncertain': '❔', 'misunderstood': '🗯️', 'exposed': '🫥',
+  'bittersweet': '🍫', 'conflicted': '⚖️', 'cautiously_optimistic': '🤞',
+  'emotionally_mixed': '🌈', 'unsure': '🤷', 'indescribable': '✨',
+  'scared': '😨', 'lost': '🗺️', 'jealous': '😒', 'bored': '🥱',
+  'curious': '🧐', 'surprised': '😮', 'stressed': '😫',
+};
+
+/// Emoji for any emotion key: a custom mood's own, else the mood's own,
+/// else its group's.
 String moodEmoji(String raw, {List<CustomMood> custom = const []}) {
   final key = parseEmotionEntry(raw).$1;
   for (final c in custom) {
     if (c.key == key && c.emoji != null) return c.emoji!;
   }
+  final own = moodEmojiByKey[key];
+  if (own != null) return own;
   return moodGroupOf(
     key,
     customGroups: {
@@ -832,7 +869,7 @@ const _modeSections = <LogMode, Set<LogSection>>{
   LogMode.detailed: {...LogSection.values},
 };
 
-enum MoodDisplay { emoji, icon, text }
+enum MoodDisplay { emoji, face, icon, text }
 
 enum ScaleStyle { numbers, words, dots }
 
@@ -919,6 +956,29 @@ class MoodSettings {
     final m = f['members'];
     if (id == null || m is! Map || m[id] is! Map) return const {};
     return (m[id] as Map).map((k, v) => MapEntry('$k', v));
+  }
+
+  /// Renamed group labels and recoloured groups.
+  String groupLabel(MoodGroup g, bool es) {
+    final m = f['groupNames'];
+    final v = m is Map ? m[g.key] : null;
+    return v is String && v.trim().isNotEmpty ? v : g.label(es);
+  }
+
+  Color groupColor(MoodGroup g) {
+    final m = f['groupColors'];
+    final v = m is Map ? m[g.key] : null;
+    return v is int ? Color(v) : g.color;
+  }
+
+  Map<String, int> get groupColors {
+    final m = f['groupColors'];
+    return m is Map
+        ? {
+            for (final e in m.entries)
+              if (e.value is int) '${e.key}': e.value as int,
+          }
+        : const {};
   }
 
   /// Settings as seen by one headmate: their overrides on top.

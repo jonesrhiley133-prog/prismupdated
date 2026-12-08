@@ -64,6 +64,8 @@ import 'package:prism_plurality/features/chat/chat_plus/chat_schedule_data.dart'
     show chatScheduleBootProvider;
 import 'package:prism_plurality/features/chat/chat_plus/chat_reminders.dart'
     show chatRemindersBootProvider;
+import 'package:prism_plurality/features/mood/center/mood_center_transfer.dart'
+    show moodRemindersBootProvider;
 import 'package:prism_plurality/features/notes/hub/notes_notifications.dart'
     show notesBootProvider;
 import 'package:prism_plurality/features/health/hub/health_notifications.dart'
@@ -710,6 +712,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listen(financeBootProvider, (_, _) {});
     ref.listen(notesBootProvider, (_, _) {});
     ref.listen(chatRemindersBootProvider, (_, _) {});
+    ref.listen(moodRemindersBootProvider, (_, _) {});
     ref.listen(chatScheduleBootProvider, (_, _) {});
     ref.listen(healthBootProvider, (_, _) {});
     ref.listen(subsystemFrontNotifierProvider, (_, _) {});
