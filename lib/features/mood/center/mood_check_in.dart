@@ -319,7 +319,12 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
       return;
     }
     setState(() => _saving = true);
-    final id = await ref.read(moodCenterActionsProvider).save(d, existing: widget.editing);
+    String? id;
+    try {
+      id = await ref.read(moodCenterActionsProvider).save(d, existing: widget.editing);
+    } catch (e) {
+      debugPrint('[Mood] save failed: $e');
+    }
     if (!mounted) return;
     setState(() => _saving = false);
     if (id == null) {
@@ -928,8 +933,11 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
           showChevron: true,
           onTap: () {
             final id = widget.editing?.id;
-            Navigator.of(context).pop();
-            GoRouter.of(context).go(
+            // Read the router before closing: this sheet's context is gone
+            // once it pops. Inline (Log Mood tab) there is no sheet to close.
+            final router = GoRouter.of(context);
+            if (!widget.embedded) Navigator.of(context).pop();
+            router.go(
               n > 0 && id != null
                   ? AppRoutePaths.healthMoodSensations(id)
                   : '${AppRoutePaths.health}?tab=map',
