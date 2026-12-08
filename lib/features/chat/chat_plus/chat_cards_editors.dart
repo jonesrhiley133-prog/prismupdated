@@ -64,7 +64,9 @@ String cardFallback(CardType t, Json d, {bool es = false}) {
     CardType.capsule =>
       '🔒 ${es ? 'Cápsula del tiempo' : 'Time capsule'}: $title',
     CardType.letter => '✉️ ${es ? 'Carta' : 'Letter'}: $title',
-    CardType.activity => '🎲 $title\n${s('prompt')}'.trim(),
+    CardType.activity =>
+      '${d['emoji'] ?? '🎲'} $title\n${s('prompt').isEmpty ? s('body') : s('prompt')}'
+          .trim(),
     CardType.handover => '🔁 ${es ? 'Relevo' : 'Handover'}: $title',
   };
 }

@@ -22,6 +22,9 @@ import 'package:prism_plurality/features/media_hub/media_data.dart';
 import 'package:prism_plurality/features/media_hub/views/emoji_widgets.dart';
 import 'package:prism_plurality/features/media_hub/views/media_widgets.dart'
     show loadMediaBytes;
+import 'package:prism_plurality/features/chat/chat_plus/chat_studio_data.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_composer_bridge.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_tools.dart';
 import 'package:prism_plurality/features/chat/models/conversation_permissions.dart';
 import 'package:prism_plurality/features/chat/providers/chat_providers.dart';
@@ -81,6 +84,8 @@ class ChatImagePicker {
 }
 
 /// Message composition widget with inline "speaking as" avatar and text input.
+const Object _currentSender = Object();
+
 class MessageInput extends ConsumerStatefulWidget {
   const MessageInput({super.key, required this.conversationId});
 
@@ -193,12 +198,51 @@ class _MessageInputState extends ConsumerState<MessageInput> {
   void initState() {
     super.initState();
     _draftCache = ref.read(composerDraftCacheProvider);
-    final savedDraft = _draftCache.read(widget.conversationId);
+    final savedDraft = _draftCache.read(_draftKey());
     if (savedDraft != null && savedDraft.text.isNotEmpty) {
       _controller.value = savedDraft;
       _lastText = savedDraft.text;
     }
     _controller.addListener(_onTextChanged);
+    // Separate drafts per sender (opt-in): switching who is speaking parks
+    // this draft under the previous sender and brings back the new one's.
+    _senderSub = ref.listenManual(speakingAsProvider, (prev, next) {
+      if (!mounted || prev == next) return;
+      if (!ref.read(chatPlusSettingsProvider).senderDrafts) return;
+      _draftCache.write(_draftKey(prev), _controller.value);
+      _controller.value =
+          _draftCache.read(_draftKey(next)) ?? TextEditingValue.empty;
+    });
+    ComposerBridge.register(widget.conversationId, _bridgeInsert);
+  }
+
+  ProviderSubscription<String?>? _senderSub;
+
+  void _bridgeInsert(String t) {
+    if (!mounted) return;
+    final text = _controller.text;
+    final needsSpace =
+        text.isNotEmpty && !text.endsWith(' ') && !text.endsWith('\n');
+    _insertText(needsSpace ? ' $t' : t);
+    _focusNode.requestFocus();
+  }
+
+  /// The last key worked out while mounted; a send that finishes after the
+  /// composer is gone (or dispose itself) uses it instead of reading [ref].
+  String? _lastDraftKey;
+
+  String _draftKey([Object? sender = _currentSender]) {
+    final current = identical(sender, _currentSender);
+    if (!mounted) return _lastDraftKey ?? widget.conversationId;
+    String key;
+    if (!ref.read(chatPlusSettingsProvider).senderDrafts) {
+      key = widget.conversationId;
+    } else {
+      final who = current ? ref.read(speakingAsProvider) : sender as String?;
+      key = '${widget.conversationId}|${who ?? ''}';
+    }
+    if (current) _lastDraftKey = key;
+    return key;
   }
 
   @override
@@ -238,6 +282,8 @@ class _MessageInputState extends ConsumerState<MessageInput> {
 
   @override
   void dispose() {
+    _senderSub?.close();
+    ComposerBridge.unregister(widget.conversationId, _bridgeInsert);
     _controller.removeListener(_onTextChanged);
     if (_mentionOverlayController.isShowing) {
       _mentionOverlayController.hide();
@@ -252,7 +298,7 @@ class _MessageInputState extends ConsumerState<MessageInput> {
   /// Detect `@` trigger and manage the mention overlay.
   void _onTextChanged() {
     if (!mounted) return;
-    _draftCache.write(widget.conversationId, _controller.value);
+    _draftCache.write(_draftKey(), _controller.value);
     final nextText = _controller.text;
     final selection = _controller.selection;
     var nextMentionVisible = false;
@@ -798,7 +844,7 @@ class _MessageInputState extends ConsumerState<MessageInput> {
       // The auto-disposed reply provider may already be gone if navigation
       // wins the race against the send completion.
     }
-    _draftCache.clear(widget.conversationId);
+    _draftCache.clear(_draftKey());
     if (!mounted) return;
     _controller.removeListener(_onTextChanged);
     _controller.clear();
@@ -896,6 +942,7 @@ class _MessageInputState extends ConsumerState<MessageInput> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final studio = ref.watch(convStudioProvider(widget.conversationId));
     final speakingAs = ref.watch(speakingAsProvider);
     final conversationAsync = ref.watch(
       conversationByIdProvider(widget.conversationId),
@@ -1103,8 +1150,11 @@ class _MessageInputState extends ConsumerState<MessageInput> {
                     size: inputHeight,
                     onCancel: () => setState(() => _isRecording = false),
                   )
-                else
+                else if (studio.allows(ConvFeature.media) ||
+                    studio.allows(ConvFeature.emoji) ||
+                    studio.allows(ConvFeature.tools))
                   AttachmentMenuButton(
+                    showMedia: studio.allows(ConvFeature.media),
                     gifEnabled: ref.watch(gifAttachmentEnabledProvider),
                     showCamera: !_isDesktopPlatform(defaultTargetPlatform),
                     size: inputHeight,
@@ -1113,15 +1163,19 @@ class _MessageInputState extends ConsumerState<MessageInput> {
                     onFile: _pickFile,
                     onGif: _showGifPicker,
                     onLibrary: _insertLibraryImage,
-                    onEmoji: _openEmojiPicker,
-                    onTools: () => showChatTools(
-                      context,
-                      ref,
-                      conversationId: widget.conversationId,
-                      replyToId: ref
-                          .read(replyingToProvider(widget.conversationId))
-                          ?.id,
-                    ),
+                    onEmoji: studio.allows(ConvFeature.emoji)
+                        ? _openEmojiPicker
+                        : null,
+                    onTools: !studio.allows(ConvFeature.tools)
+                        ? null
+                        : () => showChatTools(
+                            context,
+                            ref,
+                            conversationId: widget.conversationId,
+                            replyToId: ref
+                                .read(replyingToProvider(widget.conversationId))
+                                ?.id,
+                          ),
                   ),
                 const SizedBox(width: 8),
                 // TextField stays in the tree at all times so the keyboard
@@ -1218,7 +1272,9 @@ class _MessageInputState extends ConsumerState<MessageInput> {
                     size: inputHeight,
                     onSend: _sendVoiceNote,
                   )
-                else if (_showMicButton && ref.watch(voiceNotesEnabledProvider))
+                else if (_showMicButton &&
+                    studio.allows(ConvFeature.voice) &&
+                    ref.watch(voiceNotesEnabledProvider))
                   TextFieldTapRegion(
                     child: _MicButton(
                       size: inputHeight,
@@ -1252,6 +1308,7 @@ class AttachmentMenuButton extends StatelessWidget {
     super.key,
     required this.gifEnabled,
     required this.showCamera,
+    this.showMedia = true,
     required this.size,
     required this.onCamera,
     required this.onPhotoLibrary,
@@ -1264,6 +1321,10 @@ class AttachmentMenuButton extends StatelessWidget {
 
   final bool gifEnabled;
   final bool showCamera;
+
+  /// False hides camera, photos, files, library and GIFs (a conversation
+  /// can switch media sharing off in Conversation Studio).
+  final bool showMedia;
   final double size;
   final VoidCallback onCamera;
   final VoidCallback onPhotoLibrary;
@@ -1277,34 +1338,36 @@ class AttachmentMenuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final items = <_AttachmentMenuItem>[
-      if (showCamera)
+      if (showCamera && showMedia)
         _AttachmentMenuItem(
           icon: AppIcons.cameraAlt,
           label: context.l10n.chatCamera,
           onSelected: onCamera,
         ),
-      _AttachmentMenuItem(
-        icon: AppIcons.photoLibrary,
-        label: context.l10n.chatPhotoLibrary,
-        onSelected: onPhotoLibrary,
-      ),
-      _AttachmentMenuItem(
-        icon: AppIcons.fileUploadOutlined,
-        label: context.l10n.mediaSourceFile,
-        onSelected: onFile,
-      ),
-      _AttachmentMenuItem(
-        icon: AppIcons.imageOutlined,
-        label: 'Prism library',
-        onSelected: onLibrary,
-      ),
+      if (showMedia) ...[
+        _AttachmentMenuItem(
+          icon: AppIcons.photoLibrary,
+          label: context.l10n.chatPhotoLibrary,
+          onSelected: onPhotoLibrary,
+        ),
+        _AttachmentMenuItem(
+          icon: AppIcons.fileUploadOutlined,
+          label: context.l10n.mediaSourceFile,
+          onSelected: onFile,
+        ),
+        _AttachmentMenuItem(
+          icon: AppIcons.imageOutlined,
+          label: 'Prism library',
+          onSelected: onLibrary,
+        ),
+      ],
       if (onEmoji != null)
         _AttachmentMenuItem(
           icon: Icons.emoji_emotions_outlined,
           label: tr(context, 'Emojis & stickers', 'Emojis y stickers'),
           onSelected: onEmoji!,
         ),
-      if (gifEnabled)
+      if (gifEnabled && showMedia)
         _AttachmentMenuItem(
           icon: AppIcons.gif,
           label: context.l10n.chatGifsTitle,

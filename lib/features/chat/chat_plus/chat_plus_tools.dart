@@ -1,4 +1,7 @@
+import 'package:prism_plurality/features/chat/chat_plus/chat_activities.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_capsule_handover.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_expressions.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_studio_view.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_schedule_view.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_tools.dart';
 import 'package:prism_plurality/features/cozy/views/mailbox_view.dart';
@@ -26,6 +29,9 @@ bool _registered = false;
 /// registers their card renderers. Safe to call more than once.
 void registerChatPlusTools() {
   registerCapsuleHandoverRenderers();
+  registerChatActivities();
+  registerChatExpressions();
+  registerChatStudioTools();
   if (_registered) return;
   _registered = true;
   extraChatTools.addAll([

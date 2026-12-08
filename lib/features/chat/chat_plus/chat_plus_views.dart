@@ -9,6 +9,10 @@ import 'package:share_plus/share_plus.dart';
 import 'package:prism_plurality/core/database/database_providers.dart';
 import 'package:prism_plurality/domain/models/models.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_index_view.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_integrations.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_studio_data.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_studio_view.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_threads_view.dart';
 import 'package:prism_plurality/features/chat/models/conversation_permissions.dart';
 import 'package:prism_plurality/features/chat/navigation/open_chat_conversation.dart';
@@ -222,6 +226,22 @@ class _MessageMoreBody extends ConsumerWidget {
             unawaited(forwardMessage(outerContext, ref, message));
           },
         ),
+        if (message.content.trim().isNotEmpty && !message.isSystemMessage)
+          PrismListRow(
+            leading: const Icon(Icons.save_alt),
+            title: Text(tr(context, 'Save to Prism…', 'Guardar en Prism…')),
+            subtitle: Text(
+              tr(
+                context,
+                'Notes, Journal, Calendar or Dictionary',
+                'Notas, Diario, Calendario o Diccionario',
+              ),
+            ),
+            onTap: () {
+              done();
+              unawaited(saveMessageToPrism(outerContext, ref, message));
+            },
+          ),
         ...threadMoreRows(
           context,
           ref,
@@ -467,9 +487,43 @@ class ConversationExtrasSection extends ConsumerWidget {
       ),
     );
 
+    final studio = ref.watch(convStudioProvider(id));
+    final es = Localizations.localeOf(context).languageCode == 'es';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        header(tr(context, 'Studio', 'Estudio')),
+        PrismListRow(
+          leading: const Icon(Icons.tune),
+          title: Text(
+            tr(context, 'Conversation Studio', 'Estudio de conversación'),
+          ),
+          subtitle: Text(
+            '${es ? studio.type.es : studio.type.en} · ${tr(context, 'details, tools, look, templates', 'detalles, herramientas, aspecto, plantillas')}',
+          ),
+          showChevron: true,
+          onTap: () => openConversationStudio(context, id),
+        ),
+        PrismListRow(
+          leading: const Icon(Icons.manage_search),
+          title: Text(
+            tr(context, 'Conversation index', 'Índice de la conversación'),
+          ),
+          subtitle: Text(
+            tr(
+              context,
+              'Browse by date, person, type and marks',
+              'Explora por fecha, persona, tipo y marcas',
+            ),
+          ),
+          showChevron: true,
+          onTap: () async {
+            final msg = await openConversationIndex(context, id);
+            if (msg == null || !context.mounted) return;
+            Navigator.of(context).maybePop();
+            ref.read(chatJumpRequestProvider(id).notifier).jump(msg);
+          },
+        ),
         header(tr(context, 'Organise', 'Organizar')),
         PrismSwitchRow(
           title: tr(context, 'Pin to top of list', 'Fijar arriba en la lista'),

@@ -168,6 +168,9 @@ class ChatPlusSettings {
   bool get rememberSender => _b('rememberSender', true);
   bool get historicalIdentity => _b('historical', false);
 
+  /// Keep a separate unsent draft for each sender in a conversation.
+  bool get senderDrafts => _b('senderDrafts', false);
+
   // Media.
   bool get saveReceived => _b('saveReceived', false);
   bool get saveSent => _b('saveSent', false);
@@ -201,6 +204,18 @@ class ChatPlusSettings {
   }
 
   String? get presetId => f['preset'] as String?;
+
+  /// Per-sender looks, layered over the conversation's look for messages
+  /// that sender wrote.
+  Map<String, dynamic> get senderLooks {
+    final a = f['senderLooks'];
+    return a is Map ? a.map((k, v) => MapEntry('$k', v)) : const {};
+  }
+
+  Map<String, dynamic>? senderLook(String memberId) {
+    final l = senderLooks[memberId];
+    return l is Map && l.isNotEmpty ? l.map((k, v) => MapEntry('$k', v)) : null;
+  }
 }
 
 final chatPlusSettingsProvider = Provider<ChatPlusSettings>((ref) {
@@ -234,6 +249,10 @@ class ChatLook {
   double? get fontSize => _d('fontSize');
   double? get lineHeight => _d('lineHeight');
   int? get fontWeight => _c('fontWeight');
+  double? get letterSpacing => _d('letterSpacing');
+
+  /// False turns off message entrance animations (Quiet rooms set this).
+  bool? get animations => f['anim'] as bool?;
   String? get fontFamily => f['font'] as String?;
   double? get avatarSize => _d('avatar');
   String? get avatarShape => f['avatarShape'] as String?;
@@ -304,7 +323,7 @@ const chatLookPresets = <(String, String, String, Map<String, Object>)>[
     'pixel',
     'Pixel',
     'Píxel',
-    {'radius': 0, 'border': 2, 'font': 'Press Start 2P', 'fontSize': 11},
+    {'radius': 0, 'border': 2, 'font': 'g:Press Start 2P', 'fontSize': 11},
   ),
   (
     'notebook',
@@ -315,7 +334,7 @@ const chatLookPresets = <(String, String, String, Map<String, Object>)>[
       'border': 1,
       'bgType': 'pattern',
       'pattern': 'lines',
-      'font': 'Patrick Hand',
+      'font': 'g:Patrick Hand',
     },
   ),
   (
@@ -343,7 +362,7 @@ const chatLookPresets = <(String, String, String, Map<String, Object>)>[
       'inColor': 0xFFF6E7D8,
       'outColor': 0xFFE8D5C0,
       'radius': 22,
-      'font': 'Nunito',
+      'font': 'g:Nunito',
     },
   ),
   (
@@ -351,6 +370,74 @@ const chatLookPresets = <(String, String, String, Map<String, Object>)>[
     'Transparent',
     'Transparente',
     {'opacity': 0.35, 'border': 1},
+  ),
+  (
+    'retro',
+    'Retro Messenger',
+    'Mensajería retro',
+    {
+      'radius': 6,
+      'border': 1,
+      'inColor': 0xFFFFFFE0,
+      'outColor': 0xFFDDE8FF,
+      'font': 'g:IBM Plex Mono',
+      'fontSize': 13.5,
+    },
+  ),
+  (
+    'botanical',
+    'Botanical',
+    'Botánico',
+    {
+      'inColor': 0xFFE4EFDD,
+      'outColor': 0xFFCFE3C6,
+      'radius': 20,
+      'font': 'g:Lora',
+      'bgType': 'color',
+      'bgColor': 0xFFF3F7EE,
+    },
+  ),
+  (
+    'space',
+    'Space',
+    'Espacio',
+    {
+      'inColor': 0xFF1E2140,
+      'outColor': 0xFF34306B,
+      'radius': 16,
+      'bgType': 'gradient',
+      'bgColor': 0xFF0B0D1F,
+      'bgColor2': 0xFF241B4B,
+    },
+  ),
+  (
+    'academia',
+    'Dark Academia',
+    'Dark Academia',
+    {
+      'inColor': 0xFF3B2F2A,
+      'outColor': 0xFF4A3A2E,
+      'radius': 6,
+      'border': 1,
+      'font': 'g:EB Garamond',
+      'fontSize': 16.5,
+      'bgType': 'color',
+      'bgColor': 0xFF231B17,
+    },
+  ),
+  (
+    'cottage',
+    'Cottagecore',
+    'Cottagecore',
+    {
+      'inColor': 0xFFFFF3E6,
+      'outColor': 0xFFF7DCD0,
+      'radius': 24,
+      'font': 'g:Caveat',
+      'fontSize': 19,
+      'bgType': 'pattern',
+      'pattern': 'dots',
+    },
   ),
   (
     'alters',
@@ -414,6 +501,10 @@ final chatLookProvider = Provider.family<ChatLook, String?>((ref, convId) {
       look = look
           .merge(_presetLook(ref, c.presetId))
           .merge(ChatLook(c.appearance));
+      // Quiet rooms never animate messages, whatever the look says.
+      if (c.record.str('type') == 'quiet') {
+        look = look.merge(const ChatLook({'anim': false}));
+      }
     }
   }
   return look;
@@ -531,6 +622,18 @@ class ChatPlusActions {
 
   Future<void> setGlobalLook(Map<String, Object?> look) =>
       saveSettings({'look': look});
+
+  Future<void> setGlobalPreset(String? id) => saveSettings({'preset': id});
+
+  Future<void> setSenderLook(String memberId, Map<String, Object?>? look) {
+    final all = {...ref.read(chatPlusSettingsProvider).senderLooks};
+    if (look == null || look.isEmpty) {
+      all.remove(memberId);
+    } else {
+      all[memberId] = look;
+    }
+    return saveSettings({'senderLooks': all});
+  }
 
   Future<TrackerRecord> savePreset(String name, Map<String, Object?> look) =>
       _t.create(kind: ChatPlusKind.preset, title: name, fields: {'look': look});

@@ -5,6 +5,7 @@ import 'package:prism_plurality/features/chat/chat_plus/chat_cards_data.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_cards_editors.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_cards_view.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_studio_data.dart';
 import 'package:prism_plurality/features/chat/providers/chat_providers.dart';
 import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/shared/widgets/empty_state.dart';
@@ -22,8 +23,10 @@ enum ToolCategory {
   organization('Organization', 'Organización'),
   prism('Prism features', 'Funciones de Prism'),
   creativity('Creativity', 'Creatividad'),
-  activities('Activities', 'Actividades'),
-  communication('Communication', 'Comunicación');
+  activities('Games & activities', 'Juegos y actividades'),
+  communication('Communication', 'Comunicación'),
+  expressions('Personal expressions', 'Expresiones personales'),
+  utilities('Utilities', 'Utilidades');
 
   const ToolCategory(this.en, this.es);
   final String en;
@@ -330,7 +333,27 @@ class _ToolsSheetState extends ConsumerState<_ToolsSheet> {
       for (final id in prefs.favorites)
         if (byId[id] case final t? when !prefs.isHidden(id) && matches(t)) t,
     ];
+    final studio = ref.watch(convStudioProvider(widget.conversationId));
+    List<ChatTool> pick(Iterable<String> ids) => [
+      for (final id in ids)
+        if (byId[id] case final t? when !prefs.isHidden(id) && matches(t)) t,
+    ];
+    final shortcuts = pick(studio.shortcuts);
+    final suggested = pick(
+      studio.type.suggested.where((id) => !studio.shortcuts.contains(id)),
+    );
     final sections = <(String, List<ChatTool>)>[
+      if (shortcuts.isNotEmpty)
+        (tr(context, 'Shortcuts here', 'Atajos aquí'), shortcuts),
+      if (suggested.isNotEmpty)
+        (
+          tr(
+            context,
+            'For this ${studio.type.en}',
+            'Para esta ${studio.type.es}',
+          ),
+          suggested,
+        ),
       if (favs.isNotEmpty) (tr(context, 'Favorites', 'Favoritas'), favs),
       for (final cat in ToolCategory.values)
         (

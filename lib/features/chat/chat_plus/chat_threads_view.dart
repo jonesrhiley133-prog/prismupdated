@@ -5,6 +5,7 @@ import 'package:prism_plurality/domain/models/models.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart'
     show conversationLabel;
+import 'package:prism_plurality/features/chat/chat_plus/chat_studio_data.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_threads_data.dart';
 import 'package:prism_plurality/features/chat/models/conversation_permissions.dart';
 import 'package:prism_plurality/features/chat/navigation/open_chat_conversation.dart';
@@ -1205,6 +1206,7 @@ List<Widget> threadMoreRows(
       .length;
   final notes = ref.watch(annotationsForProvider(message.id)).length;
   final remind = reminderAt(x);
+  final studio = ref.watch(convStudioProvider(message.conversationId));
   void done() => Navigator.of(context).pop();
   void later(Future<void> Function() f) {
     done();
@@ -1214,14 +1216,19 @@ List<Widget> threadMoreRows(
   }
 
   return [
-    PrismListRow(
-      leading: const Icon(Icons.forum_outlined),
-      title: Text(tr(context, 'Open thread', 'Abrir hilo')),
-      onTap: () => later(
-        () =>
-            openThread(outer, ref, message: message, permissions: permissions),
+    if (studio.allows(ConvFeature.threads))
+      PrismListRow(
+        leading: const Icon(Icons.forum_outlined),
+        title: Text(tr(context, 'Open thread', 'Abrir hilo')),
+        onTap: () => later(
+          () => openThread(
+            outer,
+            ref,
+            message: message,
+            permissions: permissions,
+          ),
+        ),
       ),
-    ),
     if (me != null && permissions.canReact)
       PrismListRow(
         leading: Icon(acked ? Icons.remove_done : Icons.done_all),
@@ -1272,11 +1279,12 @@ List<Widget> threadMoreRows(
           : Text(tr(context, 'In $inCols', 'En $inCols')),
       onTap: () => later(() => pickMessageCollections(outer, ref, message)),
     ),
-    PrismListRow(
-      leading: const Icon(Icons.alarm_add),
-      title: Text(tr(context, 'Remind me', 'Recordármelo')),
-      subtitle: remind == null ? null : Text(_when(context, remind)),
-      onTap: () => later(() => pickMessageReminder(outer, ref, message)),
-    ),
+    if (studio.allows(ConvFeature.reminders))
+      PrismListRow(
+        leading: const Icon(Icons.alarm_add),
+        title: Text(tr(context, 'Remind me', 'Recordármelo')),
+        subtitle: remind == null ? null : Text(_when(context, remind)),
+        onTap: () => later(() => pickMessageReminder(outer, ref, message)),
+      ),
   ];
 }

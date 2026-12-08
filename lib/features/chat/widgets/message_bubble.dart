@@ -11,6 +11,7 @@ import 'package:prism_plurality/features/media_hub/emoji_data.dart';
 import 'package:prism_plurality/features/media_hub/views/emoji_widgets.dart';
 import 'package:prism_plurality/features/chat/models/conversation_permissions.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_look_apply.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_cards_data.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_cards_view.dart';
@@ -531,18 +532,39 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
     final timeText = _showAbsoluteTime
         ? context.formatTime(widget.message.timestamp)
         : _formatRelativeTime(widget.message.timestamp);
-    const avatarSize = 36.0;
-    const avatarGap = 12.0;
-    final messageTextColor = theme.colorScheme.onSurface;
-    final metaTextColor = theme.colorScheme.onSurfaceVariant;
-    final topPadding = widget.showAuthorInfo ? 16.0 : 4.0;
+    final convLook = ref.watch(chatLookProvider(widget.message.conversationId));
+    final senderLook = ref.watch(
+      chatPlusSettingsProvider.select(
+        (s) => s.senderLook(widget.message.authorId ?? ''),
+      ),
+    );
+    final look = senderLook == null
+        ? convLook
+        : convLook.merge(ChatLook(senderLook));
+    final me = look.isDefault ? null : ref.watch(speakingAsProvider);
+    final bs = BubbleStyle.of(
+      look,
+      theme: theme,
+      mine: me != null && widget.message.authorId == me,
+      authorColor: authorColor,
+      reduceMotion: disableAnimations,
+    );
+    final avatarSize = bs.avatarSize;
+    final avatarGap = bs.showAvatars ? 12.0 : 0.0;
+    final messageTextColor = bs.textColor ?? theme.colorScheme.onSurface;
+    final metaTextColor =
+        bs.textColor?.withValues(alpha: 0.75) ??
+        theme.colorScheme.onSurfaceVariant;
+    final topPadding = bs.spacing != null
+        ? (widget.showAuthorInfo ? 8.0 + bs.spacing! : bs.spacing!)
+        : (widget.showAuthorInfo ? 16.0 : 4.0);
     final bottomPadding = widget.message.reactions.isNotEmpty ? 7.0 : 2.0;
 
     final actions = _buildActions();
 
     final slideWidget = TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: _appeared ? 1.0 : 0.0, end: 1.0),
-      duration: disableAnimations ? Duration.zero : Anim.md,
+      duration: bs.animate ? Anim.md : Duration.zero,
       curve: Anim.enter,
       onEnd: () {
         if (!_appeared) _appeared = true;
@@ -579,122 +601,133 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: avatarSize,
-                    child: widget.showAuthorInfo
+                    width: bs.showAvatars ? avatarSize : 0,
+                    child: widget.showAuthorInfo && bs.showAvatars
                         ? Padding(
                             padding: const EdgeInsets.only(top: 2),
                             child: _buildAvatar(author, avatarSize),
                           )
                         : const SizedBox.shrink(),
                   ),
-                  const SizedBox(width: avatarGap),
+                  SizedBox(width: avatarGap),
                   Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (widget.message.replyToId != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Builder(
-                              builder: (context) {
-                                // Prefer the parent's live authorId so a later
-                                // re-attribution shows here too; fall back to
-                                // the denormalized replyToAuthorId when the
-                                // parent is unknown or a system message.
-                                final replyToId = widget.message.replyToId!;
-                                final bool parentKnown =
-                                    widget.messageAuthorMap?.containsKey(
-                                      replyToId,
-                                    ) ??
-                                    false;
-                                final String? liveAuthorId = parentKnown
-                                    ? widget.messageAuthorMap![replyToId]
-                                    : null;
-                                final String? effectiveAuthorId =
-                                    liveAuthorId ??
-                                    widget.message.replyToAuthorId;
+                    child: bs.wrap(
+                      context,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (widget.message.replyToId != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Builder(
+                                builder: (context) {
+                                  // Prefer the parent's live authorId so a later
+                                  // re-attribution shows here too; fall back to
+                                  // the denormalized replyToAuthorId when the
+                                  // parent is unknown or a system message.
+                                  final replyToId = widget.message.replyToId!;
+                                  final bool parentKnown =
+                                      widget.messageAuthorMap?.containsKey(
+                                        replyToId,
+                                      ) ??
+                                      false;
+                                  final String? liveAuthorId = parentKnown
+                                      ? widget.messageAuthorMap![replyToId]
+                                      : null;
+                                  final String? effectiveAuthorId =
+                                      liveAuthorId ??
+                                      widget.message.replyToAuthorId;
 
-                                return _ReplyQuote(
-                                  authorName:
-                                      widget.authorMap?[effectiveAuthorId]
-                                          ?.effectiveName(
+                                  return _ReplyQuote(
+                                    authorName:
+                                        widget.authorMap?[effectiveAuthorId]
+                                            ?.effectiveName(
+                                              preferDisplayName: prefer,
+                                            ) ??
+                                        effectiveAuthorId ??
+                                        context.l10n.unknown,
+                                    content:
+                                        widget.message.replyToContent ?? '',
+                                    authorColor: _replyAuthorColor(
+                                      effectiveAuthorId,
+                                      theme,
+                                    ),
+                                    isDeleted:
+                                        widget.message.replyToContent == null,
+                                    onTap: widget.onScrollToReply,
+                                    authorMap: widget.authorMap,
+                                  );
+                                },
+                              ),
+                            ),
+                          if (widget.showAuthorInfo &&
+                              (bs.showNames || bs.showTimestamps))
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 6,
+                                runSpacing: 2,
+                                children: [
+                                  if (bs.showNames)
+                                    Text(
+                                      author?.effectiveName(
                                             preferDisplayName: prefer,
                                           ) ??
-                                      effectiveAuthorId ??
-                                      context.l10n.unknown,
-                                  content: widget.message.replyToContent ?? '',
-                                  authorColor: _replyAuthorColor(
-                                    effectiveAuthorId,
-                                    theme,
-                                  ),
-                                  isDeleted:
-                                      widget.message.replyToContent == null,
-                                  onTap: widget.onScrollToReply,
-                                  authorMap: widget.authorMap,
-                                );
-                              },
-                            ),
-                          ),
-                        if (widget.showAuthorInfo)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Wrap(
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 6,
-                              runSpacing: 2,
-                              children: [
-                                Text(
-                                  author?.effectiveName(
-                                        preferDisplayName: prefer,
-                                      ) ??
-                                      context.l10n.unknown,
-                                  style: theme.textTheme.bodyLarge?.copyWith(
-                                    color: authorColor,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 16,
-                                    height: 1.05,
-                                  ),
-                                ),
-                                Text(
-                                  timeText,
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    color: metaTextColor.withValues(
-                                      alpha: 0.88,
-                                    ),
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 11,
-                                    height: 1.0,
-                                  ),
-                                ),
-                                if (widget.message.editedAt != null)
-                                  Text(
-                                    context.l10n.chatMessageEdited,
-                                    style: theme.textTheme.labelMedium
-                                        ?.copyWith(
-                                          color: metaTextColor.withValues(
-                                            alpha: 0.7,
+                                          context.l10n.unknown,
+                                      style: theme.textTheme.bodyLarge
+                                          ?.copyWith(
+                                            // On a solid bubble the author
+                                            // colour can clash; use the
+                                            // readable text colour instead.
+                                            color: bs.textColor ?? authorColor,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 16,
+                                            height: 1.05,
                                           ),
-                                          fontStyle: FontStyle.italic,
-                                          fontSize: 11,
-                                          height: 1.0,
-                                        ),
-                                  ),
-                              ],
+                                    ),
+                                  if (bs.showTimestamps)
+                                    Text(
+                                      timeText,
+                                      style: theme.textTheme.labelMedium
+                                          ?.copyWith(
+                                            color: metaTextColor.withValues(
+                                              alpha: 0.88,
+                                            ),
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 11,
+                                            height: 1.0,
+                                          ),
+                                    ),
+                                  if (widget.message.editedAt != null)
+                                    Text(
+                                      context.l10n.chatMessageEdited,
+                                      style: theme.textTheme.labelMedium
+                                          ?.copyWith(
+                                            color: metaTextColor.withValues(
+                                              alpha: 0.7,
+                                            ),
+                                            fontStyle: FontStyle.italic,
+                                            fontSize: 11,
+                                            height: 1.0,
+                                          ),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                        if (widget.message.content.isNotEmpty)
-                          Padding(
-                            padding: EdgeInsets.only(
-                              right: 8,
-                              top: widget.showAuthorInfo ? 4 : 1,
-                            ),
-                            child:
-                                _maybeCard(messageTextColor) ??
-                                ChatMessageText(
-                                  content: widget.message.content,
-                                  authorMap: widget.authorMap,
-                                  preferDisplayName: prefer,
-                                  baseStyle:
+                          if (widget.message.content.isNotEmpty)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                right: 8,
+                                top: widget.showAuthorInfo ? 4 : 1,
+                              ),
+                              child:
+                                  _maybeCard(messageTextColor) ??
+                                  ChatMessageText(
+                                    content: widget.message.content,
+                                    authorMap: widget.authorMap,
+                                    preferDisplayName: prefer,
+                                    baseStyle: bs.text(
                                       (theme.textTheme.bodyLarge ??
                                               const TextStyle())
                                           .copyWith(
@@ -702,34 +735,38 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
                                             fontWeight: FontWeight.w400,
                                             height: 1.24,
                                           ),
-                                  defaultColor: messageTextColor,
-                                  imgElementBuilder: BioImageElementBuilder(
-                                    library:
-                                        ref.watch(imageLibraryProvider).value ??
-                                        const [],
+                                    ),
+                                    defaultColor: messageTextColor,
+                                    imgElementBuilder: BioImageElementBuilder(
+                                      library:
+                                          ref
+                                              .watch(imageLibraryProvider)
+                                              .value ??
+                                          const [],
+                                    ),
+                                    imageLibraryVersion: ref.watch(
+                                      imageLibraryVersionProvider,
+                                    ),
                                   ),
-                                  imageLibraryVersion: ref.watch(
-                                    imageLibraryVersionProvider,
-                                  ),
-                                ),
-                          ),
-                        ..._buildAttachments(context, theme, authorColor),
-                        if (widget.message.reactions.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: ReactionBar(
-                              messageId: widget.message.id,
-                              reactions: widget.message.reactions,
-                              canToggle: widget.permissions.canReact,
                             ),
-                          ),
-                        if (!widget.message.isSystemMessage)
-                          MessageFooterExtras(
-                            message: widget.message,
-                            permissions: widget.permissions,
-                            color: messageTextColor,
-                          ),
-                      ],
+                          ..._buildAttachments(context, theme, authorColor),
+                          if (widget.message.reactions.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: ReactionBar(
+                                messageId: widget.message.id,
+                                reactions: widget.message.reactions,
+                                canToggle: widget.permissions.canReact,
+                              ),
+                            ),
+                          if (!widget.message.isSystemMessage)
+                            MessageFooterExtras(
+                              message: widget.message,
+                              permissions: widget.permissions,
+                              color: messageTextColor,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

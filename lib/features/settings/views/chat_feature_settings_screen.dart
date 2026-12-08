@@ -14,6 +14,9 @@ import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/core/sync/prism_sync_providers.dart';
 import 'package:prism_plurality/domain/models/system_settings.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_look_view.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_studio_view.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
 import 'package:prism_plurality/features/chat/providers/chat_providers.dart';
 import 'package:prism_plurality/features/media_hub/views/emoji_studio_screen.dart';
 import 'package:prism_plurality/shared/l10n/tr.dart';
@@ -194,6 +197,24 @@ class ChatFeatureSettingsScreen extends ConsumerWidget {
                           .read(settingsNotifierProvider.notifier)
                           .updateVoiceNotesEnabled(value),
                     ),
+                    PrismSwitchRow(
+                      icon: Icons.drafts_outlined,
+                      iconColor: Theme.of(context).colorScheme.primary,
+                      title: tr(
+                        context,
+                        'Separate drafts per sender',
+                        'Borradores separados por remitente',
+                      ),
+                      subtitle: tr(
+                        context,
+                        'Switching who is speaking keeps each one’s unsent message',
+                        'Cambiar quién habla guarda el mensaje sin enviar de cada uno',
+                      ),
+                      value: ref.watch(chatPlusSettingsProvider).senderDrafts,
+                      onChanged: (v) => ref
+                          .read(chatPlusActionsProvider)
+                          .saveSettings({'senderDrafts': v}),
+                    ),
                   ],
                 ),
               ),
@@ -204,6 +225,48 @@ class ChatFeatureSettingsScreen extends ConsumerWidget {
               child: PrismGroupedSectionCard(
                 child: Column(
                   children: [
+                    PrismListRow(
+                      leading: const Icon(Icons.palette_outlined),
+                      title: Text(
+                        tr(context, 'Chat appearance', 'Apariencia del chat'),
+                      ),
+                      subtitle: Text(
+                        tr(
+                          context,
+                          'Presets, bubbles, text and backgrounds — Prism Default until you change it',
+                          'Estilos, burbujas, texto y fondos: Prism por defecto hasta que lo cambies',
+                        ),
+                      ),
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ChatAppearanceScreen(),
+                        ),
+                      ),
+                    ),
+                    PrismListRow(
+                      leading: const Icon(Icons.dashboard_customize_outlined),
+                      title: Text(
+                        tr(
+                          context,
+                          'Conversation templates',
+                          'Plantillas de conversación',
+                        ),
+                      ),
+                      subtitle: Text(
+                        tr(
+                          context,
+                          'Reusable setups: type, tools, look and guidelines',
+                          'Configuraciones reutilizables: tipo, herramientas, aspecto y normas',
+                        ),
+                      ),
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ChatTemplatesScreen(),
+                        ),
+                      ),
+                    ),
                     PrismListRow(
                       leading: const Icon(Icons.bookmark_outline),
                       title: Text(
