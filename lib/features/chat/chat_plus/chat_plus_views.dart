@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:prism_plurality/core/database/database_providers.dart';
 import 'package:prism_plurality/domain/models/models.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_threads_view.dart';
 import 'package:prism_plurality/features/chat/models/conversation_permissions.dart';
 import 'package:prism_plurality/features/chat/navigation/open_chat_conversation.dart';
 import 'package:prism_plurality/features/chat/providers/chat_providers.dart';
@@ -220,6 +221,13 @@ class _MessageMoreBody extends ConsumerWidget {
             done();
             unawaited(forwardMessage(outerContext, ref, message));
           },
+        ),
+        ...threadMoreRows(
+          context,
+          ref,
+          message: message,
+          permissions: permissions,
+          outer: outerContext,
         ),
         if (canExpire)
           PrismListRow(

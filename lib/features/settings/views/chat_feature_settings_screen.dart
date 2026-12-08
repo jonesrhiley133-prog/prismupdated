@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:prism_plurality/features/chat/chat_plus/chat_threads_view.dart'
+    show MessageCollectionsScreen;
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/core/sync/prism_sync_providers.dart';
 import 'package:prism_plurality/domain/models/system_settings.dart';
@@ -212,6 +214,29 @@ class ChatFeatureSettingsScreen extends ConsumerWidget {
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const SavedMessagesScreen(),
+                        ),
+                      ),
+                    ),
+                    PrismListRow(
+                      leading: const Icon(Icons.collections_bookmark_outlined),
+                      title: Text(
+                        tr(
+                          context,
+                          'Collections & reminders',
+                          'Colecciones y recordatorios',
+                        ),
+                      ),
+                      subtitle: Text(
+                        tr(
+                          context,
+                          'Message collections and message reminders',
+                          'Colecciones y recordatorios de mensajes',
+                        ),
+                      ),
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const MessageCollectionsScreen(),
                         ),
                       ),
                     ),

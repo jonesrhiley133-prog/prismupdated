@@ -31,6 +31,7 @@ abstract final class PrismNotify {
   static const financeBase = 1500007000;
   static const notesBase = 1500008000;
   static const healthBase = 1500009000;
+  static const chatBase = 1500010000;
   static const range = 1000;
 
   /// How many one-shots a module keeps scheduled at once. Android allows an

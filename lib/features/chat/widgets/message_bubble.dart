@@ -14,6 +14,7 @@ import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_views.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_cards_data.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_cards_view.dart';
+import 'package:prism_plurality/features/chat/chat_plus/chat_threads_view.dart';
 import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/features/members/providers/bio_image_providers.dart';
 import 'package:prism_plurality/features/members/widgets/bio_image_element_builder.dart';
@@ -721,6 +722,12 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
                               reactions: widget.message.reactions,
                               canToggle: widget.permissions.canReact,
                             ),
+                          ),
+                        if (!widget.message.isSystemMessage)
+                          MessageFooterExtras(
+                            message: widget.message,
+                            permissions: widget.permissions,
+                            color: messageTextColor,
                           ),
                       ],
                     ),
