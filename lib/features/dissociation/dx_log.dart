@@ -47,6 +47,9 @@ class _DxLogEditorState extends ConsumerState<DxLogEditor> {
   late final DxSettings _s = ref.read(dxSettingsProvider);
   late String _mode;
   late String _templateId;
+  // Cached so the draft autosave in dispose() never touches ref.
+  List<DxChoice> _choicesCache = const [];
+  DxTemplate? _tplCache;
 
   // Answers.
   final Set<String> _exp = {};
@@ -80,6 +83,7 @@ class _DxLogEditorState extends ConsumerState<DxLogEditor> {
   @override
   void initState() {
     super.initState();
+    _actions;
     final e = widget.editing;
     _mode = e?.mode == 'ongoing' ? 'detailed' : (e?.mode ?? widget.mode ?? _s.defaultMode);
     if (_mode != 'quick' && _mode != 'detailed' && _mode != 'retro') _mode = 'quick';
@@ -135,13 +139,7 @@ class _DxLogEditorState extends ConsumerState<DxLogEditor> {
       if (!d.isEmpty) {
         unawaited(
           _actions
-              .save(
-                d,
-                mode: _mode,
-                status: 'draft',
-                choices: ref.read(dxChoicesProvider(false)),
-                template: _tpl,
-              )
+              .save(d, mode: _mode, status: 'draft', choices: _choicesCache, template: _tplCache)
               .catchError((_) => ''),
         );
       }
@@ -152,7 +150,7 @@ class _DxLogEditorState extends ConsumerState<DxLogEditor> {
     super.dispose();
   }
 
-  DxTemplate get _tpl => dxTemplateById(ref.read(dxTemplatesProvider(false)), _templateId);
+  DxTemplate get _tpl => _tplCache = dxTemplateById(ref.read(dxTemplatesProvider(false)), _templateId);
 
   DxDraft _draft() => DxDraft(
     experiences: _exp.toList(),
@@ -885,6 +883,8 @@ class _DxLogEditorState extends ConsumerState<DxLogEditor> {
     final es = dxEs(context);
     final templates = ref.watch(dxTemplatesProvider(es));
     final t = dxTemplateById(templates, _templateId);
+    _choicesCache = ref.watch(dxChoicesProvider(false));
+    _tplCache = dxTemplateById(ref.watch(dxTemplatesProvider(false)), _templateId);
     final sections = _mode == 'quick'
         ? [
             for (final s in t.quickSections)

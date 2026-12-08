@@ -52,6 +52,7 @@ import 'package:prism_plurality/features/school/hub/school_notifications.dart' s
 import 'package:prism_plurality/features/polls/hub/poll_integrations.dart' show pollBootProvider;
 import 'package:prism_plurality/features/finance/hub/finance_notifications.dart' show financeBootProvider;
 import 'package:prism_plurality/features/work/center/work_notifications.dart' show workBootProvider;
+import 'package:prism_plurality/features/dissociation/dx_notifications.dart' show dxBootProvider;
 import 'package:prism_plurality/features/chat/chat_plus/chat_schedule_data.dart'
     show chatScheduleBootProvider;
 import 'package:prism_plurality/features/chat/chat_plus/chat_reminders.dart' show chatRemindersBootProvider;
@@ -616,6 +617,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listen(pollBootProvider, (_, _) {});
     ref.listen(financeBootProvider, (_, _) {});
     ref.listen(workBootProvider, (_, _) {});
+    ref.listen(dxBootProvider, (_, _) {});
     ref.listen(notesBootProvider, (_, _) {});
     ref.listen(chatRemindersBootProvider, (_, _) {});
     ref.listen(moodRemindersBootProvider, (_, _) {});

@@ -296,10 +296,18 @@ class DataExportService {
       db.contactsDao,
       null,
     ).getAll()).map((e) => e.toJson()).toList();
-    final trackerRecords = (await DriftTrackerRecordRepository(
+    final allTrackerRecords = await DriftTrackerRecordRepository(
       db.trackerRecordsDao,
       null,
-    ).getAll()).map((e) => e.toJson()).toList();
+    ).getAll();
+    // Dissociation can opt out of app exports entirely.
+    final dxOptOut = allTrackerRecords.any(
+      (r) => r.kind == 'dx.settings' && r.fields['noExport'] == true,
+    );
+    final trackerRecords = [
+      for (final r in allTrackerRecords)
+        if (!(dxOptOut && r.kind.startsWith('dx.'))) r.toJson(),
+    ];
 
     // Fetch friends
     final friends = await friendsRepository.watchAll().first;

@@ -2,6 +2,34 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.61.0] - 2026-12-08
+
+### Added
+
+- **Dissociation Tracker**, an optional feature that is off by default. Turn it on in Settings > Features. Its tabs are Overview, Log Experience, Timeline, Insights, Grounding and Settings.
+- **Overview:** check-in and quick log, an ongoing-experience timer, a seven-day view, recent entries, grounding shortcuts, a collapsible patterns summary and a personal note. You can reorder, resize, hide and restore these sections.
+- **Logging:**
+  - Modes: Quick (only the experience is needed), Detailed, Earlier (with approximate or unknown times) and an ongoing timer. The timer can pause and resume, take updates, correct its start and save with no end. It never ends on its own.
+  - Closing without saving keeps what you entered as a draft.
+- **Descriptors and intensity:**
+  - Built-in descriptors, plus unlimited custom descriptors with icon, color, emoji, category, favourite and notes.
+  - Intensity scales of 3, 5 or 10 points, labels, emoji, color, custom or none. Intensity is kept separate from nine optional measures, which are never combined into a score.
+- **Context and who:** 17 context categories plus custom tags. "Occurred alongside" is kept separate from "I believe contributed". Headmate attribution is optional and never changes fronting.
+- **Log Builder:** templates with sections you can reorder, rename and switch on or off, plus custom questions of 8 types and 16 presets. Edits to a template don't change past entries.
+- **Timeline:** daily, weekly, monthly and calendar views, with search and filters. You can edit, duplicate, export, hide, archive or delete entries.
+- **Insights:** neutral summaries of what you recorded. They say when there isn't enough data and include no diagnosis, predictions, scores or streaks.
+- **Grounding toolkit:** works without logging. Custom cards can hold steps, an image, audio, a color and a trusted contact. Cards can be favourited, reordered and hidden, and feedback is optional.
+- **Comfort and privacy:**
+  - Low-stimulation mode, which never turns on by itself.
+  - Reduced motion and options to hide numbers or history.
+  - Discreet reminders with quiet hours, off by default.
+  - An optional lock, private entries, a retention period, a full delete, and an option to leave the tracker out of data exports.
+
+### Fixed
+
+- **Health:** the page now uses the app's standard fading header.
+- **Dissociation:** closing the log sheet no longer causes an error when it saves your draft.
+
 ## [0.60.0] - 2026-12-08
 
 ### Added
