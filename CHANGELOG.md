@@ -2,6 +2,47 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.58.0] - 2026-12-08
+
+### Added
+
+- **Interactive messages**: cards that show inside the usual message and update in place.
+  - Types: polls, checklists, decisions, events, countdowns, mood check-ins, notes, announcements, quotes, greetings, profiles, before/after comparisons, carousels, memories, questionnaires, contacts and shared Prism records.
+  - Each card message also carries plain text, so previews, search, copy and older app versions still work. Unknown or newer card versions show that text instead.
+- **Tools menu**: a new Tools item in the attachment menu opens a searchable, categorized sheet. It has favorites and reordering, and tools can be hidden in one chat or everywhere.
+- **Threads**: a message with replies shows a reply count that opens its thread, as a sheet on phones and a side panel on wide screens. Threads have their own reply box.
+- **Acknowledgments**: a sender can ask for one and others tap Acknowledge. Opening or scrolling never counts as acknowledging.
+- **Private notes, collections and reminders on messages**: private notes never reach online participants or exports. Reminder notifications only use your own note, never the message text.
+- **Scheduled messages**: send by date, delay, weekdays, monthly, yearly, a birthday, a calendar event, the next recorded front (anyone, or a chosen headmate), or manually. A page lists pending, delivered, canceled and failed messages. Prism sends them from this device while it runs; a missed repeat sends once.
+- **Time capsules**: locked in the app until their date, then opened by each person. They are locked, not encrypted, and the app says so.
+- **Fronting handovers** for whoever fronts next:
+  - templates
+  - per-item states (acknowledged, completed, postponed, needs attention) that record who and when
+  - history and a handovers page
+- **Letter studio** for mailboxes: 22 papers, 35 stamps, 12 envelopes, fonts, 32 templates, an envelope-opening animation and image export.
+- **Conversation types**: 17 types, including Lounge, Planning, Creative Studio, Study, Quiet, Journal, Project and Custom. A type suggests tools but never changes the layout, and changing it keeps every message. Quiet rooms don't animate messages.
+- **Conversation Studio** (from conversation info or the Tools menu):
+  - **General**: name, icon, accent, description, purpose, welcome message, guidelines, type, participants, default sender, and linked groups and subsystems.
+  - **Tools**: turn threads, reminders, voice, media, emoji or the tools menu off for one chat. Star tools as shortcuts and drag to reorder them; hide the ones you don't use.
+  - **Look**: that chat's own appearance.
+- **Conversation templates**: a built-in template for each type. You can also:
+  - save a chat as a template or start a new one
+  - duplicate, rename, categorize or favorite a template
+  - update it from a chat, reset it or delete it
+  - apply it to a chat. This changes settings only, never messages, people or attachments.
+  - share, copy or import a template as JSON. It holds settings only; member, group and subsystem IDs are never exported.
+- **Chat appearance**: presets now show in the real chat. They can apply to all chats, one chat or one sender, with a live preview. Backgrounds can be a color, gradient, pattern or library image. Prism Default stays until you change it.
+- **Welcome screen**: empty conversations show their welcome message, purpose and guidelines.
+- **Conversation index**: browse a chat by month, person, media or card type, and pinned, saved or bookmarked messages. Tap a message to jump to it.
+- **Save to Prism**: copy a message to Notes, Journal, Calendar or Dictionary. You choose it each time and edit the draft before it saves.
+- **Expression library**: kaomoji, emoticons, symbols, tone tags, greetings, decorative text styles, and your own expressions, which can belong to specific members.
+- **Activities**: 18 relaxed activities (question of the day, would you rather, trivia, story chains, poems, compliments, postcards and more), with no streaks.
+- **Separate drafts per sender**: optional, in chat settings.
+
+### Fixed
+
+- Sender names stay readable on solid colored message bubbles.
+
 ## [0.57.0] - 2026-12-07
 
 ### Added
