@@ -92,7 +92,12 @@ class JournalStats {
   final List<(String, int)> topTags;
   final int words;
 
-  static JournalStats of(List<TrackerRecord> entries, DateTime now) {
+  static JournalStats of(List<TrackerRecord> all, DateTime now) {
+    // Drafts, archived and recently deleted entries don't count.
+    final entries = [
+      for (final e in all)
+        if (!e.fields.containsKey('deletedAt') && !e.flag('draft') && !e.flag('archived')) e,
+    ];
     final today = DateTime(now.year, now.month, now.day);
     final days = <DateTime>{for (final e in entries) journalDay(e)};
     var current = 0;

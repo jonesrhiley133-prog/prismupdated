@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'package:prism_plurality/core/router/app_routes.dart';
+import 'package:prism_plurality/features/journal/jx/jx_library.dart' show JxKind;
 import 'package:prism_plurality/features/dissociation/dx_library.dart' show DxKind;
 import 'package:prism_plurality/features/prism_social/social_core.dart'
     show SocKind;
@@ -482,8 +483,8 @@ final List<PrismFeature> prismFeatures = [
     route: AppRoutePaths.journal,
     essential: true,
     data: const FeatureData(
-      activityKinds: [TrackerKind.journalEntry, TrackerKind.dreamEntry],
-      permanentKinds: [TrackerKind.journalCategory],
+      activityKinds: [TrackerKind.journalEntry, TrackerKind.dreamEntry, JxKind.reflection],
+      permanentKinds: [TrackerKind.journalCategory, ...JxKind.permanent],
     ),
   ),
   PrismFeature(

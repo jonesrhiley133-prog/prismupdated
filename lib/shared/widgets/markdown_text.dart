@@ -28,7 +28,15 @@ class MarkdownText extends StatelessWidget {
     this.tableBorderless = false,
     this.tableBorderColor,
     this.textAlign,
+    this.extraInlineSyntaxes = const [],
+    this.extraBuilders = const {},
   });
+
+  /// Extra inline syntaxes (e.g. the journal's highlight and colour spans).
+  final List<md.InlineSyntax> extraInlineSyntaxes;
+
+  /// Builders for the elements produced by [extraInlineSyntaxes].
+  final Map<String, MarkdownElementBuilder> extraBuilders;
 
   /// The text content (plain or Markdown).
   final String data;
@@ -116,6 +124,7 @@ class MarkdownText extends StatelessWidget {
             ...md.ExtensionSet.gitHubFlavored.blockSyntaxes,
           ],
           [
+            ...extraInlineSyntaxes,
             MemberMentionSyntax(),
             SpoilerSyntax(),
             ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes,
@@ -139,6 +148,7 @@ class MarkdownText extends StatelessWidget {
           ),
           'spoiler': SpoilerBuilder(theme: theme),
           'img': ?imgElementBuilder,
+          ...extraBuilders,
         },
       ),
     );
@@ -199,6 +209,8 @@ class MarkdownText extends StatelessWidget {
       tableBorderless: tableBorderless,
       tableBorderColor: tableBorderColor,
       textAlign: textAlign,
+      extraInlineSyntaxes: extraInlineSyntaxes,
+      extraBuilders: extraBuilders,
     );
   }
 
