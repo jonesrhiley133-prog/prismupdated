@@ -73,6 +73,9 @@ class _AttachmentThumbnail extends StatelessWidget {
               width: 72,
               height: 72,
               fit: BoxFit.cover,
+              // Decode a small copy: a full camera photo here is tens of MB
+              // of memory per attachment and can get the app killed.
+              cacheWidth: (144 * MediaQuery.devicePixelRatioOf(context)).ceil(),
               semanticLabel: context.l10n.chatAttachedImagePreview,
               errorBuilder: (_, _, _) => Container(
                 width: 72,

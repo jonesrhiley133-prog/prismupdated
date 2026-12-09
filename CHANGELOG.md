@@ -2,6 +2,18 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.61.2] - 2026-12-09
+
+### Fixed
+
+- **Dissociation: setting start and end times.** Tapping "Started" or "Ended" opened the date picker below the bottom of the screen, so the screen just dimmed. The picker now appears on screen, and this also fixes any other screen that had the same problem. An end before the start, or a corrected start in the future, now shows a message instead of being saved.
+- **Chat freezes and crashes:**
+  - Chat's popups (message long-press, attachment menu, who's-speaking picker) no longer use live blur on Android. Redoing the blur on every frame of the opening animation, often while the keyboard was also opening, could stall the screen.
+  - The @-mention list no longer uses live blur; its background was already nearly opaque.
+  - "Remind me → Pick date & time…" crashed when the message already had a reminder that had passed.
+  - The remaining stock date and time pickers in chat (event cards, countdowns, search filters) now use Prism's pickers.
+  - Photo previews in the message composer and the full-screen image viewer now load a smaller copy instead of the full-size photo, which could run the phone out of memory and close the app.
+
 ## [0.61.1] - 2026-12-09
 
 ### Fixed

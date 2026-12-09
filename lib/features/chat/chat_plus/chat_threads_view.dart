@@ -1048,14 +1048,14 @@ Future<void> pickMessageReminder(
     _ => null,
   };
   if (choice == 'custom') {
-    final d = await showDatePicker(
+    final d = await showPrismDatePicker(
       context: context,
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: DateTime(now.year + 5),
       initialDate: current ?? now,
     );
     if (d == null || !context.mounted) return;
-    final t = await showTimePicker(
+    final t = await showPrismTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(
         current ?? now.add(const Duration(hours: 1)),

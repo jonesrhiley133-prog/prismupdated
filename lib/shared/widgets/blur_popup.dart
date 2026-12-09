@@ -1,7 +1,7 @@
 import 'dart:math' as math;
-import 'dart:ui';
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:prism_plurality/shared/widgets/prism_backdrop_blur.dart';
 import 'package:go_router/go_router.dart';
@@ -503,6 +503,24 @@ class _BlurPopupOverlay extends StatelessWidget {
 // Content
 // ---------------------------------------------------------------------------
 
+/// On Android the popup's live backdrop blur sits under a fade + scale
+/// animation, so the GPU re-blurs the whole area every frame — often while
+/// the keyboard is also animating. That can stall drawing for seconds (seen
+/// in chat, where nearly every action opens one of these popups). Android
+/// uses a near-opaque surface instead; other platforms keep the glass.
+bool get _androidSolid =>
+    !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+class _PopupGlass extends StatelessWidget {
+  const _PopupGlass({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => _androidSolid
+      ? child
+      : PrismBackdropBlur(sigma: PrismTokens.glassBlurStrong, child: child);
+}
+
 class _BlurPopupContent extends StatelessWidget {
   const _BlurPopupContent({
     required this.anchorOffset,
@@ -593,8 +611,7 @@ class _BlurPopupContent extends StatelessWidget {
               borderRadius: BorderRadius.circular(
                 PrismShapes.of(context).radius(borderRadius),
               ),
-              child: PrismBackdropBlur(
-                sigma: PrismTokens.glassBlurStrong,
+              child: _PopupGlass(
                 child: Container(
                   decoration: BoxDecoration(
                     color:
@@ -603,7 +620,11 @@ class _BlurPopupContent extends StatelessWidget {
                                       ? colors.surfaceContainerLow
                                       : colors.surfaceContainerHigh)
                                 : colors.surfaceContainerLow)
-                            .withValues(alpha: isDark ? 0.86 : 0.78),
+                            .withValues(
+                              alpha: _androidSolid
+                                  ? 0.97
+                                  : (isDark ? 0.86 : 0.78),
+                            ),
                     borderRadius: BorderRadius.circular(
                       PrismShapes.of(context).radius(borderRadius),
                     ),

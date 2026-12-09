@@ -169,6 +169,14 @@ class _ImageViewerState extends ConsumerState<ImageViewer> {
                         child: Image.memory(
                           widget.imageBytes,
                           fit: BoxFit.contain,
+                          // Twice the screen is plenty for zooming; very
+                          // large photos decoded at full size can exhaust
+                          // memory on phones.
+                          cacheWidth:
+                              (MediaQuery.sizeOf(context).width *
+                                      MediaQuery.devicePixelRatioOf(context) *
+                                      2)
+                                  .ceil(),
                           semanticLabel:
                               widget.caption ??
                               context.l10n.chatImageAttachment,

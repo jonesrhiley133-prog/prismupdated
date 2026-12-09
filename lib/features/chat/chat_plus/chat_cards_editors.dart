@@ -387,14 +387,14 @@ class _CardEditorState extends ConsumerState<_CardEditor> {
 
   Future<DateTime?> _pickDateTime(DateTime? initial, {bool time = true}) async {
     final now = DateTime.now();
-    final day = await showDatePicker(
+    final day = await showPrismDatePicker(
       context: context,
       initialDate: initial ?? now,
       firstDate: DateTime(now.year - 5),
       lastDate: DateTime(now.year + 20),
     );
     if (day == null || !time || !mounted) return day;
-    final t = await showTimePicker(
+    final t = await showPrismTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(initial ?? now),
     );

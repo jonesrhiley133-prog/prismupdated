@@ -1019,7 +1019,7 @@ Future<void> showChatSearchFilters(BuildContext context, WidgetRef ref) async {
   final es = tr(context, 'en', 'es') == 'es';
 
   Future<DateTime?> pickDay(BuildContext ctx, DateTime? initial) =>
-      showDatePicker(
+      showPrismDatePicker(
         context: ctx,
         initialDate: initial ?? DateTime.now(),
         firstDate: DateTime(2000),

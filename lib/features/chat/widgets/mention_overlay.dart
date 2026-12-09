@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +11,6 @@ import 'package:prism_plurality/features/members/providers/members_providers.dar
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
-import 'package:prism_plurality/shared/theme/prism_tokens.dart';
 import 'package:prism_plurality/shared/widgets/member_avatar.dart';
 
 final _broadcastMentionDisplayAliases = mention_utils.broadcastMentionAliases
@@ -203,108 +201,102 @@ class MentionOverlayState extends ConsumerState<MentionOverlay>
                 borderRadius: BorderRadius.circular(
                   PrismShapes.of(context).radius(16),
                 ),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: PrismTokens.glassBlurStrong,
-                    sigmaY: PrismTokens.glassBlurStrong,
+                // No live blur: the surface is 92–96% opaque, and re-blurring
+                // under the fade while typing (keyboard up) is costly on phones.
+                child: Container(
+                  constraints: BoxConstraints(
+                    minWidth: minWidth,
+                    maxHeight: 240,
                   ),
-                  child: Container(
-                    constraints: BoxConstraints(
-                      minWidth: minWidth,
-                      maxHeight: 240,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface.withValues(
+                      alpha: isDark ? 0.92 : 0.96,
                     ),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surface.withValues(
-                        alpha: isDark ? 0.92 : 0.96,
-                      ),
-                      borderRadius: BorderRadius.circular(
-                        PrismShapes.of(context).radius(16),
-                      ),
-                      border: Border.all(
-                        color: theme.colorScheme.outlineVariant.withValues(
-                          alpha: 0.5,
-                        ),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: theme.colorScheme.shadow.withValues(
-                            alpha: 0.18,
-                          ),
-                          blurRadius: 20,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                    borderRadius: BorderRadius.circular(
+                      PrismShapes.of(context).radius(16),
                     ),
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        final entry = filtered[index];
-                        final isHighlighted = index == _selectedIndex;
-                        if (entry.isBroadcast) {
-                          return _BroadcastMentionRow(
-                            alias: entry.alias!,
-                            isHighlighted: isHighlighted,
-                            onTap: () => _select(entry),
-                          );
-                        }
-                        final member = entry.member!;
-                        final memberName = member.effectiveName(
-                          preferDisplayName: prefer,
+                    border: Border.all(
+                      color: theme.colorScheme.outlineVariant.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.colorScheme.shadow.withValues(alpha: 0.18),
+                        blurRadius: 20,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      final entry = filtered[index];
+                      final isHighlighted = index == _selectedIndex;
+                      if (entry.isBroadcast) {
+                        return _BroadcastMentionRow(
+                          alias: entry.alias!,
+                          isHighlighted: isHighlighted,
+                          onTap: () => _select(entry),
                         );
-                        return Semantics(
-                          label: memberName,
-                          button: true,
-                          child: Container(
-                            color: isHighlighted
-                                ? theme.colorScheme.primary.withValues(
-                                    alpha: 0.12,
-                                  )
-                                : Colors.transparent,
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () => _select(entry),
-                              child: SizedBox(
-                                height: 48,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      MemberAvatar(
-                                        avatarImageData: member.avatarImageData,
-                                        memberName: memberName,
-                                        emoji: member.emoji,
-                                        customColorEnabled:
-                                            member.customColorEnabled,
-                                        customColorHex: member.customColorHex,
-                                        size: 32,
+                      }
+                      final member = entry.member!;
+                      final memberName = member.effectiveName(
+                        preferDisplayName: prefer,
+                      );
+                      return Semantics(
+                        label: memberName,
+                        button: true,
+                        child: Container(
+                          color: isHighlighted
+                              ? theme.colorScheme.primary.withValues(
+                                  alpha: 0.12,
+                                )
+                              : Colors.transparent,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _select(entry),
+                            child: SizedBox(
+                              height: 48,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                child: Row(
+                                  children: [
+                                    MemberAvatar(
+                                      avatarImageData: member.avatarImageData,
+                                      memberName: memberName,
+                                      emoji: member.emoji,
+                                      customColorEnabled:
+                                          member.customColorEnabled,
+                                      customColorHex: member.customColorHex,
+                                      size: 32,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        memberName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: isHighlighted
+                                                  ? FontWeight.w600
+                                                  : FontWeight.w400,
+                                            ),
                                       ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          memberName,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: theme.textTheme.bodyMedium
-                                              ?.copyWith(
-                                                fontWeight: isHighlighted
-                                                    ? FontWeight.w600
-                                                    : FontWeight.w400,
-                                              ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
