@@ -277,6 +277,21 @@ class _JxDreamEditorState extends ConsumerState<JxDreamEditor> {
       );
       return;
     }
+    if (_s.nightmareCw && _classes.contains('nightmare') && _cw.text.trim().isEmpty) {
+      final add = await PrismDialog.confirm(
+        context: context,
+        title: tr(context, 'Add a content warning?', '¿Añadir una advertencia?'),
+        message: tr(
+          context,
+          'This dream is marked as a nightmare. A warning hides the details until someone chooses to read them.',
+          'Este sueño está marcado como pesadilla. Una advertencia oculta los detalles hasta que alguien decida leerlos.',
+        ),
+        confirmLabel: tr(context, 'Add warning', 'Añadir advertencia'),
+        cancelLabel: tr(context, 'No thanks', 'No, gracias'),
+      );
+      if (!mounted) return;
+      if (add) _cw.text = tr(context, 'Nightmare', 'Pesadilla');
+    }
     _saving = true;
     _timer?.cancel();
     String id;

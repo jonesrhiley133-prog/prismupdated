@@ -7,6 +7,7 @@ import 'package:prism_plurality/features/health/hub/health_lock.dart';
 import 'package:prism_plurality/features/journal/jx/jx_data.dart';
 import 'package:prism_plurality/features/journal/jx/jx_editor.dart';
 import 'package:prism_plurality/features/journal/jx/jx_library.dart';
+import 'package:prism_plurality/features/journal/jx/jx_settings.dart';
 import 'package:prism_plurality/features/journal/jx/jx_share.dart';
 import 'package:prism_plurality/features/journal/jx/jx_widgets.dart';
 import 'package:prism_plurality/features/links/models/record_ref.dart';
@@ -125,6 +126,11 @@ class _JxEntryPageState extends ConsumerState<JxEntryPage> {
                     icon: Icons.self_improvement,
                   ),
                   PrismMenuItem(
+                    value: 'mood',
+                    label: tr(context, 'Mood check-in…', 'Registro de ánimo…'),
+                    icon: Icons.mood_outlined,
+                  ),
+                  PrismMenuItem(
                     value: 'versions',
                     label: tr(context, 'Versions', 'Versiones'),
                     icon: Icons.history,
@@ -180,6 +186,8 @@ class _JxEntryPageState extends ConsumerState<JxEntryPage> {
                       if (context.mounted) await jxPickCollections(context, ref, e);
                     case 'reflect':
                       if (context.mounted) await jxAddReflection(context, ref, kind: 'entry', links: [e.id]);
+                    case 'mood':
+                      if (context.mounted) await jxLinkMood(context, ref, e.r);
                     case 'versions':
                       if (context.mounted) await _versions(context, e);
                     case 'dup':
