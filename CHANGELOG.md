@@ -45,7 +45,9 @@ All notable changes to Prism will be documented in this file.
 
 ### Fixed
 
+- **Media › Emojis & stickers froze and closed Prism.** The studio built every emoji and sticker at once and played all animated ones together, which could run the phone out of memory with a large pack. It now builds only what's on screen and keeps previews still; open one to see it animate.
 - Plain-text exports now mark where a photo or other media was, instead of dropping it silently.
+- The headmate media button now follows your display-name preference.
 
 ## [0.61.2] - 2026-12-09
 

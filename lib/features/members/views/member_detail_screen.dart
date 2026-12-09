@@ -212,8 +212,8 @@ class _MemberDetailBody extends ConsumerWidget {
             icon: Icons.photo_library_outlined,
             tooltip: tr(
               context,
-              '${member.name}\'s media',
-              'Medios de ${member.name}',
+              '${member.effectiveName(preferDisplayName: ref.watch(memberNamePreferDisplayProvider))}\'s media',
+              'Medios de ${member.effectiveName(preferDisplayName: ref.watch(memberNamePreferDisplayProvider))}',
             ),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(

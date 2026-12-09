@@ -160,89 +160,96 @@ class _EmojiStudioScreenState extends ConsumerState<EmojiStudioScreen> {
       (groups[e.category] ??= []).add(e);
     }
     final size = stickers ? 96.0 : 64.0;
-    return ListView(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, NavBarInset.of(context) + 32),
-      children: [
-        PrismTextField(
-          controller: _search,
-          hintText: tr(
-            context,
-            'Search :shortcode:, names, tags',
-            'Buscar :código:, nombres, etiquetas',
-          ),
-          prefixIcon: const Icon(Icons.search),
-          onChanged: (_) => setState(() {}),
-        ),
-        for (final g in groups.entries) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-            child: Text(
-              '${emojiCategoryLabel(g.key, es)} · ${g.value.length}',
-              style: Theme.of(context).textTheme.titleSmall,
+    Widget tile(CustomEmoji e) => GestureDetector(
+      onTap: () => openEmojiEditor(context, ref, e),
+      child: Column(
+        children: [
+          Container(
+            width: size,
+            height: size,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CustomEmojiImage(id: e.id, code: e.shortcode, size: size - 16),
+                if (e.favorite)
+                  const Align(
+                    alignment: Alignment.topRight,
+                    child: Icon(Icons.star, size: 14, color: Colors.amber),
+                  ),
+                if (e.packId != null && packs[e.packId]?.enabled == false)
+                  const Align(
+                    alignment: Alignment.bottomRight,
+                    child: Icon(Icons.visibility_off, size: 14),
+                  ),
+              ],
             ),
           ),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final e in g.value)
-                GestureDetector(
-                  onTap: () => openEmojiEditor(context, ref, e),
-                  child: SizedBox(
-                    width: size,
-                    child: Column(
-                      children: [
-                        Container(
-                          width: size,
-                          height: size,
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainerHigh,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              CustomEmojiImage(
-                                id: e.id,
-                                code: e.shortcode,
-                                size: size - 16,
-                              ),
-                              if (e.favorite)
-                                const Align(
-                                  alignment: Alignment.topRight,
-                                  child: Icon(
-                                    Icons.star,
-                                    size: 14,
-                                    color: Colors.amber,
-                                  ),
-                                ),
-                              if (e.packId != null &&
-                                  packs[e.packId]?.enabled == false)
-                                const Align(
-                                  alignment: Alignment.bottomRight,
-                                  child: Icon(Icons.visibility_off, size: 14),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          ':${e.shortcode}:',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
+          const SizedBox(height: 4),
+          Text(
+            ':${e.shortcode}:',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall,
           ),
         ],
-      ],
+      ),
+    );
+    // A lazy grid: only the tiles on screen are built and decoded, and
+    // animations stay paused here so a large pack of GIFs can't exhaust
+    // memory. Tap a tile to see it animate in the editor.
+    return TickerMode(
+      enabled: false,
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+            sliver: SliverToBoxAdapter(
+              child: PrismTextField(
+                controller: _search,
+                hintText: tr(
+                  context,
+                  'Search :shortcode:, names, tags',
+                  'Buscar :código:, nombres, etiquetas',
+                ),
+                prefixIcon: const Icon(Icons.search),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+          ),
+          for (final g in groups.entries) ...[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              sliver: SliverToBoxAdapter(
+                child: Text(
+                  '${emojiCategoryLabel(g.key, es)} · ${g.value.length}',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: size + 14,
+                  mainAxisExtent: size + 24,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 4,
+                ),
+                itemCount: g.value.length,
+                itemBuilder: (context, i) => tile(g.value[i]),
+              ),
+            ),
+          ],
+          SliverToBoxAdapter(
+            child: SizedBox(height: NavBarInset.of(context) + 32),
+          ),
+        ],
+      ),
     );
   }
 
