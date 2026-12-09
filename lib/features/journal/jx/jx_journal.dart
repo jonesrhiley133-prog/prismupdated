@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:prism_plurality/features/journal/jx/jx_data.dart';
+import 'package:prism_plurality/features/journal/jx/jx_dreams.dart';
 import 'package:prism_plurality/features/journal/jx/jx_editor.dart';
 import 'package:prism_plurality/features/journal/jx/jx_entry.dart';
 import 'package:prism_plurality/features/journal/jx/jx_library.dart';
@@ -1479,7 +1480,11 @@ class _JxCollectionsPageState extends ConsumerState<JxCollectionsPage> {
       crumbs.insert(0, p);
       p = all.where((c) => c.id == p!.parent).firstOrNull;
     }
-    int countIn(String id) => entries.where((e) => e.collections.contains(id)).length;
+    final isDream = widget.kind == JxKind.dreamCollection;
+    final dreams = isDream ? ref.watch(jxDreamsProvider) : const <JxDream>[];
+    int countIn(String id) => isDream
+        ? dreams.where((d) => d.collections.contains(id)).length
+        : entries.where((e) => e.collections.contains(id)).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1541,7 +1546,8 @@ class _JxCollectionsPageState extends ConsumerState<JxCollectionsPage> {
                       await jxShareEntries(
                         context,
                         ref,
-                        entries.where((e) => e.collections.contains(current.id)).toList(),
+                        isDream ? const [] : entries.where((e) => e.collections.contains(current.id)).toList(),
+                        dreams: isDream ? dreams.where((d) => d.collections.contains(current.id)).toList() : const [],
                       );
                     case 'delete':
                       final ok = await PrismDialog.confirm(
@@ -1630,8 +1636,8 @@ class _JxCollectionsPageState extends ConsumerState<JxCollectionsPage> {
                                         [
                                           tr(
                                             context,
-                                            '${countIn(col.id)} entries',
-                                            '${countIn(col.id)} entradas',
+                                            isDream ? '${countIn(col.id)} dreams' : '${countIn(col.id)} entries',
+                                            isDream ? '${countIn(col.id)} sueños' : '${countIn(col.id)} entradas',
                                           ),
                                           if (all.any((x) => x.parent == col.id))
                                             tr(context, 'folders', 'carpetas'),
@@ -1653,7 +1659,13 @@ class _JxCollectionsPageState extends ConsumerState<JxCollectionsPage> {
             );
           },
         ),
-        if (current != null) ...[
+        if (current != null && isDream) ...[
+          const SizedBox(height: 8),
+          JxDreamBrowser(
+            source: dreams.where((d) => d.collections.contains(current.id)).toList(),
+            emptyTitle: tr(context, 'No dreams in this collection', 'No hay sueños en esta colección'),
+          ),
+        ] else if (current != null) ...[
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
