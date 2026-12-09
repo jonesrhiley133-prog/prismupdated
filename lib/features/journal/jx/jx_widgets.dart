@@ -249,7 +249,7 @@ class JxHeadmatePills extends ConsumerWidget {
       child: Row(
         children: [
           pill(es ? 'Todos' : 'Everyone', null),
-          for (final m in list) pill(memberLabel(m), m.id, avatar: JxMemberDot(member: m, size: 20)),
+          for (final m in list) pill(m.effectiveName(preferDisplayName: false), m.id, avatar: JxMemberDot(member: m, size: 20)),
           if (showAnon) pill(es ? 'Anónimo' : 'Anonymous', '__anon'),
         ],
       ),

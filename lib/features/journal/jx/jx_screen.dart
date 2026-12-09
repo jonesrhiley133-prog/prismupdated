@@ -27,10 +27,14 @@ class JxScreen extends ConsumerStatefulWidget {
     super.key,
     this.showBackButton = false,
     this.initialTab = 'journal',
+    this.initialPage,
     this.embedded = false,
   });
   final bool showBackButton;
   final String initialTab;
+
+  /// A page inside the Journal or Dreams tab to open first.
+  final String? initialPage;
 
   /// When true only the body is built (for hosting inside another page).
   final bool embedded;
@@ -41,7 +45,10 @@ class JxScreen extends ConsumerStatefulWidget {
 
 class _JxScreenState extends ConsumerState<JxScreen> {
   late String _tab = widget.initialTab;
-  final _page = <String, String>{'journal': 'home', 'dreams': 'home'};
+  late final _page = <String, String>{
+    'journal': widget.initialTab == 'journal' ? (widget.initialPage ?? 'home') : 'home',
+    'dreams': widget.initialTab == 'dreams' ? (widget.initialPage ?? 'home') : 'home',
+  };
   bool _unlocked = false;
   final _scroll = ScrollController();
 

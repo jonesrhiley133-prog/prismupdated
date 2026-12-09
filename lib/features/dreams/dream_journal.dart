@@ -55,7 +55,7 @@ String emotionLabel(BuildContext c, String key) {
 void registerDreamOpener(
   Map<String, void Function(BuildContext, String)> openers,
 ) {
-  openers[TrackerKind.dreamEntry] = (context, id) => showDreamDetail(context, id);
+  openers[TrackerKind.dreamEntry] = showDreamDetail;
 }
 
 /// The Dreams tab, for hosting inside another page.

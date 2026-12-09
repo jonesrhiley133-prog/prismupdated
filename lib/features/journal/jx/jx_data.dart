@@ -1249,7 +1249,7 @@ String jxExport(
         b.writeln(e.displayTitle(es));
         b.writeln('${date(e.at)}${e.authors.isEmpty ? '' : ' · ${who(e.authors)}'}');
         b.writeln();
-        b.writeln(jxPlain(e.body));
+        b.writeln(jxPlain(e.body.replaceAll(jxInlineMedia, es ? '(imagen)' : '(media)')));
         b.writeln('\n----------\n');
       }
       for (final d in dreams) {
