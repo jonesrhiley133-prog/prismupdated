@@ -2,6 +2,51 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.62.0] - 2026-12-09
+
+### Added
+
+- **Journal & Dream Journal overhaul.** The Journal now has four tabs: Journal, Dreams, Prompts and Reflections. On wide screens a sidebar lists every page; on phones the menu button opens them.
+  - **Journal home:** a customizable banner, Quick Write (title, mood, photo and voice optional; drafts save as you type), 12 quick actions you can reorder, hide or make compact, unfinished drafts, On This Day, a collapsible overview, and your entries grouped by month.
+  - **Pages:** All Entries, Calendar, Collections (nested; an entry can be in several), Drafts, Favorites, Archived, Insights, Templates, Recently Deleted, Import / Export and Settings.
+  - **Entries:** 10 layouts and 8 sorts. Search supports "exact phrases" and -excluded words. Filters cover headmates, types, tags, collections, mood, dates, favorites, media and private, and you can save filters. Headmate pills include "Everyone" and "Anonymous". Long-press to select several entries for bulk actions.
+  - **Editor:**
+    - Rich text: headings, sizes, colours, fonts, highlight, underline, checklists, tables, collapsible sections, spoilers and alignment.
+    - Photos, video, voice, drawings and stickers placed inline.
+    - Undo and redo, a preview and a distraction-free mode.
+    - 30 entry types plus your own, and 55 templates you can edit, duplicate, reorder, hide, import and share.
+    - Optional details you can hide in settings.
+    - Version history with restore.
+  - **Banner studio:** 33 presets plus your own colours, gradient, image (position, opacity, darkening), text colour, font, alignment, stickers, height, corners and border. Banners can be system-wide or for one headmate.
+  - **Dreams:**
+    - A night-time look, with a low-brightness mode you can turn on yourself or have come on automatically at night.
+    - 10 quick actions, including a quick log, fragments, voice and a dream guide.
+    - Pages: Diary, Calendar, Patterns, Recurring, Symbols, People, Places, Themes, Collections, Dream Atlas and Prompts.
+  - **Dream editor:**
+    - Wake time and a link to a logged sleep session, with naps supported.
+    - Recall level, authors, and headmates who appeared.
+    - 21 classifications plus your own.
+    - 13 characteristics on a scale you choose (1–3 up to 1–10) and can rename.
+    - Nine senses, and emotions before, during, after and later.
+    - A scene builder with reordering and an "order is uncertain" option.
+    - Symbols, dream people, dream places, recurring dreams, themes, private notes on meaning, and an optional content warning for nightmares.
+  - **Dream libraries:** symbol, people and place directories that show counts, first and latest appearance, and what often appears together. Dream people never become headmates, and dream places are separate from real Locations. Connections between dreams are only suggested; nothing is linked unless you approve.
+  - **Prompts:** 216 prompts in 18 categories, with a daily prompt, random, search, saved, recent, your own prompts, depth levels and hidden categories. You never have to answer one.
+  - **Reflections:** daily, weekly, monthly, yearly, entry, dream, milestone and shared reflections. A reflection can link to several entries without changing them, and you can turn off resurfacing for any item.
+  - **Settings:** look and layout, writing, dreams, prompts, privacy and data. Most can be set for the whole system or for the current fronter.
+  - **Privacy:** an optional unlock (PIN or biometrics), hidden previews and private entries. The unlock does not encrypt entries. Nothing is ever published automatically.
+  - **Data:** drafts, version history, duplicate, archive, Recently Deleted (kept 7–365 days), and export as TXT, Markdown, JSON, HTML, PDF or a Prism file. Prism files can be imported again without creating duplicates.
+  - **Mood:** link an entry to a nearby mood check-in, or create one from the entry's mood. An entry can't be linked to a second check-in.
+
+### Changed
+
+- Existing journal entries and dreams open in the new screens unchanged. Older dream types, emotions, lucidity, symbols and reflections are read into the new fields.
+- Journal stats no longer count drafts, archived entries or deleted entries.
+
+### Fixed
+
+- Plain-text exports now mark where a photo or other media was, instead of dropping it silently.
+
 ## [0.61.2] - 2026-12-09
 
 ### Fixed
