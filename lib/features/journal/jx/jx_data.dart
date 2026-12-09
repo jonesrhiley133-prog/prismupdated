@@ -23,9 +23,10 @@ int? _int(Object? v) => v is int ? v : (v is num ? v.round() : null);
 DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
 String _iso(DateTime d) => d.toUtc().toIso8601String();
 
-/// Inline media is stored in the body as `![](prism-media://<id>)`.
-final jxInlineMedia = RegExp(r'!\[[^\]]*\]\(prism-media://([^)\s]+)\)');
-String jxMediaTag(String id) => '![](prism-media://${Uri.encodeComponent(id)})';
+/// Inline media is stored in the body as `![](prism-media:<encoded id>)`
+/// (no authority part, so the id's case survives URI parsing).
+final jxInlineMedia = RegExp(r'!\[[^\]]*\]\(prism-media:([^)\s]+)\)');
+String jxMediaTag(String id) => '![](prism-media:${Uri.encodeComponent(id)})';
 
 /// The plain text of a body: markdown, media tags and markers stripped.
 String jxPlain(String body) => body
