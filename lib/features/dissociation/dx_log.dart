@@ -498,7 +498,19 @@ class _DxLogEditorState extends ConsumerState<DxLogEditor> {
               : '${dxDate(_start, es: es)} · ${dxTime(_start, h24: h24)}',
           () async {
             final v = await _pickDateTime(_start);
-            if (v != null) setState(() => _start = v);
+            if (v == null || !mounted) return;
+            if (_end != null && !_end!.isAfter(v)) {
+              PrismToast.error(
+                context,
+                message: tr(
+                  context,
+                  'The start must be before the end.',
+                  'El inicio debe ser antes del final.',
+                ),
+              );
+              return;
+            }
+            setState(() => _start = v);
           },
         ),
         const SizedBox(height: 8),
@@ -511,7 +523,19 @@ class _DxLogEditorState extends ConsumerState<DxLogEditor> {
               : '${dxDate(_end!, es: es)} · ${dxTime(_end!, h24: h24)}',
           () async {
             final v = await _pickDateTime(_end ?? DateTime.now());
-            if (v != null) setState(() => _end = v);
+            if (v == null || !mounted) return;
+            if (_startC != DxCertainty.unknown && !v.isAfter(_start)) {
+              PrismToast.error(
+                context,
+                message: tr(
+                  context,
+                  'The end must be after the start.',
+                  'El final debe ser después del inicio.',
+                ),
+              );
+              return;
+            }
+            setState(() => _end = v);
           },
           trailing: _end == null
               ? null
@@ -1672,7 +1696,21 @@ class _DxTimerPanelState extends ConsumerState<DxTimerPanel> {
                 density: PrismControlDensity.compact,
                 onPressed: () async {
                   final t = await _pick(e.start ?? DateTime.now());
-                  if (t != null) await a.correctTimes(e, start: t);
+                  if (t == null) return;
+                  if (t.isAfter(DateTime.now())) {
+                    if (context.mounted) {
+                      PrismToast.error(
+                        context,
+                        message: tr(
+                          context,
+                          'The start can’t be in the future.',
+                          'El inicio no puede ser futuro.',
+                        ),
+                      );
+                    }
+                    return;
+                  }
+                  await a.correctTimes(e, start: t);
                 },
               ),
             ],

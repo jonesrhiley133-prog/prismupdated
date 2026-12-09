@@ -272,11 +272,25 @@ class _AnchoredDatePickerRoute extends StatelessWidget {
 
   Rect? _anchorRect(RenderBox? overlayRenderBox) {
     final renderBox = anchorRenderBox;
-    if (renderBox == null || !renderBox.hasSize) return null;
+    if (renderBox == null || !renderBox.hasSize || !renderBox.attached) {
+      return null;
+    }
     final origin = overlayRenderBox != null && overlayRenderBox.attached
         ? renderBox.localToGlobal(Offset.zero, ancestor: overlayRenderBox)
         : renderBox.localToGlobal(Offset.zero);
-    return origin & renderBox.size;
+    final rect = origin & renderBox.size;
+    // Callers often pass a whole page or sheet as the anchor. Anchoring to
+    // something that big (or off-screen) puts the picker outside the visible
+    // area, so the screen just dims; show it in the visible area instead.
+    final screen = overlayRenderBox != null && overlayRenderBox.hasSize
+        ? Offset.zero & overlayRenderBox.size
+        : null;
+    if (screen != null &&
+        (rect.height > screen.height * 0.4 ||
+            !screen.deflate(1).overlaps(rect))) {
+      return null;
+    }
+    return rect;
   }
 
   _PickerPosition _positionPicker({
