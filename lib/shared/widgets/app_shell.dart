@@ -2506,7 +2506,11 @@ class _NavGlass extends StatelessWidget {
     final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final reduced = mq.disableAnimations || mq.highContrast;
     final q = GraphicsScope.of(context);
-    final blur = !reduced && q.liveBlur && (liveBlur || !android);
+    // A sheet or dialog above the shell (root navigator) slides over the
+    // bar; re-blurring under that animation on Android can stall drawing
+    // for seconds, so use the opaque backing until the shell is on top again.
+    final covered = android && !(ModalRoute.isCurrentOf(context) ?? true);
+    final blur = !reduced && q.liveBlur && !covered && (liveBlur || !android);
     if (blur) {
       return BackdropFilter.grouped(
         filter: ImageFilter.blur(

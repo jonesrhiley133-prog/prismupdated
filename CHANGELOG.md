@@ -2,6 +2,13 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.61.1] - 2026-12-09
+
+### Fixed
+
+- **Freeze when opening sheets on Android:** fixes the freeze in your report, where the screen stopped drawing while a sheet opened on the Work page. The nav bar no longer runs its live blur while a sheet or dialog covers it.
+- **Reminders:** a change made while Work or Dissociation reminders were being rescheduled was skipped. It is now picked up straight after.
+
 ## [0.61.0] - 2026-12-08
 
 ### Added

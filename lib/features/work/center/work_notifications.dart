@@ -169,6 +169,7 @@ class WorkNotificationScheduler {
   Timer? _debounce;
   Timer? _tick;
   bool _busy = false;
+  bool _again = false;
 
   static const _ongoingId = PrismNotify.workBase + 900;
   static const _alertSlot = PrismNotify.workBase + 800;
@@ -196,7 +197,12 @@ class WorkNotificationScheduler {
   }
 
   Future<void> _run() async {
-    if (kIsWeb || _busy) return;
+    if (kIsWeb) return;
+    if (_busy) {
+      // Re-run once the current pass finishes so this change isn't lost.
+      _again = true;
+      return;
+    }
     _busy = true;
     try {
       final on = isFeatureOn(ref, 'work');
@@ -233,6 +239,11 @@ class WorkNotificationScheduler {
       debugPrint('[Work] notifications failed: $e');
     } finally {
       _busy = false;
+      if (_again) {
+        _again = false;
+        _debounce?.cancel();
+        _debounce = Timer(const Duration(seconds: 3), _run);
+      }
     }
   }
 
