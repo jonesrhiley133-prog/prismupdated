@@ -56,8 +56,8 @@ void main() {
   });
 
   testWidgets('wide screens show every label', (t) async {
-    final (w, every, _) = await layout(t, width: 1100, count: 7);
-    expect(w, closeTo(1100, 8));
+    final (w, every, _) = await layout(t, width: 760, count: 7);
+    expect(w, closeTo(760, 8));
     expect(every, 1);
   });
 
