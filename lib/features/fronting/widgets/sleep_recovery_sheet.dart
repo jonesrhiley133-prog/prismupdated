@@ -8,7 +8,6 @@ import 'package:prism_plurality/features/fronting/providers/sleep_providers.dart
 import 'package:prism_plurality/features/fronting/utils/sleep_quality_l10n.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/extensions/duration_extensions.dart';
-import 'package:prism_plurality/shared/theme/app_colors.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
 import 'package:prism_plurality/shared/utils/haptics.dart';
 import 'package:prism_plurality/shared/utils/modal_insets.dart';
@@ -112,7 +111,7 @@ class _SleepRecoverySheetState extends ConsumerState<SleepRecoverySheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final sleepColor = AppColors.sleep(theme.brightness);
+    final sleepColor = theme.colorScheme.primary;
     final sessions = _sessions;
     final bottomInset = modalBottomInsetOf(context);
 
@@ -223,7 +222,7 @@ class _RecoverableSleepRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final sleepColor = AppColors.sleep(theme.brightness);
+    final sleepColor = theme.colorScheme.primary;
 
     final dateLabel = DateFormat('EEE · MMM d').format(session.startTime);
     final startStr = context.formatTime(session.startTime);

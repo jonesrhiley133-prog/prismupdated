@@ -31,7 +31,6 @@ import 'package:prism_plurality/shared/widgets/info_banner.dart';
 import 'package:prism_plurality/shared/widgets/prism_top_bar.dart';
 import 'package:prism_plurality/shared/widgets/prism_top_bar_action.dart';
 import 'package:prism_plurality/shared/widgets/sliver_pinned_top_bar.dart';
-import 'package:prism_plurality/shared/theme/app_colors.dart';
 import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/shared/widgets/prism_chip.dart';
 import 'package:prism_plurality/shared/widgets/prism_button.dart';
@@ -169,7 +168,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                     child: InfoBanner(
                       icon: AppIcons.history,
-                      iconColor: AppColors.sleep(Theme.of(context).brightness),
+                      iconColor: Theme.of(context).colorScheme.primary,
                       title: l10n.featureSleepRecoveryBannerTitle,
                       message: l10n.featureSleepRecoveryBannerBody(
                         recoverableCount,

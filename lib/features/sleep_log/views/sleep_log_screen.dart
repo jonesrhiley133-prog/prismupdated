@@ -222,11 +222,13 @@ class SleepLogScreen extends ConsumerWidget {
                                               width: 12,
                                               decoration: BoxDecoration(
                                                 color: switch (n.quality) {
-                                                  1 ||
-                                                  2 => const Color(0xFFEF5350),
-                                                  3 => const Color(0xFFFFCA28),
-                                                  4 ||
-                                                  5 => const Color(0xFF66BB6A),
+                                                  1 || 2 =>
+                                                    theme.colorScheme.error,
+                                                  3 =>
+                                                    theme.colorScheme.primary
+                                                        .withValues(alpha: 0.55),
+                                                  4 || 5 =>
+                                                    theme.colorScheme.primary,
                                                   _ =>
                                                     theme.colorScheme.outline,
                                                 },

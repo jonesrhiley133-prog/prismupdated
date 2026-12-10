@@ -2041,13 +2041,28 @@ class WorkShiftRow extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 6),
-            WorkBadge(icon: Icons.schedule, label: fmtDuration(paid)),
-            const SizedBox(width: 6),
-            WorkBadge(
-              filled: true,
-              leading: Icon(Icons.toll_outlined, size: 16, color: theme.colorScheme.primary),
-              label: workMoney(cents, s.currencyCode),
-            ),
+            // Side by side when there's room; stacked on small phones.
+            if (MediaQuery.sizeOf(context).width >= 380) ...[
+              WorkBadge(icon: Icons.schedule, label: fmtDuration(paid)),
+              const SizedBox(width: 6),
+              WorkBadge(
+                filled: true,
+                leading: Icon(Icons.toll_outlined, size: 16, color: theme.colorScheme.primary),
+                label: workMoney(cents, s.currencyCode),
+              ),
+            ] else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  WorkBadge(icon: Icons.schedule, label: fmtDuration(paid)),
+                  const SizedBox(height: 4),
+                  WorkBadge(
+                    filled: true,
+                    leading: Icon(Icons.toll_outlined, size: 16, color: theme.colorScheme.primary),
+                    label: workMoney(cents, s.currencyCode),
+                  ),
+                ],
+              ),
             const Icon(Icons.chevron_right),
           ],
         ),

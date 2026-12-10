@@ -323,9 +323,13 @@ class _ClockButton extends ConsumerWidget {
             children: [
               Icon(on ? Icons.logout : Icons.schedule, size: 22),
               const SizedBox(width: 8),
-              Text(
-                on ? tr(context, 'Clock Out', 'Salir') : tr(context, 'Clock In', 'Entrar'),
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+              Flexible(
+                child: Text(
+                  on ? tr(context, 'Clock Out', 'Salir') : tr(context, 'Clock In', 'Entrar'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                ),
               ),
             ],
           ),
@@ -456,53 +460,63 @@ class _EarningsOverview extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 14),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 226,
-                  child: WorkEarningsChart(
-                    summary: summary,
-                    now: now,
-                    inputs: inputs,
-                    jobId: jobId,
-                    currency: cur,
-                  ),
-                ),
+        LayoutBuilder(
+          builder: (context, box) {
+            final chart = SizedBox(
+              height: 226,
+              child: WorkEarningsChart(
+                summary: summary,
+                now: now,
+                inputs: inputs,
+                jobId: jobId,
+                currency: cur,
               ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 132,
-                child: WorkInset(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _Side(
-                        Icons.trending_up,
-                        tr(context, 'Avg. per Shift', 'Media/turno'),
-                        m(summary.avgPerShiftCents),
-                      ),
-                      const Divider(height: 1),
-                      _Side(
-                        Icons.timer_outlined,
-                        tr(context, 'Avg. Hourly', 'Media/hora'),
-                        m(summary.avgHourlyCents),
-                      ),
-                      const Divider(height: 1),
-                      _Side(
-                        Icons.pie_chart_outline,
-                        tr(context, 'Total Hours', 'Horas'),
-                        fmtDuration(w.seconds),
-                      ),
-                    ],
-                  ),
+            );
+            Widget sideStats({required bool row}) {
+              final items = [
+                _Side(
+                  Icons.trending_up,
+                  tr(context, 'Avg. per Shift', 'Media/turno'),
+                  m(summary.avgPerShiftCents),
                 ),
-              ),
-            ],
-          ),
+                _Side(
+                  Icons.timer_outlined,
+                  tr(context, 'Avg. Hourly', 'Media/hora'),
+                  m(summary.avgHourlyCents),
+                ),
+                _Side(Icons.pie_chart_outline, tr(context, 'Total Hours', 'Horas'), fmtDuration(w.seconds)),
+              ];
+              return WorkInset(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                child: row
+                    ? Row(children: [for (final i in items) Expanded(child: i)])
+                    : Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          items[0],
+                          const Divider(height: 1),
+                          items[1],
+                          const Divider(height: 1),
+                          items[2],
+                        ],
+                      ),
+              );
+            }
+
+            // Side stats sit next to the chart on wide screens and drop
+            // below it on phones so the chart keeps a usable width.
+            if (box.maxWidth < 440) {
+              return Column(children: [chart, const SizedBox(height: 10), sideStats(row: true)]);
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: chart),
+                const SizedBox(width: 10),
+                SizedBox(width: 132, height: 226, child: sideStats(row: false)),
+              ],
+            );
+          },
         ),
         if (summary.scheduled.cents > 0 || summary.active.seconds > 0) ...[
           const SizedBox(height: 10),
@@ -652,124 +666,146 @@ class WorkEarningsChart extends ConsumerWidget {
         ));
       }
     }
-    final maxCents = bars.fold<int>(0, (m, b) => math.max(m, math.max(b.$3, b.$4)));
+    // Worked and still-scheduled stack, so the axis must fit their sum —
+    // sizing it to the larger of the two let projected bars draw past the
+    // top of the chart and over the cards above.
+    final maxCents = bars.fold<int>(0, (m, b) => math.max(m, b.$3 + b.$4));
     final step = _niceStep(maxCents / 100);
     final maxY = math.max(step * 5, (maxCents / 100 / step).ceil() * step).toDouble();
-    final labelEvery = bars.length <= 7 ? 1 : (bars.length <= 12 ? 2 : 3);
-    final barW = math.max(3.0, math.min(18.0, 200 / math.max(1, bars.length)));
+    String yLabel(double v) => NumberFormat.compactSimpleCurrency(name: currency, decimalDigits: 0).format(v);
+    final reserve = workAxisReserve(context, [for (var v = 0.0; v <= maxY; v += step) yLabel(v)]);
 
-    final chart = BarChart(
-      BarChartData(
-        maxY: maxY,
-        minY: 0,
-        alignment: BarChartAlignment.spaceAround,
-        borderData: FlBorderData(
-          show: true,
-          border: Border(
-            left: BorderSide(color: c.onSurface.withValues(alpha: 0.3)),
-            bottom: BorderSide(color: c.onSurface.withValues(alpha: 0.3)),
+    Widget build(double width, int labelEvery) {
+      final slot = (width - reserve) / math.max(1, bars.length);
+      final barW = (slot * 0.6).clamp(3.0, 18.0);
+      return BarChart(
+        BarChartData(
+          maxY: maxY,
+          minY: 0,
+          alignment: BarChartAlignment.spaceAround,
+          borderData: FlBorderData(
+            show: true,
+            border: Border(
+              left: BorderSide(color: c.onSurface.withValues(alpha: 0.3)),
+              bottom: BorderSide(color: c.onSurface.withValues(alpha: 0.3)),
+            ),
           ),
-        ),
-        gridData: FlGridData(
-          drawVerticalLine: false,
-          horizontalInterval: step.toDouble(),
-          getDrawingHorizontalLine: (_) => FlLine(color: c.onSurface.withValues(alpha: 0.10), strokeWidth: 1),
-        ),
-        titlesData: FlTitlesData(
-          topTitles: const AxisTitles(),
-          rightTitles: const AxisTitles(),
-          leftTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 36,
-              interval: step.toDouble(),
-              getTitlesWidget: (v, _) => Text(
-                NumberFormat.compactSimpleCurrency(name: currency, decimalDigits: 0).format(v),
-                style: theme.textTheme.labelSmall,
+          gridData: FlGridData(
+            drawVerticalLine: false,
+            horizontalInterval: step.toDouble(),
+            getDrawingHorizontalLine: (_) =>
+                FlLine(color: c.onSurface.withValues(alpha: 0.10), strokeWidth: 1),
+          ),
+          titlesData: FlTitlesData(
+            topTitles: const AxisTitles(),
+            rightTitles: const AxisTitles(),
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: reserve,
+                interval: step.toDouble(),
+                getTitlesWidget: (v, _) => Text(yLabel(v), maxLines: 1, style: theme.textTheme.labelSmall),
+              ),
+            ),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 22,
+                getTitlesWidget: (v, _) {
+                  final i = v.toInt();
+                  if (i < 0 || i >= bars.length || i % labelEvery != 0) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(bars[i].$1, maxLines: 1, style: theme.textTheme.labelSmall),
+                  );
+                },
               ),
             ),
           ),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 22,
-              getTitlesWidget: (v, _) {
-                final i = v.toInt();
-                if (i < 0 || i >= bars.length || i % labelEvery != 0) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(bars[i].$1, style: theme.textTheme.labelSmall),
+          barTouchData: BarTouchData(
+            touchTooltipData: BarTouchTooltipData(
+              fitInsideHorizontally: true,
+              fitInsideVertically: true,
+              getTooltipItem: (g, _, _, _) {
+                final b = bars[g.x];
+                final when = hourly ? DateFormat.j().format(b.$2) : DateFormat('EEE, MMM d').format(b.$2);
+                return BarTooltipItem(
+                  '$when\n${fmtDuration(b.$5)} · ${workMoney(b.$3, currency)}${b.$4 > 0 ? '\n+${workMoney(b.$4, currency)} ${tr(context, 'scheduled', 'programado')}' : ''}',
+                  theme.textTheme.labelMedium!,
                 );
               },
             ),
-          ),
-        ),
-        barTouchData: BarTouchData(
-          touchTooltipData: BarTouchTooltipData(
-            getTooltipItem: (g, _, _, _) {
-              final b = bars[g.x];
-              final when = hourly ? DateFormat.j().format(b.$2) : DateFormat('EEE, MMM d').format(b.$2);
-              return BarTooltipItem(
-                '$when\n${fmtDuration(b.$5)} · ${workMoney(b.$3, currency)}${b.$4 > 0 ? '\n+${workMoney(b.$4, currency)} ${tr(context, 'scheduled', 'programado')}' : ''}',
-                theme.textTheme.labelMedium!,
-              );
+            touchCallback: (e, r) {
+              if (e is FlTapUpEvent && r?.spot != null && !hourly && !weekly) {
+                showWorkDay(context, bars[r!.spot!.touchedBarGroupIndex].$2);
+              }
             },
           ),
-          touchCallback: (e, r) {
-            if (e is FlTapUpEvent && r?.spot != null && !hourly && !weekly) {
-              showWorkDay(context, bars[r!.spot!.touchedBarGroupIndex].$2);
-            }
-          },
-        ),
-        barGroups: [
-          for (final (i, b) in bars.indexed)
-            BarChartGroupData(
-              x: i,
-              groupVertically: true,
-              barRods: [
-                if (b.$3 > 0 || b.$4 == 0)
-                  BarChartRodData(
-                    toY: b.$3 / 100,
-                    width: barW,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(barW / 3)),
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [c.primary.withValues(alpha: 0.75), c.primary],
+          barGroups: [
+            for (final (i, b) in bars.indexed)
+              BarChartGroupData(
+                x: i,
+                groupVertically: true,
+                barRods: [
+                  if (b.$3 > 0 || b.$4 == 0)
+                    BarChartRodData(
+                      toY: b.$3 / 100,
+                      width: barW,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(barW / 3)),
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [c.primary.withValues(alpha: 0.75), c.primary],
+                      ),
                     ),
-                  ),
-                if (b.$4 > 0)
-                  BarChartRodData(
-                    fromY: b.$3 / 100,
-                    toY: (b.$3 + b.$4) / 100,
-                    width: barW,
-                    color: Colors.transparent,
-                    borderSide: BorderSide(color: c.primary, width: 1.5),
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(barW / 3)),
-                  ),
-              ],
-            ),
-        ],
-      ),
-    );
-    if (!showLegend) return chart;
-    return Column(
-      children: [
-        Expanded(child: chart),
-        const SizedBox(height: 6),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 16,
-          runSpacing: 4,
-          children: [
-            _Legend(
-              filled: true,
-              label: hourly ? tr(context, 'Worked', 'Trabajado') : tr(context, 'Worked Day', 'Día trabajado'),
-            ),
-            _Legend(filled: false, label: tr(context, 'Projected', 'Previsto')),
+                  if (b.$4 > 0)
+                    BarChartRodData(
+                      fromY: b.$3 / 100,
+                      toY: (b.$3 + b.$4) / 100,
+                      width: barW,
+                      color: Colors.transparent,
+                      borderSide: BorderSide(color: c.primary, width: 1.5),
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(barW / 3)),
+                    ),
+                ],
+              ),
           ],
         ),
-      ],
+      );
+    }
+
+    Widget frame(double height) => WorkChartFrame(
+      height: height,
+      count: bars.length,
+      minSlot: hourly ? 11 : 7,
+      labelWidth: days <= 7 ? 30 : 26,
+      builder: (context, width, every) => build(width, every),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final h = box.maxHeight.isFinite ? box.maxHeight : 226.0;
+        if (!showLegend) return frame(h);
+        return Column(
+          children: [
+            Expanded(child: LayoutBuilder(builder: (context, b) => frame(b.maxHeight))),
+            const SizedBox(height: 6),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                _Legend(
+                  filled: true,
+                  label: hourly
+                      ? tr(context, 'Worked', 'Trabajado')
+                      : tr(context, 'Worked Day', 'Día trabajado'),
+                ),
+                _Legend(filled: false, label: tr(context, 'Projected', 'Previsto')),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -1183,14 +1219,24 @@ class _QuickCards extends StatelessWidget {
             ),
           );
         }
-        return GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 1.35,
-          children: cards,
+        // Two per row, each row as tall as its tallest card (a fixed grid
+        // aspect ratio clipped the text on small phones).
+        return Column(
+          children: [
+            for (var i = 0; i < cards.length; i += 2) ...[
+              if (i > 0) const SizedBox(height: 8),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: cards[i]),
+                    const SizedBox(width: 8),
+                    Expanded(child: i + 1 < cards.length ? cards[i + 1] : const SizedBox()),
+                  ],
+                ),
+              ),
+            ],
+          ],
         );
       },
     );

@@ -7,7 +7,6 @@ import 'package:prism_plurality/features/fronting/providers/sleep_providers.dart
 import 'package:prism_plurality/features/fronting/utils/sleep_quality_l10n.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/extensions/duration_extensions.dart';
-import 'package:prism_plurality/shared/theme/app_colors.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
 import 'package:prism_plurality/shared/widgets/prism_section_card.dart';
 
@@ -81,7 +80,7 @@ class _LastNightCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final sleepColor = AppColors.sleep(theme.brightness);
+    final sleepColor = theme.colorScheme.primary;
     final l10n = context.l10n;
 
     final quality = session?.quality ?? SleepQuality.unknown;
@@ -169,7 +168,7 @@ class _Avg7dCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final sleepColor = AppColors.sleep(theme.brightness);
+    final sleepColor = theme.colorScheme.primary;
     final l10n = context.l10n;
 
     final avgDuration = avg7d.avgDuration;

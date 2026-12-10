@@ -19,7 +19,6 @@ import 'package:prism_plurality/shared/widgets/prism_section_card.dart';
 import 'package:prism_plurality/shared/widgets/prism_settings_row.dart';
 import 'package:prism_plurality/shared/widgets/prism_switch_row.dart';
 import 'package:prism_plurality/shared/widgets/prism_top_bar.dart';
-import 'package:prism_plurality/shared/theme/app_colors.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 
@@ -96,7 +95,7 @@ class _SleepFeatureSettingsScreenState
     return Builder(
       builder: (anchorContext) => PrismSettingsRow(
         icon: AppIcons.schedule,
-        iconColor: AppColors.sleep(theme.brightness),
+        iconColor: theme.colorScheme.primary,
         title: context.l10n.featureSleepBedtimeTime,
         subtitle: formatted,
         onTap: () async {
@@ -124,7 +123,7 @@ class _SleepFeatureSettingsScreenState
 
     return PrismSettingsRow(
       icon: AppIcons.alarm,
-      iconColor: AppColors.sleep(theme.brightness),
+      iconColor: theme.colorScheme.primary,
       title: context.l10n.featureSleepWakeAfter,
       subtitle: context.l10n.featureSleepWakeAfterHours(
         hours.toStringAsFixed(0),
@@ -212,7 +211,7 @@ class _SleepFeatureSettingsScreenState
                     if (!(widget.args?.fromSleepView ?? false)) ...[
                       PrismSettingsRow(
                         icon: AppIcons.bedtimeRounded,
-                        iconColor: AppColors.sleep(theme.brightness),
+                        iconColor: theme.colorScheme.primary,
                         title: context.l10n.sleepViewAllHistory,
                         onTap: () => context.push(AppRoutePaths.sleep),
                       ),
@@ -220,7 +219,7 @@ class _SleepFeatureSettingsScreenState
                     ],
                     PrismSwitchRow(
                       icon: AppIcons.bedtimeOutlined,
-                      iconColor: AppColors.sleep(theme.brightness),
+                      iconColor: theme.colorScheme.primary,
                       title: context.l10n.featureSleepEnable,
                       subtitle: context.l10n.featureSleepEnableSubtitle,
                       value: sleepEnabled,
@@ -239,7 +238,7 @@ class _SleepFeatureSettingsScreenState
                 padding: EdgeInsets.zero,
                 child: PrismSwitchRow(
                   icon: AppIcons.bedtimeOutlined,
-                  iconColor: AppColors.sleep(theme.brightness),
+                  iconColor: theme.colorScheme.primary,
                   title: context.l10n.featureSleepEnable,
                   subtitle: context.l10n.featureSleepEnableSubtitle,
                   value: sleepEnabled,
@@ -256,7 +255,7 @@ class _SleepFeatureSettingsScreenState
                 padding: EdgeInsets.zero,
                 child: PrismSettingsRow(
                   icon: AppIcons.starOutline,
-                  iconColor: AppColors.sleep(theme.brightness),
+                  iconColor: theme.colorScheme.primary,
                   title: context.l10n.featureSleepDefaultQuality,
                   subtitle: defaultQuality.localizedLabel(context.l10n),
                   onTap: () =>
@@ -273,7 +272,7 @@ class _SleepFeatureSettingsScreenState
                   children: [
                     PrismSwitchRow(
                       icon: AppIcons.bedtimeOutlined,
-                      iconColor: AppColors.sleep(theme.brightness),
+                      iconColor: theme.colorScheme.primary,
                       title: context.l10n.featureSleepBedtimeReminder,
                       subtitle:
                           context.l10n.featureSleepBedtimeReminderSubtitle,
@@ -294,7 +293,7 @@ class _SleepFeatureSettingsScreenState
                     ),
                     PrismSwitchRow(
                       icon: AppIcons.wbSunnyRounded,
-                      iconColor: AppColors.sleep(theme.brightness),
+                      iconColor: theme.colorScheme.primary,
                       title: context.l10n.featureSleepWakeReminder,
                       subtitle: context.l10n.featureSleepWakeReminderSubtitle,
                       value: ref.watch(wakeSuggestionEnabledProvider),
@@ -318,7 +317,7 @@ class _SleepFeatureSettingsScreenState
                 padding: EdgeInsets.zero,
                 child: PrismSettingsRow(
                   icon: AppIcons.history,
-                  iconColor: AppColors.sleep(theme.brightness),
+                  iconColor: theme.colorScheme.primary,
                   title: context.l10n.featureSleepRestoreDeleted,
                   subtitle: context.l10n.featureSleepRestoreDeletedSubtitle(
                     deletedSleepCount,

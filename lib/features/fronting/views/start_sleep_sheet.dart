@@ -4,7 +4,6 @@ import 'package:prism_plurality/shared/extensions/app_localizations_extension.da
 
 import 'package:prism_plurality/domain/models/fronting_session.dart';
 import 'package:prism_plurality/features/fronting/providers/sleep_providers.dart';
-import 'package:prism_plurality/shared/theme/app_colors.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
 import 'package:prism_plurality/shared/widgets/info_banner.dart';
 import 'package:prism_plurality/shared/widgets/prism_button.dart';
@@ -157,7 +156,7 @@ class _StartSleepSheetState extends ConsumerState<StartSleepSheet> {
                     children: [
                       Icon(
                         AppIcons.bedtimeRounded,
-                        color: AppColors.sleep(theme.brightness),
+                        color: theme.colorScheme.primary,
                         size: 20,
                       ),
                       const SizedBox(width: 8),

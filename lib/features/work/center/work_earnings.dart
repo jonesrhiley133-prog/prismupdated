@@ -417,42 +417,42 @@ class _TimeChart extends StatelessWidget {
     final top = _nice(maxV);
     String label(DateTime d) =>
         weekly ? DateFormat.MMM().format(d) : (points.length <= 7 ? DateFormat.E().format(d) : '${d.day}');
-    final every = points.length <= 12 ? 1 : (points.length / 8).ceil();
-    final titles = FlTitlesData(
-      topTitles: const AxisTitles(),
-      rightTitles: const AxisTitles(),
-      leftTitles: AxisTitles(
-        sideTitles: SideTitles(
-          showTitles: true,
-          reservedSize: 44,
-          interval: top / 4,
-          getTitlesWidget: (v, _) => Text(
-            formatMoneyCents((v * 100).round(), currency).replaceAll(RegExp(r'[.,]00$'), ''),
-            style: theme.textTheme.labelSmall,
+    String yLabel(double v) =>
+        formatMoneyCents((v * 100).round(), currency).replaceAll(RegExp(r'[.,]00$'), '');
+    final reserve = workAxisReserve(context, [for (var i = 0; i <= 4; i++) yLabel(top / 4 * i)]);
+    Widget chartFor(double width, int every) {
+      final titles = FlTitlesData(
+        topTitles: const AxisTitles(),
+        rightTitles: const AxisTitles(),
+        leftTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: reserve,
+            interval: top / 4,
+            getTitlesWidget: (v, _) => Text(yLabel(v), maxLines: 1, style: theme.textTheme.labelSmall),
           ),
         ),
-      ),
-      bottomTitles: AxisTitles(
-        sideTitles: SideTitles(
-          showTitles: true,
-          reservedSize: 22,
-          interval: 1,
-          getTitlesWidget: (v, _) {
-            final i = v.round();
-            if (i < 0 || i >= points.length || i % every != 0) return const SizedBox.shrink();
-            return Text(label(points[i].$1), style: theme.textTheme.labelSmall);
-          },
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: 22,
+            interval: 1,
+            getTitlesWidget: (v, _) {
+              final i = v.round();
+              if (i < 0 || i >= points.length || i % every != 0) return const SizedBox.shrink();
+              return Text(label(points[i].$1), maxLines: 1, style: theme.textTheme.labelSmall);
+            },
+          ),
         ),
-      ),
-    );
-    final grid = FlGridData(
-      drawVerticalLine: false,
-      horizontalInterval: top / 4,
-      getDrawingHorizontalLine: (_) => FlLine(color: c.onSurface.withValues(alpha: 0.08), strokeWidth: 1),
-    );
-    return SizedBox(
-      height: 200,
-      child: type == 'bar'
+      );
+      final grid = FlGridData(
+        drawVerticalLine: false,
+        horizontalInterval: top / 4,
+        getDrawingHorizontalLine: (_) => FlLine(color: c.onSurface.withValues(alpha: 0.08), strokeWidth: 1),
+      );
+      final slot = (width - reserve) / math.max(1, points.length);
+      final barW = (slot * 0.6).clamp(3.0, 14.0);
+      return type == 'bar'
           ? BarChart(
               BarChartData(
                 maxY: top,
@@ -466,6 +466,8 @@ class _TimeChart extends StatelessWidget {
                     }
                   },
                   touchTooltipData: BarTouchTooltipData(
+                    fitInsideHorizontally: true,
+                    fitInsideVertically: true,
                     getTooltipItem: (g, _, _, _) => BarTooltipItem(
                       '${label(points[g.x].$1)}\n${formatMoneyCents(points[g.x].$2 + points[g.x].$3, currency)}',
                       theme.textTheme.labelMedium!,
@@ -481,7 +483,7 @@ class _TimeChart extends StatelessWidget {
                         BarChartRodData(
                           fromY: 0,
                           toY: p.$2 / 100,
-                          width: points.length > 20 ? 6 : 14,
+                          width: barW,
                           color: c.primary,
                           borderRadius: BorderRadius.circular(4),
                         ),
@@ -489,7 +491,7 @@ class _TimeChart extends StatelessWidget {
                           BarChartRodData(
                             fromY: p.$2 / 100,
                             toY: (p.$2 + p.$3) / 100,
-                            width: points.length > 20 ? 6 : 14,
+                            width: barW,
                             color: c.primary.withValues(alpha: 0.12),
                             borderSide: BorderSide(color: c.primary, width: 1),
                             borderRadius: BorderRadius.circular(4),
@@ -525,8 +527,23 @@ class _TimeChart extends StatelessWidget {
                       dotData: const FlDotData(show: false),
                     ),
                 ],
+                clipData: const FlClipData.all(),
+                lineTouchData: const LineTouchData(
+                  touchTooltipData: LineTouchTooltipData(
+                    fitInsideHorizontally: true,
+                    fitInsideVertically: true,
+                  ),
+                ),
               ),
-            ),
+            );
+    }
+
+    return WorkChartFrame(
+      height: 200,
+      count: points.length,
+      minSlot: type == 'bar' ? 7 : 6,
+      labelWidth: weekly ? 30 : (points.length <= 7 ? 30 : 22),
+      builder: (context, width, every) => chartFor(width, every),
     );
   }
 }
@@ -734,7 +751,7 @@ class _ProjectedChart extends ConsumerWidget {
                       children: [
                         Container(
                           height: 18,
-                          width: box.maxWidth * s.projected.cents / maxC,
+                          width: box.maxWidth * (s.projected.cents / maxC).clamp(0.0, 1.0),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(5),
                             border: Border.all(color: theme.colorScheme.primary),
@@ -742,7 +759,7 @@ class _ProjectedChart extends ConsumerWidget {
                         ),
                         Container(
                           height: 18,
-                          width: box.maxWidth * s.worked.cents / maxC,
+                          width: box.maxWidth * (s.worked.cents / maxC).clamp(0.0, 1.0),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(5),
                             color: theme.colorScheme.primary,

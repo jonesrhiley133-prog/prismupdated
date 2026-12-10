@@ -13,7 +13,6 @@ import 'package:prism_plurality/features/fronting/widgets/fronting_duration_text
 import 'package:prism_plurality/features/fronting/widgets/wake_up_sleep_sheet.dart';
 import 'package:prism_plurality/features/settings/providers/settings_providers.dart';
 import 'package:prism_plurality/shared/extensions/duration_extensions.dart';
-import 'package:prism_plurality/shared/theme/app_colors.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
 import 'package:prism_plurality/shared/utils/haptics.dart';
 import 'package:prism_plurality/shared/widgets/prism_button.dart';
@@ -83,7 +82,7 @@ class _ActiveSleepCardState extends ConsumerState<_ActiveSleepCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final sleepColor = AppColors.sleep(theme.brightness);
+    final sleepColor = theme.colorScheme.primary;
 
     final wakeNudgeEnabled = ref.watch(wakeSuggestionEnabledProvider);
     final wakeNudgeHours = ref.watch(wakeSuggestionAfterHoursProvider);

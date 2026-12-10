@@ -16,7 +16,6 @@ import 'package:prism_plurality/features/sleep_log/views/sleep_labels.dart';
 import 'package:prism_plurality/features/sleep_log/views/sleep_log_screen.dart'
     show showSleepScheduleSheet;
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
-import 'package:prism_plurality/shared/theme/app_colors.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 import 'package:prism_plurality/shared/widgets/member_avatar.dart';
 
@@ -86,7 +85,7 @@ class SleepOverview extends ConsumerWidget {
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
-Color _sleepColor(BuildContext c) => AppColors.sleep(Theme.of(c).brightness);
+Color _sleepColor(BuildContext c) => Theme.of(c).colorScheme.primary;
 
 String _dur(Duration d) {
   final m = d.inMinutes.abs();
@@ -560,7 +559,7 @@ class _Stat extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: (badgeGood ? Colors.green : Colors.orange).withValues(
+                color: (badgeGood ? theme.colorScheme.primary : theme.colorScheme.error).withValues(
                   alpha: 0.15,
                 ),
                 borderRadius: BorderRadius.circular(99),
@@ -1336,8 +1335,8 @@ class _Insights extends StatelessWidget {
                               '${good ? '+' : '−'}${m.abs()}m',
                               style: theme.textTheme.titleSmall?.copyWith(
                                 color: good
-                                    ? Colors.green.shade400
-                                    : Colors.orange.shade400,
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.error,
                               ),
                             );
                           },

@@ -295,7 +295,7 @@ class _CurrentSleepPresenceRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final sleepColor = AppColors.sleep(theme.brightness);
+    final sleepColor = theme.colorScheme.primary;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -2166,7 +2166,7 @@ class _InlineSleepTile extends ConsumerWidget {
         ? Text(
             quality.localizedLabel(context.l10n),
             style: theme.textTheme.bodySmall?.copyWith(
-              color: AppColors.sleep(theme.brightness),
+              color: theme.colorScheme.primary,
               fontWeight: FontWeight.w500,
             ),
           )
@@ -2179,7 +2179,7 @@ class _InlineSleepTile extends ConsumerWidget {
     final actions = _contextActions(context, ref);
 
     final tileContent = Container(
-      color: AppColors.sleep(theme.brightness).withValues(alpha: 0.12),
+      color: theme.colorScheme.primary.withValues(alpha: 0.12),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -2193,14 +2193,12 @@ class _InlineSleepTile extends ConsumerWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     borderRadius: prismRound(context),
-                    color: AppColors.sleep(
-                      theme.brightness,
-                    ).withValues(alpha: 0.2),
+                    color: theme.colorScheme.primary.withValues(alpha: 0.2),
                   ),
                   child: PhosphorIcon(
                     AppIcons.duotoneSleep,
                     size: 20,
-                    color: AppColors.sleep(theme.brightness),
+                    color: theme.colorScheme.primary,
                     semanticLabel: context.l10n.frontingSleeping,
                   ),
                 ),

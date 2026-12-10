@@ -25,7 +25,7 @@ class SleepSessionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final sleepColor = AppColors.sleep(theme.brightness);
+    final sleepColor = theme.colorScheme.primary;
 
     final duration = session.duration;
     final durationLabel = duration.toShortString();

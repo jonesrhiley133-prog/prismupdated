@@ -49,7 +49,6 @@ import 'package:prism_plurality/shared/widgets/prism_top_bar_action.dart';
 import 'package:prism_plurality/shared/widgets/sliver_pinned_top_bar.dart';
 import 'package:prism_plurality/features/fronting/providers/timeline_providers.dart';
 import 'package:prism_plurality/features/fronting/widgets/timeline_view.dart';
-import 'package:prism_plurality/shared/theme/app_colors.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
 import 'package:prism_plurality/shared/theme/prism_tokens.dart';
 import 'package:prism_plurality/shared/widgets/clamped_body.dart';
@@ -982,7 +981,7 @@ class _BedtimeReminderBannerState
       padding: widget.padding,
       child: InfoBanner(
         icon: AppIcons.bedtimeRounded,
-        iconColor: AppColors.sleep(widget.theme.brightness),
+        iconColor: widget.theme.colorScheme.primary,
         title: context.l10n.sleepSuggestionBedtime,
         message: '',
         buttonText: context.l10n.sleepSuggestionBedtimeAction,

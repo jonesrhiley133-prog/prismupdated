@@ -292,7 +292,10 @@ class WorkStatTile extends StatelessWidget {
     return WorkInset(
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
-      child: stacked
+      // Stack icon over text on small phones, where three tiles side by
+      // side leave no room for both. (Screen width, not LayoutBuilder:
+      // these tiles sit inside IntrinsicHeight rows.)
+      child: stacked || MediaQuery.sizeOf(context).width < 400
           ? Column(children: [circle, const SizedBox(height: 6), texts(CrossAxisAlignment.center)])
           : Row(
               children: [
@@ -608,3 +611,111 @@ String statusLabel(BuildContext context, String s) => switch (s) {
   'former' => tr(context, 'Former', 'Anterior'),
   _ => s,
 };
+
+/// Lays out a Work chart inside its own box.
+///
+/// Measures the real width it is given (so it follows sidebars, rotation and
+/// window resizes), works out how many x-axis labels fit, and when there are
+/// more points than fit at [minSlot] pixels each it scrolls sideways inside
+/// the box instead of squeezing — the page around it stays put. The chart
+/// area is clipped to the box as a last guard; values are sized to fit first.
+class WorkChartFrame extends StatefulWidget {
+  const WorkChartFrame({
+    super.key,
+    required this.height,
+    required this.count,
+    required this.builder,
+    this.minSlot = 14,
+    this.labelWidth = 34,
+  });
+
+  final double height;
+
+  /// Number of x positions (bars or points).
+  final int count;
+
+  /// Narrowest a single x position may get before the chart scrolls.
+  final double minSlot;
+
+  /// Room one bottom label needs; decides label density.
+  final double labelWidth;
+
+  /// Builds the chart for [width]; show every [labelEvery]th bottom label.
+  final Widget Function(BuildContext context, double width, int labelEvery) builder;
+
+  @override
+  State<WorkChartFrame> createState() => _WorkChartFrameState();
+}
+
+class _WorkChartFrameState extends State<WorkChartFrame> {
+  final _scroll = ScrollController();
+  bool _jumped = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: widget.height,
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final avail = box.maxWidth.isFinite ? box.maxWidth : 320.0;
+        final n = widget.count < 1 ? 1 : widget.count;
+        final needed = n * widget.minSlot + 48;
+        // Squeeze a little before scrolling: a month on a small phone
+        // should fit without hiding the axis labels off to the left.
+        final width = needed > avail * 1.3 ? needed : avail;
+        final slot = (width - 48) / n;
+        final every = (widget.labelWidth / slot).ceil().clamp(1, n);
+        final chart = ClipRect(
+          child: SizedBox(
+            width: width,
+            height: widget.height,
+            // Room above for the top axis label, which the chart centres on
+            // the top grid line, and to the right for the last bar.
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10, right: 6),
+              child: widget.builder(context, width - 6, every),
+            ),
+          ),
+        );
+        if (width <= avail) return chart;
+        // Start at the latest data, which is what people look for first.
+        if (!_jumped) {
+          _jumped = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+          });
+        }
+        return Scrollbar(
+          controller: _scroll,
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            physics: const ClampingScrollPhysics(),
+            child: chart,
+          ),
+        );
+      },
+    ),
+  );
+}
+
+/// Room the left axis needs for the widest of [labels].
+double workAxisReserve(BuildContext context, Iterable<String> labels) {
+  final style = Theme.of(context).textTheme.labelSmall;
+  var w = 24.0;
+  for (final l in labels) {
+    final tp = TextPainter(
+      text: TextSpan(text: l, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    if (tp.width > w) w = tp.width;
+  }
+  return (w + 14).clamp(28.0, 80.0);
+}
