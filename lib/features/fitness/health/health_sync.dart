@@ -39,29 +39,43 @@ enum HealthCategory {
   activeMinutes,
   sleep,
   cycle,
+  restingHeartRate,
+  hrv,
+  bloodOxygen,
+  respiratoryRate,
+  skinTemperature,
+  floors,
+  sleepStages,
 }
 
+/// Categories added with wearable support; never switched on for people who
+/// set up syncing before they existed.
+const healthWearableCategories = {
+  HealthCategory.restingHeartRate,
+  HealthCategory.hrv,
+  HealthCategory.bloodOxygen,
+  HealthCategory.respiratoryRate,
+  HealthCategory.skinTemperature,
+  HealthCategory.floors,
+  HealthCategory.sleepStages,
+};
+
 String healthCategoryText(BuildContext c, HealthCategory k) => switch (k) {
-  HealthCategory.workouts => tr(
-    c,
-    'Workouts & exercise sessions',
-    'Entrenamientos y sesiones',
-  ),
+  HealthCategory.workouts => tr(c, 'Workouts & exercise sessions', 'Entrenamientos y sesiones'),
   HealthCategory.steps => tr(c, 'Steps', 'Pasos'),
   HealthCategory.distance => tr(c, 'Distance', 'Distancia'),
   HealthCategory.calories => tr(c, 'Calories burned', 'Calorías quemadas'),
   HealthCategory.heartRate => tr(c, 'Heart rate', 'Frecuencia cardiaca'),
   HealthCategory.activeMinutes => tr(c, 'Active minutes', 'Minutos activos'),
-  HealthCategory.sleep => tr(
-    c,
-    'Sleep (separate opt-in)',
-    'Sueño (opcional aparte)',
-  ),
-  HealthCategory.cycle => tr(
-    c,
-    'Periods (separate opt-in)',
-    'Periodos (opcional aparte)',
-  ),
+  HealthCategory.sleep => tr(c, 'Sleep (separate opt-in)', 'Sueño (opcional aparte)'),
+  HealthCategory.cycle => tr(c, 'Periods (separate opt-in)', 'Periodos (opcional aparte)'),
+  HealthCategory.restingHeartRate => tr(c, 'Resting heart rate', 'Frecuencia en reposo'),
+  HealthCategory.hrv => tr(c, 'Heart rate variability', 'Variabilidad de la frecuencia'),
+  HealthCategory.bloodOxygen => tr(c, 'Blood oxygen', 'Oxígeno en sangre'),
+  HealthCategory.respiratoryRate => tr(c, 'Respiratory rate', 'Frecuencia respiratoria'),
+  HealthCategory.skinTemperature => tr(c, 'Skin temperature', 'Temperatura de la piel'),
+  HealthCategory.floors => tr(c, 'Floors climbed', 'Pisos subidos'),
+  HealthCategory.sleepStages => tr(c, 'Sleep stages', 'Fases del sueño'),
 };
 
 String healthCategoryWhy(BuildContext c, HealthCategory k) => switch (k) {
@@ -71,26 +85,14 @@ String healthCategoryWhy(BuildContext c, HealthCategory k) => switch (k) {
     'Tipo, inicio y fin, duración, distancia y calorías de cada entrenamiento.',
   ),
   HealthCategory.steps => tr(c, 'Your daily step count.', 'Tus pasos diarios.'),
-  HealthCategory.distance => tr(
-    c,
-    'Daily distance walked or run.',
-    'Distancia diaria caminada o corrida.',
-  ),
+  HealthCategory.distance => tr(c, 'Daily distance walked or run.', 'Distancia diaria caminada o corrida.'),
   HealthCategory.calories => tr(
     c,
     'Daily calories burned, as recorded by the source app.',
     'Calorías diarias quemadas, según la app de origen.',
   ),
-  HealthCategory.heartRate => tr(
-    c,
-    'Average heart rate per day.',
-    'Frecuencia media por día.',
-  ),
-  HealthCategory.activeMinutes => tr(
-    c,
-    'Minutes of exercise per day.',
-    'Minutos de ejercicio al día.',
-  ),
+  HealthCategory.heartRate => tr(c, 'Average heart rate per day.', 'Frecuencia media por día.'),
+  HealthCategory.activeMinutes => tr(c, 'Minutes of exercise per day.', 'Minutos de ejercicio al día.'),
   HealthCategory.sleep => tr(
     c,
     'Nightly sleep: totals in Fitness, and each night added to your Sleep log.',
@@ -101,49 +103,82 @@ String healthCategoryWhy(BuildContext c, HealthCategory k) => switch (k) {
     'Period days and flow, added to Cycle. Days you logged yourself are never overwritten.',
     'Días de periodo y flujo, en Ciclo. Lo que registraste tú nunca se sobrescribe.',
   ),
+  HealthCategory.restingHeartRate => tr(
+    c,
+    'Resting heart rate per day, as your watch or app reports it.',
+    'Frecuencia en reposo por día, según tu reloj o app.',
+  ),
+  HealthCategory.hrv => tr(
+    c,
+    'Average heart rate variability per day (milliseconds). Shown as recorded, without scores.',
+    'Variabilidad media por día (milisegundos). Se muestra tal cual, sin puntuaciones.',
+  ),
+  HealthCategory.bloodOxygen => tr(
+    c,
+    'Average blood oxygen per day (%), when your device measures it.',
+    'Oxígeno medio por día (%), si tu dispositivo lo mide.',
+  ),
+  HealthCategory.respiratoryRate => tr(
+    c,
+    'Average breaths per minute per day, usually measured during sleep.',
+    'Respiraciones por minuto de media al día, normalmente durante el sueño.',
+  ),
+  HealthCategory.skinTemperature => tr(
+    c,
+    'Overnight skin or wrist temperature, or its change from your baseline.',
+    'Temperatura nocturna de piel o muñeca, o su cambio respecto a tu referencia.',
+  ),
+  HealthCategory.floors => tr(c, 'Floors climbed per day.', 'Pisos subidos al día.'),
+  HealthCategory.sleepStages => tr(
+    c,
+    'Minutes of deep, light, REM and awake time per night.',
+    'Minutos de sueño profundo, ligero, REM y despierto por noche.',
+  ),
 };
 
 /// Types read for a category.
-List<HealthDataType> healthTypesFor(HealthCategory c, {required bool ios}) =>
-    switch (c) {
-      HealthCategory.workouts => [HealthDataType.WORKOUT],
-      HealthCategory.steps => [HealthDataType.STEPS],
-      HealthCategory.distance => [
-        ios
-            ? HealthDataType.DISTANCE_WALKING_RUNNING
-            : HealthDataType.DISTANCE_DELTA,
-      ],
-      HealthCategory.calories =>
-        ios
-            ? [HealthDataType.ACTIVE_ENERGY_BURNED]
-            : [
-                HealthDataType.TOTAL_CALORIES_BURNED,
-                HealthDataType.ACTIVE_ENERGY_BURNED,
-              ],
-      HealthCategory.heartRate => [HealthDataType.HEART_RATE],
-      HealthCategory.activeMinutes =>
-        ios ? [HealthDataType.EXERCISE_TIME] : [HealthDataType.WORKOUT],
-      HealthCategory.sleep => [
-        ios ? HealthDataType.SLEEP_ASLEEP : HealthDataType.SLEEP_SESSION,
-      ],
-      HealthCategory.cycle => [HealthDataType.MENSTRUATION_FLOW],
-    };
+List<HealthDataType> healthTypesFor(HealthCategory c, {required bool ios}) => switch (c) {
+  HealthCategory.workouts => [HealthDataType.WORKOUT],
+  HealthCategory.steps => [HealthDataType.STEPS],
+  HealthCategory.distance => [ios ? HealthDataType.DISTANCE_WALKING_RUNNING : HealthDataType.DISTANCE_DELTA],
+  HealthCategory.calories =>
+    ios
+        ? [HealthDataType.ACTIVE_ENERGY_BURNED]
+        : [HealthDataType.TOTAL_CALORIES_BURNED, HealthDataType.ACTIVE_ENERGY_BURNED],
+  HealthCategory.heartRate => [HealthDataType.HEART_RATE],
+  HealthCategory.activeMinutes => ios ? [HealthDataType.EXERCISE_TIME] : [HealthDataType.WORKOUT],
+  HealthCategory.sleep => [ios ? HealthDataType.SLEEP_ASLEEP : HealthDataType.SLEEP_SESSION],
+  HealthCategory.cycle => [HealthDataType.MENSTRUATION_FLOW],
+  HealthCategory.restingHeartRate => [HealthDataType.RESTING_HEART_RATE],
+  HealthCategory.hrv => [
+    ios ? HealthDataType.HEART_RATE_VARIABILITY_SDNN : HealthDataType.HEART_RATE_VARIABILITY_RMSSD,
+  ],
+  HealthCategory.bloodOxygen => [HealthDataType.BLOOD_OXYGEN],
+  HealthCategory.respiratoryRate => [HealthDataType.RESPIRATORY_RATE],
+  HealthCategory.skinTemperature => [
+    ios ? HealthDataType.SLEEP_WRIST_TEMPERATURE : HealthDataType.SKIN_TEMPERATURE,
+  ],
+  HealthCategory.floors => [HealthDataType.FLIGHTS_CLIMBED],
+  HealthCategory.sleepStages => [
+    HealthDataType.SLEEP_DEEP,
+    HealthDataType.SLEEP_LIGHT,
+    HealthDataType.SLEEP_REM,
+    HealthDataType.SLEEP_AWAKE,
+  ],
+};
 
 /// Types that must be granted before a category can be read. On Health
 /// Connect a workout read also reads distance, total calories and steps.
-List<HealthDataType> requiredTypesFor(HealthCategory c, {required bool ios}) =>
-    switch (c) {
-      HealthCategory.workouts || HealthCategory.activeMinutes when !ios => [
-        HealthDataType.WORKOUT,
-        HealthDataType.DISTANCE_DELTA,
-        HealthDataType.TOTAL_CALORIES_BURNED,
-        HealthDataType.STEPS,
-      ],
-      HealthCategory.calories when !ios => [
-        HealthDataType.TOTAL_CALORIES_BURNED,
-      ],
-      _ => healthTypesFor(c, ios: ios),
-    };
+List<HealthDataType> requiredTypesFor(HealthCategory c, {required bool ios}) => switch (c) {
+  HealthCategory.workouts || HealthCategory.activeMinutes when !ios => [
+    HealthDataType.WORKOUT,
+    HealthDataType.DISTANCE_DELTA,
+    HealthDataType.TOTAL_CALORIES_BURNED,
+    HealthDataType.STEPS,
+  ],
+  HealthCategory.calories when !ios => [HealthDataType.TOTAL_CALORIES_BURNED],
+  _ => healthTypesFor(c, ios: ios),
+};
 
 /// Prism activity for a platform workout type.
 String mapWorkoutActivity(String type) {
@@ -152,10 +187,7 @@ String mapWorkoutActivity(String type) {
   if (t.contains('run') || t.contains('jog')) return 'run';
   if (t.contains('bik') || t.contains('cycl')) return 'cycle';
   if (t.contains('swim')) return 'swim';
-  if (t.contains('strength') ||
-      t.contains('weight') ||
-      t.contains('calisthenics'))
-    return 'strength';
+  if (t.contains('strength') || t.contains('weight') || t.contains('calisthenics')) return 'strength';
   if (t.contains('yoga') || t.contains('pilates')) return 'yoga';
   if (t.contains('interval') || t.contains('hiit')) return 'hiit';
   if (t.contains('hik')) return 'hike';
@@ -205,9 +237,7 @@ String sourceAppName(String raw) {
 /// Joins sleep segments (Apple Health stores a night as many pieces) into
 /// nights: pieces less than an hour apart belong together. Nights shorter
 /// than 30 minutes are dropped.
-List<(DateTime, DateTime)> mergeSleepSegments(
-  List<(DateTime, DateTime)> segments,
-) {
+List<(DateTime, DateTime)> mergeSleepSegments(List<(DateTime, DateTime)> segments) {
   final sorted = [
     for (final x in segments)
       if (x.$2.isAfter(x.$1)) x,
@@ -276,18 +306,9 @@ class ImportedWorkout {
           (r) =>
               r.str(FitField.activity) == w.activity &&
               r.occurredAt != null &&
-              overlaps(
-                r.occurredAt!,
-                r.integer(FitField.minutes) ?? 0,
-                w.start,
-                w.minutes,
-              ),
+              overlaps(r.occurredAt!, r.integer(FitField.minutes) ?? 0, w.start, w.minutes),
         ) ||
-        kept.any(
-          (k) =>
-              k.activity == w.activity &&
-              overlaps(k.start, k.minutes, w.start, w.minutes),
-        );
+        kept.any((k) => k.activity == w.activity && overlaps(k.start, k.minutes, w.start, w.minutes));
     if (clash) {
       dups++;
       continue;
@@ -310,10 +331,72 @@ String dayKey(DateTime t) {
 /// Picks one source per day for summed metrics so two apps recording the
 /// same walk aren't added together: the source with the largest total.
 /// Returns (value, source).
-(double, String)? pickDailySource(Map<String, double> bySource) {
+///
+/// When [priority] lists source names (as shown to the person), the first
+/// listed source that has data wins instead.
+(double, String)? pickDailySource(Map<String, double> bySource, {List<String> priority = const []}) {
   if (bySource.isEmpty) return null;
+  for (final p in priority) {
+    for (final e in bySource.entries) {
+      if (sourceAppName(e.key) == p && e.value > 0) return (e.value, e.key);
+    }
+  }
   final best = bySource.entries.reduce((a, b) => b.value > a.value ? b : a);
   return (best.value, best.key);
+}
+
+/// Averages instant readings (heart rate, oxygen…) per day. Readings from
+/// different sources are never mixed: the priority source wins, otherwise
+/// the source with the most readings that day.
+Map<String, (double, String, int)> averagePerDay(
+  Iterable<(DateTime at, String source, double value)> readings, {
+  List<String> priority = const [],
+}) {
+  final per = <String, Map<String, (double, int)>>{};
+  for (final (at, src, v) in readings) {
+    final m = per.putIfAbsent(dayKey(at), () => {});
+    final c = m[src] ?? (0.0, 0);
+    m[src] = (c.$1 + v, c.$2 + 1);
+  }
+  final out = <String, (double, String, int)>{};
+  for (final e in per.entries) {
+    MapEntry<String, (double, int)>? pick;
+    for (final p in priority) {
+      pick ??= e.value.entries.where((x) => sourceAppName(x.key) == p).firstOrNull;
+    }
+    pick ??= e.value.entries.reduce((a, b) => b.value.$2 > a.value.$2 ? b : a);
+    out[e.key] = (pick.value.$1 / pick.value.$2, pick.key, pick.value.$2);
+  }
+  return out;
+}
+
+/// One past sync, kept in settings for the sync history list.
+class HealthSyncLog {
+  const HealthSyncLog(this.j);
+  final Map j;
+  DateTime? get at => DateTime.tryParse('${j['at'] ?? ''}');
+  String get status => '${j['status'] ?? 'ok'}';
+  int get created => (j['created'] as num?)?.toInt() ?? 0;
+  int get updated => (j['updated'] as num?)?.toInt() ?? 0;
+  int get duplicates => (j['dups'] as num?)?.toInt() ?? 0;
+  int get days => (j['days'] as num?)?.toInt() ?? 0;
+  String? get error => j['error'] as String?;
+  String get trigger => '${j['trigger'] ?? 'manual'}';
+  Map<String, String> get categories => {
+    for (final e in ((j['cats'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}',
+  };
+}
+
+/// What Prism has seen from one source app or device.
+class HealthSourceInfo {
+  const HealthSourceInfo(this.name, this.j);
+  final String name;
+  final Map j;
+  String? get raw => j['raw'] as String?;
+  List<String> get metrics => [for (final m in (j['metrics'] as List?) ?? const []) '$m'];
+  List<String> get devices => [for (final m in (j['devices'] as List?) ?? const []) '$m'];
+  DateTime? get lastSeen => DateTime.tryParse('${j['last'] ?? ''}');
+  int get records => (j['n'] as num?)?.toInt() ?? 0;
 }
 
 /// One value per metric for a day covered by several imports (live sync and
@@ -326,6 +409,16 @@ Map<String, num?> mergeDailyRows(Iterable<TrackerRecord> rows) {
     'activeMinutes',
     'heartRateAvg',
     'sleepMinutes',
+    'restingHr',
+    'hrvMs',
+    'spo2',
+    'respRate',
+    'skinTemp',
+    'floors',
+    'sleepDeep',
+    'sleepLight',
+    'sleepRem',
+    'sleepAwake',
   ];
   final out = <String, num?>{};
   for (final f in fields) {
@@ -343,8 +436,7 @@ Map<String, num?> mergeDailyRows(Iterable<TrackerRecord> rows) {
 abstract class HealthGateway {
   bool get supported;
   bool get ios;
-  Future<String>
-  availability(); // available, notInstalled, updateRequired, unsupported
+  Future<String> availability(); // available, notInstalled, updateRequired, unsupported
   Future<void> install();
   Future<bool> request(List<HealthDataType> types);
 
@@ -353,11 +445,7 @@ abstract class HealthGateway {
   Future<bool?> has(List<HealthDataType> types);
   Future<bool> requestHistory();
   Future<void> revoke();
-  Future<List<HealthDataPoint>> read(
-    List<HealthDataType> types,
-    DateTime from,
-    DateTime to,
-  );
+  Future<List<HealthDataPoint>> read(List<HealthDataType> types, DateTime from, DateTime to);
   Future<int?> steps(DateTime from, DateTime to);
 }
 
@@ -383,8 +471,7 @@ class PluginHealthGateway implements HealthGateway {
     final s = await _h.getHealthConnectSdkStatus();
     return switch (s) {
       HealthConnectSdkStatus.sdkAvailable => 'available',
-      HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired =>
-        'updateRequired',
+      HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired => 'updateRequired',
       _ => 'notInstalled',
     };
   }
@@ -398,25 +485,16 @@ class PluginHealthGateway implements HealthGateway {
   @override
   Future<bool> request(List<HealthDataType> types) async {
     await _cfg();
-    if (!ios &&
-        types.any(
-          (t) => t == HealthDataType.STEPS || t == HealthDataType.WORKOUT,
-        )) {
+    if (!ios && types.any((t) => t == HealthDataType.STEPS || t == HealthDataType.WORKOUT)) {
       await Permission.activityRecognition.request();
     }
-    return _h.requestAuthorization(
-      types,
-      permissions: [for (final _ in types) HealthDataAccess.READ],
-    );
+    return _h.requestAuthorization(types, permissions: [for (final _ in types) HealthDataAccess.READ]);
   }
 
   @override
   Future<bool?> has(List<HealthDataType> types) async {
     await _cfg();
-    return _h.hasPermissions(
-      types,
-      permissions: [for (final _ in types) HealthDataAccess.READ],
-    );
+    return _h.hasPermissions(types, permissions: [for (final _ in types) HealthDataAccess.READ]);
   }
 
   @override
@@ -439,17 +517,9 @@ class PluginHealthGateway implements HealthGateway {
   }
 
   @override
-  Future<List<HealthDataPoint>> read(
-    List<HealthDataType> types,
-    DateTime from,
-    DateTime to,
-  ) async {
+  Future<List<HealthDataPoint>> read(List<HealthDataType> types, DateTime from, DateTime to) async {
     await _cfg();
-    final pts = await _h.getHealthDataFromTypes(
-      types: types,
-      startTime: from,
-      endTime: to,
-    );
+    final pts = await _h.getHealthDataFromTypes(types: types, startTime: from, endTime: to);
     return _h.removeDuplicates(pts);
   }
 
@@ -460,9 +530,7 @@ class PluginHealthGateway implements HealthGateway {
   }
 }
 
-final healthGatewayProvider = Provider<HealthGateway>(
-  (ref) => PluginHealthGateway(),
-);
+final healthGatewayProvider = Provider<HealthGateway>((ref) => PluginHealthGateway());
 
 /// Per-category outcome of the last sync.
 class CategoryResult {
@@ -481,13 +549,9 @@ class CategoryResult {
   final int duplicates;
   final String? error;
 
-  Map<String, Object?> toJson() => {
-    'status': status,
-    'created': created,
-    'updated': updated,
-    'duplicates': duplicates,
-    'error': error,
-  }..removeWhere((k, v) => v == null);
+  Map<String, Object?> toJson() =>
+      {'status': status, 'created': created, 'updated': updated, 'duplicates': duplicates, 'error': error}
+        ..removeWhere((k, v) => v == null);
   static CategoryResult fromJson(Map j) => CategoryResult(
     status: (j['status'] as String?) ?? 'ok',
     created: (j['created'] as num?)?.toInt() ?? 0,
@@ -539,13 +603,27 @@ class HealthSettings {
   String? get lastError => f['lastError'] as String?;
   int get imported => (f['imported'] as num?)?.toInt() ?? 0;
   int get duplicates => (f['duplicates'] as num?)?.toInt() ?? 0;
-  List<String> get sourcesSeen => [
-    for (final s in (f['sources'] as List?) ?? const []) sourceAppName('$s'),
+  List<String> get sourcesSeen => [for (final s in (f['sources'] as List?) ?? const []) sourceAppName('$s')];
+
+  /// Source names in the order the person prefers them when two apps
+  /// report the same metric for the same day.
+  List<String> get priority => [for (final s in (f['priority'] as List?) ?? const []) '$s'];
+
+  /// Sync automatically when Prism opens (and every 30 minutes while open).
+  bool get syncOnOpen => f['syncOnOpen'] != false;
+
+  List<HealthSyncLog> get history => [
+    for (final h in (f['history'] as List?) ?? const [])
+      if (h is Map) HealthSyncLog(h),
   ];
 
+  List<HealthSourceInfo> get sourceInfo => [
+    for (final e in ((f['sourceInfo'] as Map?) ?? const {}).entries)
+      if (e.value is Map) HealthSourceInfo('${e.key}', e.value as Map),
+  ]..sort((a, b) => (b.lastSeen ?? DateTime(0)).compareTo(a.lastSeen ?? DateTime(0)));
+
   /// Where each category got to (only advanced after its data is saved).
-  DateTime? cursor(HealthCategory c) =>
-      DateTime.tryParse('${(f['cursors'] as Map?)?[c.name] ?? ''}');
+  DateTime? cursor(HealthCategory c) => DateTime.tryParse('${(f['cursors'] as Map?)?[c.name] ?? ''}');
 
   Map<HealthCategory, CategoryResult> get lastResults => {
     for (final c in HealthCategory.values)
@@ -555,9 +633,7 @@ class HealthSettings {
 }
 
 final healthSettingsProvider = Provider<HealthSettings>((ref) {
-  final rows =
-      ref.watch(trackerKindProvider(TrackerKind.fitnessSource)).value ??
-      const <TrackerRecord>[];
+  final rows = ref.watch(trackerKindProvider(TrackerKind.fitnessSource)).value ?? const <TrackerRecord>[];
   return HealthSettings(_settingsRow(rows));
 });
 
@@ -591,9 +667,7 @@ class HealthSyncResult {
   final String? error;
   final Map<HealthCategory, CategoryResult> byCategory;
   bool get partial =>
-      byCategory.values.any(
-        (r) => r.status == 'failed' || r.status == 'denied',
-      ) &&
+      byCategory.values.any((r) => r.status == 'failed' || r.status == 'denied') &&
       byCategory.values.any((r) => r.status == 'ok' || r.status == 'empty');
 }
 
@@ -604,8 +678,7 @@ class FitnessWriter {
   final Ref ref;
   TrackerNotifier get _t => ref.read(trackerNotifierProvider.notifier);
 
-  Future<List<TrackerRecord>> _all() =>
-      ref.read(trackerRecordRepositoryProvider).getAll();
+  Future<List<TrackerRecord>> _all() => ref.read(trackerRecordRepositoryProvider).getAll();
 
   /// Upserts workouts. A workout with a known source id is updated when the
   /// provider changed it (unless edited by hand in Prism); an almost
@@ -635,17 +708,14 @@ class FitnessWriter {
           prev.integer(FitField.minutes) != w.minutes ||
           prev.occurredAt?.toUtc() != w.start.toUtc() ||
           (w.distanceKm != null &&
-              (prev.number(FitField.distanceKm) ?? -1) !=
-                  double.parse(w.distanceKm!.toStringAsFixed(2))) ||
+              (prev.number(FitField.distanceKm) ?? -1) != double.parse(w.distanceKm!.toStringAsFixed(2))) ||
           (w.calories != null && prev.integer(FitField.calories) != w.calories);
       if (!changed || prev.flag('manualEdit')) {
         dups++;
         continue;
       }
       await _t.save(
-        prev
-            .copyWith(occurredAt: w.start, endedAt: w.end)
-            .withFields(_workoutFields(w, platform)),
+        prev.copyWith(occurredAt: w.start, endedAt: w.end).withFields(_workoutFields(w, platform)),
       );
       updated++;
     }
@@ -667,9 +737,7 @@ class FitnessWriter {
   Map<String, Object?> _workoutFields(ImportedWorkout w, String platform) => {
     FitField.activity: w.activity,
     FitField.minutes: w.minutes,
-    FitField.distanceKm: w.distanceKm == null
-        ? null
-        : double.parse(w.distanceKm!.toStringAsFixed(2)),
+    FitField.distanceKm: w.distanceKm == null ? null : double.parse(w.distanceKm!.toStringAsFixed(2)),
     FitField.calories: w.calories,
     'imported': true,
     'source': sourceAppName(w.source),
@@ -691,9 +759,7 @@ class FitnessWriter {
     for (final r in await _all()) {
       if (r.kind != TrackerKind.fitnessDaily) continue;
       if ((r.str('platform') ?? platform) != platform) continue;
-      final k =
-          r.str('dayKey') ??
-          (r.occurredAt == null ? null : dayKey(r.occurredAt!));
+      final k = r.str('dayKey') ?? (r.occurredAt == null ? null : dayKey(r.occurredAt!));
       if (k != null) existing.putIfAbsent(k, () => r);
     }
     var n = 0;
@@ -732,18 +798,13 @@ class HealthSyncService {
 
   /// Settings read from storage (not from a stream that may not have
   /// delivered yet).
-  Future<HealthSettings> _settingsNow() async => HealthSettings(
-    _settingsRow(await ref.read(trackerRecordRepositoryProvider).getAll()),
-  );
+  Future<HealthSettings> _settingsNow() async =>
+      HealthSettings(_settingsRow(await ref.read(trackerRecordRepositoryProvider).getAll()));
 
   Future<void> saveSettings(Map<String, Object?> changes) async {
     final s = (await _settingsNow()).r;
     if (s == null) {
-      await _t.create(
-        kind: TrackerKind.fitnessSource,
-        title: 'health',
-        fields: changes,
-      );
+      await _t.create(kind: TrackerKind.fitnessSource, title: 'health', fields: changes);
     } else {
       await _t.save(s.withFields(changes));
     }
@@ -767,8 +828,7 @@ class HealthSyncService {
         granted.add(c);
       }
     }
-    if ((historyDays ?? 30) > 30 && granted.isNotEmpty)
-      await _g.requestHistory();
+    if ((historyDays ?? 30) > 30 && granted.isNotEmpty) await _g.requestHistory();
     final connected = granted.isNotEmpty;
     await saveSettings({
       'connected': connected,
@@ -787,32 +847,42 @@ class HealthSyncService {
     try {
       await _g.revoke();
     } catch (_) {}
-    await saveSettings({
-      'connected': false,
-      'granted': const <String>[],
-      'cursors': null,
-    });
+    await saveSettings({'connected': false, 'granted': const <String>[], 'cursors': null});
   }
 
   /// Imports new data. Each category is read and saved on its own; its
   /// cursor only moves forward once its records are stored.
-  Future<HealthSyncResult> sync({DateTime? now, bool force = false}) async {
+  Future<HealthSyncResult> sync({DateTime? now, bool force = false, String trigger = 'manual'}) async {
     if (_running) return const HealthSyncResult();
     final s = await _settingsNow();
-    if (!s.connected ||
-        !isFeatureOn(ref, 'healthIntegration') ||
-        !isFeatureOn(ref, 'fitness'))
+    if (!s.connected || !isFeatureOn(ref, 'healthIntegration') || !isFeatureOn(ref, 'fitness'))
       return const HealthSyncResult();
     _running = true;
     final end = now ?? DateTime.now();
     final ios = _g.ios;
     final results = <HealthCategory, CategoryResult>{};
-    final cursors = Map<String, Object?>.of(
-      (s.f['cursors'] as Map?)?.cast<String, Object?>() ?? const {},
-    );
-    final sources = {
-      ...((s.f['sources'] as List?) ?? const []).map((e) => '$e'),
+    final cursors = Map<String, Object?>.of((s.f['cursors'] as Map?)?.cast<String, Object?>() ?? const {});
+    final sources = {...((s.f['sources'] as List?) ?? const []).map((e) => '$e')};
+    final info = <String, Map<String, Object?>>{
+      for (final e in ((s.f['sourceInfo'] as Map?) ?? const {}).entries)
+        if (e.value is Map) '${e.key}': Map<String, Object?>.from(e.value as Map),
     };
+    void seen(HealthDataPoint p, String metric) {
+      final name = sourceAppName(p.sourceName);
+      if (name.trim().isEmpty) return;
+      final m = info.putIfAbsent(name, () => {'raw': p.sourceName});
+      final metrics = {...((m['metrics'] as List?) ?? const []).map((e) => '$e'), metric};
+      m['metrics'] = metrics.toList()..sort();
+      final model = p.deviceModel?.trim();
+      if (model != null && model.isNotEmpty) {
+        m['devices'] = {...((m['devices'] as List?) ?? const []).map((e) => '$e'), model}.toList();
+      }
+      final at = p.dateTo.toUtc().toIso8601String();
+      if ('${m['last'] ?? ''}'.compareTo(at) < 0) m['last'] = at;
+      m['n'] = ((m['n'] as num?) ?? 0) + 1;
+    }
+
+    final priority = s.priority;
     var created = 0, updated = 0, dups = 0, days = 0;
     try {
       await saveSettings({'lastAttempt': end.toIso8601String()});
@@ -832,15 +902,11 @@ class HealthSyncService {
 
       DateTime startFor(HealthCategory c) {
         final cur = s.cursor(c);
-        if (cur == null || force)
-          return _day(end).subtract(Duration(days: s.historyDays));
+        if (cur == null || force) return _day(end).subtract(Duration(days: s.historyDays));
         return _day(cur).subtract(const Duration(days: 1));
       }
 
-      Future<void> run(
-        HealthCategory c,
-        Future<CategoryResult> Function(DateTime from) body,
-      ) async {
+      Future<void> run(HealthCategory c, Future<CategoryResult> Function(DateTime from) body) async {
         if (!s.categories.contains(c)) return;
         if (denied.contains(c)) {
           results[c] = const CategoryResult(status: 'denied');
@@ -862,6 +928,7 @@ class HealthSyncService {
           final v = p.value;
           if (v is! WorkoutHealthValue) continue;
           sources.add(p.sourceName);
+          seen(p, 'workouts');
           final dist = v.totalDistance == null
               ? null
               : switch (v.totalDistanceUnit) {
@@ -877,9 +944,7 @@ class HealthSyncService {
               start: p.dateFrom.toLocal(),
               end: p.dateTo.toLocal(),
               distanceKm: dist == null || dist <= 0 ? null : dist,
-              calories: v.totalEnergyBurned == null || v.totalEnergyBurned! <= 0
-                  ? null
-                  : v.totalEnergyBurned,
+              calories: v.totalEnergyBurned == null || v.totalEnergyBurned! <= 0 ? null : v.totalEnergyBurned,
             ),
           );
         }
@@ -888,31 +953,16 @@ class HealthSyncService {
       await run(HealthCategory.workouts, (from) async {
         await readWorkouts(from);
         if (workouts.isEmpty) return const CategoryResult(status: 'empty');
-        final (cr, up, du) = await _w.upsertWorkouts(
-          workouts,
-          platform: _platform,
-          memberId: s.defaultAlter,
-        );
+        final (cr, up, du) = await _w.upsertWorkouts(workouts, platform: _platform, memberId: s.defaultAlter);
         created += cr;
         updated += up;
         dups += du;
-        return CategoryResult(
-          status: 'ok',
-          created: cr,
-          updated: up,
-          duplicates: du,
-        );
+        return CategoryResult(status: 'ok', created: cr, updated: up, duplicates: du);
       });
 
-      Future<CategoryResult> saveDaily(
-        Map<String, Map<String, Object?>> byDay,
-      ) async {
+      Future<CategoryResult> saveDaily(Map<String, Map<String, Object?>> byDay) async {
         if (byDay.isEmpty) return const CategoryResult(status: 'empty');
-        final n = await _w.upsertDaily(
-          byDay,
-          platform: _platform,
-          memberId: s.defaultAlter,
-        );
+        final n = await _w.upsertDaily(byDay, platform: _platform, memberId: s.defaultAlter);
         days += n;
         return CategoryResult(status: 'ok', updated: n);
       }
@@ -920,18 +970,11 @@ class HealthSyncService {
       await run(HealthCategory.steps, (from) async {
         // The platform's aggregate already resolves overlapping sources.
         final byDay = <String, Map<String, Object?>>{};
-        for (
-          var d = _day(from);
-          !d.isAfter(end);
-          d = DateTime(d.year, d.month, d.day + 1)
-        ) {
+        for (var d = _day(from); !d.isAfter(end); d = DateTime(d.year, d.month, d.day + 1)) {
           final next = DateTime(d.year, d.month, d.day + 1);
           final n = await _g.steps(d, next.isAfter(end) ? end : next);
           if (n != null && n > 0)
-            byDay[dayKey(d)] = {
-              'steps': n,
-              'stepsSource': ios ? 'Apple Health' : 'Health Connect',
-            };
+            byDay[dayKey(d)] = {'steps': n, 'stepsSource': ios ? 'Apple Health' : 'Health Connect'};
         }
         return saveDaily(byDay);
       });
@@ -948,22 +991,44 @@ class HealthSyncService {
           final v = p.value;
           if (v is! NumericHealthValue) continue;
           sources.add(p.sourceName);
+          seen(p, field);
           final k = dayKey(p.dateFrom);
           final m = perDay.putIfAbsent(k, () => {});
           m[p.sourceName] = (m[p.sourceName] ?? 0) + value(v, p.unit);
         }
         return {
           for (final e in perDay.entries)
-            if (pickDailySource(e.value) case (
-              final total,
-              final src,
-            ) when total > 0)
+            if (pickDailySource(e.value, priority: priority) case (final total, final src) when total > 0)
               e.key: {
-                field: digits == 0
-                    ? total.round()
-                    : double.parse(total.toStringAsFixed(digits)),
+                field: digits == 0 ? total.round() : double.parse(total.toStringAsFixed(digits)),
                 '${field}Source': sourceAppName(src),
               },
+        };
+      }
+
+      Future<Map<String, Map<String, Object?>>> averaged(
+        List<HealthDataType> types,
+        DateTime from,
+        String field,
+        double Function(double v, HealthDataUnit unit) value, {
+        int digits = 0,
+        Map<String, Object?> extra = const {},
+      }) async {
+        final readings = <(DateTime, String, double)>[];
+        for (final p in await _g.read(types, from, end)) {
+          final v = p.value;
+          if (v is! NumericHealthValue) continue;
+          sources.add(p.sourceName);
+          seen(p, field);
+          readings.add((p.dateFrom, p.sourceName, value(v.numericValue.toDouble(), p.unit)));
+        }
+        return {
+          for (final e in averagePerDay(readings, priority: priority).entries)
+            e.key: {
+              field: digits == 0 ? e.value.$1.round() : double.parse(e.value.$1.toStringAsFixed(digits)),
+              '${field}Source': sourceAppName(e.value.$2),
+              ...extra,
+            },
         };
       }
 
@@ -986,14 +1051,10 @@ class HealthSyncService {
       await run(HealthCategory.calories, (from) async {
         // Samsung Health writes total calories; others may write active.
         var byDay = await summed(
-          ios
-              ? [HealthDataType.ACTIVE_ENERGY_BURNED]
-              : [HealthDataType.TOTAL_CALORIES_BURNED],
+          ios ? [HealthDataType.ACTIVE_ENERGY_BURNED] : [HealthDataType.TOTAL_CALORIES_BURNED],
           from,
           'calories',
-          (v, u) => u == HealthDataUnit.JOULE
-              ? v.numericValue / 4184
-              : v.numericValue.toDouble(),
+          (v, u) => u == HealthDataUnit.JOULE ? v.numericValue / 4184 : v.numericValue.toDouble(),
         );
         if (byDay.isEmpty && !ios)
           byDay = await summed(
@@ -1006,19 +1067,7 @@ class HealthSyncService {
       });
 
       await run(HealthCategory.heartRate, (from) async {
-        final sums = <String, (double, int)>{};
-        for (final p in await _g.read([HealthDataType.HEART_RATE], from, end)) {
-          final v = p.value;
-          if (v is! NumericHealthValue) continue;
-          sources.add(p.sourceName);
-          final k = dayKey(p.dateFrom);
-          final cur = sums[k] ?? (0, 0);
-          sums[k] = (cur.$1 + v.numericValue, cur.$2 + 1);
-        }
-        return saveDaily({
-          for (final e in sums.entries)
-            e.key: {'heartRateAvg': (e.value.$1 / e.value.$2).round()},
-        });
+        return saveDaily(await averaged([HealthDataType.HEART_RATE], from, 'heartRateAvg', (v, _) => v));
       });
 
       await run(HealthCategory.activeMinutes, (from) async {
@@ -1044,45 +1093,30 @@ class HealthSyncService {
 
       await run(HealthCategory.sleep, (from) async {
         final perDay = <String, Map<String, double>>{};
-        final sleepPoints = await _g.read(
-          healthTypesFor(HealthCategory.sleep, ios: ios),
-          from,
-          end,
-        );
+        final sleepPoints = await _g.read(healthTypesFor(HealthCategory.sleep, ios: ios), from, end);
         for (final p in sleepPoints) {
           final k = dayKey(p.dateTo);
           final m = perDay.putIfAbsent(k, () => {});
-          m[p.sourceName] =
-              (m[p.sourceName] ?? 0) +
-              p.dateTo.difference(p.dateFrom).inMinutes;
+          m[p.sourceName] = (m[p.sourceName] ?? 0) + p.dateTo.difference(p.dateFrom).inMinutes;
           sources.add(p.sourceName);
+          seen(p, 'sleepMinutes');
         }
         // Each night also goes into the Sleep log, unless a night that
         // overlaps it is already there (logged by hand or imported before).
         var nights = 0;
         if (s.f['sleepToLog'] != false) {
           try {
-            final segments = [
-              for (final p in sleepPoints)
-                (p.dateFrom.toLocal(), p.dateTo.toLocal()),
-            ];
+            final segments = [for (final p in sleepPoints) (p.dateFrom.toLocal(), p.dateTo.toLocal())];
             final existing = await ref
                 .read(frontingSessionRepositoryProvider)
                 .watchRecentSleepSessions(limit: 400)
                 .first;
-            final taken = [
-              for (final x in existing) (x.startTime, x.endTime ?? x.startTime),
-            ];
+            final taken = [for (final x in existing) (x.startTime, x.endTime ?? x.startTime)];
             for (final (a, b) in mergeSleepSegments(segments)) {
-              if (taken.any((t) => a.isBefore(t.$2) && b.isAfter(t.$1)))
-                continue;
+              if (taken.any((t) => a.isBefore(t.$2) && b.isAfter(t.$1))) continue;
               await ref
                   .read(sleepNotifierProvider.notifier)
-                  .logHistoricalSleep(
-                    startTime: a,
-                    endTime: b,
-                    notes: 'Imported from health data',
-                  );
+                  .logHistoricalSleep(startTime: a, endTime: b, notes: 'Imported from health data');
               taken.add((a, b));
               nights++;
             }
@@ -1090,8 +1124,8 @@ class HealthSyncService {
         }
         final daily = await saveDaily({
           for (final e in perDay.entries)
-            if (pickDailySource(e.value) case (final total, _))
-              e.key: {'sleepMinutes': total.round()},
+            if (pickDailySource(e.value, priority: priority) case (final total, final src))
+              e.key: {'sleepMinutes': total.round(), 'sleepMinutesSource': sourceAppName(src)},
         });
         return nights == 0
             ? daily
@@ -1105,11 +1139,7 @@ class HealthSyncService {
 
       await run(HealthCategory.cycle, (from) async {
         final days = <String, ImportedCycleDay>{};
-        for (final p in await _g.read(
-          [HealthDataType.MENSTRUATION_FLOW],
-          from,
-          end,
-        )) {
+        for (final p in await _g.read([HealthDataType.MENSTRUATION_FLOW], from, end)) {
           final v = p.value;
           if (v is! MenstruationFlowHealthValue) continue;
           final flow = switch (v.flow) {
@@ -1121,6 +1151,7 @@ class HealthSyncService {
           };
           if (flow == 0) continue;
           sources.add(p.sourceName);
+          seen(p, 'cycle');
           final d = p.dateFrom.toLocal();
           final day = ImportedCycleDay(
             DateTime(d.year, d.month, d.day),
@@ -1135,29 +1166,111 @@ class HealthSyncService {
             .read(cycleImportWriterProvider)
             .apply(days.values.toList(), memberId: s.defaultAlter);
         created += cr;
-        return CategoryResult(
-          status: 'ok',
-          created: cr,
-          updated: up,
-          duplicates: same,
-        );
+        return CategoryResult(status: 'ok', created: cr, updated: up, duplicates: same);
       });
 
-      final anyOk = results.values.any(
-        (r) => r.status == 'ok' || r.status == 'empty',
+      await run(
+        HealthCategory.restingHeartRate,
+        (from) async =>
+            saveDaily(await averaged([HealthDataType.RESTING_HEART_RATE], from, 'restingHr', (v, _) => v)),
       );
-      final firstError = results.values
-          .where((r) => r.status == 'failed')
-          .map((r) => r.error)
-          .firstOrNull;
+
+      await run(
+        HealthCategory.hrv,
+        (from) async => saveDaily(
+          await averaged(
+            healthTypesFor(HealthCategory.hrv, ios: ios),
+            from,
+            'hrvMs',
+            (v, _) => v,
+            digits: 1,
+            extra: {'hrvKind': ios ? 'sdnn' : 'rmssd'},
+          ),
+        ),
+      );
+
+      await run(
+        HealthCategory.bloodOxygen,
+        (from) async => saveDaily(
+          await averaged(
+            [HealthDataType.BLOOD_OXYGEN],
+            from,
+            'spo2',
+            // HealthKit reports a fraction (0.97); Health Connect a percent.
+            (v, _) => v <= 1.0 ? v * 100 : v,
+            digits: 1,
+          ),
+        ),
+      );
+
+      await run(
+        HealthCategory.respiratoryRate,
+        (from) async => saveDaily(
+          await averaged([HealthDataType.RESPIRATORY_RATE], from, 'respRate', (v, _) => v, digits: 1),
+        ),
+      );
+
+      await run(
+        HealthCategory.skinTemperature,
+        (from) async => saveDaily(
+          await averaged(
+            healthTypesFor(HealthCategory.skinTemperature, ios: ios),
+            from,
+            'skinTemp',
+            (v, u) => u == HealthDataUnit.DEGREE_FAHRENHEIT ? (ios ? (v - 32) * 5 / 9 : v * 5 / 9) : v,
+            digits: 2,
+            // Health Connect gives the change from a baseline; HealthKit an
+            // absolute overnight wrist temperature. Both in °C here.
+            extra: {'skinTempKind': ios ? 'absolute' : 'delta'},
+          ),
+        ),
+      );
+
+      await run(
+        HealthCategory.floors,
+        (from) async => saveDaily(
+          await summed([HealthDataType.FLIGHTS_CLIMBED], from, 'floors', (v, u) => v.numericValue.toDouble()),
+        ),
+      );
+
+      await run(HealthCategory.sleepStages, (from) async {
+        // Minutes per stage, per night (keyed by the morning), one source.
+        final per = <String, Map<String, Map<String, double>>>{};
+        const field = {
+          HealthDataType.SLEEP_DEEP: 'sleepDeep',
+          HealthDataType.SLEEP_LIGHT: 'sleepLight',
+          HealthDataType.SLEEP_REM: 'sleepRem',
+          HealthDataType.SLEEP_AWAKE: 'sleepAwake',
+        };
+        for (final p in await _g.read(field.keys.toList(), from, end)) {
+          final f = field[p.type];
+          if (f == null) continue;
+          sources.add(p.sourceName);
+          seen(p, 'sleepStages');
+          final bySrc = per.putIfAbsent(dayKey(p.dateTo), () => {});
+          final m = bySrc.putIfAbsent(p.sourceName, () => {});
+          m[f] = (m[f] ?? 0) + p.dateTo.difference(p.dateFrom).inMinutes;
+        }
+        return saveDaily({
+          for (final e in per.entries)
+            if (pickDailySource({
+                  for (final s in e.value.entries) s.key: s.value.values.fold<double>(0, (a, b) => a + b),
+                }, priority: priority)
+                case (_, final src))
+              e.key: {
+                for (final x in e.value[src]!.entries) x.key: x.value.round(),
+                'sleepStagesSource': sourceAppName(src),
+              },
+        });
+      });
+
+      final anyOk = results.values.any((r) => r.status == 'ok' || r.status == 'empty');
+      final firstError = results.values.where((r) => r.status == 'failed').map((r) => r.error).firstOrNull;
       await saveSettings({
         if (anyOk) 'lastSync': end.toIso8601String(),
         'lastError': anyOk
             ? null
-            : (firstError ??
-                  (results.values.every((r) => r.status == 'denied')
-                      ? 'denied'
-                      : null)),
+            : (firstError ?? (results.values.every((r) => r.status == 'denied') ? 'denied' : null)),
         'imported': s.imported + created,
         'duplicates': s.duplicates + dups,
         'sources': sources.where((x) => x.trim().isNotEmpty).toList(),
@@ -1167,9 +1280,23 @@ class HealthSyncService {
           for (final c in s.categories)
             if (!denied.contains(c)) c.name,
         ],
-        'lastResult': {
-          for (final e in results.entries) e.key.name: e.value.toJson(),
-        },
+        'lastResult': {for (final e in results.entries) e.key.name: e.value.toJson()},
+        'sourceInfo': info,
+        'history': _withHistory(s, {
+          'at': end.toIso8601String(),
+          'trigger': trigger,
+          'status': !anyOk
+              ? 'failed'
+              : results.values.any((r) => r.status == 'failed')
+              ? 'partial'
+              : 'ok',
+          'created': created,
+          'updated': updated,
+          'dups': dups,
+          'days': days,
+          'error': ?(anyOk ? null : firstError),
+          'cats': {for (final e in results.entries) e.key.name: e.value.status},
+        }),
       });
       return HealthSyncResult(
         workouts: created,
@@ -1180,12 +1307,26 @@ class HealthSyncService {
         error: anyOk ? null : firstError,
       );
     } catch (e) {
-      await saveSettings({'lastError': _short(e)});
+      await saveSettings({
+        'lastError': _short(e),
+        'history': _withHistory(s, {
+          'at': end.toIso8601String(),
+          'trigger': trigger,
+          'status': 'failed',
+          'error': _short(e),
+        }),
+      });
       return HealthSyncResult(error: _short(e), byCategory: results);
     } finally {
       _running = false;
     }
   }
+
+  /// Newest first, capped so settings stay small.
+  static List<Object?> _withHistory(HealthSettings s, Map<String, Object?> entry) => [
+    entry,
+    ...((s.f['history'] as List?) ?? const []).take(39),
+  ];
 
   /// Error text without data: just the type and first line.
   static String _short(Object e) {
@@ -1204,9 +1345,7 @@ class HealthSyncService {
           (r.str('platform') ?? 'healthconnect') == platform ||
           (platform == 'healthconnect' && r.str('platform') == null);
       if (!mine) continue;
-      if ((r.kind == TrackerKind.fitnessWorkout &&
-              r.flag('imported') &&
-              !r.flag('manualEdit')) ||
+      if ((r.kind == TrackerKind.fitnessWorkout && r.flag('imported') && !r.flag('manualEdit')) ||
           r.kind == TrackerKind.fitnessDaily) {
         await _t.delete(r.id, children: false);
         n++;
@@ -1220,6 +1359,23 @@ class HealthSyncService {
 
 final healthSyncProvider = Provider<HealthSyncService>(HealthSyncService.new);
 
+/// Removes workouts imported from one source app (by its shown name), for
+/// the device page. Daily totals mix sources and stay; hand-edited
+/// workouts stay too.
+extension HealthSourceRemoval on HealthSyncService {
+  Future<int> removeWorkoutsFrom(String sourceName) async {
+    final all = await ref.read(trackerRecordRepositoryProvider).getAll();
+    var n = 0;
+    for (final r in all) {
+      if (r.kind != TrackerKind.fitnessWorkout || !r.flag('imported') || r.flag('manualEdit')) continue;
+      if (r.str('source') != sourceName) continue;
+      await ref.read(trackerNotifierProvider.notifier).delete(r.id, children: false);
+      n++;
+    }
+    return n;
+  }
+}
+
 /// Syncs a few seconds after launch and every 30 minutes while Prism is
 /// open, when connected with automatic sync on. "Sync now" always works.
 final healthAutoSyncProvider = Provider<void>((ref) {
@@ -1228,7 +1384,7 @@ final healthAutoSyncProvider = Provider<void>((ref) {
     if (!ref.mounted) return;
     Future<void> tick() async {
       final s = ref.read(healthSettingsProvider);
-      if (s.connected && s.autoSync) await ref.read(healthSyncProvider).sync();
+      if (s.connected && s.autoSync && s.syncOnOpen) await ref.read(healthSyncProvider).sync(trigger: 'auto');
     }
 
     tick();

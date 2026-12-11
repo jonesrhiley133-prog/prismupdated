@@ -32,9 +32,7 @@ void main() {
       DateTime(2026, 11, 12),
       'strength',
       min: 45,
-      sets: const [
-        ExerciseSet(exercise: 'Squat', sets: 3, reps: 8, weightKg: 60),
-      ],
+      sets: const [ExerciseSet(exercise: 'Squat', sets: 3, reps: 8, weightKg: 60)],
     ),
     _w(
       DateTime(2026, 11, 4),
@@ -53,27 +51,15 @@ void main() {
     final t = totalsBetween(ws, DateTime(2026, 11, 9), DateTime(2026, 11, 16));
     expect((t.workouts, t.minutes, t.km), (2, 75, 5.0));
     expect(weekStreak(ws, now), 3);
-    expect(weeklyTotals(ws, now, count: 3).map((w) => w.$2.workouts), [
-      1,
-      1,
-      2,
-    ]);
-    final goal =
-        TrackerRecord(
-          id: 'g',
-          kind: TrackerKind.fitnessGoal,
-          createdAt: now,
-          modifiedAt: now,
-        ).withFields({
-          FitField.metric: 'minutes',
-          FitField.period: 'week',
-          FitField.target: 150,
-        });
+    expect(weeklyTotals(ws, now, count: 3).map((w) => w.$2.workouts), [1, 1, 2]);
+    final goal = TrackerRecord(
+      id: 'g',
+      kind: TrackerKind.fitnessGoal,
+      createdAt: now,
+      modifiedAt: now,
+    ).withFields({FitField.metric: 'minutes', FitField.period: 'week', FitField.target: 150});
     expect(goalProgress(goal, ws, now), (75, 150));
-    final month = goal.withFields({
-      FitField.metric: 'distance',
-      FitField.period: 'month',
-    });
+    final month = goal.withFields({FitField.metric: 'distance', FitField.period: 'month'});
     expect(goalProgress(month, ws, now).$1, 5.0);
   });
 
