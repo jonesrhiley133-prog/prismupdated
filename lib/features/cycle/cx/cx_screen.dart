@@ -38,15 +38,18 @@ class CxScreen extends ConsumerStatefulWidget {
 class _CxScreenState extends ConsumerState<CxScreen> {
   late String _tab = widget.initialTab;
   bool _unlocked = false;
-  // The page scaffold's own scroll controller (set while the list is built).
-  // The list must use it rather than one of its own so content scrolls under
-  // the fading top bar.
-  ScrollController? _scroll;
+  // The page's nested scroll view (found while the list is built). The list
+  // scrolls with it rather than on its own so content passes under the
+  // fading top bar.
+  NestedScrollViewState? _scroll;
 
   void _goTab(String t) {
     if (t == _tab) return;
     setState(() => _tab = t);
-    final c = _scroll;
+    // Back to the very top. Jumping the outer scroll to 0 resets the inner
+    // list too; jumping the inner list to 0 would instead push the outer one
+    // to its end and hide the tab row under the top bar.
+    final c = _scroll?.outerController;
     if (c != null && c.hasClients) c.jumpTo(0);
   }
 
@@ -117,7 +120,7 @@ class _CxScreenState extends ConsumerState<CxScreen> {
       body: ClampedBody(
         child: Builder(
           builder: (context) {
-            _scroll = PrimaryScrollController.maybeOf(context);
+            _scroll = context.findAncestorStateOfType<NestedScrollViewState>();
             return ListView.builder(
               padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + NavBarInset.of(context)),
               itemCount: children.length + 1,

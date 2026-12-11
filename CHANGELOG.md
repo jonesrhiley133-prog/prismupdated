@@ -2,6 +2,12 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.63.2] - 2026-12-11
+
+### Fixed
+
+- **Cycle and Fitness no longer jump down when you switch tabs.** Switching tabs scrolled the page down, hiding the tab row under the top bar. A tab switch now returns to the very top.
+
 ## [0.63.1] - 2026-12-11
 
 ### Fixed
