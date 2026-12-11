@@ -307,6 +307,7 @@ class NrSettings {
     for (final x in (_f['fields'] as List? ?? const [])) ?NrCustomField.fromJson(x),
   ];
   List<String> get customUnits => _ls('units');
+  List<String> get customStorage => _ls('storages');
 
   // Hydration (keys shared with the earlier Nourish).
   String get volumeUnit => _s('unit', 'ml');
