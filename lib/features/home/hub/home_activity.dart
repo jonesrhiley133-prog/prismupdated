@@ -164,7 +164,13 @@ final homeActivityProvider = Provider<List<ActivityItem>>((ref) {
     sessions: ref.watch(frontingHistoryProvider(120)).value ?? const [],
     moods: ref.watch(moodEntriesProvider).value ?? const [],
     notes: ref.watch(previewableNotesProvider),
-    records: ref.watch(trackerRecordsProvider).value ?? const [],
+    // Only the record kinds the timeline shows (and only those the system
+    // chose), so other writes don't rebuild it.
+    records: [
+      for (final e in _trackerKinds.entries)
+        if (s.activityKinds.contains(e.value))
+          ...?ref.watch(trackerKindProvider(e.key)).value,
+    ],
     kinds: s.activityKinds,
     hideSensitive: s.hideSensitive,
     financeAllowed: financeAllowed,
