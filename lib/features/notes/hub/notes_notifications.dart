@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_plurality/core/features/feature_state.dart';
 import 'package:prism_plurality/core/services/local_notification_service.dart';
 import 'package:prism_plurality/features/notes/hub/notes_data.dart';
+import 'package:prism_plurality/features/notes/studio/notes_studio_data.dart';
 import 'package:prism_plurality/shared/notify.dart';
 
 /// One scheduled note reminder.
@@ -24,8 +25,8 @@ List<NoteReminderPlan> planNoteReminders(List<NoteView> views, DateTime now, {in
       if (!v.inTrash && !v.reminderDone && v.reminder != null && v.reminder!.isAfter(now))
         NoteReminderPlan(
           at: v.reminder!,
-          title: v.shared ? (v.title.isEmpty ? 'Note reminder' : v.title) : 'Note reminder',
-          body: v.shared ? notePreview(v.note.body, max: 120) : 'A personal note has a reminder.',
+          title: v.shared && !v.isPrivate ? (v.title.isEmpty ? 'Note reminder' : v.title) : 'Note reminder',
+          body: v.shared && !v.isPrivate ? notePreview(v.note.body, max: 120) : 'A private note has a reminder.',
         ),
   ]..sort((a, b) => a.at.compareTo(b.at));
   return out.take(max).toList();

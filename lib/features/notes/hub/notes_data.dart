@@ -42,7 +42,8 @@ abstract final class NotePaper {
   static const lined = 'lined';
   static const grid = 'grid';
   static const dots = 'dots';
-  static const values = [plain, lined, grid, dots];
+  static const graph = 'graph';
+  static const values = [plain, lined, grid, dots, graph];
 }
 
 /// A note joined with its meta.
@@ -100,7 +101,8 @@ class NoteView {
 
 String firstLine(String body) {
   for (final l in const LineSplitter().convert(body)) {
-    final t = l.replaceAll(RegExp(r'^[#>\-\*\s\[\]x]+'), '').trim();
+    if (l.startsWith('<!--') || l.startsWith('```') || l.startsWith('<details')) continue;
+    final t = l.replaceAll(RegExp(r'^[#>\-\*\s\[\]x]+'), '').replaceAll(RegExp(r'^!\w+\]\s*'), '').trim();
     if (t.isNotEmpty) return t.length > 60 ? '${t.substring(0, 60)}…' : t;
   }
   return '';
@@ -109,6 +111,11 @@ String firstLine(String body) {
 /// Markdown stripped to a short preview line.
 String notePreview(String body, {int max = 140}) {
   final text = body
+      .replaceAll(RegExp(r'<!--[\s\S]*?-->'), '')
+      .replaceAll(RegExp(r'```prism-sketch[\s\S]*?```'), '')
+      .replaceAll(RegExp(r'</?(details|summary|u|span[^>]*)>'), ' ')
+      .replaceAll(RegExp(r'^>\s*\[!\w+\]', multiLine: true), '')
+      .replaceAll(RegExp(r'\[📎\s*([^\]]*)\]\([^)]*\)'), '')
       .replaceAll(RegExp(r'!\[[^\]]*\]\([^)]*\)'), '')
       .replaceAllMapped(RegExp(r'\[\[([^\]]+)\]\]'), (m) => m[1]!)
       .replaceAllMapped(RegExp(r'\[([^\]]*)\]\([^)]*\)'), (m) => m[1]!)
@@ -414,6 +421,8 @@ class NoteActions {
   /// Empties notes trashed longer than the trash limit. Returns how many.
   Future<int> purgeTrash({DateTime? now}) async {
     final days = ref.read(notesSettingsProvider).trashDays;
+    // 0 means "keep until emptied by hand".
+    if (days <= 0) return 0;
     final t = now ?? DateTime.now();
     var n = 0;
     for (final v in ref.read(noteViewsProvider)) {

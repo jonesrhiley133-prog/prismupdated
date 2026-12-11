@@ -8,7 +8,7 @@ import 'package:prism_plurality/domain/models/tracker_record.dart';
 import 'package:prism_plurality/features/finance/providers/finance_providers.dart';
 import 'package:prism_plurality/features/fronting/providers/fronting_providers.dart';
 import 'package:prism_plurality/features/home/hub/home_data.dart';
-import 'package:prism_plurality/features/members/providers/notes_providers.dart';
+import 'package:prism_plurality/features/notes/studio/notes_studio_data.dart';
 import 'package:prism_plurality/features/mood/providers/mood_providers.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'package:prism_plurality/features/trackers/tracker_kinds.dart';
@@ -163,7 +163,7 @@ final homeActivityProvider = Provider<List<ActivityItem>>((ref) {
   return buildActivity(
     sessions: ref.watch(frontingHistoryProvider(120)).value ?? const [],
     moods: ref.watch(moodEntriesProvider).value ?? const [],
-    notes: ref.watch(allNotesProvider).value ?? const [],
+    notes: ref.watch(previewableNotesProvider),
     records: ref.watch(trackerRecordsProvider).value ?? const [],
     kinds: s.activityKinds,
     hideSensitive: s.hideSensitive,

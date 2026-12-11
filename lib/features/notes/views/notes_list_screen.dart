@@ -549,7 +549,7 @@ class _NotesTopBar extends StatelessWidget implements PreferredSizeWidget {
             ],
           ),
           actions: [
-            FeatureDataAction(featureId: 'notes'),
+            const FeatureDataAction(featureId: 'notes'),
             PrismTopBarAction(
               icon: AppIcons.add,
               tooltip: l10n.memberAddNoteTooltip,

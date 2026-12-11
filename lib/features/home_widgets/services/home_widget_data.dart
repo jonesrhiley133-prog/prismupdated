@@ -23,7 +23,7 @@ import 'package:prism_plurality/features/fronting/providers/sleep_providers.dart
 import 'package:prism_plurality/features/fronting_notification/services/fronting_notification_settings_store.dart';
 import 'package:prism_plurality/features/locations/providers/location_providers.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
-import 'package:prism_plurality/features/members/providers/notes_providers.dart';
+import 'package:prism_plurality/features/notes/studio/notes_studio_data.dart';
 import 'package:prism_plurality/features/mood/providers/mood_providers.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'package:prism_plurality/core/features/feature_state.dart';
@@ -128,7 +128,7 @@ final homeWidgetDataProvider = Provider<HomeWidgetData?>((ref) {
     places: ref.watch(savedLocationsProvider).value ?? const [],
     activePlaceId: loc?.locationId,
     records: ref.watch(trackerRecordsProvider).value ?? const [],
-    notes: ref.watch(allNotesProvider).value ?? const [],
+    notes: ref.watch(previewableNotesProvider),
     contacts: ref.watch(contactsProvider).value ?? const [],
     calendar: ref.watch(calendarDataProvider),
     achievements: ref.watch(achievementProgressProvider).value ?? const [],
