@@ -66,10 +66,11 @@ class NrQuickDrinks extends ConsumerWidget {
       runSpacing: 6,
       children: [
         for (final d in tpls)
-          ActionChip(
+          PrismChip(
             avatar: Icon(nrDrinkIcon(d.group), size: 16),
-            label: Text('${d.name} · ${nrVolume(d.ml, s.volumeUnit)}'),
-            onPressed: () async {
+            label: '${d.name} · ${nrVolume(d.ml, s.volumeUnit)}',
+selected: false,
+            onTap: () async {
               await nrQuickDrink(ref, d, at: at);
               if (!context.mounted) return;
               PrismToast.show(
@@ -79,10 +80,11 @@ class NrQuickDrinks extends ConsumerWidget {
               );
             },
           ),
-        ActionChip(
+        PrismChip(
           avatar: const Icon(Icons.add, size: 16),
-          label: Text(nrL(context, 'Other drink', 'Otra bebida')),
-          onPressed: () => showNrDrinkSheet(context, date: date),
+          label: nrL(context, 'Other drink', 'Otra bebida'),
+selected: false,
+          onTap: () => showNrDrinkSheet(context, date: date),
         ),
       ],
     );
@@ -249,10 +251,11 @@ class _DrinkSheetState extends ConsumerState<_DrinkSheet> {
                   if (_container != null) _amount.text = _fromMl(c.ml, s.volumeUnit);
                 }),
               ),
-            ActionChip(
+            PrismChip(
               avatar: const Icon(Icons.add, size: 16),
-              label: Text(nrL(context, 'My container', 'Mi recipiente')),
-              onPressed: () => showNrContainerEditor(context),
+              label: nrL(context, 'My container', 'Mi recipiente'),
+selected: false,
+              onTap: () => showNrContainerEditor(context),
             ),
           ],
         ),

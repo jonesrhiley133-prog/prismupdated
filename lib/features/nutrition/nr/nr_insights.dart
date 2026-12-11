@@ -144,7 +144,7 @@ class _NrInsightsTabState extends ConsumerState<NrInsightsTab> {
           ),
           if (newFoods.isNotEmpty) ...[
             NrHeading(nrL(context, 'Tried for the first time', 'Probado por primera vez'), icon: Icons.auto_awesome_outlined),
-            Wrap(spacing: 6, runSpacing: 6, children: [for (final f in newFoods.take(16)) Chip(label: Text(f), visualDensity: VisualDensity.compact)]),
+            Wrap(spacing: 6, runSpacing: 6, children: [for (final f in newFoods.take(16)) PrismChip(label: f, selected: false, onTap: null)]),
           ],
           if (top.isNotEmpty) ...[
             NrHeading(nrL(context, 'Most logged', 'Más registradas'), icon: Icons.restaurant_menu_outlined),
@@ -174,7 +174,7 @@ class _NrInsightsTabState extends ConsumerState<NrInsightsTab> {
               spacing: 6,
               runSpacing: 6,
               children: [
-                for (final e in cuisines) Chip(label: Text('${nrCuisineName(context, e.key)} · ${e.value}'), visualDensity: VisualDensity.compact),
+                for (final e in cuisines) PrismChip(label: '${nrCuisineName(context, e.key)} · ${e.value}', selected: false, onTap: null),
               ],
             ),
           ],

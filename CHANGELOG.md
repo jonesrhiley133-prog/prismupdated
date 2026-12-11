@@ -2,6 +2,35 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.64.0] - 2026-12-11
+
+### Added
+
+- **Nourish, rebuilt.** Ten tabs (Today, Meals, Drinks, Restaurants, Food Library, Recipes, Meal Planner, Pantry, Shopping and Insights) that you can reorder and hide. A headmate filter is shared by the tabs that show logs, and it can start on the current fronter.
+  - **Today** is a diary for one day. It has a date strip and a quick-action toolbar you can customise, plus hydration, the food diary, planned meals, "log again", favourites, recent orders, food spending, reminders and the food journal. You can reorder and hide every section. The diary has five layouts: daily timeline, meal diary (expandable meal sections), compact list, photo journal and personalised overview.
+  - **Logging** can start from scratch, the library, recents, favourites, quick text ("burrito for lunch at 1pm $12.49"), a barcode, a photo, a restaurant or a recipe, or by copying a past meal. Forms decide which optional fields show. Built-in forms are Quick, Standard, Sensory, Eating out and Everything. You can also make your own forms and fields.
+  - **Food Library:** 276 starter foods from many cuisines, plus your own foods. You can make nested collections with banners, and duplicate, edit, archive, import and export templates. Open Food Facts search is optional and off by default.
+  - **Drinks:** 63 starter drinks, your own drinks, and a library of your cups and bottles. Drinks can record ice, milk, flavour, caffeine and brand. Hydration history uses plain bars; a daily amount, if you set one, is only a reference line.
+  - **Restaurants:** a directory of 68 chains by name only. Prism does not make up menus, prices or nutrition. Menu items you add are labelled official, estimated, outdated or your own. Each restaurant has a profile page. The order builder handles several items with quantities, sizes, changes and who each item is for. You can save an order or set a usual order for each headmate.
+  - **Recipes** can be imported from a link (recipe data on the page) or typed in. They have scaling, step timers, cost, pantry checks, "add missing to shopping" and "log it".
+  - **Meal Planner** has day, week and month views, an idea board and a recipe schedule. Plans can repeat weekly. You can skip one without it counting against you, move it, turn it into a log, shop for the week or share the week as text.
+  - **Pantry** has storage places, expiry and low-stock reminders (both optional) and a barcode scanner. Pantry items can be used up when you log a recipe, but only if you turn that on.
+  - **Shopping** has several lists and templates. Completing a trip moves the items into the pantry and records one grocery expense. Eating them later is never charged again.
+  - **Insights** only describe what you logged: most logged, enjoyed most, first tries, variety by week, cuisines, meal times, drinks and food spending. Nutrition totals add only the values you entered, as "x of y logs include this". Nothing unknown is shown as zero.
+  - **Headmate food profiles** hold likes, dislikes, comfort foods, sensory notes and usual orders. Body-wide allergies and medical diets are stored separately in settings.
+  - **Gentle mode** has no calorie targets, weight goals, streaks or food judgements. It can hide nutrition entirely.
+- **Nourish and Finances share one ledger.** A priced meal, drink, order or grocery trip creates one real expense in Prism's Finances that keeps a permanent link to the log. The account balance updates (for example, $150.00 − $12.49 = $137.51), and credit card purchases increase what is owed.
+  - **Who paid:** you, someone else, shared (only your share is recorded), a gift, already recorded in Finances (link to that transaction), or don't record.
+  - **Editing** a log updates the same expense. **Deleting** a log asks whether to keep or remove the expense; deleting the expense in Finances keeps the meal.
+  - **Duplicates:** matching transactions in Finances are offered for linking, so nothing is entered twice. Refunds and reimbursements are recorded, and original dates are kept.
+  - **Interruptions:** if the app stops halfway through saving, Nourish finishes the link the next time it opens, without creating a second expense.
+  - **Settings:** ask, record automatically or never; default account and categories; remember the last account; tax, tip and delivery; and whether groceries, drinks and homemade meals are recorded.
+  - Nothing here moves real money.
+
+### Changed
+
+- The Home hydration card now shows today's meals and drinks with quick drink buttons.
+
 ## [0.63.2] - 2026-12-11
 
 ### Fixed

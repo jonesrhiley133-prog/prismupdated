@@ -19,8 +19,9 @@ import 'package:prism_plurality/shared/ui_kit.dart';
 /// date, and one for items running low. Only what's switched on is kept.
 Future<void> nrSchedulePantryReminders(WidgetRef ref) async {
   if (kIsWeb) return;
-  final svc = ref.read(localNotificationServiceProvider);
+  final LocalNotificationService svc;
   try {
+    svc = ref.read(localNotificationServiceProvider);
     await svc.cancelRange(PrismNotify.nourishBase, PrismNotify.range);
   } catch (_) {
     return;
@@ -40,7 +41,10 @@ Future<void> nrSchedulePantryReminders(WidgetRef ref) async {
     }
   }
   if (s.lowStockReminders) {
-    final low = [for (final p in pantry) if (nrLowStock(p)) p.title];
+    final low = [
+      for (final p in pantry)
+        if (nrLowStock(p)) p.title,
+    ];
     if (low.isNotEmpty) {
       final at = DateTime(now.year, now.month, now.day + (now.hour >= 10 ? 1 : 0), 10);
       shots.add(PrismOneShot(at: at, title: 'Pantry', body: 'Running low: ${low.take(4).join(', ')}'));
@@ -125,16 +129,17 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
     );
   }
 
-  Widget _switch(String title, bool value, String key, {String? subtitle, Future<void> Function()? after}) => PrismSwitchRow(
-    title: title,
-    subtitle: subtitle,
-    value: value,
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    onChanged: (v) async {
-      await _set({key: v});
-      if (after != null) await after();
-    },
-  );
+  Widget _switch(String title, bool value, String key, {String? subtitle, Future<void> Function()? after}) =>
+      PrismSwitchRow(
+        title: title,
+        subtitle: subtitle,
+        value: value,
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        onChanged: (v) async {
+          await _set({key: v});
+          if (after != null) await after();
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -147,50 +152,77 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
       children: [
         PrismSheetTopBar(title: nrL(context, 'Nourish settings', 'Ajustes de Nourish')),
         const SizedBox(height: 8),
-        _group('layout', Icons.dashboard_customize_outlined, nrL(context, 'Tabs and Today page', 'Pestañas y Hoy'), [
-          TrackerLabel(nrL(context, 'Tabs (drag to reorder, tap the eye to hide)', 'Pestañas (arrastra para ordenar)')),
-          NrOrderEditor(
-            items: {for (final (k, _, en, es) in nrTabs) k: nrL(context, en, es)},
-            order: s.tabOrder,
-            hidden: s.hiddenTabs,
-            locked: const {'today'},
-            onChanged: (o, h) => _set({'tabs': o, 'hiddenTabs': h.toList()}),
-          ),
-          TrackerLabel(nrL(context, 'Today layout', 'Diseño de Hoy')),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final (k, icon, en, es) in nrLayouts)
-                PrismChip(
-                  avatar: Icon(icon, size: 15),
-                  label: nrL(context, en, es),
-                  selected: s.layout == k,
-                  onTap: () => _set({'layout': k}),
-                ),
-            ],
-          ),
-          TrackerLabel(nrL(context, 'Today sections', 'Secciones de Hoy')),
-          NrOrderEditor(
-            items: {for (final (k, en, es) in nrTodaySections) k: nrL(context, en, es)},
-            order: s.sectionOrder,
-            hidden: s.hiddenSections.difference({if (!s.spending) 'spending', if (!s.journal) 'journal'}),
-            onChanged: (o, h) => _set({'sections': o, 'hiddenSections': h.toList()}),
-          ),
-          TrackerLabel(nrL(context, 'Quick actions', 'Acciones rápidas')),
-          NrOrderEditor(
-            items: {for (final (k, _, en, es) in nrQuickActions) k: nrL(context, en, es)},
-            order: [...s.quick, for (final q in nrQuickActions) if (!s.quick.contains(q.$1)) q.$1],
-            hidden: {for (final q in nrQuickActions) if (!s.quick.contains(q.$1)) q.$1},
-            onChanged: (o, h) => _set({'quick': [for (final k in o) if (!h.contains(k)) k]}),
-          ),
-          _switch(
-            nrL(context, 'Show the current fronter’s logs first', 'Mostrar primero los registros de quien está al frente'),
-            s.filterToFronter,
-            'filterToFronter',
-            subtitle: nrL(context, 'Today and Meals start filtered to the primary fronter.', 'Hoy y Comidas empiezan filtrados a quien está al frente.'),
-          ),
-        ]),
+        _group(
+          'layout',
+          Icons.dashboard_customize_outlined,
+          nrL(context, 'Tabs and Today page', 'Pestañas y Hoy'),
+          [
+            TrackerLabel(
+              nrL(context, 'Tabs (drag to reorder, tap the eye to hide)', 'Pestañas (arrastra para ordenar)'),
+            ),
+            NrOrderEditor(
+              items: {for (final (k, _, en, es) in nrTabs) k: nrL(context, en, es)},
+              order: s.tabOrder,
+              hidden: s.hiddenTabs,
+              locked: const {'today'},
+              onChanged: (o, h) => _set({'tabs': o, 'hiddenTabs': h.toList()}),
+            ),
+            TrackerLabel(nrL(context, 'Today layout', 'Diseño de Hoy')),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final (k, icon, en, es) in nrLayouts)
+                  PrismChip(
+                    avatar: Icon(icon, size: 15),
+                    label: nrL(context, en, es),
+                    selected: s.layout == k,
+                    onTap: () => _set({'layout': k}),
+                  ),
+              ],
+            ),
+            TrackerLabel(nrL(context, 'Today sections', 'Secciones de Hoy')),
+            NrOrderEditor(
+              items: {for (final (k, en, es) in nrTodaySections) k: nrL(context, en, es)},
+              order: s.sectionOrder,
+              hidden: s.hiddenSections.difference({if (!s.spending) 'spending', if (!s.journal) 'journal'}),
+              onChanged: (o, h) => _set({'sections': o, 'hiddenSections': h.toList()}),
+            ),
+            TrackerLabel(nrL(context, 'Quick actions', 'Acciones rápidas')),
+            NrOrderEditor(
+              items: {for (final (k, _, en, es) in nrQuickActions) k: nrL(context, en, es)},
+              order: [
+                ...s.quick,
+                for (final q in nrQuickActions)
+                  if (!s.quick.contains(q.$1)) q.$1,
+              ],
+              hidden: {
+                for (final q in nrQuickActions)
+                  if (!s.quick.contains(q.$1)) q.$1,
+              },
+              onChanged: (o, h) => _set({
+                'quick': [
+                  for (final k in o)
+                    if (!h.contains(k)) k,
+                ],
+              }),
+            ),
+            _switch(
+              nrL(
+                context,
+                'Show the current fronter’s logs first',
+                'Mostrar primero los registros de quien está al frente',
+              ),
+              s.filterToFronter,
+              'filterToFronter',
+              subtitle: nrL(
+                context,
+                'Today and Meals start filtered to the primary fronter.',
+                'Hoy y Comidas empiezan filtrados a quien está al frente.',
+              ),
+            ),
+          ],
+        ),
         _group('logging', Icons.edit_note, nrL(context, 'Logging', 'Registro'), [
           TrackerLabel(nrL(context, 'Default form', 'Formulario por defecto')),
           Wrap(
@@ -198,7 +230,11 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
             runSpacing: 6,
             children: [
               for (final f in forms)
-                PrismChip(label: f.name, selected: s.defaultForm == f.id, onTap: () => _set({'defaultForm': f.id})),
+                PrismChip(
+                  label: f.name,
+                  selected: s.defaultForm == f.id,
+                  onTap: () => _set({'defaultForm': f.id}),
+                ),
             ],
           ),
           TrackerLabel(nrL(context, 'Your forms', 'Tus formularios')),
@@ -206,12 +242,23 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
             PrismListRow(
               dense: true,
               title: Text(f.name),
-              subtitle: Text(nrL(context, '${f.fields.length + f.custom.length} fields', '${f.fields.length + f.custom.length} campos')),
+              subtitle: Text(
+                nrL(
+                  context,
+                  '${f.fields.length + f.custom.length} fields',
+                  '${f.fields.length + f.custom.length} campos',
+                ),
+              ),
               onTap: () => _editForm(f),
               trailing: PrismIconButton(
                 icon: Icons.delete_outline,
                 tooltip: nrL(context, 'Remove', 'Quitar'),
-                onPressed: () => _set({'forms': [for (final x in s.customForms) if (x.id != f.id) x.toJson()]}),
+                onPressed: () => _set({
+                  'forms': [
+                    for (final x in s.customForms)
+                      if (x.id != f.id) x.toJson(),
+                  ],
+                }),
               ),
             ),
           Align(
@@ -227,11 +274,18 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
             PrismListRow(
               dense: true,
               title: Text(f.label),
-              subtitle: Text(_fieldTypeName(f.type) + (f.options.isEmpty ? '' : ' · ${f.options.join(', ')}')),
+              subtitle: Text(
+                _fieldTypeName(f.type) + (f.options.isEmpty ? '' : ' · ${f.options.join(', ')}'),
+              ),
               trailing: PrismIconButton(
                 icon: Icons.delete_outline,
                 tooltip: nrL(context, 'Remove', 'Quitar'),
-                onPressed: () => _set({'fields': [for (final x in s.customFields) if (x.id != f.id) x.toJson()]}),
+                onPressed: () => _set({
+                  'fields': [
+                    for (final x in s.customFields)
+                      if (x.id != f.id) x.toJson(),
+                  ],
+                }),
               ),
             ),
           Align(
@@ -245,7 +299,11 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
           TrackerLabel(nrL(context, 'Meal categories', 'Categorías de comida')),
           const _CategoryEditor(),
           TrackerLabel(nrL(context, 'Serving units', 'Unidades de ración')),
-          _ListEditor(values: s.customUnits, hint: nrL(context, 'e.g. scoop, slice', 'p. ej. cucharón, rebanada'), onChanged: (v) => _set({'units': v})),
+          _ListEditor(
+            values: s.customUnits,
+            hint: nrL(context, 'e.g. scoop, slice', 'p. ej. cucharón, rebanada'),
+            onChanged: (v) => _set({'units': v}),
+          ),
         ]),
         _group('hydration', Icons.water_drop_outlined, nrL(context, 'Hydration', 'Hidratación'), [
           TrackerLabel(nrL(context, 'Volume unit', 'Unidad de volumen')),
@@ -261,11 +319,23 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
           const SizedBox(height: 8),
           _GoalField(settings: s, onChanged: (ml) => _set({'goalMl': ml})),
           Text(
-            nrL(context, 'Optional. Shown as a reference line only — never as a target to hit.', 'Opcional. Solo se muestra como referencia, nunca como meta.'),
+            nrL(
+              context,
+              'Optional. Shown as a reference line only — never as a target to hit.',
+              'Opcional. Solo se muestra como referencia, nunca como meta.',
+            ),
             style: t.textTheme.bodySmall,
           ),
-          _switch(nrL(context, 'Show hydration history', 'Mostrar historial de hidratación'), s.hydrationHistory, 'hydrationHistory'),
-          _switch(nrL(context, 'Gentle drink reminders', 'Recordatorios suaves para beber'), s.remindersOn, 'reminders'),
+          _switch(
+            nrL(context, 'Show hydration history', 'Mostrar historial de hidratación'),
+            s.hydrationHistory,
+            'hydrationHistory',
+          ),
+          _switch(
+            nrL(context, 'Gentle drink reminders', 'Recordatorios suaves para beber'),
+            s.remindersOn,
+            'reminders',
+          ),
           if (s.remindersOn) ...[
             Wrap(
               spacing: 8,
@@ -302,7 +372,11 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
             nrL(context, 'Show nutrition fields', 'Mostrar campos de nutrición'),
             s.showNutrition,
             'showNutrition',
-            subtitle: nrL(context, 'Turn off to hide nutrition everywhere in Nourish.', 'Desactívalo para ocultar la nutrición en todo Nourish.'),
+            subtitle: nrL(
+              context,
+              'Turn off to hide nutrition everywhere in Nourish.',
+              'Desactívalo para ocultar la nutrición en todo Nourish.',
+            ),
           ),
           _switch(
             nrL(context, 'Gentle mode', 'Modo suave'),
@@ -327,7 +401,12 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
                       label: nrL(context, en, es),
                       selected: s.metrics.contains(k),
                       onTap: () => _set({
-                        'metrics': s.metrics.contains(k) ? [for (final x in s.metrics) if (x != k) x] : [...s.metrics, k],
+                        'metrics': s.metrics.contains(k)
+                            ? [
+                                for (final x in s.metrics)
+                                  if (x != k) x,
+                              ]
+                            : [...s.metrics, k],
                       }),
                     ),
               ],
@@ -338,34 +417,64 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
               childrenPadding: const EdgeInsets.only(bottom: 8),
-              title: Text(nrNutrients.where((n) => n.$1 == e.key).map((n) => nrL(context, n.$2, n.$3)).firstOrNull ?? e.key),
+              title: Text(
+                nrNutrients.where((n) => n.$1 == e.key).map((n) => nrL(context, n.$2, n.$3)).firstOrNull ??
+                    e.key,
+              ),
               children: [Text(nrL(context, e.value.$1, e.value.$2), style: t.textTheme.bodySmall)],
             ),
           Text(
-            nrL(context, 'General information, not medical advice.', 'Información general, no consejo médico.'),
-            style: t.textTheme.bodySmall,
-          ),
-        ]),
-        _group('body', Icons.health_and_safety_outlined, nrL(context, 'Body-wide needs', 'Necesidades del cuerpo'), [
-          Text(
             nrL(
               context,
-              'These apply to everyone sharing the body, separate from each headmate’s preferences. Logs and templates are flagged when they match.',
-              'Se aplican a todos los que comparten el cuerpo, aparte de las preferencias de cada integrante.',
+              'General information, not medical advice.',
+              'Información general, no consejo médico.',
             ),
             style: t.textTheme.bodySmall,
           ),
-          TrackerLabel(nrL(context, 'Allergies', 'Alergias')),
-          NrTagPicker(options: nrAllergens, selected: s.bodyAllergies.toSet(), onChanged: (v) => _set({'bodyAllergies': v.toList()})),
-          TrackerLabel(nrL(context, 'Medical or required diets', 'Dietas médicas o necesarias')),
-          NrTagPicker(options: nrDietTags, selected: s.medicalDiet.toSet(), onChanged: (v) => _set({'restrictions': v.toList()})),
-          TrackerLabel(nrL(context, 'Sensitivities', 'Sensibilidades')),
-          _ListEditor(values: s.sensitivities, hint: nrL(context, 'e.g. spicy, carbonation', 'p. ej. picante, gas'), onChanged: (v) => _set({'sensitivities': v})),
         ]),
-        _group('finance', Icons.account_balance_wallet_outlined, nrL(context, 'Finances', 'Finanzas'), [const _FinanceSettings()]),
+        _group(
+          'body',
+          Icons.health_and_safety_outlined,
+          nrL(context, 'Body-wide needs', 'Necesidades del cuerpo'),
+          [
+            Text(
+              nrL(
+                context,
+                'These apply to everyone sharing the body, separate from each headmate’s preferences. Logs and templates are flagged when they match.',
+                'Se aplican a todos los que comparten el cuerpo, aparte de las preferencias de cada integrante.',
+              ),
+              style: t.textTheme.bodySmall,
+            ),
+            TrackerLabel(nrL(context, 'Allergies', 'Alergias')),
+            NrTagPicker(
+              options: nrAllergens,
+              selected: s.bodyAllergies.toSet(),
+              onChanged: (v) => _set({'bodyAllergies': v.toList()}),
+            ),
+            TrackerLabel(nrL(context, 'Medical or required diets', 'Dietas médicas o necesarias')),
+            NrTagPicker(
+              options: nrDietTags,
+              selected: s.medicalDiet.toSet(),
+              onChanged: (v) => _set({'restrictions': v.toList()}),
+            ),
+            TrackerLabel(nrL(context, 'Sensitivities', 'Sensibilidades')),
+            _ListEditor(
+              values: s.sensitivities,
+              hint: nrL(context, 'e.g. spicy, carbonation', 'p. ej. picante, gas'),
+              onChanged: (v) => _set({'sensitivities': v}),
+            ),
+          ],
+        ),
+        _group('finance', Icons.account_balance_wallet_outlined, nrL(context, 'Finances', 'Finanzas'), [
+          const _FinanceSettings(),
+        ]),
         _group('pantry', Icons.kitchen_outlined, nrL(context, 'Pantry and shopping', 'Despensa y compras'), [
           _switch(
-            nrL(context, 'Use up pantry items when logging a recipe', 'Descontar de la despensa al registrar una receta'),
+            nrL(
+              context,
+              'Use up pantry items when logging a recipe',
+              'Descontar de la despensa al registrar una receta',
+            ),
             s.pantryDeduct,
             'pantryDeduct',
           ),
@@ -382,7 +491,11 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
             after: () => nrSchedulePantryReminders(ref),
           ),
           TrackerLabel(nrL(context, 'Your storage places', 'Tus lugares')),
-          _ListEditor(values: s.customStorage, hint: nrL(context, 'e.g. garage freezer', 'p. ej. congelador del garaje'), onChanged: (v) => _set({'storages': v})),
+          _ListEditor(
+            values: s.customStorage,
+            hint: nrL(context, 'e.g. garage freezer', 'p. ej. congelador del garaje'),
+            onChanged: (v) => _set({'storages': v}),
+          ),
         ]),
         _group('privacy', Icons.lock_outline, nrL(context, 'Privacy and display', 'Privacidad y vista'), [
           _switch(
@@ -406,7 +519,10 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
   String _hm(int m) => nrTime(context, DateTime(2000, 1, 1, m ~/ 60, m % 60));
 
   Future<void> _pickMinutes(int current, String key) async {
-    final tm = await showPrismTimePicker(context: context, initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60));
+    final tm = await showPrismTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
+    );
     if (tm != null) await _set({key: tm.hour * 60 + tm.minute});
   }
 
@@ -442,23 +558,37 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
             ),
             if (type == 'choice') ...[
               const SizedBox(height: 8),
-              PrismTextField(controller: options, labelText: nrL(context, 'Options, separated by commas', 'Opciones, separadas por comas')),
+              PrismTextField(
+                controller: options,
+                labelText: nrL(context, 'Options, separated by commas', 'Opciones, separadas por comas'),
+              ),
             ],
           ],
         ),
       ),
       actions: [
-        Builder(builder: (c) => PrismButton(label: nrL(context, 'Add', 'Añadir'), tone: PrismButtonTone.filled, onPressed: () => Navigator.of(c).pop(true))),
+        Builder(
+          builder: (c) => PrismButton(
+            label: nrL(context, 'Add', 'Añadir'),
+            tone: PrismButtonTone.filled,
+            onPressed: () => Navigator.of(c).pop(true),
+          ),
+        ),
       ],
     );
     final l = label.text.trim();
-    final opts = [for (final o in options.text.split(',')) if (o.trim().isNotEmpty) o.trim()];
+    final opts = [
+      for (final o in options.text.split(','))
+        if (o.trim().isNotEmpty) o.trim(),
+    ];
     label.dispose();
     options.dispose();
     if (ok != true || l.isEmpty) return;
     final s = ref.read(nrSettingsProvider);
     final f = NrCustomField('f${DateTime.now().microsecondsSinceEpoch}', l, type, options: opts);
-    await _set({'fields': [for (final x in s.customFields) x.toJson(), f.toJson()]});
+    await _set({
+      'fields': [for (final x in s.customFields) x.toJson(), f.toJson()],
+    });
   }
 
   Future<void> _editForm(NrForm? f) => PrismSheet.show(
@@ -477,7 +607,10 @@ class _FormEditor extends ConsumerStatefulWidget {
 
 class _FormEditorState extends ConsumerState<_FormEditor> {
   late final _name = TextEditingController(text: widget.form?.name);
-  late Set<String> _fields = {...?widget.form?.fields, if (widget.form == null) ...['cat', 'time', 'who']};
+  late Set<String> _fields = {
+    ...?widget.form?.fields,
+    if (widget.form == null) ...['cat', 'time', 'who'],
+  };
   late final Set<String> _custom = {...?widget.form?.custom};
 
   @override
@@ -493,7 +626,11 @@ class _FormEditorState extends ConsumerState<_FormEditor> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PrismTextField(controller: _name, labelText: nrL(context, 'Form name', 'Nombre'), onChanged: (_) => setState(() {})),
+        PrismTextField(
+          controller: _name,
+          labelText: nrL(context, 'Form name', 'Nombre'),
+          onChanged: (_) => setState(() {}),
+        ),
         TrackerLabel(nrL(context, 'Fields', 'Campos')),
         NrTagPicker(options: nrLogFields, selected: _fields, onChanged: (v) => setState(() => _fields = v)),
         if (s.customFields.isNotEmpty) ...[
@@ -506,7 +643,8 @@ class _FormEditorState extends ConsumerState<_FormEditor> {
                 PrismChip(
                   label: f.label,
                   selected: _custom.contains(f.id),
-                  onTap: () => setState(() => _custom.contains(f.id) ? _custom.remove(f.id) : _custom.add(f.id)),
+                  onTap: () =>
+                      setState(() => _custom.contains(f.id) ? _custom.remove(f.id) : _custom.add(f.id)),
                 ),
             ],
           ),
@@ -518,15 +656,14 @@ class _FormEditorState extends ConsumerState<_FormEditor> {
           onPressed: () async {
             final name = _name.text.trim();
             if (name.isEmpty) return;
-            final f = NrForm(
-              widget.form?.id ?? 'form${DateTime.now().microsecondsSinceEpoch}',
-              name,
-              [for (final x in nrLogFields) if (_fields.contains(x.$1)) x.$1],
-              custom: _custom.toList(),
-            );
+            final f = NrForm(widget.form?.id ?? 'form${DateTime.now().microsecondsSinceEpoch}', name, [
+              for (final x in nrLogFields)
+                if (_fields.contains(x.$1)) x.$1,
+            ], custom: _custom.toList());
             await nrSaveSettings(ref, {
               'forms': [
-                for (final x in s.customForms) if (x.id != f.id) x.toJson(),
+                for (final x in s.customForms)
+                  if (x.id != f.id) x.toJson(),
                 f.toJson(),
               ],
             });
@@ -574,13 +711,21 @@ class _ListEditorState extends State<_ListEditor> {
           runSpacing: 6,
           children: [
             for (final v in widget.values)
-              InputChip(label: Text(v), onDeleted: () => widget.onChanged([for (final x in widget.values) if (x != v) x])),
+              InputChip(
+                label: Text(v),
+                onDeleted: () => widget.onChanged([
+                  for (final x in widget.values)
+                    if (x != v) x,
+                ]),
+              ),
           ],
         ),
       const SizedBox(height: 6),
       Row(
         children: [
-          Expanded(child: PrismTextField(controller: _c, hintText: widget.hint, onSubmitted: (_) => _add())),
+          Expanded(
+            child: PrismTextField(controller: _c, hintText: widget.hint, onSubmitted: (_) => _add()),
+          ),
           PrismIconButton(icon: Icons.add, tooltip: nrL(context, 'Add', 'Añadir'), onPressed: _add),
         ],
       ),
@@ -624,7 +769,11 @@ class _GoalFieldState extends State<_GoalField> {
   @override
   Widget build(BuildContext context) => PrismTextField(
     controller: _c,
-    labelText: nrL(context, 'Daily reference (${widget.settings.volumeUnit})', 'Referencia diaria (${widget.settings.volumeUnit})'),
+    labelText: nrL(
+      context,
+      'Daily reference (${widget.settings.volumeUnit})',
+      'Referencia diaria (${widget.settings.volumeUnit})',
+    ),
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     onChanged: (v) {
       final d = double.tryParse(v.replaceAll(',', '.'));
@@ -645,23 +794,34 @@ class _CategoryEditor extends ConsumerWidget {
       children: [
         for (final c in cats)
           c.record == null
-              ? Chip(avatar: Icon(c.icon, size: 15), label: Text(c.name))
+              ? PrismChip(avatar: Icon(c.icon, size: 15), label: c.name, selected: false, onTap: null)
               : InputChip(
                   avatar: Icon(c.icon, size: 15),
                   label: Text(c.name),
                   onDeleted: () => ref.read(trackerNotifierProvider.notifier).delete(c.record!.id),
                 ),
-        ActionChip(
+        PrismChip(
           avatar: const Icon(Icons.add, size: 16),
-          label: Text(nrL(context, 'Add', 'Añadir')),
-          onPressed: () async {
+          label: nrL(context, 'Add', 'Añadir'),
+          selected: false,
+          onTap: () async {
             final c = TextEditingController();
             final ok = await PrismDialog.show<bool>(
               context: context,
               title: nrL(context, 'Meal category', 'Categoría'),
-              builder: (_) => PrismTextField(controller: c, autofocus: true, hintText: nrL(context, 'e.g. Second breakfast', 'p. ej. Merienda')),
+              builder: (_) => PrismTextField(
+                controller: c,
+                autofocus: true,
+                hintText: nrL(context, 'e.g. Second breakfast', 'p. ej. Merienda'),
+              ),
               actions: [
-                Builder(builder: (b) => PrismButton(label: 'OK', tone: PrismButtonTone.filled, onPressed: () => Navigator.of(b).pop(true))),
+                Builder(
+                  builder: (b) => PrismButton(
+                    label: 'OK',
+                    tone: PrismButtonTone.filled,
+                    onPressed: () => Navigator.of(b).pop(true),
+                  ),
+                ),
               ],
             );
             final v = c.text.trim();
@@ -744,7 +904,11 @@ class _FinanceSettingsState extends ConsumerState<_FinanceSettings> {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              nrL(context, 'Add an account in Finances to record purchases.', 'Añade una cuenta en Finanzas para registrar compras.'),
+              nrL(
+                context,
+                'Add an account in Finances to record purchases.',
+                'Añade una cuenta en Finanzas para registrar compras.',
+              ),
               style: t.textTheme.bodySmall,
             ),
           ),
@@ -752,31 +916,61 @@ class _FinanceSettingsState extends ConsumerState<_FinanceSettings> {
         PrismSelect<String>(
           labelText: nrL(context, 'Eating-out category', 'Categoría para comer fuera'),
           value: cats.contains(s.finCategory) ? s.finCategory : null,
-          items: [for (final c in cats) PrismSelectItem(value: c, label: finCategoryLabel(context.l10n, c, settings: fs))],
+          items: [
+            for (final c in cats)
+              PrismSelectItem(
+                value: c,
+                label: finCategoryLabel(context.l10n, c, settings: fs),
+              ),
+          ],
           onChanged: (v) => set({'finCategory': v}),
         ),
         const SizedBox(height: 8),
         PrismSelect<String>(
           labelText: nrL(context, 'Grocery category', 'Categoría para el súper'),
           value: cats.contains(s.finGroceryCategory) ? s.finGroceryCategory : null,
-          items: [for (final c in cats) PrismSelectItem(value: c, label: finCategoryLabel(context.l10n, c, settings: fs))],
+          items: [
+            for (final c in cats)
+              PrismSelectItem(
+                value: c,
+                label: finCategoryLabel(context.l10n, c, settings: fs),
+              ),
+          ],
           onChanged: (v) => set({'finGroceryCategory': v}),
         ),
-        sw(nrL(context, 'Remember the last account used', 'Recordar la última cuenta'), s.finRemember, 'finRemember'),
+        sw(
+          nrL(context, 'Remember the last account used', 'Recordar la última cuenta'),
+          s.finRemember,
+          'finRemember',
+        ),
         sw(nrL(context, 'Ask about tax and tip', 'Preguntar impuestos y propina'), s.finTaxTip, 'finTaxTip'),
-        sw(nrL(context, 'Ask about delivery fees', 'Preguntar gastos de envío'), s.finDelivery, 'finDelivery'),
-        sw(nrL(context, 'Record grocery trips', 'Registrar compras del súper'), s.finGroceries, 'finGroceries'),
+        sw(
+          nrL(context, 'Ask about delivery fees', 'Preguntar gastos de envío'),
+          s.finDelivery,
+          'finDelivery',
+        ),
+        sw(
+          nrL(context, 'Record grocery trips', 'Registrar compras del súper'),
+          s.finGroceries,
+          'finGroceries',
+        ),
         sw(nrL(context, 'Record bought drinks', 'Registrar bebidas compradas'), s.finDrinks, 'finDrinks'),
         sw(
           nrL(context, 'Record homemade meals with a cost', 'Registrar comidas caseras con coste'),
           s.finHomemade,
           'finHomemade',
-          sub: nrL(context, 'Usually off: ingredients are recorded when you shop.', 'Normalmente no: los ingredientes se registran al comprar.'),
+          sub: nrL(
+            context,
+            'Usually off: ingredients are recorded when you shop.',
+            'Normalmente no: los ingredientes se registran al comprar.',
+          ),
         ),
         const SizedBox(height: 8),
         PrismButton(
           icon: Icons.sync,
-          label: _checking ? nrL(context, 'Checking…', 'Comprobando…') : nrL(context, 'Check links with Finances', 'Comprobar vínculos con Finanzas'),
+          label: _checking
+              ? nrL(context, 'Checking…', 'Comprobando…')
+              : nrL(context, 'Check links with Finances', 'Comprobar vínculos con Finanzas'),
           onPressed: () async {
             if (_checking) return;
             setState(() => _checking = true);

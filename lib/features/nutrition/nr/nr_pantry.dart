@@ -125,7 +125,8 @@ class _NrPantryTabState extends ConsumerState<NrPantryTab> {
             runSpacing: 6,
             children: [
               for (final r in canMake.take(8))
-                ActionChip(label: Text(r.title), onPressed: () => showNrRecipeDetail(context, r.id)),
+                PrismChip(label: r.title,
+selected: false, onTap: () => showNrRecipeDetail(context, r.id)),
             ],
           ),
         ],
@@ -322,10 +323,11 @@ class _PantryEditorState extends ConsumerState<_PantryEditor> {
           children: [
             for (final (k, label, icon) in nrStoragePlaces(context, s))
               PrismChip(avatar: Icon(icon, size: 15), label: label, selected: _storage == k, onTap: () => setState(() => _storage = k)),
-            ActionChip(
+            PrismChip(
               avatar: const Icon(Icons.add, size: 16),
-              label: Text(nrL(context, 'New place', 'Nuevo lugar')),
-              onPressed: () async {
+              label: nrL(context, 'New place', 'Nuevo lugar'),
+selected: false,
+              onTap: () async {
                 final c = TextEditingController();
                 final ok = await PrismDialog.show<bool>(
                   context: context,

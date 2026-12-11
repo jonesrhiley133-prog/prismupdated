@@ -234,12 +234,12 @@ class _NourishScreenState extends ConsumerState<NourishScreen> {
 
 /// Lets links elsewhere in Prism open Nourish meals and drinks.
 void registerNourishOpeners(Map<String, void Function(BuildContext, String)> openers) {
-  openers[NrKind.meal] = (c, id) => showNrMealDetail(c, id);
+  openers[NrKind.meal] = showNrMealDetail;
   openers[NrKind.drink] = (c, id) {
     final d = ProviderScope.containerOf(c).read(nrDrinksProvider).where((x) => x.id == id).firstOrNull;
     if (d != null) showNrDrinkSheet(c, editing: d);
   };
-  openers[NrKind.recipe] = (c, id) => showNrRecipeDetail(c, id);
+  openers[NrKind.recipe] = showNrRecipeDetail;
 }
 
 /// Home dashboard card: today's hydration and quick drinks.

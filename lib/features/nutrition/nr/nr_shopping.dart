@@ -129,10 +129,11 @@ class _NrShoppingTabState extends ConsumerState<NrShoppingTab> {
                   onTap: () => setState(() => _history = true),
                 ),
               ),
-              ActionChip(
+              PrismChip(
                 avatar: const Icon(Icons.add, size: 16),
-                label: Text(nrL(context, 'New list', 'Nueva lista')),
-                onPressed: () => _editList(context, null),
+                label: nrL(context, 'New list', 'Nueva lista'),
+selected: false,
+                onTap: () => _editList(context, null),
               ),
             ],
           ),

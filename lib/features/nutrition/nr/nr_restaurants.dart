@@ -939,14 +939,13 @@ class _OrderSheetState extends ConsumerState<_OrderSheet> {
             runSpacing: 6,
             children: [
               for (final o in usual)
-                ActionChip(
+                PrismChip(
                   avatar: Icon(o.str('usualFor') != null ? Icons.person_pin_outlined : Icons.bookmark_outline, size: 16),
-                  label: Text(
-                    o.str('usualFor') != null
+                  label: o.str('usualFor') != null
                         ? nrL(context, "${nrMemberName(members, o.str('usualFor'))}'s usual", 'Lo habitual de ${nrMemberName(members, o.str('usualFor'))}')
                         : (o.title.isEmpty ? nrL(context, 'Saved order', 'Pedido guardado') : o.title),
-                  ),
-                  onPressed: () => setState(() {
+selected: false,
+                  onTap: () => setState(() {
                     _items = [..._items, ...nrOrderItems(o)];
                     if (o.str('prep') != null) _prep = o.str('prep')!;
                     if ((o.str('instructions') ?? '').isNotEmpty) _instructions.text = o.str('instructions')!;
@@ -1261,9 +1260,10 @@ class _ItemEditorState extends ConsumerState<_ItemEditor> {
             runSpacing: 6,
             children: [
               for (final x in matches)
-                ActionChip(
-                  label: Text(x.integer('price') == null ? x.title : '${x.title} · ${nrMoney(ref, x.integer('price')!)}'),
-                  onPressed: () => setState(() {
+                PrismChip(
+                  label: x.integer('price') == null ? x.title : '${x.title} · ${nrMoney(ref, x.integer('price')!)}',
+selected: false,
+                  onTap: () => setState(() {
                     _menuId = x.id;
                     _name.text = x.title;
                     _price.text = nrCentsText(x.integer('price'));

@@ -144,7 +144,7 @@ class _Profile extends ConsumerWidget {
           for (final (k, en, es) in nrProfileLists)
             if (p.strings(k).isNotEmpty) ...[
               NrHeading(nrL(context, en, es)),
-              Wrap(spacing: 6, runSpacing: 6, children: [for (final v in p.strings(k)) Chip(label: Text(v), visualDensity: VisualDensity.compact)]),
+              Wrap(spacing: 6, runSpacing: 6, children: [for (final v in p.strings(k)) PrismChip(label: v, selected: false, onTap: null)]),
             ],
           if (p.strings('cuisines').isNotEmpty) ...[
             NrHeading(nrL(context, 'Cuisines', 'Cocinas')),

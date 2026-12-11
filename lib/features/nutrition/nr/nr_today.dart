@@ -15,7 +15,12 @@ import 'package:prism_plurality/features/nutrition/nr/nr_widgets.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 
 /// Runs a quick action from the toolbar.
-Future<void> nrRunQuickAction(BuildContext context, String key, DateTime day, {void Function(String tab)? goTab}) async {
+Future<void> nrRunQuickAction(
+  BuildContext context,
+  String key,
+  DateTime day, {
+  void Function(String tab)? goTab,
+}) async {
   final now = DateTime.now();
   final at = nrDay(day) == nrDay(now) ? now : DateTime(day.year, day.month, day.day, 12);
   switch (key) {
@@ -89,7 +94,8 @@ class _NrTodayTabState extends ConsumerState<NrTodayTab> {
               drinks: drinks,
               layout: s.layout,
               collapsed: _collapsed,
-              onToggle: (c) => setState(() => _collapsed.contains(c) ? _collapsed.remove(c) : _collapsed.add(c)),
+              onToggle: (c) =>
+                  setState(() => _collapsed.contains(c) ? _collapsed.remove(c) : _collapsed.add(c)),
             ),
             'planned' => _Planned(day: _day, member: widget.member),
             'recent' => const _Recent(),
@@ -158,9 +164,7 @@ class _QuickBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(nrSettingsProvider);
-    final actions = [
-      for (final k in s.quick) ?nrQuickActions.where((q) => q.$1 == k).firstOrNull,
-    ];
+    final actions = [for (final k in s.quick) ?nrQuickActions.where((q) => q.$1 == k).firstOrNull];
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: SingleChildScrollView(
@@ -208,7 +212,9 @@ class _Hydration extends ConsumerWidget {
         NrHeading(
           nrL(context, 'Hydration', 'Hidratación'),
           icon: Icons.water_drop_outlined,
-          action: s.hydrationHistory && ml > 0 ? nrVolume(ml, s.volumeUnit) : nrL(context, 'History', 'Historial'),
+          action: s.hydrationHistory && ml > 0
+              ? nrVolume(ml, s.volumeUnit)
+              : nrL(context, 'History', 'Historial'),
           onAction: () => goTab('drinks'),
         ),
         if (s.hydrationHistory && s.goalMl != null && ml > 0)
@@ -260,7 +266,10 @@ class _Diary extends ConsumerWidget {
         nrL(context, 'Nothing logged for this day yet.', 'Aún no hay nada registrado este día.'),
         icon: Icons.restaurant_outlined,
         action: nrL(context, 'Log food', 'Registrar comida'),
-        onAction: () => showNrLogSheet(context, date: nrDay(day) == nrDay(DateTime.now()) ? null : DateTime(day.year, day.month, day.day, 12)),
+        onAction: () => showNrLogSheet(
+          context,
+          date: nrDay(day) == nrDay(DateTime.now()) ? null : DateTime(day.year, day.month, day.day, 12),
+        ),
       );
     } else {
       body = switch (layout) {
@@ -270,13 +279,20 @@ class _Diary extends ConsumerWidget {
             for (final c in cats)
               _DiarySection(
                 cat: c,
-                meals: [for (final m in meals) if ((m.str('cat') ?? nrGuessCat(nrWhen(m))) == c.id) m],
+                meals: [
+                  for (final m in meals)
+                    if ((m.str('cat') ?? nrGuessCat(nrWhen(m))) == c.id) m,
+                ],
                 open: !collapsed.contains(c.id),
                 onToggle: () => onToggle(c.id),
                 day: day,
               ),
             if (drinks.isNotEmpty)
-              _DrinksSection(drinks: drinks, open: !collapsed.contains('_drinks'), onToggle: () => onToggle('_drinks')),
+              _DrinksSection(
+                drinks: drinks,
+                open: !collapsed.contains('_drinks'),
+                onToggle: () => onToggle('_drinks'),
+              ),
           ],
         ),
         'compact' => PrismSurface(
@@ -286,17 +302,29 @@ class _Diary extends ConsumerWidget {
               for (final r in _merged())
                 PrismListRow(
                   dense: true,
-                  leading: SizedBox(width: 64, child: Text(nrTime(context, nrWhen(r)), style: t.textTheme.bodySmall)),
+                  leading: SizedBox(
+                    width: 64,
+                    child: Text(nrTime(context, nrWhen(r)), style: t.textTheme.bodySmall),
+                  ),
                   title: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  trailing: Icon(r.kind == NrKind.drink ? Icons.local_drink_outlined : nrCatIcon(cats, r.str('cat')), size: 18),
-                  onTap: () => r.kind == NrKind.drink ? showNrDrinkSheet(context, editing: r) : showNrMealDetail(context, r.id),
+                  trailing: Icon(
+                    r.kind == NrKind.drink ? Icons.local_drink_outlined : nrCatIcon(cats, r.str('cat')),
+                    size: 18,
+                  ),
+                  onTap: () => r.kind == NrKind.drink
+                      ? showNrDrinkSheet(context, editing: r)
+                      : showNrMealDetail(context, r.id),
                 ),
             ],
           ),
         ),
         'photo' => LayoutBuilder(
           builder: (context, c) {
-            final cols = c.maxWidth > 700 ? 4 : c.maxWidth > 420 ? 3 : 2;
+            final cols = c.maxWidth > 700
+                ? 4
+                : c.maxWidth > 420
+                ? 3
+                : 2;
             return GridView.count(
               crossAxisCount: cols,
               shrinkWrap: true,
@@ -342,14 +370,22 @@ class _Timeline extends StatelessWidget {
                   width: 58,
                   child: Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Text(nrTime(context, nrWhen(r)), style: t.textTheme.labelSmall, textAlign: TextAlign.end),
+                    child: Text(
+                      nrTime(context, nrWhen(r)),
+                      style: t.textTheme.labelSmall,
+                      textAlign: TextAlign.end,
+                    ),
                   ),
                 ),
                 SizedBox(
                   width: 22,
                   child: Column(
                     children: [
-                      Container(width: 2, height: 14, color: i == 0 ? Colors.transparent : t.colorScheme.outlineVariant),
+                      Container(
+                        width: 2,
+                        height: 14,
+                        color: i == 0 ? Colors.transparent : t.colorScheme.outlineVariant,
+                      ),
                       Container(
                         width: 10,
                         height: 10,
@@ -359,12 +395,17 @@ class _Timeline extends StatelessWidget {
                         ),
                       ),
                       Expanded(
-                        child: Container(width: 2, color: i == items.length - 1 ? Colors.transparent : t.colorScheme.outlineVariant),
+                        child: Container(
+                          width: 2,
+                          color: i == items.length - 1 ? Colors.transparent : t.colorScheme.outlineVariant,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                Expanded(child: r.kind == NrKind.drink ? NrDrinkRow(drink: r) : NrMealTile(meal: r)),
+                Expanded(
+                  child: r.kind == NrKind.drink ? NrDrinkRow(drink: r) : NrMealTile(meal: r),
+                ),
               ],
             ),
           ),
@@ -374,7 +415,13 @@ class _Timeline extends StatelessWidget {
 }
 
 class _DiarySection extends StatelessWidget {
-  const _DiarySection({required this.cat, required this.meals, required this.open, required this.onToggle, required this.day});
+  const _DiarySection({
+    required this.cat,
+    required this.meals,
+    required this.open,
+    required this.onToggle,
+    required this.day,
+  });
   final NrMealCat cat;
   final List<TrackerRecord> meals;
   final bool open;
@@ -405,10 +452,16 @@ class _DiarySection extends StatelessWidget {
                   onPressed: () => showNrLogSheet(
                     context,
                     cat: cat.id,
-                    date: nrDay(day) == nrDay(DateTime.now()) ? null : DateTime(day.year, day.month, day.day, 12),
+                    date: nrDay(day) == nrDay(DateTime.now())
+                        ? null
+                        : DateTime(day.year, day.month, day.day, 12),
                   ),
                 ),
-                AnimatedRotation(turns: open ? 0.5 : 0, duration: const Duration(milliseconds: 180), child: const Icon(Icons.expand_more, size: 20)),
+                AnimatedRotation(
+                  turns: open ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 180),
+                  child: const Icon(Icons.expand_more, size: 20),
+                ),
               ],
             ),
           ),
@@ -459,7 +512,11 @@ class _DrinksSection extends StatelessWidget {
                 Expanded(child: Text(nrL(context, 'Drinks', 'Bebidas'), style: t.textTheme.labelLarge)),
                 Text('${drinks.length}', style: t.textTheme.labelMedium),
                 const SizedBox(width: 8),
-                AnimatedRotation(turns: open ? 0.5 : 0, duration: const Duration(milliseconds: 180), child: const Icon(Icons.expand_more, size: 20)),
+                AnimatedRotation(
+                  turns: open ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 180),
+                  child: const Icon(Icons.expand_more, size: 20),
+                ),
               ],
             ),
           ),
@@ -487,14 +544,21 @@ class _Overview extends ConsumerWidget {
     final s = ref.watch(nrSettingsProvider);
     final tpls = ref.watch(nrDrinkTplsProvider);
     final ml = drinks.where((d) => nrDrinkHydrates(d, tpls)).fold<int>(0, (a, d) => a + nrDrinkMl(d));
-    final enjoyed = [for (final m in meals) if ((m.integer('enjoy') ?? 0) >= 4) m.title];
-    final photos = [for (final m in meals) if (m.strings('media').isNotEmpty) m];
+    final enjoyed = [
+      for (final m in meals)
+        if ((m.integer('enjoy') ?? 0) >= 4) m.title,
+    ];
+    final photos = [
+      for (final m in meals)
+        if (m.strings('media').isNotEmpty) m,
+    ];
     final t = Theme.of(context);
     final facts = [
       nrL(context, '${meals.length} meals', '${meals.length} comidas'),
       if (drinks.isNotEmpty) nrL(context, '${drinks.length} drinks', '${drinks.length} bebidas'),
       if (s.hydrationHistory && ml > 0) nrVolume(ml, s.volumeUnit),
-      if (enjoyed.isNotEmpty) nrL(context, 'enjoyed: ${enjoyed.take(3).join(', ')}', 'disfrutado: ${enjoyed.take(3).join(', ')}'),
+      if (enjoyed.isNotEmpty)
+        nrL(context, 'enjoyed: ${enjoyed.take(3).join(', ')}', 'disfrutado: ${enjoyed.take(3).join(', ')}'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -508,7 +572,10 @@ class _Overview extends ConsumerWidget {
               scrollDirection: Axis.horizontal,
               children: [
                 for (final m in photos)
-                  Padding(padding: const EdgeInsets.only(right: 8), child: SizedBox(width: 96, child: NrMealPhoto(meal: m))),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: SizedBox(width: 96, child: NrMealPhoto(meal: m)),
+                  ),
               ],
             ),
           ),
@@ -565,10 +632,11 @@ class _Recent extends ConsumerWidget {
           runSpacing: 6,
           children: [
             for (final m in recent)
-              ActionChip(
+              PrismChip(
                 avatar: const Icon(Icons.replay, size: 15),
-                label: Text(m.title),
-                onPressed: () => showNrLogSheet(context, copyFrom: m),
+                label: m.title,
+                selected: false,
+                onTap: () => showNrLogSheet(context, copyFrom: m),
               ),
           ],
         ),
@@ -582,7 +650,10 @@ class _Favorites extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final favs = [for (final t in ref.watch(nrTemplatesProvider)) if (t.favorite && !t.archived) t];
+    final favs = [
+      for (final t in ref.watch(nrTemplatesProvider))
+        if (t.favorite && !t.archived) t,
+    ];
     if (favs.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -593,10 +664,11 @@ class _Favorites extends ConsumerWidget {
           runSpacing: 6,
           children: [
             for (final t in favs.take(12))
-              ActionChip(
+              PrismChip(
                 avatar: Icon(nrGroupIcon(t.group), size: 15),
-                label: Text(t.name),
-                onPressed: () => showNrLogSheet(context, template: t),
+                label: t.name,
+                selected: false,
+                onTap: () => showNrLogSheet(context, template: t),
               ),
           ],
         ),
@@ -689,8 +761,14 @@ class _Reminders extends ConsumerWidget {
       for (final p in pantry)
         if ((nrDaysToExpiry(p, now) ?? 99) <= 3) p,
     ]..sort((a, b) => (nrDaysToExpiry(a, now) ?? 0).compareTo(nrDaysToExpiry(b, now) ?? 0));
-    final low = [for (final p in pantry) if (nrLowStock(p)) p];
-    final openLists = ref.watch(nrShopItemsProvider).values.fold<int>(0, (a, l) => a + l.where((i) => !i.flag('done')).length);
+    final low = [
+      for (final p in pantry)
+        if (nrLowStock(p)) p,
+    ];
+    final openLists = ref
+        .watch(nrShopItemsProvider)
+        .values
+        .fold<int>(0, (a, l) => a + l.where((i) => !i.flag('done')).length);
     if (soon.isEmpty && low.isEmpty && openLists == 0) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -753,7 +831,9 @@ class _Journal extends ConsumerWidget {
             maxLines: 4,
             overflow: TextOverflow.ellipsis,
             style: (e?.body ?? '').isEmpty
-                ? Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)
+                ? Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)
                 : null,
           ),
         ),
