@@ -1086,17 +1086,18 @@ final List<PrismFeature> prismFeatures = [
     id: 'statistics',
     name: ('Statistics', 'Estadísticas'),
     description: (
-      'Fronting and usage statistics.',
-      'Estadísticas de frente y de uso.',
+      'Fronting history: timelines, heatmaps, switches, co-fronting and comparisons.',
+      'Historial de frente: líneas de tiempo, mapas de calor, cambios, co-frente y comparaciones.',
     ),
     category: FeatureCategory.analytics,
     icon: PhosphorIcons.chartLine(),
     tabs: const [AppShellTabId.statistics],
     route: AppRoutePaths.statistics,
     data: const FeatureData(
+      permanentKinds: ['fstats.settings'],
       note: (
-        'Statistics are calculated from other features and store nothing themselves.',
-        'Las estadísticas se calculan desde otras funciones y no guardan nada.',
+        'Statistics are calculated from fronting logs. Only your statistics settings and filter presets are stored.',
+        'Las estadísticas se calculan desde los registros de frente. Solo se guardan tus ajustes y filtros.',
       ),
     ),
   ),
