@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:prism_social_server/prism_social_server.dart';
 import 'package:shelf/shelf.dart';
@@ -8,7 +9,19 @@ String secretOf(String s) => List.filled(64, s).join().substring(0, 64);
 
 void main() {
   late Handler h;
-  setUp(() => h = PrismSocialServer(MemoryStorage()).handler);
+  // Set PRISM_TEST_DATABASE_URL to run the same suite against Postgres.
+  final pgUrl = Platform.environment['PRISM_TEST_DATABASE_URL'];
+  setUp(() async {
+    ServerStorage storage = MemoryStorage();
+    if (pgUrl != null) {
+      final pg = PostgresStorage(pgUrl);
+      await pg.init();
+      await pg.resetForTests();
+      storage = pg;
+      addTearDown(pg.close);
+    }
+    h = PrismSocialServer(storage).handler;
+  });
 
   Future<(int, Map<String, Object?>)> call(String method, String path, {Object? body, String? token, List<int>? bytes, Map<String, String> headers = const {}}) async {
     final res = await h(Request(method, Uri.parse('http://localhost$path'), body: bytes ?? (body == null ? null : jsonEncode(body)), headers: {if (token != null) 'authorization': 'Bearer $token', ...headers}));
@@ -117,5 +130,64 @@ void main() {
     expect(code, 200);
     (code, _) = await call('GET', '/v1/backups', token: t);
     expect(code, 401);
+  });
+
+  test('account sync: push, pull, snapshot trims the log', () async {
+    var (code, b) = await call('POST', '/v1/accounts/signup', body: {'username': 'syncer', 'secret': secretOf('c'), 'device': 'Phone'});
+    final t1 = b['token'] as String;
+    (code, b) = await call('POST', '/v1/accounts/login', body: {'login': 'syncer', 'secret': secretOf('c'), 'device': 'Laptop'});
+    final t2 = b['token'] as String;
+    List<int> blob(String s) => utf8.encode('PSYNC1$s');
+
+    (code, b) = await call('POST', '/v1/sync/push', token: t1, bytes: utf8.encode('plain'), headers: {'x-sync-device': 'dev1'});
+    expect(err(b), 'not_encrypted');
+    (code, b) = await call('POST', '/v1/sync/push', token: t1, bytes: blob('a'));
+    expect(err(b), 'invalid_device');
+    (code, b) = await call('POST', '/v1/sync/push', bytes: blob('a'), headers: {'x-sync-device': 'dev1'});
+    expect(code, 401);
+
+    final seqs = <int>[];
+    for (final s in ['a', 'b', 'c']) {
+      (code, b) = await call('POST', '/v1/sync/push', token: t1, bytes: blob(s), headers: {'x-sync-device': 'dev1'});
+      expect(code, 201);
+      seqs.add(b['seq'] as int);
+    }
+    expect(seqs[0] < seqs[1] && seqs[1] < seqs[2], isTrue);
+
+    (code, b) = await call('GET', '/v1/sync/pull?after=0', token: t2);
+    expect(b['reset'], false);
+    expect(b['head'], seqs[2]);
+    final ops = (b['ops'] as List).cast<Map>();
+    expect([for (final o in ops) utf8.decode(base64.decode(o['data'] as String))], ['PSYNC1a', 'PSYNC1b', 'PSYNC1c']);
+    expect(ops.first['device'], 'dev1');
+
+    (code, b) = await call('GET', '/v1/sync/pull?after=${seqs[0]}&limit=1', token: t2);
+    expect((b['ops'] as List).single['seq'], seqs[1]);
+
+    (code, b) = await call('GET', '/v1/sync/snapshot', token: t2);
+    expect(code, 404);
+    (code, b) = await call('PUT', '/v1/sync/snapshot?seq=${seqs[2] + 5}', token: t2, bytes: blob('snap'));
+    expect(err(b), 'invalid_seq');
+    (code, b) = await call('PUT', '/v1/sync/snapshot?seq=${seqs[1]}', token: t2, bytes: blob('snap'));
+    expect(code, 200);
+
+    (code, b) = await call('GET', '/v1/sync/pull?after=0', token: t1);
+    expect(b['reset'], true);
+    expect(b['snapshotSeq'], seqs[1]);
+    final res = await h(Request('GET', Uri.parse('http://localhost/v1/sync/snapshot'), headers: {'authorization': 'Bearer $t1'}));
+    expect(res.headers['x-sync-seq'], '${seqs[1]}');
+    expect(utf8.decode(await res.read().expand((c) => c).toList()), 'PSYNC1snap');
+    (code, b) = await call('GET', '/v1/sync/pull?after=${seqs[1]}', token: t1);
+    expect([for (final o in b['ops'] as List) (o as Map)['seq']], [seqs[2]]);
+
+    // An older snapshot never replaces a newer one.
+    (code, b) = await call('PUT', '/v1/sync/snapshot?seq=${seqs[0]}', token: t2, bytes: blob('old'));
+    expect(b['seq'], seqs[1]);
+
+    // Another account sees nothing.
+    (code, b) = await call('POST', '/v1/accounts/signup', body: {'username': 'other', 'secret': secretOf('d')});
+    (code, b) = await call('GET', '/v1/sync/pull?after=0', token: b['token'] as String);
+    expect(b['ops'], isEmpty);
+    expect(b['head'], 0);
   });
 }

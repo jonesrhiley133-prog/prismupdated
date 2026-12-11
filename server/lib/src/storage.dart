@@ -127,7 +127,7 @@ class PostgresStorage implements ServerStorage {
   Future<void> close() => _pool.close();
 
   /// Empties every table (tests only).
-  Future<void> resetForTests() => _pool.execute('TRUNCATE accounts, records, media, users, user_sessions, backups');
+  Future<void> resetForTests() => _pool.execute('TRUNCATE accounts, records, media, users, user_sessions, backups, sync_heads, sync_ops, sync_snapshots');
 
   @override
   Future<bool> healthy() async {

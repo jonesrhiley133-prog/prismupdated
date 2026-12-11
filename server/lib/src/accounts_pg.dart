@@ -46,7 +46,30 @@ class PgAccountStore implements AccountStore {
         created_at TIMESTAMPTZ NOT NULL
       )''');
     await _db.execute('CREATE INDEX IF NOT EXISTS backups_user ON backups (user_id, created_at)');
+    await _db.execute('''
+      CREATE TABLE IF NOT EXISTS sync_heads (
+        user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        seq BIGINT NOT NULL
+      )''');
+    await _db.execute('''
+      CREATE TABLE IF NOT EXISTS sync_ops (
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        seq BIGINT NOT NULL,
+        device TEXT NOT NULL,
+        blob BYTEA NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (user_id, seq)
+      )''');
+    await _db.execute('''
+      CREATE TABLE IF NOT EXISTS sync_snapshots (
+        user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        seq BIGINT NOT NULL,
+        blob BYTEA NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )''');
   }
+
+  static Uint8List _bytes(Object? b) => b is Uint8List ? b : Uint8List.fromList((b! as List).cast<int>());
 
   static const _userCols = 'id, username, email, secret_hash, salt, totp_secret, totp_pending, wrapped_key, created_at';
 
@@ -183,4 +206,61 @@ class PgAccountStore implements AccountStore {
   Future<void> deleteBackup(String userId, String id) async {
     await _db.execute(Sql.named('DELETE FROM backups WHERE id = @id AND user_id = @u'), parameters: {'id': id, 'u': userId});
   }
+
+  /// The head row is locked by the upsert until commit, so one user's
+  /// appends are numbered and committed strictly in order.
+  @override
+  Future<int> appendSyncOp(String userId, String device, Uint8List blob) => _db.runTx((tx) async {
+    final r = await tx.execute(
+      Sql.named('INSERT INTO sync_heads (user_id, seq) VALUES (@u, 1) ON CONFLICT (user_id) DO UPDATE SET seq = sync_heads.seq + 1 RETURNING seq'),
+      parameters: {'u': userId},
+    );
+    final seq = (r.first[0]! as num).toInt();
+    await tx.execute(Sql.named('INSERT INTO sync_ops (user_id, seq, device, blob) VALUES (@u, @s, @d, @b)'), parameters: {'u': userId, 's': seq, 'd': device, 'b': TypedValue(Type.byteArray, blob)});
+    return seq;
+  });
+
+  @override
+  Future<List<SyncOpRow>> syncOpsAfter(String userId, int after, {int limit = 200, int maxBytes = 8 << 20}) async {
+    final r = await _db.execute(
+      Sql.named('SELECT seq, device, blob FROM sync_ops WHERE user_id = @u AND seq > @a ORDER BY seq LIMIT @l'),
+      parameters: {'u': userId, 'a': after, 'l': limit},
+    );
+    final out = <SyncOpRow>[];
+    var bytes = 0;
+    for (final row in r) {
+      final blob = _bytes(row[2]);
+      if (out.isNotEmpty && bytes + blob.length > maxBytes) break;
+      out.add(SyncOpRow(seq: (row[0]! as num).toInt(), device: row[1]! as String, blob: blob));
+      bytes += blob.length;
+    }
+    return out;
+  }
+
+  @override
+  Future<int> syncHead(String userId) async {
+    final r = await _db.execute(Sql.named('SELECT seq FROM sync_heads WHERE user_id = @u'), parameters: {'u': userId});
+    return r.isEmpty ? 0 : (r.first[0]! as num).toInt();
+  }
+
+  @override
+  Future<int?> syncSnapshotSeq(String userId) async {
+    final r = await _db.execute(Sql.named('SELECT seq FROM sync_snapshots WHERE user_id = @u'), parameters: {'u': userId});
+    return r.isEmpty ? null : (r.first[0]! as num).toInt();
+  }
+
+  @override
+  Future<(int, Uint8List)?> syncSnapshot(String userId) async {
+    final r = await _db.execute(Sql.named('SELECT seq, blob FROM sync_snapshots WHERE user_id = @u'), parameters: {'u': userId});
+    return r.isEmpty ? null : ((r.first[0]! as num).toInt(), _bytes(r.first[1]));
+  }
+
+  @override
+  Future<void> putSyncSnapshot(String userId, int seq, Uint8List blob) => _db.runTx((tx) async {
+    await tx.execute(
+      Sql.named('INSERT INTO sync_snapshots (user_id, seq, blob, created_at) VALUES (@u, @s, @b, now()) ON CONFLICT (user_id) DO UPDATE SET seq = EXCLUDED.seq, blob = EXCLUDED.blob, created_at = now()'),
+      parameters: {'u': userId, 's': seq, 'b': TypedValue(Type.byteArray, blob)},
+    );
+    await tx.execute(Sql.named('DELETE FROM sync_ops WHERE user_id = @u AND seq <= @s'), parameters: {'u': userId, 's': seq});
+  });
 }

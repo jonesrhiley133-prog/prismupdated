@@ -87,8 +87,9 @@ class PrismSocialServer {
 
   static const _cors = {
     'access-control-allow-origin': '*',
-    'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
-    'access-control-allow-headers': 'authorization, content-type, if-none-match, x-registration-code, x-backup-label, x-backup-device, x-player-token',
+    'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'access-control-allow-headers': 'authorization, content-type, if-none-match, x-registration-code, x-backup-label, x-backup-device, x-player-token, x-sync-device',
+    'access-control-expose-headers': 'x-sync-seq, etag',
     'access-control-max-age': '86400',
   };
 
@@ -120,7 +121,7 @@ class PrismSocialServer {
     final r = Router()
       ..get('/', (Request _) => _json({'name': 'Prism Social', 'version': serverVersion}))
       ..get('/healthz', (Request _) async => await storage.healthy() ? _json({'ok': true}) : _error(503, 'unhealthy'))
-      ..get('/v1/info', (Request _) => _json({'name': 'Prism Social', 'version': serverVersion, 'maxMediaBytes': config.maxMediaBytes, 'registration': config.allowRegistration ? (config.registrationCode == null ? 'open' : 'invite') : 'closed', 'accounts': true, 'rooms': true, 'maxBackupBytes': accountConfig.maxBackupBytes, 'backupsKept': accountConfig.backupsKept}))
+      ..get('/v1/info', (Request _) => _json({'name': 'Prism Social', 'version': serverVersion, 'maxMediaBytes': config.maxMediaBytes, 'registration': config.allowRegistration ? (config.registrationCode == null ? 'open' : 'invite') : 'closed', 'accounts': true, 'rooms': true, 'maxBackupBytes': accountConfig.maxBackupBytes, 'backupsKept': accountConfig.backupsKept, 'sync': true, 'maxSyncBatchBytes': accountConfig.maxSyncBatchBytes}))
       ..post('/v1/auth/register', _register)
       ..post('/v1/rpc/<method>', _rpc)
       ..get('/v1/sync', _sync)

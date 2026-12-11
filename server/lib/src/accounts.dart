@@ -52,6 +52,14 @@ class BackupMeta {
   Map<String, Object?> toJson() => {'id': id, 'label': label, 'device': device, 'size': size, 'createdAt': createdAt.toUtc().toIso8601String()};
 }
 
+/// One encrypted change batch in a user's sync log.
+class SyncOpRow {
+  SyncOpRow({required this.seq, required this.device, required this.blob});
+  final int seq;
+  final String device;
+  final Uint8List blob;
+}
+
 /// Account persistence (memory for tests, Postgres in production).
 abstract class AccountStore {
   Future<void> init();
@@ -73,12 +81,36 @@ abstract class AccountStore {
   Future<List<BackupMeta>> backupsOf(String userId);
   Future<Uint8List?> backupBlob(String userId, String id);
   Future<void> deleteBackup(String userId, String id);
+
+  /// Appends an encrypted batch to the user's sync log and returns its
+  /// sequence number. Numbers only grow and appends for one user commit in
+  /// order, so a reader that saw seq N has seen everything below it.
+  Future<int> appendSyncOp(String userId, String device, Uint8List blob);
+
+  /// Batches with seq > [after], oldest first, up to [limit] rows or about
+  /// [maxBytes] (always at least one row when any exist).
+  Future<List<SyncOpRow>> syncOpsAfter(String userId, int after, {int limit = 200, int maxBytes = 8 << 20});
+
+  /// Highest seq ever handed out for the user (0 when none).
+  Future<int> syncHead(String userId);
+
+  /// Seq of the stored snapshot, or null.
+  Future<int?> syncSnapshotSeq(String userId);
+  Future<(int, Uint8List)?> syncSnapshot(String userId);
+
+  /// Stores a snapshot covering everything up to [seq] and drops the log
+  /// rows it replaces.
+  Future<void> putSyncSnapshot(String userId, int seq, Uint8List blob);
 }
 
 class MemoryAccountStore implements AccountStore {
   final users = <String, UserRow>{};
   final sessions = <String, SessionRow>{};
   final backups = <String, (BackupMeta, Uint8List)>{};
+  final syncOps = <String, List<SyncOpRow>>{};
+  final syncHeads = <String, int>{};
+  final snapshots = <String, (int, Uint8List)>{};
+  var _seq = 0;
 
   @override
   Future<void> init() async {}
@@ -97,6 +129,9 @@ class MemoryAccountStore implements AccountStore {
     users.remove(id);
     sessions.removeWhere((_, s) => s.userId == id);
     backups.removeWhere((_, b) => b.$1.userId == id);
+    syncOps.remove(id);
+    syncHeads.remove(id);
+    snapshots.remove(id);
   }
 
   @override
@@ -125,6 +160,40 @@ class MemoryAccountStore implements AccountStore {
   @override
   Future<void> deleteBackup(String userId, String id) async {
     if (backups[id]?.$1.userId == userId) backups.remove(id);
+  }
+
+  @override
+  Future<int> appendSyncOp(String userId, String device, Uint8List blob) async {
+    final seq = ++_seq;
+    syncHeads[userId] = seq;
+    syncOps.putIfAbsent(userId, () => []).add(SyncOpRow(seq: seq, device: device, blob: blob));
+    return seq;
+  }
+
+  @override
+  Future<List<SyncOpRow>> syncOpsAfter(String userId, int after, {int limit = 200, int maxBytes = 8 << 20}) async {
+    final out = <SyncOpRow>[];
+    var bytes = 0;
+    for (final o in syncOps[userId] ?? const <SyncOpRow>[]) {
+      if (o.seq <= after) continue;
+      if (out.isNotEmpty && (out.length >= limit || bytes + o.blob.length > maxBytes)) break;
+      out.add(o);
+      bytes += o.blob.length;
+    }
+    return out;
+  }
+
+  @override
+  Future<int> syncHead(String userId) async => syncHeads[userId] ?? 0;
+  @override
+  Future<int?> syncSnapshotSeq(String userId) async => snapshots[userId]?.$1;
+  @override
+  Future<(int, Uint8List)?> syncSnapshot(String userId) async => snapshots[userId];
+
+  @override
+  Future<void> putSyncSnapshot(String userId, int seq, Uint8List blob) async {
+    snapshots[userId] = (seq, blob);
+    syncOps[userId]?.removeWhere((o) => o.seq <= seq);
   }
 }
 

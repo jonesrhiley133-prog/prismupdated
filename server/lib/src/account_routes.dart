@@ -10,8 +10,10 @@ import 'storage.dart';
 
 /// Account limits.
 class AccountConfig {
-  const AccountConfig({this.maxBackupBytes = 60 * 1024 * 1024, this.backupsKept = 10, this.loginAttemptsPer15Min = 10, this.signupsPerHour = 10});
+  const AccountConfig({this.maxBackupBytes = 60 * 1024 * 1024, this.backupsKept = 10, this.loginAttemptsPer15Min = 10, this.signupsPerHour = 10, this.maxSyncBatchBytes = 8 * 1024 * 1024, this.syncPushesPerMinute = 240});
   final int maxBackupBytes;
+  final int maxSyncBatchBytes;
+  final int syncPushesPerMinute;
   final int backupsKept;
   final int loginAttemptsPer15Min;
   final int signupsPerHour;
@@ -35,7 +37,8 @@ class _Window {
 class AccountRoutes {
   AccountRoutes(this.storage, {this.config = const AccountConfig(), required this.clientIp, required this.json, required this.error, required this.body})
     : _logins = _Window(config.loginAttemptsPer15Min, const Duration(minutes: 15)),
-      _signups = _Window(config.signupsPerHour, const Duration(hours: 1));
+      _signups = _Window(config.signupsPerHour, const Duration(hours: 1)),
+      _pushes = _Window(config.syncPushesPerMinute, const Duration(minutes: 1));
 
   final ServerStorage storage;
   final AccountConfig config;
@@ -45,6 +48,7 @@ class AccountRoutes {
   final Future<Map<String, Object?>> Function(Request req) body;
   final _Window _logins;
   final _Window _signups;
+  final _Window _pushes;
 
   AccountStore get _db => storage.users;
 
@@ -64,7 +68,11 @@ class AccountRoutes {
       ..get('/v1/backups', _listBackups)
       ..post('/v1/backups', _uploadBackup)
       ..get('/v1/backups/<id>', _getBackup)
-      ..delete('/v1/backups/<id>', _deleteBackup);
+      ..delete('/v1/backups/<id>', _deleteBackup)
+      ..post('/v1/sync/push', _syncPush)
+      ..get('/v1/sync/pull', _syncPull)
+      ..get('/v1/sync/snapshot', _getSnapshot)
+      ..put('/v1/sync/snapshot', _putSnapshot);
   }
 
   // ── helpers
@@ -283,6 +291,83 @@ class AccountRoutes {
     if (a == null) return error(401, 'unauthorized');
     await _db.deleteBackup(a.$1.id, id);
     return json({'ok': true});
+  }
+
+  // ── account sync
+  //
+  // Each device pushes encrypted change batches to a per-account log and
+  // pulls everyone else's. The server only orders the bytes; it can't read
+  // them. A device that is caught up uploads an encrypted snapshot now and
+  // then so the log can be trimmed and new devices start from it.
+
+  static const _syncMagic = 'PSYNC1';
+
+  Future<Uint8List?> _readLimited(Request req, int max) async {
+    final builder = BytesBuilder(copy: false);
+    await for (final chunk in req.read()) {
+      builder.add(chunk);
+      if (builder.length > max) return null;
+    }
+    return builder.takeBytes();
+  }
+
+  bool _isSyncBlob(Uint8List b) => b.length > _syncMagic.length && utf8.decode(b.sublist(0, _syncMagic.length), allowMalformed: true) == _syncMagic;
+
+  Future<Response> _syncPush(Request req) async {
+    final a = await _auth(req);
+    if (a == null) return error(401, 'unauthorized');
+    if (!_pushes.allow(a.$1.id)) return error(429, 'rate_limited');
+    final bytes = await _readLimited(req, config.maxSyncBatchBytes);
+    if (bytes == null) return error(413, 'too_large');
+    if (!_isSyncBlob(bytes)) return error(400, 'not_encrypted');
+    final device = (req.headers['x-sync-device'] ?? '').trim();
+    if (!RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(device)) return error(400, 'invalid_device');
+    final seq = await _db.appendSyncOp(a.$1.id, device, bytes);
+    return json({'seq': seq}, status: 201);
+  }
+
+  Future<Response> _syncPull(Request req) async {
+    final a = await _auth(req);
+    if (a == null) return error(401, 'unauthorized');
+    final q = req.url.queryParameters;
+    final after = int.tryParse(q['after'] ?? '0') ?? 0;
+    final limit = (int.tryParse(q['limit'] ?? '200') ?? 200).clamp(1, 1000);
+    final head = await _db.syncHead(a.$1.id);
+    final snap = await _db.syncSnapshotSeq(a.$1.id);
+    // Rows up to the snapshot are gone; the device has to start from it.
+    if (snap != null && after < snap) return json({'reset': true, 'snapshotSeq': snap, 'head': head, 'ops': const []});
+    final ops = await _db.syncOpsAfter(a.$1.id, after, limit: limit, maxBytes: config.maxSyncBatchBytes);
+    return json({
+      'reset': false,
+      'snapshotSeq': snap,
+      'head': head,
+      'ops': [for (final o in ops) {'seq': o.seq, 'device': o.device, 'data': base64.encode(o.blob)}],
+    });
+  }
+
+  Future<Response> _getSnapshot(Request req) async {
+    final a = await _auth(req);
+    if (a == null) return error(401, 'unauthorized');
+    final s = await _db.syncSnapshot(a.$1.id);
+    if (s == null) return error(404, 'not_found');
+    return Response.ok(s.$2, headers: {'content-type': 'application/octet-stream', 'cache-control': 'no-store', 'x-sync-seq': '${s.$1}'});
+  }
+
+  Future<Response> _putSnapshot(Request req) async {
+    final a = await _auth(req);
+    if (a == null) return error(401, 'unauthorized');
+    final seq = int.tryParse(req.url.queryParameters['seq'] ?? '');
+    if (seq == null || seq < 1) return error(400, 'invalid_seq');
+    final head = await _db.syncHead(a.$1.id);
+    if (seq > head) return error(400, 'invalid_seq');
+    final current = await _db.syncSnapshotSeq(a.$1.id);
+    final bytes = await _readLimited(req, config.maxBackupBytes);
+    if (bytes == null) return error(413, 'too_large');
+    if (!_isSyncBlob(bytes)) return error(400, 'not_encrypted');
+    // An older snapshot never replaces a newer one.
+    if (current != null && seq <= current) return json({'ok': true, 'seq': current});
+    await _db.putSyncSnapshot(a.$1.id, seq, bytes);
+    return json({'ok': true, 'seq': seq});
   }
 }
 
