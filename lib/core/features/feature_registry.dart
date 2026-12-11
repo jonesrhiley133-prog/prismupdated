@@ -539,8 +539,8 @@ final List<PrismFeature> prismFeatures = [
     id: 'fitness',
     name: ('Fitness', 'Ejercicio'),
     description: (
-      'Workouts, exercises and goals.',
-      'Entrenamientos, ejercicios y metas.',
+      'Workouts, activity, health data, recovery and goals.',
+      'Entrenamientos, actividad, datos de salud, recuperación y metas.',
     ),
     category: FeatureCategory.tracking,
     icon: PhosphorIcons.barbell(),
@@ -548,7 +548,13 @@ final List<PrismFeature> prismFeatures = [
     route: AppRoutePaths.fitness,
     data: const FeatureData(
       activityKinds: [TrackerKind.fitnessWorkout, TrackerKind.fitnessDaily],
-      permanentKinds: [TrackerKind.fitnessGoal, TrackerKind.fitnessExercise],
+      permanentKinds: [
+        TrackerKind.fitnessGoal,
+        TrackerKind.fitnessExercise,
+        'fitness.template',
+        'fitness.category',
+        'fitness.settings',
+      ],
     ),
   ),
   PrismFeature(

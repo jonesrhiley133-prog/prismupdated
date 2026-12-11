@@ -158,6 +158,7 @@ import '../../features/school/hub/school_activities.dart' show ActivityPage;
 import '../../features/school/hub/school_classes.dart' show ClassPage;
 import '../../features/finance/views/finance_screen.dart';
 import '../../features/fitness/views/fitness_screen.dart';
+import '../../features/fitness/fx/fx_devices.dart';
 import '../../features/achievements/views/achievements_screen.dart';
 import '../../features/dictionary/views/dictionary_screen.dart' deferred as dictionary_page;
 import '../../features/journal/views/journal_screen.dart';
@@ -1466,6 +1467,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const FitnessScreen(),
                 routes: [
                   GoRoute(path: 'integrations', builder: (context, state) => const HealthIntegrationScreen()),
+                  GoRoute(path: 'devices', builder: (context, state) => const FxDevicesScreen()),
                 ],
               ),
             ],

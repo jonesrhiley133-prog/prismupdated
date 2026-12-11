@@ -229,12 +229,16 @@ List<ExerciseStats> exerciseHistory(Iterable<TrackerRecord> workouts) {
   DateTime now,
 ) {
   final period = goal.str(FitField.period) ?? 'week';
-  final from = period == 'month'
-      ? DateTime(now.year, now.month)
-      : weekStart(now);
-  final to = period == 'month'
-      ? DateTime(now.year, now.month + 1)
-      : from.add(const Duration(days: 7));
+  final from = switch (period) {
+    'month' => DateTime(now.year, now.month),
+    'day' => _day(now),
+    _ => weekStart(now),
+  };
+  final to = switch (period) {
+    'month' => DateTime(now.year, now.month + 1),
+    'day' => DateTime(now.year, now.month, now.day + 1),
+    _ => from.add(const Duration(days: 7)),
+  };
   final totals = totalsBetween(workouts, from, to);
   return (
     totals.valueOf(goal.str(FitField.metric) ?? 'workouts'),

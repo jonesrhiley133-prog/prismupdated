@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 
 import 'package:prism_plurality/features/trackers/widgets/member_picker.dart';
 import 'package:prism_plurality/domain/models/tracker_record.dart';
+import 'package:prism_plurality/features/fitness/fx/fx_data.dart';
 import 'package:prism_plurality/features/fitness/utils/fitness.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/features/fitness/views/fitness_labels.dart';
 import 'package:prism_plurality/features/mood/widgets/mood_level.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
@@ -213,9 +215,12 @@ class _WorkoutEditorState extends ConsumerState<WorkoutEditorSheet> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              for (final a in fitnessActivities)
+              for (final a in [
+                ...fitnessActivities,
+                for (final c in ref.watch(fxCategoriesProvider)) c.key,
+              ])
                 PrismChip(
-                  label: fitnessActivityLabel(l10n, a),
+                  label: fxActivityLabel(context, ref, a),
                   selected: _activity == a,
                   onTap: () => setState(() => _activity = a),
                 ),
@@ -479,8 +484,12 @@ class _GoalState extends ConsumerState<FitnessGoalEditorSheet> {
 
   Future<void> _save() async {
     final l10n = context.l10n;
-    final title =
-        '${fitnessMetricLabel(l10n, _metric)} · ${_period == 'month' ? l10n.fitPerMonth : l10n.fitPerWeek}';
+    final per = switch (_period) {
+      'month' => l10n.fitPerMonth,
+      'day' => tr(context, 'per day', 'por día'),
+      _ => l10n.fitPerWeek,
+    };
+    final title = '${fxGoalMetricLabel(context, _metric)} · $per';
     final fields = {
       FitField.metric: _metric,
       FitField.period: _period,
@@ -516,9 +525,18 @@ class _GoalState extends ConsumerState<FitnessGoalEditorSheet> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              for (final m in ['workouts', 'minutes', 'distance', 'calories'])
+              // Calorie goals are no longer offered; an existing one stays
+              // editable so nothing is lost.
+              for (final m in [
+                'workouts',
+                'minutes',
+                'distance',
+                'steps',
+                'activeMinutes',
+                if (_e?.str(FitField.metric) == 'calories') 'calories',
+              ])
                 PrismChip(
-                  label: fitnessMetricLabel(l10n, m),
+                  label: fxGoalMetricLabel(context, m),
                   selected: _metric == m,
                   onTap: () => setState(() => _metric = m),
                 ),
@@ -528,6 +546,11 @@ class _GoalState extends ConsumerState<FitnessGoalEditorSheet> {
           Wrap(
             spacing: 6,
             children: [
+              PrismChip(
+                label: tr(context, 'Per day', 'Por día'),
+                selected: _period == 'day',
+                onTap: () => setState(() => _period = 'day'),
+              ),
               PrismChip(
                 label: l10n.fitPerWeek,
                 selected: _period == 'week',
