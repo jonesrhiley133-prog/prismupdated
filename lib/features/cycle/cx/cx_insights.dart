@@ -10,6 +10,7 @@ import 'package:prism_plurality/features/cycle/cx/cx_catalog.dart';
 import 'package:prism_plurality/features/cycle/cx/cx_data.dart';
 import 'package:prism_plurality/features/cycle/cx/cx_overview.dart';
 import 'package:prism_plurality/features/cycle/cx/cx_widgets.dart';
+import 'package:prism_plurality/features/fitness/fx/fx_data.dart' show fxDaysProvider;
 import 'package:prism_plurality/features/cycle/utils/cycle_advanced.dart';
 import 'package:prism_plurality/features/cycle/utils/cycle_stats.dart';
 import 'package:prism_plurality/features/work/center/work_widgets.dart' show WorkChartFrame, workAxisReserve;
@@ -648,9 +649,21 @@ class _Patterns extends ConsumerWidget {
             if (e.value.feeling('stress') != null) e.key: e.value.feeling('stress')!,
         },
       ),
+      // Shared with Fitness: imported or file-imported daily active minutes.
+      (
+        tr(context, 'Active minutes', 'Minutos activos'),
+        Icons.directions_walk,
+        {
+          for (final e in ref.watch(fxDaysProvider).entries)
+            if (e.value['activeMinutes'] != null) e.key: e.value['activeMinutes']!,
+        },
+      ),
     ];
     final cards = <Widget>[];
     for (final (name, icon, values) in metrics) {
+      // 1–5 scales use 5 as the bar's full width; minutes use the highest
+      // phase average.
+      final minutes = icon == Icons.directions_walk;
       final per = <String, List<num>>{};
       for (final e in values.entries) {
         if (!inR(e.key)) continue;
@@ -659,6 +672,8 @@ class _Patterns extends ConsumerWidget {
       }
       final n = per.values.fold<int>(0, (a, l) => a + l.length);
       if (n == 0) continue;
+      double avg(String k) => per[k]!.fold<num>(0, (a, b) => a + b) / per[k]!.length;
+      final full = minutes ? per.keys.map(avg).fold<double>(1, (a, b) => b > a ? b : a) : 5.0;
       cards.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
@@ -671,7 +686,9 @@ class _Patterns extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Expanded(child: Text(name, style: t.textTheme.titleSmall)),
                   Text(
-                    tr(context, '$n days · scale 1–5', '$n días · escala 1–5'),
+                    minutes
+                        ? tr(context, '$n days · minutes per day', '$n días · minutos al día')
+                        : tr(context, '$n days · scale 1–5', '$n días · escala 1–5'),
                     style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
                   ),
                 ],
@@ -688,7 +705,7 @@ class _Patterns extends ConsumerWidget {
                         ),
                         Expanded(
                           child: CxBar(
-                            value: (per[p.key]!.fold<num>(0, (a, b) => a + b) / per[p.key]!.length) / 5,
+                            value: avg(p.key) / full,
                             color: cxPhaseColor(context, p, s),
                           ),
                         ),
@@ -696,7 +713,7 @@ class _Patterns extends ConsumerWidget {
                         SizedBox(
                           width: 64,
                           child: Text(
-                            '${(per[p.key]!.fold<num>(0, (a, b) => a + b) / per[p.key]!.length).toStringAsFixed(1)} · ${per[p.key]!.length}',
+                            '${avg(p.key).toStringAsFixed(minutes ? 0 : 1)} · ${per[p.key]!.length}',
                             textAlign: TextAlign.end,
                             style: t.textTheme.labelSmall,
                           ),
@@ -713,8 +730,8 @@ class _Patterns extends ConsumerWidget {
       return _Empty(
         tr(
           context,
-          'Log sleep, mood, energy or stress to see how they line up with phases.',
-          'Registra sueño, ánimo, energía o estrés para ver cómo se relacionan con las fases.',
+          'Log sleep, mood, energy or stress, or import active minutes, to see how they line up with phases.',
+          'Registra sueño, ánimo, energía o estrés, o importa minutos activos, para ver cómo se relacionan con las fases.',
         ),
       );
     }

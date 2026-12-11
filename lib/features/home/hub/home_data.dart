@@ -50,6 +50,7 @@ abstract final class HomeSection {
     DashboardWidgetId.availability,
     DashboardWidgetId.automation,
     DashboardWidgetId.health,
+    DashboardWidgetId.fitness,
     DashboardWidgetId.companion,
     DashboardWidgetId.memoryOfDay,
     DashboardWidgetId.wrapped,

@@ -1,3 +1,5 @@
+import 'package:prism_plurality/features/cycle/cx/cx_home_card.dart';
+import 'package:prism_plurality/features/fitness/fx/fx_home_card.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:prism_plurality/features/seasonal/digital_rooms.dart';
@@ -36,7 +38,6 @@ import 'package:prism_plurality/features/calendar/views/event_detail_sheet.dart'
 import 'package:prism_plurality/features/connected/widgets/how_we_feel_card.dart';
 import 'package:prism_plurality/features/contacts/providers/contact_providers.dart';
 import 'package:prism_plurality/features/contacts/views/contact_editor_sheet.dart';
-import 'package:prism_plurality/features/cycle/providers/cycle_providers.dart';
 import 'package:prism_plurality/features/cycle/views/cycle_screen.dart';
 import 'package:prism_plurality/features/fronting/views/add_front_session_sheet.dart';
 import 'package:prism_plurality/features/home/widgets/home_now_section.dart';
@@ -181,6 +182,7 @@ String dashboardWidgetLabel(BuildContext context, String id) {
       'Steps & health today',
       'Pasos y salud hoy',
     ),
+    DashboardWidgetId.fitness => tr(context, 'Fitness this week', 'Ejercicio esta semana'),
     DashboardWidgetId.companion => tr(context, 'My companion', 'Mi compañero'),
     DashboardWidgetId.memoryOfDay => tr(
       context,
@@ -411,6 +413,7 @@ class HomeDashboard extends ConsumerWidget {
       ),
       DashboardWidgetId.frontingRoles => const FrontingRolesStrip(),
       DashboardWidgetId.health => const HealthHomeCard(),
+      DashboardWidgetId.fitness => const FxHomeCard(),
       DashboardWidgetId.companion => const CompanionHomeCard(),
       DashboardWidgetId.memoryOfDay => const MemoryOfDayHomeCard(),
       DashboardWidgetId.wrapped => const WrappedHomeCard(),
@@ -553,45 +556,11 @@ class _SleepWidget extends ConsumerWidget {
   }
 }
 
-class _CycleWidget extends ConsumerWidget {
+class _CycleWidget extends StatelessWidget {
   const _CycleWidget();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final stats = ref.watch(cycleStatsProvider);
-    final next = stats.nextPeriodEstimate;
-    return PrismSurface(
-      onTap: () => context.push(AppRoutePaths.cycle),
-      child: Row(
-        children: [
-          Icon(AppIcons.navCycle, color: Colors.pink.shade300),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              [
-                if (stats.currentCycleDay != null)
-                  l10n.insightsGlanceCycleDay(stats.currentCycleDay!),
-                if (next != null)
-                  l10n.cycleNextEstimate(
-                    DateFormat.MMMd(context.dateLocale).format(next),
-                  ),
-                if (stats.currentCycleDay == null && next == null)
-                  l10n.dashboardCycleEmpty,
-              ].join(' · '),
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
-          PrismButton(
-            label: l10n.cycleLogToday,
-            density: PrismControlDensity.compact,
-            onPressed: () => showCycleDaySheet(context, _today()),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const CxHomeCard();
 }
 
 class _BirthdaysWidget extends ConsumerWidget {

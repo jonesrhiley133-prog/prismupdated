@@ -36,6 +36,8 @@ abstract final class DashboardWidgetId {
   static const schoolToday = 'school_today';
   // Polls: waiting votes, closing soon, fresh results (opt-in).
   static const pollsToday = 'polls_today';
+  // Fitness: this week or the running workout (opt-in).
+  static const fitness = 'fitness_week';
 
   /// Cards whose size can be switched between compact and full.
   static const resizable = {health, companion};
@@ -54,6 +56,7 @@ abstract final class DashboardWidgetId {
     yumeCountdown,
     schoolToday,
     pollsToday,
+    fitness,
     quickActions,
     howWeFeel,
     insight,
