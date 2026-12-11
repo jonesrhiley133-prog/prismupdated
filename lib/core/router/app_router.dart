@@ -144,7 +144,7 @@ import '../../features/availability/availability_screen.dart';
 import '../../features/analytics/analytics_hub_screen.dart' deferred as analytics_hub_page;
 import '../../features/connections/connections_screens.dart';
 import '../../features/scrapbook/scrapbook_screens.dart';
-import '../../features/nutrition/nutrition_screen.dart';
+import '../../features/nutrition/nr/nr_screen.dart';
 import '../../features/social/views/stories_screen.dart';
 import '../../features/music/views/music_screen.dart';
 import '../../shared/widgets/deferred_page.dart';
@@ -1566,7 +1566,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             navigatorKey: _nutritionNavigatorKey,
             routes: [
-              GoRoute(path: AppRoutePaths.nutrition, builder: (context, state) => const NutritionScreen()),
+              GoRoute(
+                path: AppRoutePaths.nutrition,
+                builder: (context, state) => NourishScreen(initialTab: state.uri.queryParameters['tab']),
+              ),
             ],
           ),
           // Branch 33: Scrapbook (optional top-level tab)

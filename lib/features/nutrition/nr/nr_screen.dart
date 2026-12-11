@@ -194,7 +194,7 @@ class _NourishScreenState extends ConsumerState<NourishScreen> {
     return PrismPageScaffold(
       topBar: PrismTopBar(
         title: nrL(context, 'Nourish', 'Nourish'),
-        showBackButton: widget.showBackButton,
+        showBackButton: widget.showBackButton || Navigator.of(context).canPop(),
         actions: [
           const FeatureDataAction(featureId: 'nutrition'),
           PrismTopBarAction(
@@ -230,6 +230,16 @@ class _NourishScreenState extends ConsumerState<NourishScreen> {
       ),
     );
   }
+}
+
+/// Lets links elsewhere in Prism open Nourish meals and drinks.
+void registerNourishOpeners(Map<String, void Function(BuildContext, String)> openers) {
+  openers[NrKind.meal] = (c, id) => showNrMealDetail(c, id);
+  openers[NrKind.drink] = (c, id) {
+    final d = ProviderScope.containerOf(c).read(nrDrinksProvider).where((x) => x.id == id).firstOrNull;
+    if (d != null) showNrDrinkSheet(c, editing: d);
+  };
+  openers[NrKind.recipe] = (c, id) => showNrRecipeDetail(c, id);
 }
 
 /// Home dashboard card: today's hydration and quick drinks.

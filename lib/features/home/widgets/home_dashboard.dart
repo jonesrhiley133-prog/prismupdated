@@ -19,8 +19,7 @@ import 'package:prism_plurality/features/automations/automations_screen.dart'
     show AutomationDashboardCard;
 import 'package:prism_plurality/features/availability/availability_screen.dart'
     show AvailabilityNowCard;
-import 'package:prism_plurality/features/nutrition/nutrition_screen.dart'
-    show HydrationDashboardCard;
+import 'package:prism_plurality/features/nutrition/nr/nr_screen.dart' show NrHydrationCard;
 import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -402,7 +401,7 @@ class HomeDashboard extends ConsumerWidget {
       DashboardWidgetId.statuses => StatusesDashboardCard(
         onOpenAll: () => context.push('/statuses'),
       ),
-      DashboardWidgetId.hydration => HydrationDashboardCard(
+      DashboardWidgetId.hydration => NrHydrationCard(
         onOpen: () => context.push('/nutrition'),
       ),
       DashboardWidgetId.availability => AvailabilityNowCard(

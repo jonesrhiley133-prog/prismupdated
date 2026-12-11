@@ -69,7 +69,7 @@ import 'package:prism_plurality/features/habits/center/habit_sheets.dart' show o
 import 'package:prism_plurality/features/links/models/record_ref.dart' show RecordRef;
 import 'package:prism_plurality/features/links/views/record_opener.dart'
     show recordKindOpeners, recordTypeOpeners;
-import 'package:prism_plurality/features/nutrition/nutrition_meals.dart' show registerNutritionOpeners;
+import 'package:prism_plurality/features/nutrition/nr/nr_screen.dart' show registerNourishOpeners;
 import 'package:prism_plurality/features/scrapbook/scrapbook_screens.dart' show registerScrapOpeners;
 import 'package:prism_plurality/features/home_widgets/services/home_widget_controller.dart';
 import 'package:prism_plurality/features/fronting_notification/services/fronting_notification_actions.dart';
@@ -1160,7 +1160,7 @@ void registerAdvancedRecordOpeners() {
   if (_openersRegistered) return;
   _openersRegistered = true;
   registerDreamOpener(recordKindOpeners);
-  registerNutritionOpeners(recordKindOpeners);
+  registerNourishOpeners(recordKindOpeners);
   registerScrapOpeners(recordKindOpeners);
   registerConnOpeners(recordKindOpeners);
   recordTypeOpeners[RecordRef.habitLog] = openHabitCompletion;
