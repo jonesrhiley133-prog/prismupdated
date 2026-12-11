@@ -118,12 +118,15 @@ class _EmojiStudioScreenState extends ConsumerState<EmojiStudioScreen> {
             ),
           ),
           Expanded(
-            child: switch (_tab) {
+            child: SectionSwitcher(
+ id: _tab,
+ child: switch (_tab) {
               _StudioTab.emojis => _grid(stickers: false, es: es),
               _StudioTab.stickers => _grid(stickers: true, es: es),
               _StudioTab.packs => const _PacksView(),
               _StudioTab.settings => const _EmojiSettingsView(),
             },
+),
           ),
         ],
       ),

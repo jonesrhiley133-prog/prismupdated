@@ -50,7 +50,9 @@ class _JxScreenState extends ConsumerState<JxScreen> {
     'dreams': widget.initialTab == 'dreams' ? (widget.initialPage ?? 'home') : 'home',
   };
   bool _unlocked = false;
-  final _scroll = ScrollController();
+  // The page scaffold's own scroll controller (set while the list is built).
+  // The list uses it so content scrolls under the fading top bar.
+  ScrollController? _scroll;
 
   @override
   void initState() {
@@ -58,12 +60,6 @@ class _JxScreenState extends ConsumerState<JxScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(ref.read(jxActionsProvider).purgeExpired());
     });
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
   }
 
   void _goTab(String t) {
@@ -81,7 +77,8 @@ class _JxScreenState extends ConsumerState<JxScreen> {
   }
 
   void _top() {
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    final c = _scroll;
+    if (c != null && c.hasClients) c.jumpTo(0);
   }
 
   List<JxAction> get _pages => _tab == 'dreams'
@@ -142,12 +139,7 @@ class _JxScreenState extends ConsumerState<JxScreen> {
           for (final t in jxTabs)
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: JxTabPill(
-                icon: t.icon,
-                label: t.label(es),
-                selected: _tab == t.id,
-                onTap: () => _goTab(t.id),
-              ),
+              child: JxTabPill(icon: t.icon, label: t.label(es), selected: _tab == t.id, onTap: () => _goTab(t.id)),
             ),
         ],
       ),
@@ -187,33 +179,39 @@ class _JxScreenState extends ConsumerState<JxScreen> {
       ..._pages,
       const JxAction('banner', 'Banner', 'Banner', Icons.wallpaper_outlined),
     ].where((p) => p.id == _current).firstOrNull?.label(es);
-    Widget content = ListView(
-      controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-      children: [
-        _tabs(context),
-        const SizedBox(height: 12),
-        if (sub)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              children: [
-                PrismButton(
-                  label: _tab == 'dreams'
-                      ? tr(context, 'Dreams', 'Sueños')
-                      : tr(context, 'Journal', 'Diario'),
-                  icon: Icons.arrow_back,
-                  density: PrismControlDensity.compact,
-                  onPressed: () => _goPage('home'),
+    Widget content = Builder(
+      builder: (context) {
+        _scroll = PrimaryScrollController.maybeOf(context);
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+          children: [
+            _tabs(context),
+            const SizedBox(height: 12),
+            if (sub)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  children: [
+                    PrismButton(
+                      label: _tab == 'dreams' ? tr(context, 'Dreams', 'Sueños') : tr(context, 'Journal', 'Diario'),
+                      icon: Icons.arrow_back,
+                      density: PrismControlDensity.compact,
+                      onPressed: () => _goPage('home'),
+                    ),
+                    const SizedBox(width: 10),
+                    if (pageLabel != null)
+                      Expanded(child: Text(pageLabel, style: Theme.of(context).textTheme.titleMedium)),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                if (pageLabel != null)
-                  Expanded(child: Text(pageLabel, style: Theme.of(context).textTheme.titleMedium)),
-              ],
+              ),
+            // Fades in when the tab or page changes, like other pages.
+            SectionSwitcher(
+              id: '$_tab/$_current',
+              child: KeyedSubtree(key: ValueKey('$_tab/$_current'), child: _content(context)),
             ),
-          ),
-        KeyedSubtree(key: ValueKey('$_tab/$_current'), child: _content(context)),
-      ],
+          ],
+        );
+      },
     );
     if (_tab == 'dreams') content = JxLowLight(child: content);
     final clamped = Align(
@@ -229,7 +227,11 @@ class _JxScreenState extends ConsumerState<JxScreen> {
       children: [
         SizedBox(
           width: 240,
-          child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 4, 24), children: [_sidebar(context)]),
+          child: ListView(
+            primary: false,
+            padding: const EdgeInsets.fromLTRB(12, 8, 4, 24),
+            children: [_sidebar(context)],
+          ),
         ),
         Expanded(child: clamped),
       ],
@@ -248,10 +250,7 @@ class _JxScreenState extends ConsumerState<JxScreen> {
   Widget build(BuildContext context) {
     final s = ref.watch(jxSettingsProvider);
     if (s.lock && !_unlocked) {
-      final gate = HealthLockGate(
-        onUnlocked: () => setState(() => _unlocked = true),
-        showBack: widget.showBackButton,
-      );
+      final gate = HealthLockGate(onUnlocked: () => setState(() => _unlocked = true), showBack: widget.showBackButton);
       return widget.embedded ? gate : PrismPageScaffold(bodyPadding: EdgeInsets.zero, body: gate);
     }
     return LayoutBuilder(
@@ -266,11 +265,7 @@ class _JxScreenState extends ConsumerState<JxScreen> {
             showBackButton: widget.showBackButton,
             actions: [
               if (journalish && !wide)
-                PrismTopBarAction(
-                  icon: Icons.menu,
-                  tooltip: tr(context, 'Pages', 'Páginas'),
-                  onPressed: _openMenu,
-                ),
+                PrismTopBarAction(icon: Icons.menu, tooltip: tr(context, 'Pages', 'Páginas'), onPressed: _openMenu),
               if (journalish)
                 PrismTopBarAction(
                   icon: Icons.calendar_month_outlined,

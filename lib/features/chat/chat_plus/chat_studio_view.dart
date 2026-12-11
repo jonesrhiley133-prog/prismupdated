@@ -94,7 +94,7 @@ class _ConversationStudioScreenState
             onChanged: (v) => setState(() => _tab = v),
           ),
           const SizedBox(height: 12),
-          body,
+          SectionSwitcher(id: _tab, child: body),
         ],
       ),
     );

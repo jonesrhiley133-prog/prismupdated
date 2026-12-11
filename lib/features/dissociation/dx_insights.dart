@@ -68,12 +68,20 @@ class _DxInsightsPageState extends ConsumerState<DxInsightsPage> {
             ),
           )
         else
-          ...switch (_tab) {
-            'patterns' => _patterns(list, es, charts, s),
-            'context' => _context(list, es, charts, s),
-            'reports' => _reports(list, es, s),
-            _ => _overview(list, es, charts, s, from),
-          },
+          SectionSwitcher(
+            id: _tab,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ...switch (_tab) {
+                  'patterns' => _patterns(list, es, charts, s),
+                  'context' => _context(list, es, charts, s),
+                  'reports' => _reports(list, es, s),
+                  _ => _overview(list, es, charts, s, from),
+                },
+              ],
+            ),
+          ),
         const SizedBox(height: 6),
         DxHint(
           tr(

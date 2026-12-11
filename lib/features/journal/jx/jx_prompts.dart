@@ -240,82 +240,90 @@ class _JxPromptsTabState extends ConsumerState<JxPromptsTab> {
           ),
         ],
         const SizedBox(height: 8),
-        if (list.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              _view == 'favorites'
-                  ? tr(
-                      context,
-                      'Star prompts to save them here.',
-                      'Marca consignas con estrella para guardarlas aquí.',
-                    )
-                  : tr(context, 'No prompts here.', 'No hay consignas aquí.'),
-              textAlign: TextAlign.center,
-              style: t.bodySmall,
-            ),
-          ),
-        for (final p in list.take(120))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: PrismSurface(
-              padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
-              onTap: () => _start(p),
-              child: Row(
-                children: [
-                  Text(
-                    jxPromptCategories.where((c) => c.id == p.category).firstOrNull?.emoji ?? '⭐',
-                    style: const TextStyle(fontSize: 20),
+        SectionSwitcher(
+          id: _view,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+                if (list.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      _view == 'favorites'
+                          ? tr(
+                              context,
+                              'Star prompts to save them here.',
+                              'Marca consignas con estrella para guardarlas aquí.',
+                            )
+                          : tr(context, 'No prompts here.', 'No hay consignas aquí.'),
+                      textAlign: TextAlign.center,
+                      style: t.bodySmall,
+                    ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(p.text, style: t.bodyMedium)),
-                  PrismIconButton(
-                    icon: s.favoritePrompts.contains(p.id) ? Icons.star : Icons.star_border,
-                    size: 36,
-                    iconSize: 20,
-                    tooltip: tr(context, 'Save', 'Guardar'),
-                    onPressed: () => ref.read(jxActionsProvider).toggleFavoritePrompt(p.id),
-                  ),
-                  PrismPopupMenu<String>(
-                    icon: Icons.more_vert,
-                    items: [
-                      if (!p.id.startsWith('p.'))
-                        PrismMenuItem(
-                          value: 'edit',
-                          label: tr(context, 'Edit', 'Editar'),
-                          icon: Icons.edit_outlined,
-                        ),
-                      PrismMenuItem(
-                        value: 'hide',
-                        label: tr(context, 'Hide this prompt', 'Ocultar esta consigna'),
-                        icon: Icons.visibility_off_outlined,
+                for (final p in list.take(120))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: PrismSurface(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
+                      onTap: () => _start(p),
+                      child: Row(
+                        children: [
+                          Text(
+                            jxPromptCategories.where((c) => c.id == p.category).firstOrNull?.emoji ?? '⭐',
+                            style: const TextStyle(fontSize: 20),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(p.text, style: t.bodyMedium)),
+                          PrismIconButton(
+                            icon: s.favoritePrompts.contains(p.id) ? Icons.star : Icons.star_border,
+                            size: 36,
+                            iconSize: 20,
+                            tooltip: tr(context, 'Save', 'Guardar'),
+                            onPressed: () => ref.read(jxActionsProvider).toggleFavoritePrompt(p.id),
+                          ),
+                          PrismPopupMenu<String>(
+                            icon: Icons.more_vert,
+                            items: [
+                              if (!p.id.startsWith('p.'))
+                                PrismMenuItem(
+                                  value: 'edit',
+                                  label: tr(context, 'Edit', 'Editar'),
+                                  icon: Icons.edit_outlined,
+                                ),
+                              PrismMenuItem(
+                                value: 'hide',
+                                label: tr(context, 'Hide this prompt', 'Ocultar esta consigna'),
+                                icon: Icons.visibility_off_outlined,
+                              ),
+                              if (!p.id.startsWith('p.'))
+                                PrismMenuItem(
+                                  value: 'delete',
+                                  label: tr(context, 'Delete', 'Eliminar'),
+                                  icon: Icons.delete_outline,
+                                  destructive: true,
+                                ),
+                            ],
+                            onSelected: (v) async {
+                              final a = ref.read(jxActionsProvider);
+                              switch (v) {
+                                case 'edit':
+                                  await _editPrompt(p);
+                                case 'hide':
+                                  await a.saveSettings({
+                                    'hidePrompts': [...s.hiddenPrompts, p.id],
+                                  });
+                                case 'delete':
+                                  await a.purge(p.id);
+                              }
+                            },
+                          ),
+                        ],
                       ),
-                      if (!p.id.startsWith('p.'))
-                        PrismMenuItem(
-                          value: 'delete',
-                          label: tr(context, 'Delete', 'Eliminar'),
-                          icon: Icons.delete_outline,
-                          destructive: true,
-                        ),
-                    ],
-                    onSelected: (v) async {
-                      final a = ref.read(jxActionsProvider);
-                      switch (v) {
-                        case 'edit':
-                          await _editPrompt(p);
-                        case 'hide':
-                          await a.saveSettings({
-                            'hidePrompts': [...s.hiddenPrompts, p.id],
-                          });
-                        case 'delete':
-                          await a.purge(p.id);
-                      }
-                    },
+                    ),
                   ),
-                ],
-              ),
-            ),
+            ],
           ),
+        ),
       ],
     );
   }

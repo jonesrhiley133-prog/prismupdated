@@ -451,7 +451,9 @@ class _ExprSheetState extends ConsumerState<_ExprSheet> {
             ],
           ),
         ),
-        Expanded(child: _body(context, me, custom, favs)),
+        Expanded(
+          child: SectionSwitcher(id: _tab, child: _body(context, me, custom, favs)),
+        ),
       ],
     );
   }

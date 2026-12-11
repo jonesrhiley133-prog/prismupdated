@@ -665,9 +665,12 @@ class _PhotoModeScreenState extends ConsumerState<PhotoModeScreen> {
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                children: controls,
+              child: SectionSwitcher(
+                id: _tab,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  children: controls,
+                ),
               ),
             ),
             SafeArea(

@@ -259,24 +259,32 @@ class _ConversationIndexScreenState
                 onChanged: (v) => setState(() => _tab = v),
               ),
               const SizedBox(height: 8),
-              if (ix.isEmpty || rows.isEmpty)
-                EmptyState(
-                  icon: const Icon(Icons.manage_search),
-                  title: tr(context, 'Nothing to list', 'Nada que mostrar'),
-                  subtitle: ix.isEmpty
-                      ? tr(
-                          context,
-                          'Messages show up here once you start talking.',
-                          'Los mensajes aparecen aquí cuando empecéis a hablar.',
-                        )
-                      : tr(
-                          context,
-                          'Nothing in this view yet.',
-                          'Aún no hay nada en esta vista.',
-                        ),
-                )
-              else
-                ...rows,
+              SectionSwitcher(
+                id: _tab,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (ix.isEmpty || rows.isEmpty)
+                      EmptyState(
+                        icon: const Icon(Icons.manage_search),
+                        title: tr(context, 'Nothing to list', 'Nada que mostrar'),
+                        subtitle: ix.isEmpty
+                            ? tr(
+                                context,
+                                'Messages show up here once you start talking.',
+                                'Los mensajes aparecen aquí cuando empecéis a hablar.',
+                              )
+                            : tr(
+                                context,
+                                'Nothing in this view yet.',
+                                'Aún no hay nada en esta vista.',
+                              ),
+                      )
+                    else
+                      ...rows,
+                  ],
+                ),
+              ),
             ],
           );
         },

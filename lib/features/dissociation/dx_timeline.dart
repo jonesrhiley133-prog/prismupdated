@@ -209,12 +209,15 @@ class _DxTimelinePageState extends ConsumerState<DxTimelinePage> {
           ],
         ),
         const SizedBox(height: 14),
-        switch (_view) {
+        SectionSwitcher(
+ id: _view,
+ child: switch (_view) {
           'week' => _weekView(entries),
           'month' => _monthView(entries, grid: false),
           'cal' => _monthView(entries, grid: true),
           _ => _listView(entries),
         },
+),
       ],
     );
   }

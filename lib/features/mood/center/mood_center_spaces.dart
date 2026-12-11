@@ -184,12 +184,15 @@ class _MoodHeadmateScreenState extends ConsumerState<MoodHeadmateScreen> {
                 onChanged: (t) => setState(() => _tab = t),
               ),
               const SizedBox(height: 14),
-              switch (_tab) {
+              SectionSwitcher(
+ id: _tab,
+ child: switch (_tab) {
                 _HeadmateTab.patterns => MoodInsightsPage(memberId: id),
                 _HeadmateTab.history => MoodHistoryPage(memberId: id),
                 _HeadmateTab.library => _PersonalLibrary(memberId: id),
                 _HeadmateTab.prefs => MemberMoodPrefs(memberId: id),
               },
+),
             ],
           ],
         ),
@@ -372,11 +375,14 @@ class _MoodLibraryPageState extends ConsumerState<MoodLibraryPage> {
           onChanged: (t) => setState(() => _tab = t),
         ),
         const SizedBox(height: 14),
-        switch (_tab) {
+        SectionSwitcher(
+ id: _tab,
+ child: switch (_tab) {
           _LibTab.moods => const _MoodsLibrary(),
           _LibTab.influences => const _InfluenceLibrary(),
           _LibTab.questions => const _QuestionLibrary(),
         },
+),
       ],
     );
   }

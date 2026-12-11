@@ -441,7 +441,9 @@ class GroupsHubState extends ConsumerState<GroupsHub> {
           ),
         ),
         Expanded(
-          child: switch (_tab) {
+          child: SectionSwitcher(
+ id: _tab,
+ child: switch (_tab) {
             GroupsHubTab.groups => _groupsTab(bottom),
             GroupsHubTab.members => _membersTab(bottom),
             GroupsHubTab.tags => _tagsTab(bottom),
@@ -456,6 +458,7 @@ class GroupsHubState extends ConsumerState<GroupsHub> {
               },
             ),
           },
+),
         ),
       ],
     );

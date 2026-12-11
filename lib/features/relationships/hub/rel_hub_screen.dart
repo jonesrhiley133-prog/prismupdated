@@ -168,13 +168,16 @@ class _RelationshipsHubScreenState
                   onChanged: (t) => setState(() => _tab = t),
                 ),
                 const SizedBox(height: 12),
-                switch (_tab) {
+                SectionSwitcher(
+ id: _tab,
+ child: switch (_tab) {
                   RelHubTab.network => _network(context, settings),
                   RelHubTab.directory => _directory(context, rels, settings),
                   RelHubTab.family => const _FamilyTree(),
                   RelHubTab.timeline => const RelActivityTimeline(),
                   RelHubTab.insights => const _Insights(),
                 },
+),
               ],
             ),
           ),

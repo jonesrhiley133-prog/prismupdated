@@ -561,9 +561,12 @@ class _AppearanceEditorScreenState
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                children: body,
+              child: SectionSwitcher(
+                id: _tab,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  children: body,
+                ),
               ),
             ),
             SafeArea(

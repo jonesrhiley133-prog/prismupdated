@@ -295,11 +295,14 @@ class _ApptDetailState extends ConsumerState<_ApptDetail> {
             ),
           ),
           const SizedBox(height: 12),
-          switch (_tab) {
+          SectionSwitcher(
+ id: _tab,
+ child: switch (_tab) {
             0 => _DetailsTab(appt: a),
             1 => _PrepareTab(appt: a),
             _ => _AfterTab(appt: a),
           },
+),
         ],
       ),
     );

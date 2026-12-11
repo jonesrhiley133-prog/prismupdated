@@ -162,13 +162,16 @@ class _RelationshipProfileScreenState
                   ),
                 ),
                 const SizedBox(height: 12),
-                switch (tab) {
+                SectionSwitcher(
+ id: tab,
+ child: switch (tab) {
                   _Tab.overview => _Overview(rel: rel),
                   _Tab.notes => _Notes(rel: rel),
                   _Tab.timeline => _Timeline(rel: rel),
                   _Tab.checkins => _Checkins(rel: rel),
                   _Tab.summary => _Summary(rel: rel),
                 },
+),
               ],
             ),
           ),

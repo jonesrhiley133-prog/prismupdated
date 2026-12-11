@@ -101,7 +101,9 @@ class _LocationsScreenState extends ConsumerState<LocationsScreen> {
                     ),
                   ),
                   Expanded(
-                    child: switch (_tab) {
+                    child: SectionSwitcher(
+ id: _tab,
+ child: switch (_tab) {
                       LocationsTab.overview => _Overview(
                         onTab: (t) => setState(() => _tab = t),
                       ),
@@ -112,6 +114,7 @@ class _LocationsScreenState extends ConsumerState<LocationsScreen> {
                       ),
                       LocationsTab.settings => const LocationSettingsView(),
                     },
+),
                   ),
                 ],
               ),

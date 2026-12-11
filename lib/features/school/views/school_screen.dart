@@ -110,7 +110,9 @@ class _SchoolScreenState extends ConsumerState<SchoolScreen> {
               child: SchoolTabBar<SchoolTab>(tabs: tabs, selected: tab, onChanged: (t) => setState(() => _tab = t)),
             ),
             Expanded(
-              child: switch (tab) {
+              child: SectionSwitcher(
+ id: tab,
+ child: switch (tab) {
                 SchoolTab.overview => _Overview(onTab: (t) => setState(() => _tab = t)),
                 SchoolTab.classes => const ClassesTab(),
                 SchoolTab.assignments => const AssignmentsView(),
@@ -135,6 +137,7 @@ class _SchoolScreenState extends ConsumerState<SchoolScreen> {
                   ),
                 ),
               },
+),
             ),
           ],
         ),
