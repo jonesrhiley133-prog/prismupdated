@@ -76,9 +76,23 @@ String frontingStyleLabel(BuildContext context, String s) => switch (s) {
 // ─────────────────────────────── Welcome ───────────────────────────────
 
 /// Ticks once a minute so the clock and relative times stay current.
-final _minuteProvider = StreamProvider<DateTime>((ref) async* {
-  yield DateTime.now();
-  yield* Stream.periodic(const Duration(seconds: 30), (_) => DateTime.now());
+final _minuteProvider = StreamProvider<DateTime>((ref) {
+  // Lines up with the start of each minute; every timer is cancelled when
+  // nothing is listening.
+  Timer? timer;
+  final out = StreamController<DateTime>();
+  void schedule() {
+    final now = DateTime.now();
+    out.add(now);
+    timer = Timer(Duration(seconds: 60 - now.second, milliseconds: -now.millisecond), schedule);
+  }
+
+  schedule();
+  ref.onDispose(() {
+    timer?.cancel();
+    out.close();
+  });
+  return out.stream;
 });
 
 class HomeWelcome extends ConsumerWidget {

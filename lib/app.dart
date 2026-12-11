@@ -704,7 +704,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
 
     final fontFamily = ref.watch(fontFamilySettingProvider);
     final fontPrefs = ref.watch(fontPrefsProvider);
-    ref.watch(fontLoadTickProvider);
+    ref.watch(activeFontsLoadedProvider);
     warmFontPrefs(fontPrefs);
     final useDisplayFont = ref.watch(displayFontInAppBarProvider);
     final rawFontScale = ref.watch(fontScaleSettingProvider);

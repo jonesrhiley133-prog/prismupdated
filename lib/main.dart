@@ -392,8 +392,17 @@ void main() async {
 }
 
 Future<void> _clearObsoleteBiometricDek() async {
+  // Nothing writes this key any more, so one successful clear per install is
+  // enough; skipping it saves a keystore round-trip on every launch.
+  const doneKey = 'boot.obsoleteBiometricDekCleared';
+  SharedPreferences? prefs;
+  try {
+    prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(doneKey) == true) return;
+  } catch (_) {}
   try {
     await BiometricService().clear();
+    await prefs?.setBool(doneKey, true);
   } catch (e, st) {
     debugPrint(
       '[BOOT] obsolete biometric DEK cleanup failed (non-fatal): $e\n$st',
@@ -574,30 +583,23 @@ Future<SecureStorageDiagnostic> _buildBootDiagnostic({
   // `device_state` inside it (see MainActivity.kt#collectRuntimeDekDiagnostics);
   // we surface the whole map so consumers can correlate alias presence
   // with device-locked state.
-  Map<String, dynamic>? runtimeDekDeviceState;
-  try {
-    runtimeDekDeviceState = await const DeviceBoundRuntimeDekStore()
-        .getDiagnostics();
-  } catch (e) {
-    debugPrint('[BOOT] runtime DEK diagnostics failed: $e');
-  }
-
-  Map<String, dynamic>? nativeSecureStorageState;
-  try {
-    nativeSecureStorageState = await collectNativeSecureStorageDiagnostics();
-  } catch (e) {
-    debugPrint('[BOOT] native secure-storage diagnostics failed: $e');
-  }
-
-  bool? secureStorageFullyEmpty;
-  try {
-    final readAll = await safeSecureReadAll();
-    if (readAll.ok) {
-      secureStorageFullyEmpty = readAll.entries.isEmpty;
+  // Three independent platform calls: run them together.
+  Future<T?> guarded<T>(String what, Future<T> Function() f) async {
+    try {
+      return await f();
+    } catch (e) {
+      debugPrint('[BOOT] $what diagnostic failed: $e');
+      return null;
     }
-  } catch (e) {
-    debugPrint('[BOOT] secure-storage readAll diagnostic failed: $e');
   }
+
+  final dekF = guarded('runtime DEK', () => const DeviceBoundRuntimeDekStore().getDiagnostics());
+  final nativeF = guarded('native secure-storage', collectNativeSecureStorageDiagnostics);
+  final readAllF = guarded('secure-storage readAll', () => safeSecureReadAll());
+  final runtimeDekDeviceState = await dekF;
+  final nativeSecureStorageState = await nativeF;
+  final readAll = await readAllF;
+  final bool? secureStorageFullyEmpty = readAll != null && readAll.ok ? readAll.entries.isEmpty : null;
 
   // Pick the platform-version host-side; package_info_plus would round-trip
   // a bunch of plugin init we don't want on the recovery path. Build_info

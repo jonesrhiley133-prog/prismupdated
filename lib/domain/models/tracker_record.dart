@@ -75,6 +75,9 @@ abstract class TrackerRecord with _$TrackerRecord {
 
   bool flag(String key) => _parsed[key] == true;
 
+  /// Whether [data] has a non-null value for [key] (without copying it).
+  bool fieldsContain(String key) => _parsed[key] != null;
+
   List<String> strings(String key) {
     final v = _parsed[key];
     return v is List

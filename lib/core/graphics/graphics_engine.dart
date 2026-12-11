@@ -341,8 +341,10 @@ class GraphicsEngine extends Notifier<GraphicsQuality> {
       _publish();
       return;
     }
-    _easeTimer ??= Timer.periodic(const Duration(milliseconds: 400), (t) {
-      final step = _target < _level ? -0.05 : 0.05;
+    // Few, larger steps: every published level rebuilds every glass and
+    // decor widget, so 20 tiny steps cost more frames than they save.
+    _easeTimer ??= Timer.periodic(const Duration(milliseconds: 1200), (t) {
+      final step = _target < _level ? -0.25 : 0.25;
       _level = (_level + step);
       if ((step < 0 && _level <= _target) || (step > 0 && _level >= _target)) {
         _level = _target;

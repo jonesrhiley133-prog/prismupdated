@@ -41,16 +41,19 @@ final frontingNotificationInputsProvider = Provider<FnInputs?>((ref) {
   final places = ref.watch(savedLocationsProvider).value ?? const [];
   final work = ref.watch(activeWorkSessionsProvider);
   final jobs = ref.watch(jobByIdProvider);
-  final records =
-      ref.watch(trackerRecordsProvider).value ?? const <TrackerRecord>[];
-  TrackerRecord? live(String kind) => records
-      .where((r) => r.kind == kind && r.flag('live') && r.endedAt == null)
-      .firstOrNull;
+  // Only the kinds shown here, so unrelated writes don't recompute it.
+  TrackerRecord? live(String kind) =>
+      (ref.watch(trackerKindProvider(kind)).value ?? const <TrackerRecord>[])
+          .where((r) => r.flag('live') && r.endedAt == null)
+          .firstOrNull;
   final workout = live(TrackerKind.fitnessWorkout);
   final study = live(TrackerKind.schoolStudy);
   final studyClass = study?.parentId == null
       ? null
-      : records.where((r) => r.id == study!.parentId).firstOrNull;
+      : (ref.watch(trackerKindProvider(TrackerKind.schoolClass)).value ?? const <TrackerRecord>[])
+            .where((r) => r.id == study!.parentId)
+            .firstOrNull;
+
   return FnInputs(
     sessions: [
       for (final s in sessions.value!)
@@ -60,8 +63,7 @@ final frontingNotificationInputsProvider = Provider<FnInputs?>((ref) {
     sleep: ref.watch(activeSleepSessionProvider).value,
     latestMood: moods.isEmpty
         ? null
-        : (moods.toList()..sort((a, b) => b.recordedAt.compareTo(a.recordedAt)))
-              .first,
+        : moods.reduce((a, b) => b.recordedAt.isAfter(a.recordedAt) ? b : a),
     locationName: loc == null
         ? null
         : places

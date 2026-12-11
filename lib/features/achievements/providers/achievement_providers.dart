@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -72,9 +74,59 @@ Stream<Map<AchievementMetric, int>> watchAchievementMetrics(AppDatabase db) {
     db.cycleEntries,
     db.locationSessions,
   };
-  return db.customSelect(_countsSql, readsFrom: tables).watchSingle().asyncMap((
-    row,
-  ) async {
+  Future<Map<AchievementMetric, int>> read() async {
+    final row = await db.customSelect(_countsSql, readsFrom: tables).getSingle();
+    return _metricsFrom(db, row, tables);
+  }
+
+  // The queries span eleven tables, so instead of re-running them for every
+  // single write (a sync can apply hundreds), wait for writes to settle.
+  late StreamController<Map<AchievementMetric, int>> out;
+  StreamSubscription<Set<TableUpdate>>? sub;
+  Timer? wait;
+  var running = false, again = false;
+  Future<void> refresh() async {
+    if (running) {
+      again = true;
+      return;
+    }
+    running = true;
+    try {
+      final m = await read();
+      if (!out.isClosed) out.add(m);
+    } catch (e, st) {
+      if (!out.isClosed) out.addError(e, st);
+    } finally {
+      running = false;
+      if (again && !out.isClosed) {
+        again = false;
+        unawaited(refresh());
+      }
+    }
+  }
+
+  out = StreamController<Map<AchievementMetric, int>>(
+    onListen: () {
+      unawaited(refresh());
+      sub = db.tableUpdates(TableUpdateQuery.onAllTables(tables)).listen((_) {
+        wait?.cancel();
+        wait = Timer(const Duration(seconds: 2), refresh);
+      });
+    },
+    onCancel: () async {
+      wait?.cancel();
+      await sub?.cancel();
+    },
+  );
+  return out.stream;
+}
+
+Future<Map<AchievementMetric, int>> _metricsFrom(
+  AppDatabase db,
+  QueryRow row,
+  Set<ResultSetImplementation<dynamic, dynamic>> tables,
+) async {
+  {
     final days = await db.customSelect(_daysSql, readsFrom: tables).get();
     final bySrc = <String, List<String>>{};
     final all = <String>{};
@@ -110,7 +162,7 @@ Stream<Map<AchievementMetric, int>> watchAchievementMetrics(AppDatabase db) {
       AchievementMetric.activitySessions: n('school_sessions'),
       AchievementMetric.activeDays: all.length,
     };
-  });
+  }
 }
 
 final achievementMetricsProvider = StreamProvider<Map<AchievementMetric, int>>(

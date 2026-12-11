@@ -357,6 +357,19 @@ final fontLoadTickProvider = Provider<int>((ref) {
   return PrismFonts.loadTick.value;
 });
 
+/// Which of the fonts the app is currently using have finished loading.
+/// Changes only when one of *those* fonts loads, so previews in the font
+/// browser don't rebuild the whole app.
+final activeFontsLoadedProvider = Provider<String>((ref) {
+  ref.watch(fontLoadTickProvider);
+  final prefs = ref.watch(fontPrefsProvider);
+  final keys = <String>{
+    for (final s in FontSurface.values)
+      if (PrismFonts.resolve(prefs.of(s).family, prefs) case final k?) k,
+  };
+  return [for (final k in keys.toList()..sort()) if (PrismFonts.isLoaded(k)) k].join('|');
+});
+
 /// Starts loading every font the current choices need (only those).
 void warmFontPrefs(FontPrefs prefs) {
   for (final s in FontSurface.values) {

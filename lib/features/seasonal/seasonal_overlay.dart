@@ -50,7 +50,9 @@ class _SeasonalOverlayState extends ConsumerState<SeasonalOverlay>
   final Set<String> _toggled = {};
 
   /// The current page's scroll offset, for decorations that move with it.
-  double _scroll = 0;
+  /// Updated on every scroll frame; only the decor layer listens, so the
+  /// rest of the overlay doesn't rebuild while scrolling.
+  final ValueNotifier<double> _scroll = ValueNotifier(0);
   bool _tracksScroll = false;
 
   bool _onScroll(ScrollNotification n) {
@@ -58,7 +60,7 @@ class _SeasonalOverlayState extends ConsumerState<SeasonalOverlay>
       return false;
     }
     final px = n.metrics.pixels;
-    if ((px - _scroll).abs() >= 1) setState(() => _scroll = px);
+    if ((px - _scroll.value).abs() >= 1) _scroll.value = px;
     return false;
   }
 
@@ -79,8 +81,8 @@ class _SeasonalOverlayState extends ConsumerState<SeasonalOverlay>
       if (mounted && path != _route) {
         setState(() {
           _route = path;
-          _scroll = 0;
         });
+        _scroll.value = 0;
       }
     }
 
@@ -108,6 +110,7 @@ class _SeasonalOverlayState extends ConsumerState<SeasonalOverlay>
     WidgetsBinding.instance.removeObserver(this);
     widget.router.routerDelegate.removeListener(_onRoute);
     _burstTimer?.cancel();
+    _scroll.dispose();
     _audio.dispose();
     for (final i in _images.values) {
       i.dispose();
@@ -260,95 +263,100 @@ class _SeasonalOverlayState extends ConsumerState<SeasonalOverlay>
               final device = deviceClassFor(box.maxWidth);
               return ValueListenableBuilder<Map<DecoAnchor, Rect>>(
                 valueListenable: DecorAnchors.rects,
-                builder: (context, anchors, _) {
-                  final scene = DecorScene(
-                    items: items,
-                    layers: layers,
-                    device: device,
-                    route: _route,
-                    uiAnchors: anchors,
-                    safe: mq.viewPadding,
-                    images: _images,
-                    lightsOn: _lightsOn,
-                    burst: _burst,
-                    phase: phase?.name,
-                    music: music,
-                    toggled: _toggled,
-                    reduced: reduced,
-                    scroll: _scroll,
-                    shadowLevel: q.shadowLevel,
-                    version: _version,
-                  );
-                  final size = Size(box.maxWidth, box.maxHeight);
-                  Widget layer(Set<DecoLayer> which, {DecorChannel? channel}) =>
-                      RepaintBoundary(
-                        child: CustomPaint(
-                          size: size,
-                          painter: DecorPainter(
-                            scene: scene,
-                            t: channel?.value ?? 0,
-                            layersToDraw: which,
-                            repaint: needsTicker ? channel : null,
-                          ),
-                        ),
-                      );
-                  return Stack(
-                    textDirection: TextDirection.ltr,
-                    children: [
-                      // Decoration never takes touches or screen-reader focus.
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: ExcludeSemantics(
-                            child: Stack(
-                              textDirection: TextDirection.ltr,
-                              fit: StackFit.expand,
-                              children: [
-                                if (layers.on(DecoLayer.staticDeco))
-                                  layer(const {DecoLayer.staticDeco}),
-                                if (layers.on(DecoLayer.animated))
-                                  layer(const {
-                                    DecoLayer.animated,
-                                  }, channel: clock.medium),
-                                if (layers.on(DecoLayer.ambient))
-                                  layer(const {
-                                    DecoLayer.ambient,
-                                  }, channel: clock.low),
-                              ],
-                            ),
-                          ),
+                builder: (context, anchors, _) => ValueListenableBuilder<double>(
+                  valueListenable: _scroll,
+                  builder: (context, scroll, _) {
+                    final scene = DecorScene(
+                      items: items,
+                      layers: layers,
+                      device: device,
+                      route: _route,
+                      uiAnchors: anchors,
+                      safe: mq.viewPadding,
+                      images: _images,
+                      lightsOn: _lightsOn,
+                      burst: _burst,
+                      phase: phase?.name,
+                      music: music,
+                      toggled: _toggled,
+                      reduced: reduced,
+                      scroll: scroll,
+                      shadowLevel: q.shadowLevel,
+                      version: _version,
+                    );
+                    final size = Size(box.maxWidth, box.maxHeight);
+                    Widget layer(
+                      Set<DecoLayer> which, {
+                      DecorChannel? channel,
+                    }) => RepaintBoundary(
+                      child: CustomPaint(
+                        size: size,
+                        painter: DecorPainter(
+                          scene: scene,
+                          t: channel?.value ?? 0,
+                          layersToDraw: which,
+                          repaint: needsTicker ? channel : null,
                         ),
                       ),
-                      if (layers.on(DecoLayer.interactive) &&
-                          mq.viewInsets.bottom == 0)
-                        for (final i in items)
-                          if (i.enabled &&
-                              i.kind == DecoKind.interactive &&
-                              i.showsOn(_route) &&
-                              !i.tweakFor(device).hidden)
-                            _InteractiveObject(
-                              key: ValueKey('io-${i.id}'),
-                              item: i,
-                              scene: scene,
-                              size: size,
-                              reduced: reduced,
-                              onToggleLights: () =>
-                                  setState(() => _lightsOn = !_lightsOn),
-                              onShake: _shake,
+                    );
+                    return Stack(
+                      textDirection: TextDirection.ltr,
+                      children: [
+                        // Decoration never takes touches or screen-reader focus.
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: ExcludeSemantics(
+                              child: Stack(
+                                textDirection: TextDirection.ltr,
+                                fit: StackFit.expand,
+                                children: [
+                                  if (layers.on(DecoLayer.staticDeco))
+                                    layer(const {DecoLayer.staticDeco}),
+                                  if (layers.on(DecoLayer.animated))
+                                    layer(const {
+                                      DecoLayer.animated,
+                                    }, channel: clock.medium),
+                                  if (layers.on(DecoLayer.ambient))
+                                    layer(const {
+                                      DecoLayer.ambient,
+                                    }, channel: clock.low),
+                                ],
+                              ),
                             ),
-                      // Decorations the person made tappable: a lamp
-                      // switches, a book opens, a chime rings. Only these
-                      // ever take a touch, and only where they're drawn.
-                      if (mq.viewInsets.bottom == 0)
-                        for (final i in items)
-                          if (i.enabled &&
-                              i.tap &&
-                              i.kind != DecoKind.interactive &&
-                              i.showsOn(_route) &&
-                              !i.tweakFor(device).hidden)
-                            _tapTarget(i, scene, size),
-                    ],
-                  );
-                },
+                          ),
+                        ),
+                        if (layers.on(DecoLayer.interactive) &&
+                            mq.viewInsets.bottom == 0)
+                          for (final i in items)
+                            if (i.enabled &&
+                                i.kind == DecoKind.interactive &&
+                                i.showsOn(_route) &&
+                                !i.tweakFor(device).hidden)
+                              _InteractiveObject(
+                                key: ValueKey('io-${i.id}'),
+                                item: i,
+                                scene: scene,
+                                size: size,
+                                reduced: reduced,
+                                onToggleLights: () =>
+                                    setState(() => _lightsOn = !_lightsOn),
+                                onShake: _shake,
+                              ),
+                        // Decorations the person made tappable: a lamp
+                        // switches, a book opens, a chime rings. Only these
+                        // ever take a touch, and only where they're drawn.
+                        if (mq.viewInsets.bottom == 0)
+                          for (final i in items)
+                            if (i.enabled &&
+                                i.tap &&
+                                i.kind != DecoKind.interactive &&
+                                i.showsOn(_route) &&
+                                !i.tweakFor(device).hidden)
+                              _tapTarget(i, scene, size),
+                      ],
+                    );
+                  },
+                ),
               );
             },
           ),

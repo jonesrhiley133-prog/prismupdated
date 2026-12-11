@@ -231,7 +231,9 @@ class _FrontingScreenState extends ConsumerState<FrontingScreen> {
     // data — typically the first or second build. Subsequent emits
     // (e.g., a sync push from another device) won't re-seed because
     // `_toggleInitialized` latches.
-    ref.watch(systemSettingsProvider);
+    // Only whether settings have loaded matters (other settings changes
+    // must not rebuild Home).
+    ref.watch(systemSettingsProvider.select((a) => a.hasValue));
     _maybeInitializeToggleFromPref();
     // Scroll to top when the home tab is re-tapped.
     ref.listen(tabRetapProvider, (_, _) {

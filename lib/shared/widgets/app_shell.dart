@@ -1115,8 +1115,9 @@ class _AppShellState extends ConsumerState<AppShell>
     // Keep the app-lock sync preference alive.
     ref.watch(hardLockSyncOnAppLockProvider);
 
-    // Keep revoke/auth-failure cleanup alive behind privacy gates.
-    ref.watch(syncStatusProvider);
+    // Keep revoke/auth-failure cleanup alive behind privacy gates without
+    // rebuilding the whole shell on every sync tick.
+    ref.listen(syncStatusProvider, (_, _) {});
 
     final syncHealth = ref.watch(syncHealthProvider);
 
@@ -1817,9 +1818,10 @@ class _FloatingNavBarState extends State<_FloatingNavBar>
   }
 
   Widget _buildContent(BuildContext context, WidgetRef ref) {
-    final syncStatus = ref.watch(syncStatusProvider);
-    final showSyncBadge =
-        syncStatus.hasQuarantinedItems || syncStatus.lastError != null;
+    // Only the badge matters here; pending-op counts change on every write.
+    final showSyncBadge = ref.watch(
+      syncStatusProvider.select((s) => s.hasQuarantinedItems || s.lastError != null),
+    );
     final habitsBadgeEnabled = ref.watch(habitsBadgeEnabledProvider);
     final dueCount = habitsBadgeEnabled ? ref.watch(dueHabitsCountProvider) : 0;
     final chatUnreadCount = ref.watch(unreadConversationCountProvider);
@@ -2734,9 +2736,10 @@ class _FloatingSidebar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final syncStatus = ref.watch(syncStatusProvider);
-    final showSyncBadge =
-        syncStatus.hasQuarantinedItems || syncStatus.lastError != null;
+    // Only the badge matters here; pending-op counts change on every write.
+    final showSyncBadge = ref.watch(
+      syncStatusProvider.select((s) => s.hasQuarantinedItems || s.lastError != null),
+    );
     final habitsBadgeEnabled = ref.watch(habitsBadgeEnabledProvider);
     final dueCount = habitsBadgeEnabled ? ref.watch(dueHabitsCountProvider) : 0;
     final chatUnreadCount = ref.watch(unreadConversationCountProvider);
@@ -3099,9 +3102,10 @@ class _WebSidebar extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final syncStatus = ref.watch(syncStatusProvider);
-    final showSyncBadge =
-        syncStatus.hasQuarantinedItems || syncStatus.lastError != null;
+    // Only the badge matters here; pending-op counts change on every write.
+    final showSyncBadge = ref.watch(
+      syncStatusProvider.select((s) => s.hasQuarantinedItems || s.lastError != null),
+    );
     final habitsBadgeEnabled = ref.watch(habitsBadgeEnabledProvider);
     final dueCount = habitsBadgeEnabled ? ref.watch(dueHabitsCountProvider) : 0;
     final chatUnreadCount = ref.watch(unreadConversationCountProvider);
@@ -3726,9 +3730,16 @@ class _BranchTransitionState extends State<BranchTransition>
     super.dispose();
   }
 
+  // The fade is the costly part (the whole page goes through an offscreen
+  // layer while it runs), so it's short and starts part-way in; the slide
+  // carries the rest of the motion.
+  late final Animation<double> _fade = Tween<double>(begin: 0.4, end: 1).animate(
+    CurvedAnimation(parent: _c, curve: const Interval(0, 0.45, curve: Curves.easeOut)),
+  );
+
   @override
   Widget build(BuildContext context) => FadeTransition(
-    opacity: _curve,
+    opacity: _fade,
     child: SlideTransition(position: _slide, child: widget.child),
   );
 }

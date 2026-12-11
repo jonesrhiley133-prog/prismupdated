@@ -228,9 +228,10 @@ class AutomationEngine {
     _tracker = ids;
     if (prev == null) return;
     for (final r in list) {
-      if (prev.contains(r.id) || r.fields['auto'] != null) continue;
+      if (prev.contains(r.id)) continue;
       if (r.createdAt.isBefore(_started.subtract(const Duration(seconds: 10))))
         continue; // synced history
+      if (r.fieldsContain('auto')) continue;
       final type = switch (r.kind) {
         TrackerKind.journalEntry => AutoTrigger.journal,
         TrackerKind.dreamEntry => AutoTrigger.dream,

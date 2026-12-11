@@ -499,6 +499,14 @@ class HomeSettings {
   const HomeSettings(this.record);
   final TrackerRecord? record;
 
+  // Same record object → same settings, so Home doesn't rebuild for
+  // unrelated tracker writes.
+  @override
+  bool operator ==(Object other) => other is HomeSettings && identical(other.record, record);
+
+  @override
+  int get hashCode => identityHashCode(record);
+
   Map<String, dynamic> get _f => record?.fields ?? const {};
   bool _b(String k, bool d) => _f[k] is bool ? _f[k] as bool : d;
 

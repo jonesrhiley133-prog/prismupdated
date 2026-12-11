@@ -23,10 +23,26 @@ class DriftTrackerRecordRepository
   @override
   AppDatabase get syncOutboxDatabase => _dao.attachedDatabase;
 
+  /// Rows seen on the last emission and the records made from them. An
+  /// unchanged row keeps its record object, so its decoded fields stay
+  /// cached and lists built from it compare equal.
+  final Map<String, (TrackerRecordRow, domain.TrackerRecord)> _seen = {};
+
   @override
-  Stream<List<domain.TrackerRecord>> watchAll() => _dao.watchAll().map(
-    (rows) => rows.map(TrackerRecordMapper.toDomain).toList(),
-  );
+  Stream<List<domain.TrackerRecord>> watchAll() => _dao.watchAll().map((rows) {
+    final next = <String, (TrackerRecordRow, domain.TrackerRecord)>{};
+    final out = <domain.TrackerRecord>[];
+    for (final row in rows) {
+      final prev = _seen[row.id];
+      final rec = prev != null && prev.$1 == row ? prev.$2 : TrackerRecordMapper.toDomain(row);
+      next[row.id] = (row, rec);
+      out.add(rec);
+    }
+    _seen
+      ..clear()
+      ..addAll(next);
+    return out;
+  });
 
   @override
   Future<List<domain.TrackerRecord>> getAll() async =>

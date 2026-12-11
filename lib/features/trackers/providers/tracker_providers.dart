@@ -10,18 +10,50 @@ final trackerRecordsProvider = StreamProvider<List<TrackerRecord>>(
   (ref) => ref.watch(trackerRecordRepositoryProvider).watchAll(),
 );
 
+/// Holds the previous per-kind lists so unchanged kinds keep the same list
+/// object between emissions (and so don't rebuild their listeners).
+class _KindIndexMemo {
+  Map<String, List<TrackerRecord>> last = const {};
+}
+
+final _kindIndexMemoProvider = Provider<_KindIndexMemo>((ref) => _KindIndexMemo());
+
+bool _sameItems(List<TrackerRecord> a, List<TrackerRecord> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (!identical(a[i], b[i])) return false;
+  }
+  return true;
+}
+
+/// Every record grouped by kind and sorted once per change, instead of once
+/// per kind that is being watched.
+final trackerKindIndexProvider = Provider<AsyncValue<Map<String, List<TrackerRecord>>>>((ref) {
+  final memo = ref.watch(_kindIndexMemoProvider);
+  return ref.watch(trackerRecordsProvider).whenData((all) {
+    final groups = <String, List<TrackerRecord>>{};
+    for (final r in all) {
+      (groups[r.kind] ??= []).add(r);
+    }
+    final out = <String, List<TrackerRecord>>{};
+    for (final e in groups.entries) {
+      final list = e.value..sort(compareRecordsNewestFirst);
+      final prev = memo.last[e.key];
+      out[e.key] = prev != null && _sameItems(prev, list) ? prev : list;
+    }
+    memo.last = out;
+    return out;
+  });
+});
+
+const _noRecords = <TrackerRecord>[];
+
 /// Records of one [TrackerRecord.kind], newest [TrackerRecord.occurredAt]
-/// (then [TrackerRecord.createdAt]) first.
+/// (then [TrackerRecord.createdAt]) first. Only notifies when that kind's
+/// records actually change.
 final trackerKindProvider =
     Provider.family<AsyncValue<List<TrackerRecord>>, String>((ref, kind) {
-      return ref.watch(trackerRecordsProvider).whenData((all) {
-        final list = [
-          for (final r in all)
-            if (r.kind == kind) r,
-        ];
-        list.sort(compareRecordsNewestFirst);
-        return list;
-      });
+      return ref.watch(trackerKindIndexProvider.select((a) => a.whenData((m) => m[kind] ?? _noRecords)));
     });
 
 int compareRecordsNewestFirst(TrackerRecord a, TrackerRecord b) {
