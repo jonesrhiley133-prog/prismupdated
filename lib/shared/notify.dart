@@ -32,6 +32,7 @@ abstract final class PrismNotify {
   static const dxBase = 1500013000;
   static const cycleBase = 1500014000;
   static const fitnessBase = 1500015000;
+  static const nourishBase = 1500016000;
   static const range = 1000;
 
   /// How many one-shots a module keeps scheduled at once. Android allows an
