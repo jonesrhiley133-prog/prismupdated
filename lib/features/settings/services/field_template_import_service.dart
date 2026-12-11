@@ -86,9 +86,7 @@ class FieldTemplateImportService {
       // Persist captured ops INSIDE the transaction so data rows + outbox rows
       // commit atomically. Gated on credentials — never-paired devices enqueue
       // nothing (bootstrapExistingData seeds at pairing).
-      if (syncCredentialsPersisted.value) {
-        await SyncRecordMixin.persistCapturedOpsToOutbox(_db, captured);
-      }
+      await SyncRecordMixin.persistCapturedOps(_db, captured);
     }, captured.add);
 
     // Post-commit drain: outbox rows (if any) are now durable; fire the drainer.

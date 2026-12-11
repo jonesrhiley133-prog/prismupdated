@@ -11,6 +11,7 @@ import 'package:prism_plurality/features/seasonal/seasonal_overlay.dart';
 import 'package:prism_plurality/shared/fonts/font_prefs.dart';
 import 'package:prism_plurality/shared/fonts/prism_fonts.dart';
 import 'package:prism_plurality/features/account/account_core.dart';
+import 'package:prism_plurality/features/account/account_sync.dart';
 import 'package:prism_plurality/features/smart_notifications/notify_service.dart';
 import 'package:prism_plurality/features/members/studio/profile_config.dart';
 import 'package:prism_plurality/shared/theme/theme_variants.dart';
@@ -594,6 +595,8 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listen(smartNotificationListenerProvider, (_, _) {});
     // Optional account: daily encrypted backup when switched on.
     ref.listen(autoBackupListenerProvider, (_, _) {});
+    // Optional account: keep this device in sync with the account's others.
+    ref.listen(accountSyncListenerProvider, (_, _) {});
     ref.listen(socialNotificationListenerProvider, (_, _) {});
     ref.listen(socialSyncProvider, (_, _) {});
     // Resumes a Dictionary wiki import that was running when Prism closed.

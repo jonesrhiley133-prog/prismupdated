@@ -2681,9 +2681,7 @@ class DataImportService {
         // after commit (triggered below). Gated on persisted credentials — a
         // never-paired device persists nothing (`bootstrapExistingData` seeds
         // field_versions at pairing).
-        if (syncCredentialsPersisted.value) {
-          await SyncRecordMixin.persistCapturedOpsToOutbox(db, captured);
-        }
+        await SyncRecordMixin.persistCapturedOps(db, captured);
 
         return ImportResult(
           membersCreated: membersCreated,

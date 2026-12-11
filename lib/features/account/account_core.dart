@@ -96,6 +96,7 @@ class SavedAccount {
     this.lastBackupAt,
     this.email,
     this.twoStep = false,
+    this.sync = true,
   });
   final String server;
   final String username;
@@ -109,6 +110,9 @@ class SavedAccount {
   final String? email;
   final bool twoStep;
 
+  /// Keep this device's data in sync with the account's other devices.
+  final bool sync;
+
   String get key => '$server|$userId';
 
   SavedAccount copyWith({
@@ -119,6 +123,7 @@ class SavedAccount {
     String? email,
     bool clearEmail = false,
     bool? twoStep,
+    bool? sync,
   }) => SavedAccount(
     server: server,
     username: username,
@@ -129,6 +134,7 @@ class SavedAccount {
     lastBackupAt: lastBackupAt ?? this.lastBackupAt,
     email: clearEmail ? null : (email ?? this.email),
     twoStep: twoStep ?? this.twoStep,
+    sync: sync ?? this.sync,
   );
 
   Map<String, Object?> toJson() => {
@@ -141,6 +147,7 @@ class SavedAccount {
     'lastBackupAt': lastBackupAt?.toIso8601String(),
     'email': email,
     'twoStep': twoStep,
+    'sync': sync,
   };
 
   static SavedAccount fromJson(Map<String, Object?> j) => SavedAccount(
@@ -153,6 +160,7 @@ class SavedAccount {
     lastBackupAt: DateTime.tryParse('${j['lastBackupAt'] ?? ''}'),
     email: j['email'] as String?,
     twoStep: j['twoStep'] == true,
+    sync: j['sync'] != false,
   );
 }
 

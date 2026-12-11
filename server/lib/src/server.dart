@@ -12,7 +12,7 @@ import 'rooms.dart';
 import 'rpc.dart';
 import 'storage.dart';
 
-const serverVersion = '0.2.0';
+const serverVersion = '0.3.0';
 
 class ServerConfig {
   const ServerConfig({

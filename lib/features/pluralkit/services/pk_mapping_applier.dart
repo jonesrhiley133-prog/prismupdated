@@ -777,9 +777,7 @@ class PkMappingApplier {
           exceptLocalId: exceptLocalId,
         );
         final r = await action();
-        if (syncCredentialsPersisted.value) {
-          await SyncRecordMixin.persistCapturedOpsToOutbox(db, captured);
-        }
+        await SyncRecordMixin.persistCapturedOps(db, captured);
         return r;
       },
       captured.add,

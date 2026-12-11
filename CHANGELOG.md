@@ -2,6 +2,19 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.66.0] - 2026-12-11
+
+### Added
+
+- **Your account now syncs your devices.** Sign in to the same Prism account on your phone, tablet, computer or the website and they all show the same data: headmates, fronting, chats, journal, polls, habits, notes, trackers, settings and the rest. Changes upload a few seconds after you make them, and other devices pick them up within about 30 seconds while Prism is open (and right away when you come back to the app).
+  - It's on by default after you sign in. You can turn it off per device in Settings → Account & backup → Sync.
+  - The first time a device syncs, its existing data is merged with the account. Where both have the same item, the account's copy is kept. A backup of the device is saved to the account first.
+  - End-to-end encrypted: everything is locked with your recovery key before it leaves the device. The server only stores and orders data it can't read. A device needs the recovery key to sync (signing in with your password unlocks it, as it does for backups).
+  - If two devices change the same item, whichever change reaches the server last is kept.
+  - Works alongside Prism Sync pairing, and it also works on the website, where pairing doesn't.
+  - Photos and files saved outside Prism's database stay on the device that added them.
+- **Server 0.3.0:** new sync endpoints. Each account gets an encrypted change log with snapshots, so it can be trimmed and new devices start quickly. Self-hosted servers need to be updated for sync to work.
+
 ## [0.65.1] - 2026-12-11
 
 ### Fixed

@@ -147,6 +147,39 @@ mixin SyncRecordMixin {
   static AppDatabase? _outboxDb;
   static OutboxDrainTrigger? _outboxDrainTrigger;
 
+  /// Account sync (sync through a Prism account): when installed, every
+  /// captured op is handed to it so it can mark the entity for upload. It
+  /// runs whether or not Prism Sync is paired, inside the same transaction as
+  /// the data write when there is one.
+  static Future<void> Function(List<CapturedSyncOp> ops)? accountSyncTap;
+
+  static Future<void> _tapAccountSync(List<CapturedSyncOp> ops) async {
+    final tap = accountSyncTap;
+    if (tap == null || ops.isEmpty) return;
+    try {
+      await tap(ops);
+    } catch (e, st) {
+      ErrorReportingService.instance.report(
+        'Account sync queue failed (${ops.length} op(s)): $e',
+        severity: ErrorSeverity.warning,
+        stackTrace: st,
+      );
+    }
+  }
+
+  /// Persists captured ops for every sync channel: the account-sync queue
+  /// (when installed) and the Prism Sync outbox (when paired). Call inside
+  /// the transaction that wrote the data.
+  static Future<void> persistCapturedOps(
+    AppDatabase db,
+    List<CapturedSyncOp> ops,
+  ) async {
+    await _tapAccountSync(ops);
+    if (syncCredentialsPersisted.value) {
+      await persistCapturedOpsToOutbox(db, ops);
+    }
+  }
+
   /// Wire the durable-outbox runtime: [db] receives the enqueued rows and
   /// [drainTrigger] is invoked after each enqueue to dispatch them. Called once
   /// the AppDatabase and the SyncOutboxDrainer are constructed at app start.
@@ -608,9 +641,7 @@ mixin SyncRecordMixin {
 
     final result = await runFencedEmissionTransaction(database, () async {
       final r = await body();
-      if (syncCredentialsPersisted.value) {
-        await persistCapturedOpsToOutbox(database, captured);
-      }
+      await persistCapturedOps(database, captured);
       return r;
     }, capture);
     // Strictly post-commit: the rows are durable, so dispatching now (or on the
@@ -661,6 +692,7 @@ mixin SyncRecordMixin {
       'transaction — an emission escaped the suppress/capture seam and would '
       'leak a phantom op on rollback (F19/F37).',
     );
+    await _tapAccountSync(ops);
     if (ops.isEmpty || !syncCredentialsPersisted.value) {
       return;
     }

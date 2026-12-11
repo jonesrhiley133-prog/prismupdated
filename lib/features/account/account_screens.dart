@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:prism_plurality/features/account/account_core.dart';
+import 'package:prism_plurality/features/account/account_sync.dart';
 import 'package:prism_plurality/features/prism_social/social_remote.dart'
     show socialConnectionProvider;
 import 'package:prism_plurality/shared/ui_kit.dart';
@@ -209,6 +210,8 @@ class AccountScreen extends ConsumerWidget {
           ),
         ),
       ],
+      PrismSectionHeader(title: 'SYNC'),
+      _SyncCard(account: a),
       PrismSectionHeader(title: 'BACKUPS'),
       _BackupsCard(account: a),
       PrismSectionHeader(title: 'SECURITY'),
@@ -413,6 +416,123 @@ String _group(String k) => [
   for (var i = 0; i < k.length; i += 5)
     k.substring(i, (i + 5).clamp(0, k.length)),
 ].join('-');
+
+class _SyncCard extends ConsumerStatefulWidget {
+  const _SyncCard({required this.account});
+  final SavedAccount account;
+  @override
+  ConsumerState<_SyncCard> createState() => _SyncCardState();
+}
+
+class _SyncCardState extends ConsumerState<_SyncCard> {
+  bool _busy = false;
+
+  Future<void> _syncNow() async {
+    setState(() => _busy = true);
+    try {
+      await accountSyncNow();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    if (!mounted) return;
+    final s = ref.read(accountSyncStatusProvider);
+    PrismToast.show(
+      context,
+      message: s.phase == AccountSyncPhase.error
+          ? (s.message ?? "Couldn't sync")
+          : 'Up to date',
+    );
+  }
+
+  Future<void> _toggle(SavedAccount a, bool on) async {
+    if (on) {
+      final ok = await PrismDialog.confirm(
+        context: context,
+        title: 'Sync this device?',
+        message:
+            "This device's data will be merged with the data already in "
+            '"${a.username}". Where both have the same item, the account\'s '
+            'copy is kept. A backup of this device is saved to the account '
+            'first.\n\nEverything is encrypted with your recovery key '
+            'before it leaves this device.',
+        confirmLabel: 'Turn on sync',
+      );
+      if (!ok) return;
+    }
+    await ref.read(accountsProvider.notifier).replace(a.copyWith(sync: on));
+  }
+
+  String _subtitle(SavedAccount a, AccountSyncStatus s) {
+    if (!a.sync) return 'Off. This device keeps its own data.';
+    switch (s.phase) {
+      case AccountSyncPhase.needsKey:
+        return 'Waiting for your recovery key.';
+      case AccountSyncPhase.syncing:
+        return 'Syncing…';
+      case AccountSyncPhase.error:
+        return s.message ?? "Couldn't sync. Prism will retry.";
+      case AccountSyncPhase.off:
+      case AccountSyncPhase.idle:
+        final when = s.lastSyncAt == null
+            ? 'Not synced yet'
+            : 'Synced ${_fmt(s.lastSyncAt!)}';
+        return s.pending > 0 ? '$when · ${s.pending} waiting to upload' : when;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = ref.watch(activeAccountProvider) ?? widget.account;
+    final s = ref.watch(accountSyncStatusProvider);
+    final theme = Theme.of(context);
+    return PrismSurface(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        children: [
+          PrismSwitchRow(
+            title: 'Sync with my other devices',
+            subtitle:
+                'Every device signed in to this account shows the same '
+                'headmates, fronting, chats, journal and everything else.',
+            value: a.sync,
+            onChanged: (v) => _toggle(a, v),
+          ),
+          PrismListRow(
+            leading: Icon(
+              switch (s.phase) {
+                _ when !a.sync => Icons.sync_disabled,
+                AccountSyncPhase.error => Icons.sync_problem_outlined,
+                AccountSyncPhase.needsKey => Icons.key_outlined,
+                _ => Icons.sync,
+              },
+              color: s.phase == AccountSyncPhase.error && a.sync
+                  ? theme.colorScheme.error
+                  : null,
+            ),
+            title: Text(_subtitle(a, s)),
+            trailing: PrismButton(
+              label: 'Sync now',
+              density: PrismControlDensity.compact,
+              isLoading: _busy || (a.sync && s.phase == AccountSyncPhase.syncing),
+              enabled: a.sync && a.backupKey != null,
+              onPressed: _syncNow,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Text(
+              'Changes upload a few seconds after you make them and other '
+              'devices pick them up within about 30 seconds while Prism is '
+              'open. Photos and files saved outside Prism\'s database stay '
+              'on the device that added them.',
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _BackupsCard extends ConsumerStatefulWidget {
   const _BackupsCard({required this.account});
