@@ -5,6 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/features/chat/widgets/chat_message_text.dart'
+    show isEmojiOnlyMessage, emojiStickerFontSize;
+import 'package:prism_plurality/features/media_hub/emoji_data.dart'
+    show hasCustomEmojiTokens;
+import 'package:prism_plurality/features/media_hub/views/emoji_widgets.dart';
 import 'package:prism_plurality/features/prism_social/social_core.dart';
 import 'package:prism_plurality/features/prism_social/social_feed.dart'
     show timeAgo, reportSheet;
@@ -16,6 +21,13 @@ import 'package:prism_plurality/shared/media/prism_media.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 
 const _quickReactions = ['❤️', '😂', '😮', '😢', '👍', '✨'];
+
+/// Body of a sticker message: the sticker travels as the message's image.
+/// Older Prism versions show the image with the word "sticker".
+const socialStickerBody = '\u2063sticker';
+
+bool isSocialSticker(SocialMessage m) =>
+    !m.deleted && m.body == socialStickerBody && m.media.isNotEmpty;
 
 class MessagesSection extends ConsumerStatefulWidget {
   const MessagesSection({super.key, required this.me});
@@ -59,7 +71,7 @@ class _MessagesSectionState extends ConsumerState<MessagesSection> {
           ? tr(context, 'No messages yet', 'Aún no hay mensajes')
           : last.deleted
           ? tr(context, 'Message deleted', 'Mensaje eliminado')
-          : '${last.sender.profileId == me ? tr(context, 'You: ', 'Tú: ') : ''}${last.body.isEmpty ? '📎' : last.body}';
+          : '${last.sender.profileId == me ? tr(context, 'You: ', 'Tú: ') : ''}${isSocialSticker(last) ? tr(context, 'Sticker', 'Sticker') : last.body.isEmpty ? '📎' : last.body}';
       rows.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -817,6 +829,51 @@ class _SocialConversationScreenState
                         );
                     },
                   ),
+                if (_editing == null)
+                  PrismTopBarAction(
+                    icon: PhosphorIcons.sticker(),
+                    tooltip: tr(
+                      context,
+                      'Emoji & stickers',
+                      'Emoji y stickers',
+                    ),
+                    onPressed: () async {
+                      final pick = await showChatEmojiPicker(context);
+                      if (pick == null || !mounted) return;
+                      if (pick is CustomPick) {
+                        // Other systems don't have this sticker, so it
+                        // travels as the message's image.
+                        final reply = _replyTo?.id;
+                        setState(() => _replyTo = null);
+                        await runSocial(
+                          context,
+                          () => b.sendMessage(
+                            me,
+                            conv.id,
+                            body: socialStickerBody,
+                            media: [pick.emoji.image],
+                            replyTo: reply,
+                          ),
+                        );
+                        return;
+                      }
+                      final t = pick.text;
+                      if (t.isEmpty) return;
+                      final v = _text.value;
+                      final start = v.selection.isValid
+                          ? v.selection.start
+                          : v.text.length;
+                      final end = v.selection.isValid
+                          ? v.selection.end
+                          : v.text.length;
+                      _text.value = TextEditingValue(
+                        text: v.text.replaceRange(start, end, t),
+                        selection: TextSelection.collapsed(
+                          offset: start + t.length,
+                        ),
+                      );
+                    },
+                  ),
                 Expanded(
                   child: PrismTextField(
                     controller: _text,
@@ -996,25 +1053,43 @@ class _Bubble extends ConsumerWidget {
     final reply = m.replyTo == null
         ? null
         : all.where((x) => x.id == m.replyTo).firstOrNull;
+    // Stickers, images and emoji-only messages sit on the chat background
+    // without a bubble.
+    final sticker = isSocialSticker(m);
+    final text = sticker ? '' : m.body;
+    final emojiOnly =
+        !m.deleted &&
+        m.media.isEmpty &&
+        !hasCustomEmojiTokens(text) &&
+        isEmojiOnlyMessage(text);
+    final bare =
+        !m.deleted && (sticker || emojiOnly || (text.isEmpty && m.media.isNotEmpty));
     final bg = mine
         ? theme.colorScheme.primaryContainer
         : theme.colorScheme.surfaceContainerHigh;
-    final fg = mine
+    final fg = bare
+        ? theme.colorScheme.onSurfaceVariant
+        : mine
         ? theme.colorScheme.onPrimaryContainer
         : theme.colorScheme.onSurface;
     final names = identityNames(ref, m.sender);
+    final bodyStyle = theme.textTheme.bodyMedium?.copyWith(color: fg);
     final bubble = Container(
       constraints: BoxConstraints(
         maxWidth: MediaQuery.sizeOf(context).width * 0.78,
       ),
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: prismCorners(context, 16).copyWith(
-          bottomRight: mine ? const Radius.circular(4) : null,
-          bottomLeft: mine ? null : const Radius.circular(4),
-        ),
-      ),
+      padding: bare
+          ? const EdgeInsets.symmetric(vertical: 2)
+          : const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      decoration: bare
+          ? null
+          : BoxDecoration(
+              color: bg,
+              borderRadius: prismCorners(context, 16).copyWith(
+                bottomRight: mine ? const Radius.circular(4) : null,
+                bottomLeft: mine ? null : const Radius.circular(4),
+              ),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -1045,6 +1120,15 @@ class _Bubble extends ConsumerWidget {
                 color: fg.withValues(alpha: 0.7),
               ),
             )
+          else if (sticker)
+            Semantics(
+              label: tr(context, 'Sticker', 'Sticker'),
+              image: true,
+              child: SizedBox.square(
+                dimension: 140,
+                child: SocialImage(id: m.media.first, fit: BoxFit.contain),
+              ),
+            )
           else ...[
             for (final id in m.media)
               Padding(
@@ -1057,10 +1141,19 @@ class _Bubble extends ConsumerWidget {
                   ),
                 ),
               ),
-            if (m.body.isNotEmpty)
+            if (text.isNotEmpty)
               Text(
-                m.body,
-                style: theme.textTheme.bodyMedium?.copyWith(color: fg),
+                text,
+                style: emojiOnly
+                    ? bodyStyle?.copyWith(
+                        color: theme.colorScheme.onSurface,
+                        fontSize: emojiStickerFontSize(
+                          text,
+                          bodyStyle,
+                        ),
+                        height: 1.0,
+                      )
+                    : bodyStyle,
               ),
           ],
           const SizedBox(height: 2),
@@ -1084,7 +1177,7 @@ class _Bubble extends ConsumerWidget {
           label: tr(context, 'Reply', 'Responder'),
           icon: PhosphorIcons.arrowBendUpLeft(),
         ),
-      if (!m.deleted && m.body.isNotEmpty)
+      if (!m.deleted && text.isNotEmpty)
         PrismMenuItem(
           value: 'copy',
           label: tr(context, 'Copy text', 'Copiar texto'),
@@ -1098,7 +1191,7 @@ class _Bubble extends ConsumerWidget {
               : tr(context, 'Pin', 'Fijar'),
           icon: PhosphorIcons.pushPin(),
         ),
-      if (ownIdentity && !m.deleted && m.body.isNotEmpty)
+      if (ownIdentity && !m.deleted && text.isNotEmpty)
         PrismMenuItem(
           value: 'edit',
           label: tr(context, 'Edit', 'Editar'),

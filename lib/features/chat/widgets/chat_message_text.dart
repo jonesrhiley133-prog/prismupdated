@@ -374,6 +374,25 @@ TextStyle _smallTextStyle(TextStyle baseStyle) {
   return baseStyle.copyWith(fontSize: (baseStyle.fontSize ?? 14) * 0.85);
 }
 
+/// Whether [content] is only emoji, custom emoji or one sticker (at most six),
+/// which chat shows large and without a bubble.
+bool isEmojiOnlyMessage(String content) {
+  final t = content.trim();
+  if (t.isEmpty) return false;
+  var count = 0;
+  var rest = t;
+  if (hasCustomEmojiTokens(t)) {
+    count = customEmojiTokenRe.allMatches(t).length;
+    rest = t.replaceAll(customEmojiTokenRe, '').trim();
+  }
+  if (rest.isNotEmpty) {
+    final n = _emojiGraphemeCount(rest);
+    if (n == null) return false;
+    count += n;
+  }
+  return count > 0 && count <= _emojiStickerMaxGraphemes;
+}
+
 /// Returns a sticker font size for emoji-only chat messages.
 double? emojiStickerFontSize(String content, TextStyle baseStyle) {
   final trimmed = content.trim();

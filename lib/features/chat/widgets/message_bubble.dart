@@ -551,9 +551,13 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
     );
     final avatarSize = bs.avatarSize;
     final avatarGap = bs.showAvatars ? 12.0 : 0.0;
-    final messageTextColor = bs.textColor ?? theme.colorScheme.onSurface;
+    // Images, GIFs, emoji and stickers sit on the chat background without
+    // a bubble.
+    final bare = _isBare();
+    final bubbleText = bare ? null : bs.textColor;
+    final messageTextColor = bubbleText ?? theme.colorScheme.onSurface;
     final metaTextColor =
-        bs.textColor?.withValues(alpha: 0.75) ??
+        bubbleText?.withValues(alpha: 0.75) ??
         theme.colorScheme.onSurfaceVariant;
     final topPadding = bs.spacing != null
         ? (widget.showAuthorInfo ? 8.0 + bs.spacing! : bs.spacing!)
@@ -611,7 +615,7 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
                   ),
                   SizedBox(width: avatarGap),
                   Flexible(
-                    child: bs.wrap(
+                    child: (bare ? bs.wrapBare : bs.wrap)(
                       context,
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -680,7 +684,7 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
                                             // On a solid bubble the author
                                             // colour can clash; use the
                                             // readable text colour instead.
-                                            color: bs.textColor ?? authorColor,
+                                            color: bubbleText ?? authorColor,
                                             fontWeight: FontWeight.w700,
                                             fontSize: 16,
                                             height: 1.05,
@@ -890,6 +894,22 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
         ],
       ),
     );
+  }
+
+  bool _isBare() {
+    final m = widget.message;
+    if (m.isSystemMessage) return false;
+    final content = m.content.trim();
+    final attachments =
+        ref.watch(mediaAttachmentsForMessageProvider(m.id)).value ?? const [];
+    if (content.isEmpty) {
+      return attachments.isNotEmpty &&
+          attachments.every(
+            (a) =>
+                !a.isDeleted && (a.mediaType == 'image' || a.mediaType == 'gif'),
+          );
+    }
+    return attachments.isEmpty && isEmojiOnlyMessage(content);
   }
 
   /// Build media attachment widgets for this message.

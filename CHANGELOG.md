@@ -2,6 +2,22 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.67.0] - 2026-12-11
+
+### Added
+
+- **Import WhatsApp sticker packs.** In Emojis & stickers (⋮ → Import WhatsApp stickers) or the Stickers tab of the chat emoji picker, choose:
+  - `.wastickers` files from sticker-maker apps;
+  - `.zip` files, including WhatsApp's own pack layout with `contents.json`, or a zip of several `.wastickers`;
+  - loose `.webp` sticker files, for example from WhatsApp's "WhatsApp Stickers" folder.
+
+  Each pack becomes a Prism sticker pack, with its name, author, tray icon and the emoji tagged on each sticker (you can search stickers by those emoji). Animated stickers stay animated, and transparency is kept.
+- **Stickers and emoji in online chat.** The online chat composer has a new emoji & stickers button. Emoji go into your message. A sticker is sent right away, as an image, so the other system sees it too even if they don't have the pack.
+
+### Changed
+
+- **No more bubbles around images, emoji and stickers in chat**, in system chat and online chat. Messages that are only images or GIFs, only emoji (up to six) or a sticker now sit directly on the chat background, with the name and time still shown. Text messages keep their bubbles.
+
 ## [0.66.0] - 2026-12-11
 
 ### Added

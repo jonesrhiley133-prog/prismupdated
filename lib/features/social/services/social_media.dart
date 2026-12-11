@@ -40,6 +40,29 @@ const maxVideoBytes = 200 * 1024 * 1024;
     return null;
   }
   if (decoded == null) return null;
+  // Small WebP images (stickers, often animated) are kept as they are so
+  // transparency and animation survive.
+  final isWebp =
+      source.length > 12 &&
+      source[0] == 0x52 &&
+      source[1] == 0x49 &&
+      source[2] == 0x46 &&
+      source[3] == 0x46 &&
+      source[8] == 0x57 &&
+      source[9] == 0x45 &&
+      source[10] == 0x42 &&
+      source[11] == 0x50;
+  if (isWebp &&
+      source.length <= 1024 * 1024 &&
+      decoded.width <= 1280 &&
+      decoded.height <= 1280) {
+    return (
+      bytes: source,
+      mime: 'image/webp',
+      w: decoded.width,
+      h: decoded.height,
+    );
+  }
   if (isGif && source.length <= maxGifBytes) {
     return (
       bytes: source,

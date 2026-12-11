@@ -13,6 +13,7 @@ import 'package:prism_plurality/features/media_hub/media_data.dart';
 import 'package:prism_plurality/features/media_hub/views/emoji_widgets.dart';
 import 'package:prism_plurality/features/media_hub/views/media_ops.dart';
 import 'package:prism_plurality/features/media_hub/views/media_widgets.dart';
+import 'package:prism_plurality/features/media_hub/views/whatsapp_import.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/social/services/social_media.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
@@ -64,6 +65,15 @@ class _EmojiStudioScreenState extends ConsumerState<EmojiStudioScreen> {
                 icon: Icons.file_download_outlined,
               ),
               PrismMenuItem(
+                value: 'whatsapp',
+                label: tr(
+                  context,
+                  'Import WhatsApp stickers',
+                  'Importar stickers de WhatsApp',
+                ),
+                icon: Icons.sticky_note_2_outlined,
+              ),
+              PrismMenuItem(
                 value: 'bulk',
                 label: tr(
                   context,
@@ -83,6 +93,11 @@ class _EmojiStudioScreenState extends ConsumerState<EmojiStudioScreen> {
                   );
                 case 'import':
                   await _importPack();
+                case 'whatsapp':
+                  if (await importWhatsAppStickersFlow(context, ref) > 0 &&
+                      mounted) {
+                    setState(() => _tab = _StudioTab.stickers);
+                  }
                 case 'bulk':
                   await _bulk();
               }

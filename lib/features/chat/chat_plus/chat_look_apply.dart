@@ -127,6 +127,21 @@ class BubbleStyle {
   }
 
   /// Wraps the message column in a bubble when the look asks for one.
+  /// Like [wrap] but without the bubble background, for messages that are
+  /// only images, emoji or stickers.
+  Widget wrapBare(BuildContext context, Widget child) {
+    final w = maxWidthFraction;
+    if (w != null && w > 0 && w < 1) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * w,
+        ),
+        child: child,
+      );
+    }
+    return child;
+  }
+
   Widget wrap(BuildContext context, Widget child) {
     Widget out = child;
     if (decoration != null) {

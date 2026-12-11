@@ -3,6 +3,7 @@ import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:prism_plurality/features/media_hub/emoji_data.dart';
 import 'package:prism_plurality/features/media_hub/media_data.dart';
 import 'package:prism_plurality/features/media_hub/views/media_widgets.dart';
+import 'package:prism_plurality/features/media_hub/views/whatsapp_import.dart';
 import 'package:prism_plurality/features/social/services/social_media.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 import 'package:prism_plurality/shared/widgets/member_avatar.dart';
@@ -465,11 +466,43 @@ class _ChatEmojiPickerState extends ConsumerState<_ChatEmojiPicker> {
                   'Make them in Media › Emojis & stickers.',
                   'Créalos en Medios › Emojis y stickers.',
                 ),
+                actionLabel: stickers
+                    ? tr(
+                        context,
+                        'Import WhatsApp stickers',
+                        'Importar stickers de WhatsApp',
+                      )
+                    : null,
+                onAction: stickers
+                    ? () => importWhatsAppStickersFlow(
+                        context,
+                        ref,
+                        creator: widget.memberId,
+                      )
+                    : null,
               )
             : ListView(
                 controller: widget.scroll,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
+                  if (stickers)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: PrismButton(
+                        label: tr(
+                          context,
+                          'Import WhatsApp stickers',
+                          'Importar stickers de WhatsApp',
+                        ),
+                        icon: Icons.file_download_outlined,
+                        density: PrismControlDensity.compact,
+                        onPressed: () => importWhatsAppStickersFlow(
+                          context,
+                          ref,
+                          creator: widget.memberId,
+                        ),
+                      ),
+                    ),
                   for (final g in groups.entries) ...[
                     _section(emojiCategoryLabel(g.key, es)),
                     Wrap(
