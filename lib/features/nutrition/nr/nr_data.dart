@@ -772,11 +772,12 @@ class NrRestaurant {
   String get cuisine => _f['cuisine'] as String? ?? chain?.cuisine ?? 'other';
   List<String> get sections {
     final s = _f['sections'];
-    if (s is List && s.isNotEmpty)
+    if (s is List && s.isNotEmpty) {
       return [
         for (final x in s)
           if (x is String) x,
       ];
+    }
     return chain?.sections ?? const ['entrees', 'sides', 'drinks', 'desserts', 'other'];
   }
 
