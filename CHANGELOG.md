@@ -2,6 +2,31 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.69.0] - 2026-12-11
+
+### Changed
+
+- **Prism is faster and smoother.** This update is about speed: it opens sooner, responds faster and stutters less. Nothing about how features work has changed.
+  - **Saving no longer slows the app down.** Before, every save, such as a mood, a note, a habit tick or each item a sync brought in, made Prism re-read and re-sort all of your records about 150 times over. Now records that haven't changed are reused, records are grouped once, and each screen only updates when its own data changes. This was the biggest cause of lag after saving and while syncing.
+  - **Home is lighter.**
+    - Its sections are built as you scroll to them instead of all at once.
+    - It no longer rebuilds for settings changes, sync progress or saves it doesn't show.
+    - The timeline only watches the kinds of entries it actually displays.
+    - The clock ticks once a minute, on the minute.
+  - **The app frame and navigation bar** no longer redraw on every sync tick, only when the sync warning badge changes.
+  - **Smoother tab switching.** The fade between tabs is shorter. While it runs, the whole page and the blurred navigation bar have to be drawn off-screen, so less fade means fewer dropped frames. The slide animation is unchanged.
+  - **Automatic graphics quality** now changes in a few clear steps instead of 20 tiny ones. Each step redrew every blurred panel and decoration.
+  - **Seasonal decorations** that move with scrolling now redraw only themselves while you scroll.
+  - **Fonts:** previewing fonts in the font browser no longer rebuilds the whole app. Only loading a font you're actually using does.
+  - **Faster launch.**
+    - A one-time security clean-up no longer runs on every start.
+    - Three start-up safety checks now run at the same time instead of one after another.
+    - The ongoing fronting notification, Prism Social alerts and home-screen widgets start updating about 2.5 seconds after launch, so they don't hold up the first screen.
+  - **Less background work.**
+    - Achievements wait for saves to settle before recounting. Before, they re-ran large queries for each of the hundreds of rows a sync can apply.
+    - The habits badge no longer scans every habit completion you've ever logged.
+  - **Images** such as profile headers, blog banners, bio images, intro-card avatars and the custom app icon are decoded at the size they're shown, not the photo's full size. This uses less memory and makes scrolling smoother.
+
 ## [0.68.0] - 2026-12-11
 
 ### Changed
