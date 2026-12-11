@@ -411,11 +411,7 @@ class _NrPurchaseSectionState extends ConsumerState<NrPurchaseSection> {
             ),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => setState(() => _extras = !_extras),
-              icon: Icon(_extras ? Icons.expand_less : Icons.expand_more),
-              label: Text(nrL(context, 'Tax, tip, fees and discounts', 'Impuestos, propina, cargos y descuentos')),
-            ),
+            child: PrismButton(label: nrL(context, 'Tax, tip, fees and discounts', 'Impuestos, propina, cargos y descuentos'), onPressed: () => setState(() => _extras = !_extras), icon: _extras ? Icons.expand_less : Icons.expand_more, density: PrismControlDensity.compact),
           ),
           if (_extras)
             LayoutBuilder(
@@ -578,14 +574,9 @@ class _NrPurchaseSectionState extends ConsumerState<NrPurchaseSection> {
             const SizedBox(height: 4),
             Align(
               alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                icon: const Icon(Icons.event_outlined, size: 18),
-                label: Text(
-                  _date == null
+              child: PrismButton(label: _date == null
                       ? nrL(context, 'Purchase date: same as the log', 'Fecha de compra: la del registro')
-                      : nrL(context, 'Purchase date: ${nrDate(context, _date!)}', 'Fecha: ${nrDate(context, _date!)}'),
-                ),
-                onPressed: () async {
+                      : nrL(context, 'Purchase date: ${nrDate(context, _date!)}', 'Fecha: ${nrDate(context, _date!)}'), onPressed: () async {
                   final d = await showPrismDatePicker(
                     context: context,
                     firstDate: DateTime(2000),
@@ -593,8 +584,7 @@ class _NrPurchaseSectionState extends ConsumerState<NrPurchaseSection> {
                     initialDate: when,
                   );
                   if (d != null) _set(() => _date = DateTime(d.year, d.month, d.day, when.hour, when.minute));
-                },
-              ),
+                }, icon: Icons.event_outlined, density: PrismControlDensity.compact),
             ),
             for (final c in candidates)
               _Candidate(

@@ -15,6 +15,7 @@ import 'package:prism_plurality/features/nutrition/nr/nr_restaurants.dart';
 import 'package:prism_plurality/features/nutrition/nr/nr_widgets.dart';
 import 'package:prism_plurality/shared/media/prism_media.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/widgets/prism_expandable_section.dart';
 
 const nrTemps = <(String, String, String)>[
   ('hot', 'Hot', 'Caliente'),
@@ -522,7 +523,7 @@ class _LogSheetState extends ConsumerState<_LogSheet> {
           ),
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(onPressed: _applyQuick, child: Text(nrL(context, 'Fill in', 'Completar'))),
+            child: PrismButton(label: nrL(context, 'Fill in', 'Completar'), onPressed: _applyQuick, density: PrismControlDensity.compact),
           ),
         ],
         PrismTextField(
@@ -538,17 +539,9 @@ class _LogSheetState extends ConsumerState<_LogSheet> {
               spacing: 6,
               children: [
                 if (_tpl != null)
-                  InputChip(
-                    avatar: const Icon(Icons.menu_book_outlined, size: 16),
-                    label: Text(nrL(context, 'From the library', 'De la biblioteca')),
-                    onDeleted: () => setState(() => _tpl = null),
-                  ),
+                  PrismChip(label: '${nrL(context, 'From the library', 'De la biblioteca')}  ✕', selected: true, onTap: () => setState(() => _tpl = null), avatar: const Icon(Icons.menu_book_outlined, size: 16)),
                 if (_barcode != null)
-                  InputChip(
-                    avatar: const Icon(Icons.qr_code, size: 16),
-                    label: Text(_barcode!),
-                    onDeleted: () => setState(() => _barcode = null),
-                  ),
+                  PrismChip(label: '${_barcode!}  ✕', selected: true, onTap: () => setState(() => _barcode = null), avatar: const Icon(Icons.qr_code, size: 16)),
               ],
             ),
           ),
@@ -761,11 +754,7 @@ class _LogSheetState extends ConsumerState<_LogSheet> {
         if (!_more)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => setState(() => _more = true),
-              icon: const Icon(Icons.unfold_more),
-              label: Text(nrL(context, 'Show every field', 'Mostrar todos los campos')),
-            ),
+            child: PrismButton(label: nrL(context, 'Show every field', 'Mostrar todos los campos'), onPressed: () => setState(() => _more = true), icon: Icons.unfold_more, density: PrismControlDensity.compact),
           ),
         PrismSwitchRow(
           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -793,16 +782,12 @@ class _LogSheetState extends ConsumerState<_LogSheet> {
     ];
     return Padding(
       padding: const EdgeInsets.only(top: 10),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        title: Text(nrL(context, 'Nutrition (optional)', 'Nutrición (opcional)')),
-        subtitle: Text(
+      child: PrismExpandableSection(title: Text(nrL(context, 'Nutrition (optional)', 'Nutrición (opcional)')), subtitle: Text(
           _nSource?.startsWith('off') == true
               ? nrL(context, 'From Open Food Facts · check the package', 'De Open Food Facts · revisa el envase')
               : nrL(context, 'Leave blank if unknown', 'Déjalo en blanco si no lo sabes'),
           style: t.textTheme.bodySmall,
-        ),
-        children: [
+        ), children: [
           LayoutBuilder(
             builder: (context, c) {
               final w = c.maxWidth >= 480 ? (c.maxWidth - 16) / 3 : (c.maxWidth - 8) / 2;
@@ -825,8 +810,7 @@ class _LogSheetState extends ConsumerState<_LogSheet> {
             },
           ),
           const SizedBox(height: 8),
-        ],
-      ),
+        ]),
     );
   }
 
@@ -1293,11 +1277,7 @@ class _PurchaseSummary extends ConsumerWidget {
         if (p.status == NrLinkStatus.linked)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              icon: const Icon(Icons.undo, size: 18),
-              label: Text(nrL(context, 'Record a refund or repayment', 'Registrar reembolso o devolución')),
-              onPressed: () => _refund(context, ref),
-            ),
+            child: PrismButton(label: nrL(context, 'Record a refund or repayment', 'Registrar reembolso o devolución'), onPressed: () => _refund(context, ref), icon: Icons.undo, density: PrismControlDensity.compact),
           ),
       ],
     );

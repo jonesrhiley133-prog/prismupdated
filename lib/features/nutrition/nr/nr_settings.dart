@@ -15,6 +15,7 @@ import 'package:prism_plurality/features/nutrition/nr/nr_widgets.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/notify.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/widgets/prism_expandable_section.dart';
 
 /// Pantry reminders: one gentle note the morning before an item's expiry
 /// date, and one for items running low. Only what's switched on is kept.
@@ -253,11 +254,7 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
             ),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => _editForm(null),
-              icon: const Icon(Icons.add),
-              label: Text(nrL(context, 'New form', 'Nuevo formulario')),
-            ),
+            child: PrismButton(label: nrL(context, 'New form', 'Nuevo formulario'), onPressed: () => _editForm(null), icon: Icons.add, density: PrismControlDensity.compact),
           ),
           TrackerLabel(nrL(context, 'Custom fields', 'Campos personalizados')),
           for (final f in s.customFields)
@@ -278,11 +275,7 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
             ),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: _addField,
-              icon: const Icon(Icons.add),
-              label: Text(nrL(context, 'New field', 'Nuevo campo')),
-            ),
+            child: PrismButton(label: nrL(context, 'New field', 'Nuevo campo'), onPressed: _addField, icon: Icons.add, density: PrismControlDensity.compact),
           ),
           TrackerLabel(nrL(context, 'Meal categories', 'Categorías de comida')),
           const _CategoryEditor(),
@@ -408,14 +401,9 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
           ],
           TrackerLabel(nrL(context, 'About nutrients', 'Sobre los nutrientes')),
           for (final e in nrNutrientInfo.entries)
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: const EdgeInsets.only(bottom: 8),
-              title: Text(
+            PrismExpandableSection(contentPadding: const EdgeInsets.only(bottom: 8), title: Text(
                 nrNutrients.where((n) => n.$1 == e.key).map((n) => nrL(context, n.$2, n.$3)).firstOrNull ?? e.key,
-              ),
-              children: [Text(nrL(context, e.value.$1, e.value.$2), style: t.textTheme.bodySmall)],
-            ),
+              ), children: [Text(nrL(context, e.value.$1, e.value.$2), style: t.textTheme.bodySmall)]),
           Text(
             nrL(context, 'General information, not medical advice.', 'Información general, no consejo médico.'),
             style: t.textTheme.bodySmall,
@@ -694,13 +682,10 @@ class _ListEditorState extends State<_ListEditor> {
           runSpacing: 6,
           children: [
             for (final v in widget.values)
-              InputChip(
-                label: Text(v),
-                onDeleted: () => widget.onChanged([
+              PrismChip(label: '${v}  ✕', selected: true, onTap: () => widget.onChanged([
                   for (final x in widget.values)
                     if (x != v) x,
-                ]),
-              ),
+                ])),
           ],
         ),
       const SizedBox(height: 6),
@@ -778,11 +763,7 @@ class _CategoryEditor extends ConsumerWidget {
         for (final c in cats)
           c.record == null
               ? PrismChip(avatar: Icon(c.icon, size: 15), label: c.name, selected: false, onTap: null)
-              : InputChip(
-                  avatar: Icon(c.icon, size: 15),
-                  label: Text(c.name),
-                  onDeleted: () => ref.read(trackerNotifierProvider.notifier).delete(c.record!.id),
-                ),
+              : PrismChip(label: '${c.name}  ✕', selected: true, onTap: () => ref.read(trackerNotifierProvider.notifier).delete(c.record!.id), avatar: Icon(c.icon, size: 15)),
         PrismChip(
           avatar: const Icon(Icons.add, size: 16),
           label: nrL(context, 'Add', 'Añadir'),

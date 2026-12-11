@@ -636,7 +636,7 @@ class _NrStepTimerState extends State<NrStepTimer> {
             onPressed: _toggle,
           ),
           if (_left != widget.seconds && _t == null)
-            TextButton(onPressed: () => setState(() => _left = widget.seconds), child: Text(nrL(context, 'Reset', 'Reiniciar'))),
+            PrismButton(label: nrL(context, 'Reset', 'Reiniciar'), onPressed: () => setState(() => _left = widget.seconds), density: PrismControlDensity.compact),
         ],
       ),
     );
@@ -812,11 +812,7 @@ class _RecipeEditorState extends ConsumerState<_RecipeEditor> {
           ),
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            icon: const Icon(Icons.add),
-            label: Text(nrL(context, 'Add ingredient', 'Añadir ingrediente')),
-            onPressed: () => setState(() => _ing.add(_IngRow(null))),
-          ),
+          child: PrismButton(label: nrL(context, 'Add ingredient', 'Añadir ingrediente'), onPressed: () => setState(() => _ing.add(_IngRow(null))), icon: Icons.add, density: PrismControlDensity.compact),
         ),
         NrHeading(nrL(context, 'Steps', 'Pasos')),
         for (final (k, row) in _steps.indexed)
@@ -838,11 +834,7 @@ class _RecipeEditorState extends ConsumerState<_RecipeEditor> {
           ),
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            icon: const Icon(Icons.add),
-            label: Text(nrL(context, 'Add step', 'Añadir paso')),
-            onPressed: () => setState(() => _steps.add(_StepRow(null))),
-          ),
+          child: PrismButton(label: nrL(context, 'Add step', 'Añadir paso'), onPressed: () => setState(() => _steps.add(_StepRow(null))), icon: Icons.add, density: PrismControlDensity.compact),
         ),
         TrackerLabel(nrL(context, 'Photos', 'Fotos')),
         MediaAttachRow(ids: _media, allowVideo: false, allowAudio: false, onChanged: (v) => setState(() => _media = v)),

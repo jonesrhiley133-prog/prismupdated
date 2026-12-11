@@ -646,6 +646,7 @@ class _BlurPopupContent extends StatelessWidget {
                   child: Material(
                     type: MaterialType.transparency,
                     child: ListView.builder(
+                      primary: false,
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       shrinkWrap: true,
                       itemCount: itemCount,

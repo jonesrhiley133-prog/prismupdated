@@ -195,9 +195,10 @@ class _FilterSummary extends ConsumerWidget {
           Icon(Icons.filter_alt_outlined, size: 16, color: t.colorScheme.primary),
           const SizedBox(width: 6),
           Expanded(child: Text(parts.join(' · '), style: t.textTheme.labelMedium, maxLines: 2)),
-          TextButton(
+          PrismButton(
+            label: tr(context, 'Clear', 'Quitar'),
             onPressed: () => fsSave(ref, {'excluded': <String>[], 'group': null, 'statuses': <String>[], 'ongoing': true, 'archived': false}),
-            child: Text(tr(context, 'Clear', 'Quitar')),
+            density: PrismControlDensity.compact,
           ),
         ],
       ),
@@ -230,7 +231,7 @@ class FsOverviewTab extends ConsumerWidget {
           title: tr(context, 'Switching activity', 'Actividad de cambios'),
           caption: tr(context, 'When front changes were recorded · tap a cell for its logs', 'Cuándo se registraron cambios · toca una celda'),
           exportName: 'switching-activity',
-          trailing: TextButton(onPressed: () => goTab('patterns'), child: Text(tr(context, 'More', 'Más'))),
+          trailing: PrismButton(label: tr(context, 'More', 'Más'), onPressed: () => goTab('patterns'), density: PrismControlDensity.compact),
           child: FsHeatmap(
             values: r.heatSwitches,
             color: Theme.of(context).colorScheme.primary,
@@ -457,7 +458,7 @@ class _RankingSection extends StatelessWidget {
       title: tr(context, 'Front time by headmate', 'Tiempo de frente por integrante'),
       caption: tr(context, 'Percent ${fsBaseLabel(context, s.percentBase)}', 'Porcentaje ${fsBaseLabel(context, s.percentBase)}'),
       exportName: 'front-time-by-headmate',
-      trailing: TextButton(onPressed: onTap, child: Text(tr(context, 'Details', 'Detalles'))),
+      trailing: PrismButton(label: tr(context, 'Details', 'Detalles'), onPressed: onTap, density: PrismControlDensity.compact),
       child: SizedBox(
         height: 200,
         child: ListView(

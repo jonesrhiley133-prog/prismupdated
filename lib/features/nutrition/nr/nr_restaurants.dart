@@ -144,10 +144,7 @@ class _NrRestaurantsTabState extends ConsumerState<NrRestaurantsTab> {
         for (final r in list.take(_limit)) _RestaurantRow(r: r, last: used[r.key]),
         if (list.length > _limit)
           Center(
-            child: TextButton(
-              onPressed: () => setState(() => _limit += 40),
-              child: Text(nrL(context, 'Show more', 'Mostrar más')),
-            ),
+            child: PrismButton(label: nrL(context, 'Show more', 'Mostrar más'), onPressed: () => setState(() => _limit += 40), density: PrismControlDensity.compact),
           ),
         const SizedBox(height: 8),
         Text(

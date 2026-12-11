@@ -154,7 +154,15 @@ class LookBackdrop extends StatelessWidget {
 /// the current route ("/journal/…" → "journal", "/" → "home").
 String? lookPageOf(BuildContext context) {
   try {
-    final segments = GoRouterState.of(context).uri.pathSegments;
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return null;
+    // GoRouterState.of loops forever for a screen pushed with Navigator.push
+    // inside the shell (go_router walks back to the same navigator), which
+    // froze the app. Only ask it for real router pages; pushed screens use the
+    // router's current location, i.e. the page they were opened from.
+    final segments = ModalRoute.of(context)?.settings is Page<Object?>
+        ? GoRouterState.of(context).uri.pathSegments
+        : router.routeInformationProvider.value.uri.pathSegments;
     if (segments.isEmpty) return 'home';
     // An alter's or subsystem's own profile can have its own background.
     if (segments.length >= 2 && segments.first == 'members') return 'profiles';

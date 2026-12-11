@@ -369,7 +369,7 @@ selected: false,
               },
             ),
             if (_expires != null)
-              TextButton(onPressed: () => setState(() => _expires = null), child: Text(nrL(context, 'Clear expiry', 'Quitar fecha'))),
+              PrismButton(label: nrL(context, 'Clear expiry', 'Quitar fecha'), onPressed: () => setState(() => _expires = null), density: PrismControlDensity.compact),
           ],
         ),
         const SizedBox(height: 8),

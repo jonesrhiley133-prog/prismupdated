@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'package:prism_plurality/core/services/screen_security_service.dart';
@@ -48,7 +49,7 @@ class _SecureScopeState extends State<SecureScope> {
         widget.allowAndroidScreenCapture) {
       return;
     }
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return;
 
     unawaited(
       ScreenSecurityService.disable(

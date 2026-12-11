@@ -299,9 +299,9 @@ class NrPlanRow extends ConsumerWidget {
             ),
             NrMemberStack(ids: nrMembersOf(p)),
             if (!done && !skipped)
-              TextButton(onPressed: () => nrLogPlan(context, ref, p, day), child: Text(nrL(context, 'Log', 'Registrar'))),
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert, size: 20),
+              PrismButton(label: nrL(context, 'Log', 'Registrar'), onPressed: () => nrLogPlan(context, ref, p, day), density: PrismControlDensity.compact),
+            PrismPopupMenu<String>(
+              icon: Icons.more_vert,
               onSelected: (v) async {
                 switch (v) {
                   case 'skip':
@@ -325,11 +325,11 @@ class NrPlanRow extends ConsumerWidget {
                     await ref.read(trackerNotifierProvider.notifier).save(p.withFields({'idea': true, 'recur': null}));
                 }
               },
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'skip', child: Text(skipped ? nrL(context, 'Un-skip', 'Quitar omisión') : nrL(context, 'Skip this time', 'Omitir esta vez'))),
-                PopupMenuItem(value: 'move', child: Text(nrL(context, 'Move to another day', 'Mover a otro día'))),
-                if (done) PopupMenuItem(value: 'open', child: Text(nrL(context, 'Open the log', 'Abrir registro'))),
-                PopupMenuItem(value: 'idea', child: Text(nrL(context, 'Move to idea board', 'Mover a ideas'))),
+              items: [
+                PrismMenuItem(value: 'skip', icon: Icons.redo, label: skipped ? nrL(context, 'Un-skip', 'Quitar omisión') : nrL(context, 'Skip this time', 'Omitir esta vez')),
+                PrismMenuItem(value: 'move', icon: Icons.event_outlined, label: nrL(context, 'Move to another day', 'Mover a otro día')),
+                if (done) PrismMenuItem(value: 'open', icon: Icons.open_in_new, label: nrL(context, 'Open the log', 'Abrir registro')),
+                PrismMenuItem(value: 'idea', icon: Icons.lightbulb_outline, label: nrL(context, 'Move to idea board', 'Mover a ideas')),
               ],
             ),
           ],
@@ -425,12 +425,13 @@ class _Ideas extends ConsumerWidget {
       runSpacing: 8,
       children: [
         for (final p in ideas)
-          InputChip(
-            label: Text(p.title),
-            onPressed: () => showNrPlanEditor(context, editing: p),
-            deleteIcon: const Icon(Icons.event_available, size: 18),
-            deleteButtonTooltipMessage: nrL(context, 'Schedule', 'Programar'),
-            onDeleted: () async {
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            PrismChip(label: p.title, selected: false, onTap: () => showNrPlanEditor(context, editing: p)),
+            IconButton(
+            tooltip: nrL(context, 'Schedule', 'Programar'),
+            icon: const Icon(Icons.event_available, size: 18),
+            visualDensity: VisualDensity.compact,
+            onPressed: () async {
               final d = await showPrismDatePicker(
                 context: context,
                 initialDate: DateTime.now(),
@@ -443,6 +444,7 @@ class _Ideas extends ConsumerWidget {
               );
             },
           ),
+          ]),
       ],
     );
   }

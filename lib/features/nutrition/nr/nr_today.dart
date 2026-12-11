@@ -171,11 +171,7 @@ class _NrTodayTabState extends ConsumerState<NrTodayTab> {
             ...children,
             const SizedBox(height: 12),
             Center(
-              child: TextButton.icon(
-                onPressed: () => _customise(context),
-                icon: const Icon(Icons.tune, size: 18),
-                label: Text(nrL(context, 'Customise this page', 'Personalizar esta página')),
-              ),
+              child: PrismButton(label: nrL(context, 'Customise this page', 'Personalizar esta página'), onPressed: () => _customise(context), icon: Icons.tune, density: PrismControlDensity.compact),
             ),
           ],
         );

@@ -1410,6 +1410,11 @@ class _MembersScreenState extends ConsumerState<MembersScreen>
                             final label = memberTilePrefs
                                 .frontingTerms
                                 .activeSectionLabel;
+                            // On very narrow tiles the front toggle needs
+                            // the room; its − icon already shows the state.
+                            if (constraints.maxWidth < 24) {
+                              return const SizedBox.shrink();
+                            }
                             final iconOnly =
                                 constraints.maxWidth <
                                 _kFrontingPillMinimumLabelWidth;
@@ -1417,8 +1422,8 @@ class _MembersScreenState extends ConsumerState<MembersScreen>
                               label: iconOnly ? '' : label,
                               icon: AppIcons.flashOn,
                               color: AppColors.fronting(theme.brightness),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: iconOnly ? 4 : 8,
                                 vertical: 4,
                               ),
                             );
@@ -1434,17 +1439,41 @@ class _MembersScreenState extends ConsumerState<MembersScreen>
                           },
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      if (!memberTilePrefs.showFrontButtons ||
+                          member.isAlwaysFronting)
+                        const SizedBox(width: 4),
                     ],
-                    if (memberTilePrefs.showFrontButtons && !isFronting) ...[
+                    if (memberTilePrefs.showFrontButtons &&
+                        !(isFronting && member.isAlwaysFronting)) ...[
+                      // Toggles: puts the member in front, or takes them out
+                      // when they're already fronting.
                       IconButton(
-                        tooltip: frontButtonLabel,
-                        icon: Icon(AppIcons.add),
+                        tooltip: isFronting
+                            ? tr(
+                                context,
+                                'Remove from front: $resolvedName',
+                                'Quitar del frente: $resolvedName',
+                              )
+                            : frontButtonLabel,
+                        icon: Icon(isFronting ? AppIcons.remove : AppIcons.add),
+                        // Compact while fronting so the fronting pill keeps
+                        // its room on narrow tiles.
+                        padding: isFronting ? EdgeInsets.zero : null,
+                        constraints: isFronting
+                            ? const BoxConstraints.tightFor(
+                                width: 32,
+                                height: 40,
+                              )
+                            : null,
                         onPressed: memberTilePrefs.frontingActionBusy
                             ? null
                             : () {
                                 Haptics.selection();
-                                unawaited(_startFronting(member));
+                                unawaited(
+                                  isFronting
+                                      ? _endFronting(member)
+                                      : _startFronting(member),
+                                );
                               },
                       ),
                       const SizedBox(width: 4),
@@ -1555,6 +1584,32 @@ class _MembersScreenState extends ConsumerState<MembersScreen>
         message:
             '${member.effectiveName(preferDisplayName: ref.read(memberNamePreferDisplayProvider))} '
             'is ${frontingTerms.currentlyActivePhrase}.',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      PrismToast.error(
+        context,
+        message: context.l10n.frontingErrorSwitchingFronter(e),
+      );
+    }
+  }
+
+  Future<void> _endFronting(Member member) async {
+    try {
+      final submitted = await ref
+          .read(memberFrontActionBusyProvider.notifier)
+          .submit(member, MemberFrontAction.end);
+      if (!submitted || !mounted) return;
+      final name = member.effectiveName(
+        preferDisplayName: ref.read(memberNamePreferDisplayProvider),
+      );
+      PrismToast.show(
+        context,
+        message: tr(
+          context,
+          '$name was taken out of front.',
+          '$name salió del frente.',
+        ),
       );
     } catch (e) {
       if (!mounted) return;

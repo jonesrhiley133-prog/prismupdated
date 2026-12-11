@@ -346,16 +346,15 @@ class _FsSettingsSheet extends ConsumerWidget {
 
 Future<String?> _askName(BuildContext context) {
   final c = TextEditingController();
-  return showDialog<String>(
+  final nav = Navigator.of(context, rootNavigator: true);
+  return PrismDialog.show<String>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(tr(ctx, 'Preset name', 'Nombre del filtro')),
-      content: TextField(controller: c, autofocus: true, onSubmitted: (v) => Navigator.pop(ctx, v)),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr(ctx, 'Cancel', 'Cancelar'))),
-        TextButton(onPressed: () => Navigator.pop(ctx, c.text), child: Text(tr(ctx, 'Save', 'Guardar'))),
-      ],
-    ),
+    title: tr(context, 'Preset name', 'Nombre del filtro'),
+    builder: (ctx) => PrismTextField(controller: c, autofocus: true, onSubmitted: (v) => nav.pop(v)),
+    actions: [
+      PrismButton(label: tr(context, 'Cancel', 'Cancelar'), onPressed: () => nav.pop()),
+      PrismButton(label: tr(context, 'Save', 'Guardar'), tone: PrismButtonTone.filled, onPressed: () => nav.pop(c.text)),
+    ],
   );
 }
 

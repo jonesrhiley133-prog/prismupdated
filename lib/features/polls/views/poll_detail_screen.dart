@@ -32,7 +32,7 @@ class _PollDetailScreenState extends ConsumerState<PollDetailScreen> {
 
   PollDetailTab _initial(PollView p, DateTime now) {
     String? q = widget.initialTab;
-    if (q == null) {
+    if (q == null && ModalRoute.of(context)?.settings is Page<Object?>) {
       try {
         q = GoRouterState.of(context).uri.queryParameters['tab'];
       } catch (_) {}

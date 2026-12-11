@@ -54,20 +54,21 @@ class PrismPill extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, size: 14, color: colors.foreground),
-            const SizedBox(width: 6),
+            if (label.isNotEmpty) const SizedBox(width: 6),
           ],
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colors.foreground,
-                fontWeight: FontWeight.w700,
-                height: 1,
+          if (label.isNotEmpty)
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.foreground,
+                  fontWeight: FontWeight.w700,
+                  height: 1,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

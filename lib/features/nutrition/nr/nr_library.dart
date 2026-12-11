@@ -16,6 +16,7 @@ import 'package:prism_plurality/features/nutrition/nr/nr_widgets.dart';
 import 'package:prism_plurality/shared/media/prism_media.dart';
 import 'package:prism_plurality/shared/share_file.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/widgets/prism_expandable_section.dart';
 
 /// Reads a picked JSON file (works on web too).
 Future<String?> nrPickJsonText() async {
@@ -230,10 +231,7 @@ class _NrLibraryTabState extends ConsumerState<NrLibraryTab> {
           for (final t in list.take(_limit)) NrTemplateRow(template: t),
           if (list.length > _limit)
             Center(
-              child: TextButton(
-                onPressed: () => setState(() => _limit += 60),
-                child: Text(nrL(context, 'Show more (${list.length - _limit})', 'Mostrar más (${list.length - _limit})')),
-              ),
+              child: PrismButton(label: nrL(context, 'Show more (${list.length - _limit})', 'Mostrar más (${list.length - _limit})'), onPressed: () => setState(() => _limit += 60), density: PrismControlDensity.compact),
             ),
         ],
         if (s.onlineLookup && _query.length >= 3) ...[
@@ -758,11 +756,7 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
           ],
         ),
         if (s.showNutrition)
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: Text(nrL(context, 'Nutrition per serving (optional)', 'Nutrición por ración (opcional)')),
-            subtitle: Text(nrL(context, 'Leave blank if unknown', 'Déjalo en blanco si no lo sabes')),
-            children: [
+          PrismExpandableSection(title: Text(nrL(context, 'Nutrition per serving (optional)', 'Nutrición por ración (opcional)')), subtitle: Text(nrL(context, 'Leave blank if unknown', 'Déjalo en blanco si no lo sabes')), children: [
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -781,8 +775,7 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
                 ],
               ),
               const SizedBox(height: 8),
-            ],
-          ),
+            ]),
         TrackerLabel(nrL(context, 'Headmates who like this', 'Integrantes a quienes les gusta')),
         _MemberMulti(selected: _members, onChanged: (v) => setState(() => _members = v)),
         PrismSwitchRow(
@@ -958,11 +951,7 @@ class _CollectionView extends ConsumerWidget {
                 ],
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    icon: const Icon(Icons.create_new_folder_outlined),
-                    label: Text(nrL(context, 'Add a collection inside', 'Añadir colección dentro')),
-                    onPressed: () => showNrCollectionEditor(context, scope: scope, parent: id),
-                  ),
+                  child: PrismButton(label: nrL(context, 'Add a collection inside', 'Añadir colección dentro'), onPressed: () => showNrCollectionEditor(context, scope: scope, parent: id), icon: Icons.create_new_folder_outlined, density: PrismControlDensity.compact),
                 ),
                 NrHeading(nrL(context, 'Items', 'Elementos')),
                 if (items.isEmpty)

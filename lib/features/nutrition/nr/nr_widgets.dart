@@ -66,7 +66,7 @@ class NrHeading extends StatelessWidget {
             ),
           ),
           if (action != null && onAction != null)
-            TextButton(onPressed: onAction, child: Text(action!)),
+            PrismButton(label: action!, onPressed: onAction!, density: PrismControlDensity.compact),
         ],
       ),
     );
@@ -492,9 +492,9 @@ class _NrOrderEditorState extends State<NrOrderEditor> {
     },
     children: [
       for (final (i, k) in _order.indexed)
-        ListTile(
+        PrismListRow(
           key: ValueKey(k),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           leading: ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_indicator)),
           title: Text(widget.items[k] ?? k),
           trailing: widget.locked.contains(k)

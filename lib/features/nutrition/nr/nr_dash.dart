@@ -14,6 +14,7 @@ import 'package:prism_plurality/features/nutrition/nr/nr_planner.dart';
 import 'package:prism_plurality/features/nutrition/nr/nr_widgets.dart';
 import 'package:prism_plurality/shared/media/prism_media.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/widgets/blur_popup.dart';
 
 /// Everything the cards need about one day, computed once.
 class NrDayData {
@@ -1331,13 +1332,21 @@ class _NrInsightsCardState extends ConsumerState<NrInsightsCard> {
     return NrCard(
       title: nrL(context, 'Insights', 'Patrones'),
       icon: Icons.insights_outlined,
-      trailing: PopupMenuButton<bool>(
-        initialValue: _month,
-        onSelected: (v) => setState(() => _month = v),
-        itemBuilder: (_) => [
-          PopupMenuItem(value: false, child: Text(nrL(context, 'This week', 'Esta semana'))),
-          PopupMenuItem(value: true, child: Text(nrL(context, 'Last 4 weeks', 'Últimas 4 semanas'))),
-        ],
+      trailing: BlurPopupAnchor(
+        trigger: BlurPopupTrigger.tap,
+        width: 200,
+        maxHeight: 160,
+        itemCount: 2,
+        semanticLabel: nrL(context, 'Range', 'Rango'),
+        itemBuilder: (ctx, i, close) => PrismListRow(
+          dense: true,
+          title: Text(i == 0 ? nrL(context, 'This week', 'Esta semana') : nrL(context, 'Last 4 weeks', 'Últimas 4 semanas')),
+          trailing: _month == (i == 1) ? const Icon(Icons.check, size: 18) : null,
+          onTap: () {
+            close();
+            setState(() => _month = i == 1);
+          },
+        ),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(

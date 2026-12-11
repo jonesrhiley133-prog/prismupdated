@@ -46,6 +46,7 @@ class ScreenSecurityService {
   /// on iOS — the secure text field trick is applied unconditionally
   /// when any scope is active there.
   static Future<void> enable({bool blockAndroidScreenCapture = true}) async {
+    if (kIsWeb) return;
     if (Platform.isAndroid && !blockAndroidScreenCapture) return;
     _scopeRefCount++;
     await _reconcile();
@@ -54,6 +55,7 @@ class ScreenSecurityService {
   /// Release a secure display request. The flag is cleared only when all
   /// requesters and the global mode are off.
   static Future<void> disable({bool blockAndroidScreenCapture = true}) async {
+    if (kIsWeb) return;
     if (Platform.isAndroid && !blockAndroidScreenCapture) return;
     if (_scopeRefCount > 0) _scopeRefCount--;
     await _reconcile();

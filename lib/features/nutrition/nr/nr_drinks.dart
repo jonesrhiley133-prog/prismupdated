@@ -8,6 +8,7 @@ import 'package:prism_plurality/features/nutrition/nr/nr_purchase.dart';
 import 'package:prism_plurality/features/nutrition/nr/nr_restaurants.dart';
 import 'package:prism_plurality/features/nutrition/nr/nr_widgets.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/widgets/prism_expandable_section.dart';
 
 const nrIce = <(String, String, String)>[
   ('none', 'No ice', 'Sin hielo'),
@@ -279,10 +280,7 @@ selected: false,
         ),
         TrackerLabel(nrL(context, 'Temperature', 'Temperatura')),
         NrChoice(options: nrDrinkTemps, value: _temp, onChanged: (v) => setState(() => _temp = v)),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text(nrL(context, 'Details (optional)', 'Detalles (opcional)')),
-          children: [
+        PrismExpandableSection(title: Text(nrL(context, 'Details (optional)', 'Detalles (opcional)')), children: [
             TrackerLabel(nrL(context, 'Ice', 'Hielo')),
             NrChoice(options: nrIce, value: _ice, onChanged: (v) => setState(() => _ice = v)),
             TrackerLabel(nrL(context, 'Milk', 'Leche')),
@@ -324,8 +322,7 @@ selected: false,
               onChanged: (v) => setState(() => _hydrating = v),
             ),
             const SizedBox(height: 8),
-          ],
-        ),
+          ]),
         NrWhoPicker(
           member: _member,
           shared: _shared,
