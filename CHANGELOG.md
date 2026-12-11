@@ -2,6 +2,20 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.65.1] - 2026-12-11
+
+### Fixed
+
+- **The app no longer freezes when opening certain screens.** Any screen opened from a menu inside the main app could lock up Prism, on the app and the website. This included Emojis & stickers, Media & storage, Select and New smart album in the Media library menu. The cause was an endless loop when Prism looked up the page's background. The lookup now only uses the router for real router pages.
+- **Website: no more grey box during setup.** On the website, the "pair an existing device" path could fail on the recovery-phrase and Face ID / fingerprint steps, because they asked which phone platform they were on. Those checks are now skipped on the web.
+- **Journal:** switching tabs, layouts, prompt views, reflection filters and the dream favourites toggle now animates smoothly. The compact entry strip is a little taller.
+- **Animations on newer pages:** tab and view switches now fade and slide in Mood, Locations, Emoji Studio, Groups, School, Relationships, Dissociation, Health appointments, Chat Studio, chat expressions, Companions, Polls, Media library, Notes, Scrapbook covers and Decoration Studio. The top bar fades and collapses properly on the Journal page. All of this is off when reduced motion is on.
+- Nourish and Fronting Statistics now use Prism's own buttons, chips, menus, dialogs and expandable sections everywhere.
+
+### Changed
+
+- **Headmates: the quick front button toggles.** Tap + to put a headmate in front. While they're fronting, the button turns into −, and tapping it takes them out of front. Headmates set to always front keep only the fronting badge.
+
 ## [0.65.0] - 2026-12-11
 
 ### Added
