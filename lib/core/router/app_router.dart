@@ -26,19 +26,14 @@ import 'package:prism_plurality/features/settings/views/font_studio_screen.dart'
 import 'package:prism_plurality/features/voice/voice_settings_screen.dart';
 import 'package:prism_plurality/features/passport/passport_screens.dart';
 import 'package:prism_plurality/features/settings/views/graphics_settings_screen.dart';
-import 'package:prism_plurality/features/dissociation/dx_screen.dart'
-    show DissociationScreen;
+import 'package:prism_plurality/features/dissociation/dx_screen.dart' show DissociationScreen;
 import 'package:prism_plurality/features/yumeships/yume_collections.dart'
     show YumeCollectionScreen, YumeCollectionsArrangeScreen;
-import 'package:prism_plurality/features/yumeships/yume_export.dart'
-    show YumeExportScreen;
-import 'package:prism_plurality/features/yumeships/yume_hub.dart'
-    show YumeshipsHubScreen, YumeArrangeScreen;
-import 'package:prism_plurality/features/yumeships/yume_settings_screen.dart'
-    show YumeSettingsScreen;
+import 'package:prism_plurality/features/yumeships/yume_export.dart' show YumeExportScreen;
+import 'package:prism_plurality/features/yumeships/yume_hub.dart' show YumeshipsHubScreen, YumeArrangeScreen;
+import 'package:prism_plurality/features/yumeships/yume_settings_screen.dart' show YumeSettingsScreen;
 import 'package:prism_plurality/features/yumeships/yume_ship_screen.dart';
-import 'package:prism_plurality/features/yumeships/yume_sonas.dart'
-    show YumeSonaScreen, YumeSonasScreen;
+import 'package:prism_plurality/features/yumeships/yume_sonas.dart' show YumeSonaScreen, YumeSonasScreen;
 import 'package:prism_plurality/features/yumeships/yume_studio.dart'
     show YumeCreationScreen, YumeStudioScreen;
 import 'package:prism_plurality/features/online_games/online_screens.dart';
@@ -80,7 +75,6 @@ import '../../features/fronting/views/period_detail_screen.dart';
 import '../../features/fronting/views/session_detail_screen.dart';
 import '../../features/fronting/views/sleep_screen.dart';
 import '../../features/sleep_log/views/sleep_log_screen.dart';
-import '../../features/cycle/views/cycle_insights_screen.dart';
 import '../../features/polls/advanced/poll_stats_screen.dart';
 import '../../features/fronting_notification/views/fronting_notification_settings_screen.dart';
 import '../../features/home_widgets/views/home_widgets_screen.dart';
@@ -147,21 +141,17 @@ import '../../features/connected/views/system_timeline_screen.dart';
 import '../../features/contacts/views/contacts_screen.dart';
 import '../../features/intro_cards/intro_cards_screen.dart';
 import '../../features/availability/availability_screen.dart';
-import '../../features/analytics/analytics_hub_screen.dart'
-    deferred as analytics_hub_page;
+import '../../features/analytics/analytics_hub_screen.dart' deferred as analytics_hub_page;
 import '../../features/connections/connections_screens.dart';
 import '../../features/scrapbook/scrapbook_screens.dart';
 import '../../features/nutrition/nutrition_screen.dart';
 import '../../features/social/views/stories_screen.dart';
 import '../../features/music/views/music_screen.dart';
 import '../../shared/widgets/deferred_page.dart';
-import '../../features/headspace/views/headspace_screen.dart'
-    deferred as headspace_page;
-import '../../features/subsystems/hub/subsystem_hub.dart'
-    deferred as subsystems_page;
+import '../../features/headspace/views/headspace_screen.dart' deferred as headspace_page;
+import '../../features/subsystems/hub/subsystem_hub.dart' deferred as subsystems_page;
 import '../../features/subsystems/hub/subsystem_profile.dart';
-import '../../features/relationships/hub/rel_hub_screen.dart'
-    deferred as relationships_page;
+import '../../features/relationships/hub/rel_hub_screen.dart' deferred as relationships_page;
 import '../../features/relationships/hub/rel_profile.dart';
 import '../../features/school/views/school_screen.dart';
 import '../../features/school/hub/school_activities.dart' show ActivityPage;
@@ -169,8 +159,7 @@ import '../../features/school/hub/school_classes.dart' show ClassPage;
 import '../../features/finance/views/finance_screen.dart';
 import '../../features/fitness/views/fitness_screen.dart';
 import '../../features/achievements/views/achievements_screen.dart';
-import '../../features/dictionary/views/dictionary_screen.dart'
-    deferred as dictionary_page;
+import '../../features/dictionary/views/dictionary_screen.dart' deferred as dictionary_page;
 import '../../features/journal/views/journal_screen.dart';
 import '../../features/cycle/views/cycle_screen.dart';
 import '../../features/import_center/views/import_center_screen.dart';
@@ -188,8 +177,7 @@ import '../../features/settings/views/about_screen.dart';
 import '../../features/settings/views/reset_data_screen.dart';
 import '../../features/settings/views/custom_field_detail_screen.dart';
 import '../../features/settings/views/custom_fields_screen.dart';
-import '../../features/settings/views/analytics_screen.dart'
-    deferred as analytics_page;
+import '../../features/settings/views/analytics_screen.dart' deferred as analytics_page;
 import '../../features/members/views/note_detail_screen.dart';
 import '../../features/settings/views/pin_lock_settings_screen.dart';
 import '../../features/reminders/views/reminders_screen.dart';
@@ -206,8 +194,7 @@ import '../../features/habits/center/habit_center_screen.dart';
 import '../../features/habits/center/habit_dashboard.dart';
 import '../../features/alter_status/statuses_screen.dart';
 import '../../features/analytics/cofront_screen.dart' deferred as cofront_page;
-import '../../features/analytics/mood_correlation_screen.dart'
-    deferred as mood_correlation_page;
+import '../../features/analytics/mood_correlation_screen.dart' deferred as mood_correlation_page;
 import '../../features/automations/automations_screen.dart';
 import '../../features/demo/demo_mode_screen.dart';
 import '../../features/links/views/link_explorer_screen.dart';
@@ -222,13 +209,9 @@ final _habitsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'habits');
 final _pollsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'polls');
 final _settingsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'settings');
 final _membersNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'members');
-final _remindersNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'reminders',
-);
+final _remindersNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'reminders');
 final _notesNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'notes');
-final _statisticsNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'statistics',
-);
+final _statisticsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'statistics');
 final _timelineNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'timeline');
 final _sleepNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'sleep');
 final _boardsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'boards');
@@ -236,48 +219,26 @@ final _groupsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'groups');
 final _mediaNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'media');
 final _moodNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'mood');
 final _calendarNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'calendar');
-final _locationsNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'locations',
-);
+final _locationsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'locations');
 final _workNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'work');
 final _insightsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'insights');
 final _cycleNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'cycle');
 final _journalNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'journal');
-final _dictionaryNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'dictionary',
-);
-final _achievementsNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'achievements',
-);
+final _dictionaryNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'dictionary');
+final _achievementsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'achievements');
 final _fitnessNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'fitness');
 final _financeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'finance');
 final _schoolNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'school');
-final _relationshipsNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'relationships',
-);
-final _subsystemsNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'subsystems',
-);
-final _headspaceNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'headspace',
-);
+final _relationshipsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'relationships');
+final _subsystemsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'subsystems');
+final _headspaceNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'headspace');
 final _musicNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'music');
 final _storiesNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'stories');
-final _nutritionNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'nutrition',
-);
-final _scrapbookNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'scrapbook',
-);
-final _connectionsNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'connections',
-);
-final _analyticsNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'analytics',
-);
-final _availabilityNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'availability',
-);
+final _nutritionNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'nutrition');
+final _scrapbookNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'scrapbook');
+final _connectionsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'connections');
+final _analyticsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'analytics');
+final _availabilityNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'availability');
 final _socialNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'social');
 final _healthNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'health');
 final _astroNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'astro');
@@ -285,12 +246,8 @@ final _yumeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'yumeships');
 final _dxNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'dissociation');
 final _gamesNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'games');
 final _cozyNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'cozy');
-final _experiencesNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'experiences',
-);
-final _introductionsNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'introductions',
-);
+final _experiencesNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'experiences');
+final _introductionsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'introductions');
 final _contactsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'contacts');
 
 /// Notifier that triggers GoRouter redirect re-evaluation when onboarding
@@ -331,11 +288,7 @@ const _syncWrappedDekKey = 'prism_sync.wrapped_dek';
 const _syncRuntimeDekKey = 'prism_sync.runtime_dek';
 const _syncRuntimeDekWrappedKey = 'prism_sync.runtime_dek_wrapped_v1';
 
-Widget buildAppShellRoute(
-  BuildContext _,
-  GoRouterState state,
-  StatefulNavigationShell navigationShell,
-) {
+Widget buildAppShellRoute(BuildContext _, GoRouterState state, StatefulNavigationShell navigationShell) {
   return AppShell(navigationShell: navigationShell, routePath: state.uri.path);
 }
 
@@ -347,19 +300,12 @@ Future<bool> recoverCompletedOnboardingFromPairedState({
 }) async {
   final syncId = await readSecureValue(kSyncIdKey);
   final deviceId = await readSecureValue(kSyncDeviceIdKey);
-  if (syncId == null ||
-      syncId.isEmpty ||
-      deviceId == null ||
-      deviceId.isEmpty) {
+  if (syncId == null || syncId.isEmpty || deviceId == null || deviceId.isEmpty) {
     return false;
   }
 
   final snapshotApplyMarker = await readSecureValue(kSnapshotApplyCompleteKey);
-  if (!snapshotApplyCompleteMarkerMatches(
-    marker: snapshotApplyMarker,
-    syncId: syncId,
-    deviceId: deviceId,
-  )) {
+  if (!snapshotApplyCompleteMarkerMatches(marker: snapshotApplyMarker, syncId: syncId, deviceId: deviceId)) {
     return false;
   }
 
@@ -384,9 +330,8 @@ Future<bool> _recoverCompletedOnboardingFromPairedState(Ref ref) async {
     return await recoverCompletedOnboardingFromPairedState(
       readSecureValue: (key) async => (await safeSecureRead(key)).value,
       getMemberCount: ref.read(memberRepositoryProvider).getCount,
-      markOnboardingComplete: () => ref
-          .read(systemSettingsRepositoryProvider)
-          .updateHasCompletedOnboarding(true),
+      markOnboardingComplete: () =>
+          ref.read(systemSettingsRepositoryProvider).updateHasCompletedOnboarding(true),
     );
   } catch (e, st) {
     ErrorReportingService.instance.report(
@@ -443,9 +388,7 @@ Future<String?> resolveOnboardingRedirect({
 final routerProvider = Provider<GoRouter>((ref) {
   // Update the redirect notifier reactively.
   ref.listen(systemSettingsProvider, (_, next) {
-    _onboardingRedirectNotifier.hasCompleted = next.whenOrNull(
-      data: (s) => s.hasCompletedOnboarding,
-    );
+    _onboardingRedirectNotifier.hasCompleted = next.whenOrNull(data: (s) => s.hasCompletedOnboarding);
   });
 
   // Also set the initial value.
@@ -475,9 +418,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
     },
     redirect: (context, state) async {
-      FreezeWatchdog.crumb(
-        'redirect ${state.fullPath ?? state.matchedLocation}',
-      );
+      FreezeWatchdog.crumb('redirect ${state.fullPath ?? state.matchedLocation}');
       final onboarding = await resolveOnboardingRedirect(
         hasCompleted: _onboardingRedirectNotifier.hasCompleted,
         isOnboarding: state.matchedLocation == AppRoutePaths.onboarding,
@@ -487,10 +428,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       );
       if (onboarding != null) return onboarding;
       // Features turned off in Settings › Features can't be opened by link.
-      final off = disabledFeatureFor(
-        state.matchedLocation,
-        ref.read(featureStatesProvider),
-      );
+      final off = disabledFeatureFor(state.matchedLocation, ref.read(featureStatesProvider));
       if (off != null) return '${AppRoutePaths.settingsFeatures}?off=${off.id}';
       return null;
     },
@@ -538,9 +476,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           transitionsBuilder: (context, animation, _, child) => FadeTransition(
             opacity: animation,
             child: ScaleTransition(
-              scale: Tween(begin: 1.04, end: 1.0).animate(
-                CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-              ),
+              scale: Tween(
+                begin: 1.04,
+                end: 1.0,
+              ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
               child: child,
             ),
           ),
@@ -648,20 +587,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutePaths.socialPostRoute,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) =>
-            PostThreadScreen(postId: state.pathParameters['id']!),
+        builder: (context, state) => PostThreadScreen(postId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutePaths.socialAlterRoute,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) =>
-            AlterBlogScreen(memberId: state.pathParameters['id']!),
+        builder: (context, state) => AlterBlogScreen(memberId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutePaths.socialTagRoute,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) =>
-            TagScreen(tag: state.pathParameters['tag']!),
+        builder: (context, state) => TagScreen(tag: state.pathParameters['tag']!),
       ),
       GoRoute(
         path: AppRoutePaths.socialDrafts,
@@ -691,10 +627,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/analytics/cofronting',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => DeferredPage(
-          load: cofront_page.loadLibrary,
-          build: () => cofront_page.CoFrontingScreen(),
-        ),
+        builder: (context, state) =>
+            DeferredPage(load: cofront_page.loadLibrary, build: () => cofront_page.CoFrontingScreen()),
       ),
       GoRoute(
         path: '/analytics/mood',
@@ -733,10 +667,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutePaths.homeWidgets,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const FontSurfaceScope(
-          surface: FontSurface.widget,
-          child: HomeWidgetsScreen(),
-        ),
+        builder: (context, state) =>
+            const FontSurfaceScope(surface: FontSurface.widget, child: HomeWidgetsScreen()),
       ),
       GoRoute(
         path: AppRoutePaths.widgetStudioRoute,
@@ -749,8 +681,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutePaths.todos,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) =>
-            TodoScreen(focusNew: state.uri.queryParameters['new'] == '1'),
+        builder: (context, state) => TodoScreen(focusNew: state.uri.queryParameters['new'] == '1'),
       ),
       GoRoute(
         path: AppRoutePaths.frontingNotification,
@@ -765,7 +696,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutePaths.cycleInsights,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const CycleInsightsScreen(),
+        // Insights moved into the Cycle screen; old links land on that tab.
+        builder: (context, state) => const CycleScreen(showBackButton: true, initialTab: 'insights'),
       ),
       GoRoute(
         path: AppRoutePaths.sleepLog,
@@ -791,15 +723,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'session/:id',
-                    builder: (context, state) => SessionDetailScreen(
-                      sessionId: state.pathParameters['id']!,
-                    ),
+                    builder: (context, state) => SessionDetailScreen(sessionId: state.pathParameters['id']!),
                     routes: [
                       GoRoute(
                         path: 'edit',
-                        builder: (context, state) => EditFrontSessionScreen(
-                          sessionId: state.pathParameters['id']!,
-                        ),
+                        builder: (context, state) =>
+                            EditFrontSessionScreen(sessionId: state.pathParameters['id']!),
                       ),
                     ],
                   ),
@@ -807,14 +736,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'period',
                     builder: (context, state) {
                       final ids = parsePeriodIds(state.uri);
-                      final hint = state.extra is PeriodDetailArgs
-                          ? state.extra as PeriodDetailArgs
-                          : null;
+                      final hint = state.extra is PeriodDetailArgs ? state.extra as PeriodDetailArgs : null;
                       return PeriodDetailScreen(
                         sessionIds: ids,
                         hint: hint,
-                        isSessionGroup:
-                            state.uri.queryParameters['mode'] == 'sessions',
+                        isSessionGroup: state.uri.queryParameters['mode'] == 'sessions',
                       );
                     },
                   ),
@@ -835,10 +761,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 },
                 builder: (context, state) => const ChatScreen(),
                 routes: [
-                  GoRoute(
-                    path: 'search',
-                    builder: (context, state) => const ChatSearchScreen(),
-                  ),
+                  GoRoute(path: 'search', builder: (context, state) => const ChatSearchScreen()),
                   GoRoute(
                     path: ':id',
                     builder: (context, state) => ConversationScreen(
@@ -865,9 +788,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (context, state) => HabitDashboardScreen(
-                      habitId: state.pathParameters['id']!,
-                    ),
+                    builder: (context, state) => HabitDashboardScreen(habitId: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -888,8 +809,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (context, state) =>
-                        PollDetailScreen(pollId: state.pathParameters['id']!),
+                    builder: (context, state) => PollDetailScreen(pollId: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -907,20 +827,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                   // Members routes (under settings)
                   GoRoute(
                     path: 'members',
-                    builder: (context, state) => const MembersScreen(
-                      branch: MemberNavigationBranch.settings,
-                    ),
+                    builder: (context, state) => const MembersScreen(branch: MemberNavigationBranch.settings),
                     routes: [
-                      GoRoute(
-                        path: 'manage',
-                        builder: (context, state) =>
-                            const SystemManagementScreen(),
-                      ),
+                      GoRoute(path: 'manage', builder: (context, state) => const SystemManagementScreen()),
                       GoRoute(
                         path: 'groups',
-                        builder: (context, state) => const GroupsScreen(
-                          branch: MemberNavigationBranch.settings,
-                        ),
+                        builder: (context, state) =>
+                            const GroupsScreen(branch: MemberNavigationBranch.settings),
                         routes: [
                           GoRoute(
                             path: ':id',
@@ -944,25 +857,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                           GoRoute(
                             path: 'fronting',
                             builder: (context, state) =>
-                                MemberFrontingHistoryScreen(
-                                  memberId: state.pathParameters['id']!,
-                                ),
+                                MemberFrontingHistoryScreen(memberId: state.pathParameters['id']!),
                           ),
                           GoRoute(
                             path: 'conversations',
                             redirect: redirectIfChatDisabled,
                             builder: (context, state) =>
-                                MemberConversationsScreen(
-                                  memberId: state.pathParameters['id']!,
-                                ),
+                                MemberConversationsScreen(memberId: state.pathParameters['id']!),
                           ),
                           GoRoute(
                             path: 'custom-fields/:fieldId',
-                            builder: (context, state) =>
-                                MemberCustomFieldGroupPage(
-                                  memberId: state.pathParameters['id']!,
-                                  fieldId: state.pathParameters['fieldId']!,
-                                ),
+                            builder: (context, state) => MemberCustomFieldGroupPage(
+                              memberId: state.pathParameters['id']!,
+                              fieldId: state.pathParameters['fieldId']!,
+                            ),
                           ),
                         ],
                       ),
@@ -970,26 +878,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'habits',
-                    builder: (context, state) =>
-                        const HabitCenterScreen(inSettings: true),
+                    builder: (context, state) => const HabitCenterScreen(inSettings: true),
                     routes: [
                       GoRoute(
                         path: ':id',
-                        builder: (context, state) => HabitDashboardScreen(
-                          habitId: state.pathParameters['id']!,
-                        ),
+                        builder: (context, state) =>
+                            HabitDashboardScreen(habitId: state.pathParameters['id']!),
                       ),
                     ],
                   ),
-                  GoRoute(
-                    path: 'sleep',
-                    redirect: (context, state) => '/settings/features/sleep',
-                  ),
+                  GoRoute(path: 'sleep', redirect: (context, state) => '/settings/features/sleep'),
                   GoRoute(
                     name: AppRouteNames.settingsSync,
                     path: 'sync',
-                    builder: (context, state) =>
-                        const DemoGuard(child: SyncSettingsScreen()),
+                    builder: (context, state) => const DemoGuard(child: SyncSettingsScreen()),
                     routes: [
                       GoRoute(
                         name: AppRouteNames.settingsSyncVerifyBackup,
@@ -1000,76 +902,40 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'notifications',
-                    builder: (context, state) =>
-                        const NotificationSettingsScreen(),
+                    builder: (context, state) => const NotificationSettingsScreen(),
                   ),
                   GoRoute(
                     path: 'appearance',
-                    builder: (context, state) =>
-                        const AppearanceSettingsScreen(),
+                    builder: (context, state) => const AppearanceSettingsScreen(),
                     routes: [
-                      GoRoute(
-                        path: 'palette',
-                        builder: (context, state) =>
-                            const PaletteSettingsScreen(),
-                      ),
-                      GoRoute(
-                        path: 'launch',
-                        builder: (context, state) =>
-                            const LaunchSettingsScreen(),
-                      ),
-                      GoRoute(
-                        path: 'voice',
-                        builder: (context, state) =>
-                            const VoiceSettingsScreen(),
-                      ),
-                      GoRoute(
-                        path: 'fonts',
-                        builder: (context, state) => const FontStudioScreen(),
-                      ),
-                      GoRoute(
-                        path: 'imported',
-                        builder: (context, state) =>
-                            const ImportedAssetsScreen(),
-                      ),
+                      GoRoute(path: 'palette', builder: (context, state) => const PaletteSettingsScreen()),
+                      GoRoute(path: 'launch', builder: (context, state) => const LaunchSettingsScreen()),
+                      GoRoute(path: 'voice', builder: (context, state) => const VoiceSettingsScreen()),
+                      GoRoute(path: 'fonts', builder: (context, state) => const FontStudioScreen()),
+                      GoRoute(path: 'imported', builder: (context, state) => const ImportedAssetsScreen()),
                       GoRoute(
                         path: 'performance',
-                        builder: (context, state) =>
-                            const AppearancePerformanceScreen(),
+                        builder: (context, state) => const AppearancePerformanceScreen(),
                       ),
-                      GoRoute(
-                        path: 'app-icons',
-                        builder: (context, state) =>
-                            const AppIconGalleryScreen(),
-                      ),
+                      GoRoute(path: 'app-icons', builder: (context, state) => const AppIconGalleryScreen()),
                       GoRoute(
                         path: 'rooms',
-                        builder: (context, state) =>
-                            const DecorPresetsScreen(rooms: true),
+                        builder: (context, state) => const DecorPresetsScreen(rooms: true),
                       ),
-                      GoRoute(
-                        path: 'layouts',
-                        builder: (context, state) => const LayoutsScreen(),
-                      ),
-                      GoRoute(
-                        path: 'environment',
-                        builder: (context, state) => const EnvironmentScreen(),
-                      ),
+                      GoRoute(path: 'layouts', builder: (context, state) => const LayoutsScreen()),
+                      GoRoute(path: 'environment', builder: (context, state) => const EnvironmentScreen()),
                       GoRoute(
                         path: 'living',
-                        builder: (context, state) =>
-                            const LivingCollectionsScreen(),
+                        builder: (context, state) => const LivingCollectionsScreen(),
                         routes: [
                           GoRoute(
                             path: 'g/:id',
-                            builder: (context, state) => LivingGenreScreen(
-                              genreId: state.pathParameters['id']!,
-                            ),
+                            builder: (context, state) =>
+                                LivingGenreScreen(genreId: state.pathParameters['id']!),
                           ),
                           GoRoute(
                             path: 'assets',
-                            builder: (context, state) =>
-                                const DecorAssetLibraryScreen(),
+                            builder: (context, state) => const DecorAssetLibraryScreen(),
                           ),
                         ],
                       ),
@@ -1079,166 +945,101 @@ final routerProvider = Provider<GoRouter>((ref) {
                         routes: [
                           GoRoute(
                             path: 'collections',
-                            builder: (context, state) =>
-                                const SeasonalCollectionsScreen(),
+                            builder: (context, state) => const SeasonalCollectionsScreen(),
                             routes: [
                               GoRoute(
                                 path: ':id',
                                 builder: (context, state) =>
-                                    SeasonalCollectionScreen(
-                                      collectionId: state.pathParameters['id']!,
-                                    ),
+                                    SeasonalCollectionScreen(collectionId: state.pathParameters['id']!),
                               ),
                             ],
                           ),
                           GoRoute(
                             path: 'preferences',
-                            builder: (context, state) =>
-                                const SeasonalPrefsScreen(),
+                            builder: (context, state) => const SeasonalPrefsScreen(),
                           ),
                           GoRoute(
                             path: 'studio',
-                            builder: (context, state) => DecorationStudioScreen(
-                              seed: state.extra as String?,
-                            ),
+                            builder: (context, state) => DecorationStudioScreen(seed: state.extra as String?),
                           ),
-                          GoRoute(
-                            path: 'presets',
-                            builder: (context, state) =>
-                                const DecorPresetsScreen(),
-                          ),
+                          GoRoute(path: 'presets', builder: (context, state) => const DecorPresetsScreen()),
                         ],
                       ),
                     ],
                   ),
                   GoRoute(
                     path: 'terminology',
-                    builder: (context, state) =>
-                        const TerminologySettingsScreen(),
+                    builder: (context, state) => const TerminologySettingsScreen(),
                   ),
                   GoRoute(
                     path: 'accessibility',
-                    builder: (context, state) =>
-                        const AccessibilitySettingsScreen(),
+                    builder: (context, state) => const AccessibilitySettingsScreen(),
                   ),
-                  GoRoute(
-                    path: 'graphics',
-                    builder: (context, state) => const GraphicsSettingsScreen(),
-                  ),
-                  GoRoute(
-                    path: 'statistics',
-                    builder: (context, state) => const StatisticsScreen(),
-                  ),
-                  GoRoute(
-                    path: 'database',
-                    builder: (context, state) =>
-                        const DatabaseDiagnosticsScreen(),
-                  ),
-                  GoRoute(
-                    path: 'about',
-                    builder: (context, state) => const AboutScreen(),
-                  ),
+                  GoRoute(path: 'graphics', builder: (context, state) => const GraphicsSettingsScreen()),
+                  GoRoute(path: 'statistics', builder: (context, state) => const StatisticsScreen()),
+                  GoRoute(path: 'database', builder: (context, state) => const DatabaseDiagnosticsScreen()),
+                  GoRoute(path: 'about', builder: (context, state) => const AboutScreen()),
                   GoRoute(
                     path: 'debug',
-                    redirect: (context, state) =>
-                        !kReleaseMode ? null : AppRoutePaths.settings,
+                    redirect: (context, state) => !kReleaseMode ? null : AppRoutePaths.settings,
                     builder: (context, state) => const DebugScreen(),
                   ),
                   GoRoute(
                     path: 'component-gallery',
-                    redirect: (context, state) =>
-                        !kReleaseMode ? null : AppRoutePaths.settings,
+                    redirect: (context, state) => !kReleaseMode ? null : AppRoutePaths.settings,
                     builder: (context, state) => const ComponentGalleryScreen(),
                   ),
                   GoRoute(
                     path: 'custom-field-icon-debug',
-                    redirect: (context, state) =>
-                        !kReleaseMode ? null : AppRoutePaths.settings,
-                    builder: (context, state) =>
-                        const CustomFieldIconDebugScreen(),
+                    redirect: (context, state) => !kReleaseMode ? null : AppRoutePaths.settings,
+                    builder: (context, state) => const CustomFieldIconDebugScreen(),
                   ),
-                  GoRoute(
-                    path: 'sync-debug',
-                    builder: (context, state) => const SyncDebugScreen(),
-                  ),
+                  GoRoute(path: 'sync-debug', builder: (context, state) => const SyncDebugScreen()),
                   GoRoute(
                     path: 'crypto-storage-debug',
-                    builder: (context, state) =>
-                        const CryptoStorageDebugScreen(),
+                    builder: (context, state) => const CryptoStorageDebugScreen(),
                   ),
-                  GoRoute(
-                    path: 'errors',
-                    builder: (context, state) => const ErrorHistoryScreen(),
-                  ),
-                  GoRoute(
-                    path: 'migration',
-                    builder: (context, state) => const MigrationScreen(),
-                  ),
+                  GoRoute(path: 'errors', builder: (context, state) => const ErrorHistoryScreen()),
+                  GoRoute(path: 'migration', builder: (context, state) => const MigrationScreen()),
                   GoRoute(
                     path: 'pluralkit',
-                    builder: (context, state) =>
-                        const DemoGuard(child: PluralKitSetupScreen()),
+                    builder: (context, state) => const DemoGuard(child: PluralKitSetupScreen()),
                     routes: [
-                      GoRoute(
-                        path: 'sync-debug',
-                        builder: (context, state) => const PkSyncDebugScreen(),
-                      ),
+                      GoRoute(path: 'sync-debug', builder: (context, state) => const PkSyncDebugScreen()),
                     ],
                   ),
                   GoRoute(
                     path: 'sync-troubleshooting',
-                    builder: (context, state) =>
-                        const SyncTroubleshootingScreen(),
+                    builder: (context, state) => const SyncTroubleshootingScreen(),
                     routes: [
                       GoRoute(
                         path: 'tips',
-                        builder: (context, state) =>
-                            const SyncTroubleshootingTipsScreen(),
+                        builder: (context, state) => const SyncTroubleshootingTipsScreen(),
                       ),
                     ],
                   ),
-                  GoRoute(
-                    path: 'devices',
-                    builder: (context, state) => const DeviceManagementScreen(),
-                  ),
-                  GoRoute(
-                    path: 'reset-history',
-                    builder: (context, state) => const ResetHistoryScreen(),
-                  ),
-                  GoRoute(
-                    path: 'data-browser',
-                    builder: (context, state) => const DataBrowserScreen(),
-                  ),
-                  GoRoute(
-                    path: 'import-export',
-                    builder: (context, state) => const ImportExportScreen(),
-                  ),
+                  GoRoute(path: 'devices', builder: (context, state) => const DeviceManagementScreen()),
+                  GoRoute(path: 'reset-history', builder: (context, state) => const ResetHistoryScreen()),
+                  GoRoute(path: 'data-browser', builder: (context, state) => const DataBrowserScreen()),
+                  GoRoute(path: 'import-export', builder: (context, state) => const ImportExportScreen()),
                   GoRoute(
                     path: 'features',
-                    builder: (context, state) => FeaturesSettingsScreen(
-                      highlight: state.uri.queryParameters['off'],
-                    ),
+                    builder: (context, state) =>
+                        FeaturesSettingsScreen(highlight: state.uri.queryParameters['off']),
                     routes: [
                       GoRoute(
                         path: 'data/:id',
-                        builder: (context, state) => FeatureDataScreen(
-                          featureId: state.pathParameters['id']!,
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'chat',
                         builder: (context, state) =>
-                            const ChatFeatureSettingsScreen(),
+                            FeatureDataScreen(featureId: state.pathParameters['id']!),
                       ),
+                      GoRoute(path: 'chat', builder: (context, state) => const ChatFeatureSettingsScreen()),
                       GoRoute(
                         path: 'habits',
-                        builder: (context, state) =>
-                            const HabitsFeatureSettingsScreen(),
+                        builder: (context, state) => const HabitsFeatureSettingsScreen(),
                       ),
                       GoRoute(
                         path: 'fronting',
-                        builder: (context, state) =>
-                            const FrontingFeatureSettingsScreen(),
+                        builder: (context, state) => const FrontingFeatureSettingsScreen(),
                       ),
                       GoRoute(
                         path: 'sleep',
@@ -1248,41 +1049,27 @@ final routerProvider = Provider<GoRouter>((ref) {
                               : null,
                         ),
                       ),
-                      GoRoute(
-                        path: 'polls',
-                        builder: (context, state) =>
-                            const PollsFeatureSettingsScreen(),
-                      ),
-                      GoRoute(
-                        path: 'notes',
-                        builder: (context, state) =>
-                            const NotesFeatureSettingsScreen(),
-                      ),
+                      GoRoute(path: 'polls', builder: (context, state) => const PollsFeatureSettingsScreen()),
+                      GoRoute(path: 'notes', builder: (context, state) => const NotesFeatureSettingsScreen()),
                       GoRoute(
                         path: 'boards',
-                        builder: (context, state) =>
-                            const BoardsFeatureSettingsScreen(),
+                        builder: (context, state) => const BoardsFeatureSettingsScreen(),
                       ),
                       GoRoute(
                         path: 'reminders',
-                        builder: (context, state) =>
-                            const RemindersFeatureSettingsScreen(),
+                        builder: (context, state) => const RemindersFeatureSettingsScreen(),
                       ),
                     ],
                   ),
-                  GoRoute(
-                    path: 'reset',
-                    builder: (context, state) => const ResetDataScreen(),
-                  ),
+                  GoRoute(path: 'reset', builder: (context, state) => const ResetDataScreen()),
                   GoRoute(
                     path: 'custom-fields',
                     builder: (context, state) => const CustomFieldsScreen(),
                     routes: [
                       GoRoute(
                         path: ':id',
-                        builder: (context, state) => CustomFieldDetailScreen(
-                          fieldId: state.pathParameters['id']!,
-                        ),
+                        builder: (context, state) =>
+                            CustomFieldDetailScreen(fieldId: state.pathParameters['id']!),
                       ),
                     ],
                   ),
@@ -1293,29 +1080,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                       build: () => analytics_page.AnalyticsScreen(),
                     ),
                   ),
-                  GoRoute(
-                    path: 'pin-lock',
-                    builder: (context, state) => const PinLockSettingsScreen(),
-                  ),
-                  GoRoute(
-                    path: 'reminders',
-                    builder: (context, state) => const RemindersScreen(),
-                  ),
+                  GoRoute(path: 'pin-lock', builder: (context, state) => const PinLockSettingsScreen()),
+                  GoRoute(path: 'reminders', builder: (context, state) => const RemindersScreen()),
                   GoRoute(
                     path: 'notes/:id',
-                    builder: (context, state) =>
-                        NoteDetailScreen(noteId: state.pathParameters['id']!),
+                    builder: (context, state) => NoteDetailScreen(noteId: state.pathParameters['id']!),
                   ),
-                  GoRoute(
-                    path: 'navigation',
-                    builder: (context, state) =>
-                        const NavigationSettingsScreen(),
-                  ),
+                  GoRoute(path: 'navigation', builder: (context, state) => const NavigationSettingsScreen()),
                   GoRoute(
                     path: 'media',
-                    builder: (context, state) => const MediaSettingsScreen(
-                      branch: MediaNavigationBranch.settings,
-                    ),
+                    builder: (context, state) =>
+                        const MediaSettingsScreen(branch: MediaNavigationBranch.settings),
                     routes: [
                       GoRoute(
                         path: 'usage',
@@ -1327,10 +1102,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  GoRoute(
-                    path: 'system-info',
-                    builder: (context, state) => const SystemInfoScreen(),
-                  ),
+                  GoRoute(path: 'system-info', builder: (context, state) => const SystemInfoScreen()),
                   if (kDebugMode)
                     GoRoute(
                       path: 'sharing',
@@ -1338,9 +1110,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                       routes: [
                         GoRoute(
                           path: ':friendId',
-                          builder: (context, state) => FriendDetailScreen(
-                            friendId: state.pathParameters['friendId']!,
-                          ),
+                          builder: (context, state) =>
+                              FriendDetailScreen(friendId: state.pathParameters['friendId']!),
                         ),
                       ],
                     ),
@@ -1355,10 +1126,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 name: AppRouteNames.members,
                 path: AppRoutePaths.members,
-                builder: (context, state) => const MembersScreen(
-                  showBackButton: false,
-                  branch: MemberNavigationBranch.members,
-                ),
+                builder: (context, state) =>
+                    const MembersScreen(showBackButton: false, branch: MemberNavigationBranch.members),
                 routes: [
                   GoRoute(
                     path: 'groups/:id',
@@ -1380,16 +1149,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                       GoRoute(
                         path: 'fronting',
                         builder: (context, state) =>
-                            MemberFrontingHistoryScreen(
-                              memberId: state.pathParameters['id']!,
-                            ),
+                            MemberFrontingHistoryScreen(memberId: state.pathParameters['id']!),
                       ),
                       GoRoute(
                         path: 'conversations',
                         redirect: redirectIfChatDisabled,
-                        builder: (context, state) => MemberConversationsScreen(
-                          memberId: state.pathParameters['id']!,
-                        ),
+                        builder: (context, state) =>
+                            MemberConversationsScreen(memberId: state.pathParameters['id']!),
                       ),
                       GoRoute(
                         path: 'custom-fields/:fieldId',
@@ -1415,8 +1181,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   final flags = ref.read(featureFlagsProvider);
                   return flags.reminders ? null : AppRoutePaths.home;
                 },
-                builder: (context, state) =>
-                    const RemindersScreen(showBackButton: false),
+                builder: (context, state) => const RemindersScreen(showBackButton: false),
               ),
             ],
           ),
@@ -1431,13 +1196,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   final flags = ref.read(featureFlagsProvider);
                   return flags.notes ? null : AppRoutePaths.home;
                 },
-                builder: (context, state) =>
-                    const NotesWorkspaceScreen(showBackButton: false),
+                builder: (context, state) => const NotesWorkspaceScreen(showBackButton: false),
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (context, state) =>
-                        NotePage(noteId: state.pathParameters['id']!),
+                    builder: (context, state) => NotePage(noteId: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -1452,8 +1215,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutePaths.statistics,
                 builder: (context, state) => DeferredPage(
                   load: analytics_page.loadLibrary,
-                  build: () =>
-                      analytics_page.AnalyticsScreen(showBackButton: false),
+                  build: () => analytics_page.AnalyticsScreen(showBackButton: false),
                 ),
               ),
             ],
@@ -1479,14 +1241,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   final flags = ref.read(featureFlagsProvider);
                   return flags.sleep ? null : AppRoutePaths.home;
                 },
-                builder: (context, state) =>
-                    const SleepScreen(showBackButton: false),
+                builder: (context, state) => const SleepScreen(showBackButton: false),
                 routes: [
                   GoRoute(
                     path: 'session/:id',
-                    builder: (context, state) => SessionDetailScreen(
-                      sessionId: state.pathParameters['id']!,
-                    ),
+                    builder: (context, state) => SessionDetailScreen(sessionId: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -1505,23 +1264,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                 },
                 builder: (context, state) => const BulletinScreen(),
                 routes: [
-                  GoRoute(
-                    path: 'messages',
-                    builder: (context, state) => const BoardsScreen(),
-                  ),
+                  GoRoute(path: 'messages', builder: (context, state) => const BoardsScreen()),
                   GoRoute(
                     name: AppRouteNames.memberBoard,
                     path: 'member/:memberId',
-                    builder: (context, state) => MemberBoardScreen(
-                      memberId: state.pathParameters['memberId']!,
-                    ),
+                    builder: (context, state) =>
+                        MemberBoardScreen(memberId: state.pathParameters['memberId']!),
                   ),
                   GoRoute(
                     name: AppRouteNames.boardPost,
                     path: 'post/:postId',
-                    builder: (context, state) => PostDetailScreen(
-                      postId: state.pathParameters['postId']!,
-                    ),
+                    builder: (context, state) => PostDetailScreen(postId: state.pathParameters['postId']!),
                   ),
                 ],
               ),
@@ -1534,10 +1287,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 name: AppRouteNames.groups,
                 path: AppRoutePaths.groups,
-                builder: (context, state) => const GroupsScreen(
-                  showBackButton: false,
-                  branch: MemberNavigationBranch.groups,
-                ),
+                builder: (context, state) =>
+                    const GroupsScreen(showBackButton: false, branch: MemberNavigationBranch.groups),
                 routes: [
                   GoRoute(
                     path: ':id',
@@ -1560,25 +1311,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                           GoRoute(
                             path: 'fronting',
                             builder: (context, state) =>
-                                MemberFrontingHistoryScreen(
-                                  memberId: state.pathParameters['memberId']!,
-                                ),
+                                MemberFrontingHistoryScreen(memberId: state.pathParameters['memberId']!),
                           ),
                           GoRoute(
                             path: 'conversations',
                             redirect: redirectIfChatDisabled,
                             builder: (context, state) =>
-                                MemberConversationsScreen(
-                                  memberId: state.pathParameters['memberId']!,
-                                ),
+                                MemberConversationsScreen(memberId: state.pathParameters['memberId']!),
                           ),
                           GoRoute(
                             path: 'custom-fields/:fieldId',
-                            builder: (context, state) =>
-                                MemberCustomFieldGroupPage(
-                                  memberId: state.pathParameters['memberId']!,
-                                  fieldId: state.pathParameters['fieldId']!,
-                                ),
+                            builder: (context, state) => MemberCustomFieldGroupPage(
+                              memberId: state.pathParameters['memberId']!,
+                              fieldId: state.pathParameters['fieldId']!,
+                            ),
                           ),
                         ],
                       ),
@@ -1598,9 +1344,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'tags',
-                    builder: (context, state) => const MediaSettingsScreen(
-                      branch: MediaNavigationBranch.media,
-                    ),
+                    builder: (context, state) =>
+                        const MediaSettingsScreen(branch: MediaNavigationBranch.media),
                   ),
                   GoRoute(
                     path: 'usage',
@@ -1617,21 +1362,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           // Branch 14: Mood (optional top-level tab)
           StatefulShellBranch(
             navigatorKey: _moodNavigatorKey,
-            routes: [
-              GoRoute(
-                path: AppRoutePaths.mood,
-                builder: (context, state) => const MoodScreen(),
-              ),
-            ],
+            routes: [GoRoute(path: AppRoutePaths.mood, builder: (context, state) => const MoodScreen())],
           ),
           // Branch 15: Calendar (optional top-level tab)
           StatefulShellBranch(
             navigatorKey: _calendarNavigatorKey,
             routes: [
-              GoRoute(
-                path: AppRoutePaths.calendar,
-                builder: (context, state) => const CalendarScreen(),
-              ),
+              GoRoute(path: AppRoutePaths.calendar, builder: (context, state) => const CalendarScreen()),
             ],
           ),
           // Branch 16: Locations (optional top-level tab)
@@ -1644,9 +1381,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'place/:id',
-                    builder: (context, state) => LocationProfileScreen(
-                      placeId: state.pathParameters['id'] ?? '',
-                    ),
+                    builder: (context, state) =>
+                        LocationProfileScreen(placeId: state.pathParameters['id'] ?? ''),
                   ),
                 ],
               ),
@@ -1656,31 +1392,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             navigatorKey: _workNavigatorKey,
             routes: [
-              GoRoute(
-                path: AppRoutePaths.work,
-                builder: (context, state) => const WorkCenterScreen(),
-              ),
+              GoRoute(path: AppRoutePaths.work, builder: (context, state) => const WorkCenterScreen()),
             ],
           ),
           // Branch 18: Daily Insights (optional top-level tab)
           StatefulShellBranch(
             navigatorKey: _insightsNavigatorKey,
             routes: [
-              GoRoute(
-                path: AppRoutePaths.insights,
-                builder: (context, state) => const DailyInsightsScreen(),
-              ),
+              GoRoute(path: AppRoutePaths.insights, builder: (context, state) => const DailyInsightsScreen()),
             ],
           ),
           // Branch 19: Cycle (optional top-level tab)
           StatefulShellBranch(
             navigatorKey: _cycleNavigatorKey,
-            routes: [
-              GoRoute(
-                path: AppRoutePaths.cycle,
-                builder: (context, state) => const CycleScreen(),
-              ),
-            ],
+            routes: [GoRoute(path: AppRoutePaths.cycle, builder: (context, state) => const CycleScreen())],
           ),
           // Branch 20: Contacts (optional top-level tab)
           StatefulShellBranch(
@@ -1692,9 +1417,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (context, state) => ContactProfileScreen(
-                      contactId: state.pathParameters['id']!,
-                    ),
+                    builder: (context, state) => ContactProfileScreen(contactId: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -1706,10 +1429,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutePaths.journal,
-                builder: (context, state) => const FontSurfaceScope(
-                  surface: FontSurface.journal,
-                  child: JournalScreen(),
-                ),
+                builder: (context, state) =>
+                    const FontSurfaceScope(surface: FontSurface.journal, child: JournalScreen()),
               ),
             ],
           ),
@@ -1744,11 +1465,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutePaths.fitness,
                 builder: (context, state) => const FitnessScreen(),
                 routes: [
-                  GoRoute(
-                    path: 'integrations',
-                    builder: (context, state) =>
-                        const HealthIntegrationScreen(),
-                  ),
+                  GoRoute(path: 'integrations', builder: (context, state) => const HealthIntegrationScreen()),
                 ],
               ),
             ],
@@ -1757,10 +1474,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             navigatorKey: _financeNavigatorKey,
             routes: [
-              GoRoute(
-                path: AppRoutePaths.finance,
-                builder: (context, state) => const FinanceScreen(),
-              ),
+              GoRoute(path: AppRoutePaths.finance, builder: (context, state) => const FinanceScreen()),
             ],
           ),
           // Branch 26: School (optional top-level tab)
@@ -1773,14 +1487,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'class/:id',
-                    builder: (context, state) =>
-                        ClassPage(classId: state.pathParameters['id'] ?? ''),
+                    builder: (context, state) => ClassPage(classId: state.pathParameters['id'] ?? ''),
                   ),
                   GoRoute(
                     path: 'activity/:id',
-                    builder: (context, state) => ActivityPage(
-                      activityId: state.pathParameters['id'] ?? '',
-                    ),
+                    builder: (context, state) => ActivityPage(activityId: state.pathParameters['id'] ?? ''),
                   ),
                 ],
               ),
@@ -1799,9 +1510,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'r/:id',
-                    builder: (context, state) => RelationshipProfileScreen(
-                      id: state.pathParameters['id']!,
-                    ),
+                    builder: (context, state) => RelationshipProfileScreen(id: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -1820,8 +1529,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (context, state) =>
-                        SubsystemProfileScreen(id: state.pathParameters['id']!),
+                    builder: (context, state) => SubsystemProfileScreen(id: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -1843,41 +1551,27 @@ final routerProvider = Provider<GoRouter>((ref) {
           // Branch 30: Music (optional top-level tab)
           StatefulShellBranch(
             navigatorKey: _musicNavigatorKey,
-            routes: [
-              GoRoute(
-                path: AppRoutePaths.music,
-                builder: (context, state) => const MusicScreen(),
-              ),
-            ],
+            routes: [GoRoute(path: AppRoutePaths.music, builder: (context, state) => const MusicScreen())],
           ),
           // Branch 31: Stories (optional top-level tab)
           StatefulShellBranch(
             navigatorKey: _storiesNavigatorKey,
             routes: [
-              GoRoute(
-                path: AppRoutePaths.stories,
-                builder: (context, state) => const StoriesScreen(),
-              ),
+              GoRoute(path: AppRoutePaths.stories, builder: (context, state) => const StoriesScreen()),
             ],
           ),
           // Branch 32: Nourish (optional top-level tab)
           StatefulShellBranch(
             navigatorKey: _nutritionNavigatorKey,
             routes: [
-              GoRoute(
-                path: AppRoutePaths.nutrition,
-                builder: (context, state) => const NutritionScreen(),
-              ),
+              GoRoute(path: AppRoutePaths.nutrition, builder: (context, state) => const NutritionScreen()),
             ],
           ),
           // Branch 33: Scrapbook (optional top-level tab)
           StatefulShellBranch(
             navigatorKey: _scrapbookNavigatorKey,
             routes: [
-              GoRoute(
-                path: AppRoutePaths.scrapbook,
-                builder: (context, state) => const ScrapbooksScreen(),
-              ),
+              GoRoute(path: AppRoutePaths.scrapbook, builder: (context, state) => const ScrapbooksScreen()),
             ],
           ),
           // Branch 34: Connections (optional top-level tab)
@@ -1929,35 +1623,26 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutePaths.prismSocial,
-                builder: (context, state) =>
-                    SocialHubScreen(section: state.uri.queryParameters['s']),
+                builder: (context, state) => SocialHubScreen(section: state.uri.queryParameters['s']),
                 routes: [
                   GoRoute(
                     path: 'profile/:id',
-                    builder: (context, state) => SocialProfileScreen(
-                      profileId: state.pathParameters['id']!,
-                    ),
+                    builder: (context, state) => SocialProfileScreen(profileId: state.pathParameters['id']!),
                   ),
                   GoRoute(
                     path: 'alter/:id',
-                    builder: (context, state) =>
-                        SocialAlterScreen(alterId: state.pathParameters['id']!),
+                    builder: (context, state) => SocialAlterScreen(alterId: state.pathParameters['id']!),
                   ),
                   GoRoute(
                     path: 'chat/:id',
-                    builder: (context, state) => SocialConversationScreen(
-                      conversationId: state.pathParameters['id']!,
-                    ),
+                    builder: (context, state) =>
+                        SocialConversationScreen(conversationId: state.pathParameters['id']!),
                   ),
                   GoRoute(
                     path: 'post/:id',
-                    builder: (context, state) =>
-                        SocialPostScreen(postId: state.pathParameters['id']!),
+                    builder: (context, state) => SocialPostScreen(postId: state.pathParameters['id']!),
                   ),
-                  GoRoute(
-                    path: 'settings',
-                    builder: (context, state) => const SocialSettingsScreen(),
-                  ),
+                  GoRoute(path: 'settings', builder: (context, state) => const SocialSettingsScreen()),
                 ],
               ),
             ],
@@ -1983,17 +1668,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutePaths.astro,
-                builder: (context, state) => AstroHubScreen(
-                  key: ValueKey(state.uri.query),
-                  tab: state.uri.queryParameters['tab'],
-                ),
+                builder: (context, state) =>
+                    AstroHubScreen(key: ValueKey(state.uri.query), tab: state.uri.queryParameters['tab']),
                 routes: [
                   GoRoute(
                     path: 'alter/:id',
                     builder: (context, state) => AstroAlterScreen(
-                      key: ValueKey(
-                        '${state.pathParameters['id']}|${state.uri.query}',
-                      ),
+                      key: ValueKey('${state.pathParameters['id']}|${state.uri.query}'),
                       memberId: state.pathParameters['id']!,
                       section: state.uri.queryParameters['section'],
                     ),
@@ -2008,10 +1689,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutePaths.games,
-                builder: (context, state) => GamesHubScreen(
-                  key: ValueKey(state.uri.query),
-                  tab: state.uri.queryParameters['tab'],
-                ),
+                builder: (context, state) =>
+                    GamesHubScreen(key: ValueKey(state.uri.query), tab: state.uri.queryParameters['tab']),
                 routes: [
                   GoRoute(
                     path: 'play/:id',
@@ -2025,8 +1704,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'night/:id',
-                    builder: (context, state) =>
-                        GameNightScreen(nightId: state.pathParameters['id']!),
+                    builder: (context, state) => GameNightScreen(nightId: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -2038,15 +1716,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutePaths.cozy,
-                builder: (context, state) => CozyHubScreen(
-                  key: ValueKey(state.uri.query),
-                  tab: state.uri.queryParameters['tab'],
-                ),
+                builder: (context, state) =>
+                    CozyHubScreen(key: ValueKey(state.uri.query), tab: state.uri.queryParameters['tab']),
                 routes: [
                   GoRoute(
                     path: 'room/:id',
-                    builder: (context, state) =>
-                        CozyRoomScreen(roomId: state.pathParameters['id']!),
+                    builder: (context, state) => CozyRoomScreen(roomId: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -2072,25 +1747,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'ship/:id',
-                    builder: (context, state) =>
-                        YumeShipScreen(shipId: state.pathParameters['id']!),
+                    builder: (context, state) => YumeShipScreen(shipId: state.pathParameters['id']!),
                   ),
                   GoRoute(
                     path: 'sona/:id',
-                    builder: (context, state) =>
-                        YumeSonaScreen(sonaId: state.pathParameters['id']!),
+                    builder: (context, state) => YumeSonaScreen(sonaId: state.pathParameters['id']!),
                   ),
                   GoRoute(
                     path: 'collection/:id',
-                    builder: (context, state) => YumeCollectionScreen(
-                      collectionId: state.pathParameters['id']!,
-                    ),
+                    builder: (context, state) =>
+                        YumeCollectionScreen(collectionId: state.pathParameters['id']!),
                   ),
                   GoRoute(
                     path: 'creation/:id',
-                    builder: (context, state) => YumeCreationScreen(
-                      creationId: state.pathParameters['id']!,
-                    ),
+                    builder: (context, state) => YumeCreationScreen(creationId: state.pathParameters['id']!),
                   ),
                   GoRoute(
                     path: 'studio',
@@ -2099,29 +1769,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                       shipId: state.uri.queryParameters['ship'],
                     ),
                   ),
-                  GoRoute(
-                    path: 'sonas',
-                    builder: (context, state) => const YumeSonasScreen(),
-                  ),
+                  GoRoute(path: 'sonas', builder: (context, state) => const YumeSonasScreen()),
                   GoRoute(
                     path: 'settings',
-                    builder: (context, state) => YumeSettingsScreen(
-                      initialSection: state.uri.queryParameters['section'],
-                    ),
+                    builder: (context, state) =>
+                        YumeSettingsScreen(initialSection: state.uri.queryParameters['section']),
                   ),
-                  GoRoute(
-                    path: 'arrange',
-                    builder: (context, state) => const YumeArrangeScreen(),
-                  ),
+                  GoRoute(path: 'arrange', builder: (context, state) => const YumeArrangeScreen()),
                   GoRoute(
                     path: 'arrange-collections',
-                    builder: (context, state) =>
-                        const YumeCollectionsArrangeScreen(),
+                    builder: (context, state) => const YumeCollectionsArrangeScreen(),
                   ),
                   GoRoute(
                     path: 'export/:id',
-                    builder: (context, state) =>
-                        YumeExportScreen(shipId: state.pathParameters['id']!),
+                    builder: (context, state) => YumeExportScreen(shipId: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -2169,10 +1830,7 @@ class _QuickA11yPage extends StatelessWidget {
         color: Theme.of(context).colorScheme.surfaceContainerHigh,
         child: Stack(
           children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 52),
-              child: A11yQuickPanel(),
-            ),
+            const Padding(padding: EdgeInsets.only(top: 52), child: A11yQuickPanel()),
             Positioned(
               top: 8,
               right: 8,

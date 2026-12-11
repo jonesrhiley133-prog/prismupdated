@@ -9,13 +9,24 @@ import 'package:prism_plurality/features/cycle/utils/cycle_stats.dart';
 final _t0 = DateTime(2026, 1, 1);
 
 /// Period days: each start gets [len] days of medium flow.
-Map<String, CycleEntry> _periods(List<DateTime> starts, {int len = 5, Map<String, List<String>> sym = const {}}) {
+Map<String, CycleEntry> _periods(
+  List<DateTime> starts, {
+  int len = 5,
+  Map<String, List<String>> sym = const {},
+}) {
   final out = <String, CycleEntry>{};
   for (final s in starts) {
     for (var i = 0; i < len; i++) {
       final d = cxAdd(s, i);
       final k = CycleStats.dateKey(d);
-      out[k] = CycleEntry(id: k, date: k, flow: 3, symptoms: sym[k] ?? const [], createdAt: _t0, modifiedAt: _t0);
+      out[k] = CycleEntry(
+        id: k,
+        date: k,
+        flow: 3,
+        symptoms: sym[k] ?? const [],
+        createdAt: _t0,
+        modifiedAt: _t0,
+      );
     }
   }
   for (final e in sym.entries) {
@@ -38,17 +49,23 @@ List<DateTime> _starts(List<int> lengths, {DateTime? from}) {
 }
 
 CxForecast _forecast(Map<String, CycleEntry> byDate, DateTime today, {bool enabled = true}) =>
-    CxForecast.compute(stats: CycleStats.of(byDate.values, today: today), byDate: byDate, today: today, enabled: enabled);
+    CxForecast.compute(
+      stats: CycleStats.of(byDate.values, today: today),
+      byDate: byDate,
+      today: today,
+      enabled: enabled,
+    );
 
-TrackerRecord _log(String date, Map<String, Object?> fields, {String? member, bool private = false}) => TrackerRecord(
-  id: 'l$date${fields.hashCode}',
-  kind: CxKind.log,
-  title: date,
-  memberId: member,
-  isPrivate: private,
-  createdAt: _t0,
-  modifiedAt: _t0,
-).withFields(fields);
+TrackerRecord _log(String date, Map<String, Object?> fields, {String? member, bool private = false}) =>
+    TrackerRecord(
+      id: 'l$date${fields.hashCode}',
+      kind: CxKind.log,
+      title: date,
+      memberId: member,
+      isPrivate: private,
+      createdAt: _t0,
+      modifiedAt: _t0,
+    ).withFields(fields);
 
 void main() {
   group('forecast', () {
@@ -170,7 +187,11 @@ void main() {
       final obs = cxObservations(
         cycles: cycles,
         days: cxDayIndex(byDate, const []),
-        phases: defaultPhases(averageCycle: 28, averagePeriod: 5, names: const {'menstrual': 'M', 'follicular': 'F', 'ovulation': 'O', 'luteal': 'L'}),
+        phases: defaultPhases(
+          averageCycle: 28,
+          averagePeriod: 5,
+          names: const {'menstrual': 'M', 'follicular': 'F', 'ovulation': 'O', 'luteal': 'L'},
+        ),
         today: today,
       );
       expect(obs.map((o) => o.kind), ['more']);
@@ -194,7 +215,11 @@ void main() {
       final obs = cxObservations(
         cycles: cycles,
         days: cxDayIndex(byDate, const []),
-        phases: defaultPhases(averageCycle: 28, averagePeriod: 5, names: const {'menstrual': 'M', 'follicular': 'F', 'ovulation': 'O', 'luteal': 'L'}),
+        phases: defaultPhases(
+          averageCycle: 28,
+          averagePeriod: 5,
+          names: const {'menstrual': 'M', 'follicular': 'F', 'ovulation': 'O', 'luteal': 'L'},
+        ),
         today: today,
       );
       final h = obs.firstWhere((o) => o.en.startsWith('Headache'));
@@ -208,8 +233,23 @@ void main() {
       final day = CxDayData(
         day: DateTime(2026, 2, 3),
         logs: [
-          CxLog(_log('2026-02-03', {'flow': 2, 'sym': {'cramps': {'s': 1}}}, member: 'a')),
-          CxLog(_log('2026-02-03', {'flow': 4, 'sym': {'cramps': {'s': 3}, 'fatigue': {'s': 2}}}, member: 'b')),
+          CxLog(
+            _log('2026-02-03', {
+              'flow': 2,
+              'sym': {
+                'cramps': {'s': 1},
+              },
+            }, member: 'a'),
+          ),
+          CxLog(
+            _log('2026-02-03', {
+              'flow': 4,
+              'sym': {
+                'cramps': {'s': 3},
+                'fatigue': {'s': 2},
+              },
+            }, member: 'b'),
+          ),
         ],
       );
       expect(day.flow, 4);
@@ -226,7 +266,11 @@ void main() {
 
     test('symptom frequency per cycle', () {
       final starts = _starts([28, 28]);
-      final sym = {CycleStats.dateKey(starts[0]): ['cramps'], CycleStats.dateKey(cxAdd(starts[0], 1)): ['cramps'], CycleStats.dateKey(starts[1]): ['cramps']};
+      final sym = {
+        CycleStats.dateKey(starts[0]): ['cramps'],
+        CycleStats.dateKey(cxAdd(starts[0], 1)): ['cramps'],
+        CycleStats.dateKey(starts[1]): ['cramps'],
+      };
       final byDate = _periods(starts, sym: sym);
       final today = cxAdd(starts.last, 3);
       final cycles = cxCycles(CycleStats.of(byDate.values, today: today), byDate);
