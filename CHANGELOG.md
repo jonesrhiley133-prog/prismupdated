@@ -2,6 +2,44 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.63.0] - 2026-12-11
+
+### Added
+
+- **Cycle, rebuilt.** One screen with five tabs: Overview, Calendar, Insights, History and Settings. The separate Insights page is gone; old links open the Insights tab.
+  - **Calendar:** month, week and year views, swipe between months, Today and Go to date. Recorded days are filled; estimates are dashed outlines. Day markers (period, spotting, fertile window, ovulation estimate, symptoms, mood, medication, appointments, notes, events) can each be turned off, and the legend only lists the ones that are on.
+  - **Insights** come only from what you logged, with counts: cycle length and regularity, period length, symptom frequency, a symptom compared across cycles, symptoms and patterns by phase (sleep, mood, energy, stress and imported active minutes), and what changed between your last two cycles. Ranges include a custom one. Insights never claim a cause.
+  - **History:** cycles in pages, filter by headmate (or unattributed), expand a cycle to see its days and most-logged symptoms, compare two cycles, correct dates, and export a cycle or everything as CSV or JSON.
+  - **Estimates** are shown as a date range with a confidence level and the reasons behind it. They can be turned off, and Prism says plainly that they are not contraception.
+  - **Reminders:** upcoming estimate, daily log, start and end, medication, care and custom. Wording is discreet by default and never mentions periods or cycles on the lock screen. Estimate reminders stop when estimates are off.
+  - **Settings:** your own words for "period" and "cycle", phase names and colours, custom phase layout, week start, default view, logging categories, temperature unit, hidden and custom symptoms, section order, per-headmate notes and privacy, discreet mode, an optional lock, and data controls.
+- **Fitness, rebuilt.** Seven tabs: Overview, Workouts, Activity, Health, Recovery, Goals and History. Devices & apps opens from the watch icon in the header.
+  - **Workouts:** start a workout from scratch or from a saved routine. Pause and resume, tick off sets, add exercises on the fly, and use the rest or interval timer. Finishing asks how hard it felt (optional, 1–10). Routines hold exercises, sets, reps, weight, rest time and optional planned days. Missing a planned day changes nothing.
+  - **Activity:** one day at a time, with totals and where each came from, steps by hour (read live from Health Connect or Apple Health when connected), and a timeline of workouts and sleep. You can add your own activity categories.
+  - **Health:** charts for steps, distance, active minutes, floors, heart rate, resting heart rate, HRV, blood oxygen, breathing rate, skin temperature, sleep and sleep stages, and active energy, over 7, 30 or 90 days. Each chart shows its unit, how many days have a value, and the source. A metric with no data says why: not available on this platform, not turned on, permission refused, or nothing recorded. Prism does not interpret any of it medically.
+  - **Recovery:** your recent values next to your own averages, workout minutes compared with your previous weeks, and days without a workout. There is no readiness or recovery score. The optional gentle notes can be turned off.
+  - **Goals** are flexible and never punitive. They can be per day, week or month, and now include steps and active minutes. Calorie goals are no longer offered; existing ones still work.
+  - **History** can be filtered by date range, activity, headmate or shared body, manual or imported, and source. It loads in pages and can be exported as CSV or JSON.
+  - **Overview:** a running workout, today's numbers with their sources, this week, and goals. The week-streak tile is replaced by "active weeks out of 8", which never resets.
+- **Wearables.** Health Connect and Apple Health now provide resting heart rate, HRV, blood oxygen, breathing rate, skin temperature, floors and sleep stages. These are opt-in, so existing setups don't change until you turn them on.
+  - **Devices & apps** shows each source app and the devices it reported, its manufacturer when known, which metrics it sent, and when it was last seen. Every source is labelled "via Health Connect" or "via Apple Health".
+  - You can set source priority, sync now, turn automatic sync and sync-on-open on or off, see sync history with errors and retry, read troubleshooting tips, and remove the workouts imported from one source.
+  - When two apps report the same metric for the same day, Prism uses one of them by your priority order and never adds them together. Disconnecting is separate from deleting imported data.
+- **Imported data belongs to the shared body by default.** An optional setting lets History assign imported workouts to whoever was fronting when each was recorded. It uses the recorded time, never the sync time, and asks before changing anything.
+- **Home cards:** a new opt-in "Fitness this week" card (or the running workout), and a rebuilt Cycle card that uses the new estimates. The Cycle card is discreet by default, shows nothing while Cycle is locked, and uses theme colours.
+
+### Changed
+
+- Sleep uses theme colours throughout, and Work charts stay inside their cards on narrow screens.
+- The Cycle and Fitness screens no longer use hardcoded colours.
+
+### Known limitations
+
+- Background sync while Prism is closed isn't available (the background task runner is disabled in this build). Prism syncs about a minute after it opens and every 30 minutes while it stays open.
+- Prism reads Health Connect and Apple Health only; it never connects to a device directly. Device battery isn't shared by either platform, so it can't be shown.
+- Elevation isn't offered by the health plugin, so it isn't imported. Health Connect reports skin temperature as a change from your baseline. HRV is RMSSD on Android and SDNN on iOS.
+- Steps by hour are read live, so they only appear while connected with step access.
+
 ## [0.62.0] - 2026-12-09
 
 ### Added

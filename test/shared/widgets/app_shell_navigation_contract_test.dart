@@ -1517,6 +1517,7 @@ List<StatefulShellBranch> _contractBranches() {
       (AppRoutePaths.cozy, _cozyRootTitle),
       (AppRoutePaths.experiences, _experiencesRootTitle),
       (AppRoutePaths.yumeships, _yumeshipsRootTitle),
+      (AppRoutePaths.dissociation, _dissociationRootTitle),
     ])
       StatefulShellBranch(
         routes: [
@@ -1594,6 +1595,7 @@ String _rootTitle(String location) {
     AppRoutePaths.cozy => _cozyRootTitle,
     AppRoutePaths.experiences => _experiencesRootTitle,
     AppRoutePaths.yumeships => _yumeshipsRootTitle,
+    AppRoutePaths.dissociation => _dissociationRootTitle,
     _ => throw ArgumentError.value(location, 'location'),
   };
 }
@@ -1767,6 +1769,7 @@ const _gamesRootTitle = 'Route contract: games root';
 const _cozyRootTitle = 'Route contract: cozy root';
 const _experiencesRootTitle = 'Route contract: experiences root';
 const _yumeshipsRootTitle = 'Route contract: yumeships root';
+const _dissociationRootTitle = 'Route contract: dissociation root';
 const _insightsRootTitle = 'Route contract: insights root';
 
 const _homePeriodTitle = 'Route contract: home period detail';
