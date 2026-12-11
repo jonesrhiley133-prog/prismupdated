@@ -117,7 +117,9 @@ void main() {
     });
     test('nutrient sums leave unknown values out', () {
       final r = nrNutrientSum([
-        _rec('x', NrKind.meal, 'A', now, {'n': {'protein': 10}}),
+        _rec('x', NrKind.meal, 'A', now, {
+          'n': {'protein': 10},
+        }),
         _rec('y', NrKind.meal, 'B', now),
       ], 'protein');
       expect(r.sum, 10);
@@ -164,9 +166,11 @@ void main() {
       expect(g.showEnergy, isFalse);
     });
     test('today can never be hidden', () {
-      final h = NrSettings(_rec('s', NrKind.settings, '', DateTime(2026), {
-        'hiddenTabs': ['today', 'pantry'],
-      }));
+      final h = NrSettings(
+        _rec('s', NrKind.settings, '', DateTime(2026), {
+          'hiddenTabs': ['today', 'pantry'],
+        }),
+      );
       expect(h.visibleTabs, contains('today'));
       expect(h.visibleTabs, isNot(contains('pantry')));
     });
@@ -177,6 +181,52 @@ void main() {
       expect(nrToMl(8, 'oz'), 237);
       expect(nrVolume(1500, 'ml'), '1.5 L');
       expect(nrVolume(240, 'cups'), '1.0 cups');
+    });
+  });
+
+  group('dashboard goals and references', () {
+    test('default goals are gentle and need no numbers', () {
+      const s = NrSettings(null);
+      expect(s.goals.map((g) => g.type), ['enjoy', 'variety']);
+      expect(s.refs, isEmpty);
+      final w = NrSettings(_rec('s', NrKind.settings, '', DateTime(2026), {'goalMl': 2000}));
+      expect(w.goals.first.type, 'water');
+    });
+
+    test('references and nutrient goals disappear in gentle mode', () {
+      final fields = {
+        'refs': {
+          'protein': {'min': 70, 'max': 120},
+        },
+        'goals': [
+          {'id': 'a', 'type': 'nutrient', 'key': 'protein', 'min': 70},
+          {'id': 'b', 'type': 'manual', 'label': 'Lunch outside'},
+        ],
+      };
+      final on = NrSettings(_rec('s', NrKind.settings, '', DateTime(2026), fields));
+      expect(on.refs['protein'], (70, 120));
+      expect(on.goals.length, 2);
+      final gentle = NrSettings(_rec('s', NrKind.settings, '', DateTime(2026), {...fields, 'gentle': true}));
+      expect(gentle.refs, isEmpty);
+      expect(gentle.goals.map((g) => g.id), ['b']);
+    });
+
+    test('goal JSON round-trips', () {
+      const g = NrGoal('x', 'variety', n: 4);
+      expect(NrGoal.fromJson(g.toJson())?.n, 4);
+      expect(NrGoal.fromJson({'type': 'water'}), isNull);
+    });
+
+    test('new sections slot in next to their neighbours in a saved order', () {
+      final s = NrSettings(
+        _rec('s', NrKind.settings, '', DateTime(2026), {
+          'sections': ['journal', 'quick', 'hydration', 'timeline'],
+        }),
+      );
+      final o = s.sectionOrder;
+      expect(o.first, 'banner');
+      expect(o.indexOf('nutrition'), o.indexOf('timeline') + 1);
+      expect(o.toSet().length, nrTodaySections.length);
     });
   });
 }

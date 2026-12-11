@@ -2,6 +2,14 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.64.1] - 2026-12-11
+
+### Changed
+
+- **Nourish Today is now a dashboard.** New cards: a greeting, an overview ring with progress bars, a week strip, the water glass with +250 ml, +500 ml and Custom buttons, a meal timeline (Breakfast, Lunch, Dinner, Snacks) with add buttons, a nutrition donut, quick-log tiles, goals, and an insights bar chart for this week or the last 4 weeks. On wide screens the cards sit two per row. Colours follow the theme accent. You can still reorder and hide every card.
+- **Goals and reference ranges** are optional and can be edited from the Goals card, the Today customise sheet, or Nourish settings. The defaults are gentle: drink water (only if you set a water reference), enjoy something, and eat 3 different foods. There are no streaks. The week strip shows "days logged" instead. Gentle mode hides nutrient goals, reference ranges and the nutrition donut.
+- Values that were never logged are left out, not counted as zero, in the donut, overview and insights.
+
 ## [0.64.0] - 2026-12-11
 
 ### Added

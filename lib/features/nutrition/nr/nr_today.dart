@@ -2,6 +2,7 @@
 // sections (quick actions, hydration, the food diary in one of five
 // layouts, plans, recents, favourites, orders, spending, reminders, journal)
 // can be reordered and hidden.
+import 'package:prism_plurality/features/nutrition/nr/nr_dash.dart';
 import 'package:prism_plurality/features/nutrition/nr/nr_data.dart';
 import 'package:prism_plurality/features/nutrition/nr/nr_drinks.dart';
 import 'package:prism_plurality/features/nutrition/nr/nr_log.dart';
@@ -74,47 +75,111 @@ class _NrTodayTabState extends ConsumerState<NrTodayTab> {
       for (final d in allDrinks)
         if (nrDay(nrWhen(d)) == _day && nrMatchesMember(d, widget.member)) d,
     ]..sort((a, b) => nrWhen(a).compareTo(nrWhen(b)));
-    final marks = {for (final m in allMeals) nrDay(nrWhen(m))};
     final hidden = s.hiddenSections;
     final sections = [
       for (final k in s.sectionOrder)
         if (!hidden.contains(k)) k,
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        NrDateStrip(selected: _day, onChanged: (d) => setState(() => _day = nrDay(d)), marks: marks),
-        for (final k in sections)
-          switch (k) {
-            'quick' => _QuickBar(day: _day, goTab: widget.goTab),
-            'hydration' => _Hydration(day: _day, drinks: drinks, goTab: widget.goTab),
-            'timeline' => _Diary(
-              day: _day,
-              meals: meals,
-              drinks: drinks,
-              layout: s.layout,
-              collapsed: _collapsed,
-              onToggle: (c) =>
-                  setState(() => _collapsed.contains(c) ? _collapsed.remove(c) : _collapsed.add(c)),
+    final cats = ref.watch(nrMealCatsProvider(Localizations.localeOf(context).languageCode));
+    final data = NrDayData(
+      day: _day,
+      meals: meals,
+      drinks: drinks,
+      ml: nrHydrationByDay(drinks, ref.watch(nrDrinkTplsProvider))[_day] ?? 0,
+      cats: cats,
+    );
+    final nutritionOn = s.showNutrition && !s.gentle;
+    Widget? section(String k) => switch (k) {
+      'banner' => NrGreetingCard(data: data),
+      'overview' => NrOverviewCard(data: data, goTab: widget.goTab),
+      'hydration' => NrHydrationGlassCard(data: data, goTab: widget.goTab),
+      'timeline' => NrMealsCard(
+        data: data,
+        child: s.layout == 'timeline'
+            ? null
+            : _Diary(
+                day: _day,
+                meals: meals,
+                drinks: drinks,
+                layout: s.layout,
+                bare: true,
+                collapsed: _collapsed,
+                onToggle: (c) => setState(() => _collapsed.contains(c) ? _collapsed.remove(c) : _collapsed.add(c)),
+              ),
+      ),
+      'nutrition' => nutritionOn ? NrNutritionCard(data: data, goTab: widget.goTab) : null,
+      'quick' => NrQuickLogCard(
+        onAction: (a) => nrRunQuickAction(context, a, _day, goTab: widget.goTab),
+        onCustomise: () => _customise(context),
+      ),
+      'goals' => NrGoalsCard(data: data, onEdit: () => showNrGoalsEditor(context)),
+      'insights' => NrInsightsCard(day: _day, member: widget.member, goTab: widget.goTab),
+      'planned' => _Planned(day: _day, member: widget.member),
+      'recent' => const _Recent(),
+      'favorites' => const _Favorites(),
+      'orders' => _Orders(member: widget.member),
+      'spending' => _Spending(day: _day, goTab: widget.goTab),
+      'reminders' => _Reminders(goTab: widget.goTab),
+      'journal' => _Journal(day: _day),
+      _ => null,
+    };
+    const cards = {'banner', 'overview', 'hydration', 'timeline', 'nutrition', 'quick', 'goals', 'insights'};
+    final items = [
+      for (final k in sections)
+        if (section(k) case final w?) (k, w),
+    ];
+    final week = NrWeekCard(day: _day, onDay: (d) => setState(() => _day = nrDay(d)));
+    // The week strip sits under the greeting/overview pair, or on top.
+    var weekAt = 0;
+    for (var i = 0; i < items.length && i < 2; i++) {
+      if (items[i].$1 == 'banner' || items[i].$1 == 'overview') weekAt = i + 1;
+    }
+    return LayoutBuilder(
+      builder: (context, c) {
+        final wide = c.maxWidth >= 680;
+        final children = <Widget>[];
+        void add(Widget w) => children.add(Padding(padding: const EdgeInsets.only(top: 12), child: w));
+        var i = 0;
+        while (i <= items.length) {
+          if (i == weekAt) {
+            add(week);
+            if (i == items.length) break;
+          }
+          if (i == items.length) break;
+          final (k, w) = items[i];
+          final next = i + 1 < items.length && i + 1 != weekAt ? items[i + 1] : null;
+          if (wide && cards.contains(k) && next != null && cards.contains(next.$1)) {
+            add(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: w),
+                  const SizedBox(width: 12),
+                  Expanded(child: next.$2),
+                ],
+              ),
+            );
+            i += 2;
+          } else {
+            add(w);
+            i++;
+          }
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ...children,
+            const SizedBox(height: 12),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => _customise(context),
+                icon: const Icon(Icons.tune, size: 18),
+                label: Text(nrL(context, 'Customise this page', 'Personalizar esta página')),
+              ),
             ),
-            'planned' => _Planned(day: _day, member: widget.member),
-            'recent' => const _Recent(),
-            'favorites' => const _Favorites(),
-            'orders' => _Orders(member: widget.member),
-            'spending' => _Spending(day: _day, goTab: widget.goTab),
-            'reminders' => _Reminders(goTab: widget.goTab),
-            'journal' => _Journal(day: _day),
-            _ => const SizedBox.shrink(),
-          },
-        const SizedBox(height: 12),
-        Center(
-          child: TextButton.icon(
-            onPressed: () => _customise(context),
-            icon: const Icon(Icons.tune, size: 18),
-            label: Text(nrL(context, 'Customise this page', 'Personalizar esta página')),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 
@@ -142,6 +207,12 @@ class _NrTodayTabState extends ConsumerState<NrTodayTab> {
                   ),
               ],
             ),
+            const SizedBox(height: 8),
+            PrismButton(
+              icon: Icons.track_changes_outlined,
+              label: nrL(ctx, 'Goals and references', 'Metas y referencias'),
+              onPressed: () => showNrGoalsEditor(ctx),
+            ),
             TrackerLabel(nrL(ctx, 'Sections', 'Secciones')),
             NrOrderEditor(
               items: {for (final (k, en, es) in nrTodaySections) k: nrL(ctx, en, es)},
@@ -156,85 +227,6 @@ class _NrTodayTabState extends ConsumerState<NrTodayTab> {
   );
 }
 
-class _QuickBar extends ConsumerWidget {
-  const _QuickBar({required this.day, required this.goTab});
-  final DateTime day;
-  final void Function(String) goTab;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(nrSettingsProvider);
-    final actions = [for (final k in s.quick) ?nrQuickActions.where((q) => q.$1 == k).firstOrNull];
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final (i, (k, icon, en, es)) in actions.indexed)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: i == 0
-                    ? PrismButton(
-                        icon: icon,
-                        label: nrL(context, en, es),
-                        tone: PrismButtonTone.filled,
-                        onPressed: () => nrRunQuickAction(context, k, day, goTab: goTab),
-                      )
-                    : PrismButton(
-                        icon: icon,
-                        label: nrL(context, en, es),
-                        onPressed: () => nrRunQuickAction(context, k, day, goTab: goTab),
-                      ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Hydration extends ConsumerWidget {
-  const _Hydration({required this.day, required this.drinks, required this.goTab});
-  final DateTime day;
-  final List<TrackerRecord> drinks;
-  final void Function(String) goTab;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(nrSettingsProvider);
-    final tpls = ref.watch(nrDrinkTplsProvider);
-    final ml = drinks.where((d) => nrDrinkHydrates(d, tpls)).fold<int>(0, (a, d) => a + nrDrinkMl(d));
-    final t = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        NrHeading(
-          nrL(context, 'Hydration', 'Hidratación'),
-          icon: Icons.water_drop_outlined,
-          action: s.hydrationHistory && ml > 0
-              ? nrVolume(ml, s.volumeUnit)
-              : nrL(context, 'History', 'Historial'),
-          onAction: () => goTab('drinks'),
-        ),
-        if (s.hydrationHistory && s.goalMl != null && ml > 0)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: (ml / s.goalMl!).clamp(0, 1).toDouble(),
-                minHeight: 6,
-                backgroundColor: t.colorScheme.surfaceContainerHighest,
-              ),
-            ),
-          ),
-        NrQuickDrinks(date: day, compact: true),
-      ],
-    );
-  }
-}
-
 /// The day's food diary in the chosen layout.
 class _Diary extends ConsumerWidget {
   const _Diary({
@@ -244,11 +236,13 @@ class _Diary extends ConsumerWidget {
     required this.layout,
     required this.collapsed,
     required this.onToggle,
+    this.bare = false,
   });
   final DateTime day;
   final List<TrackerRecord> meals;
   final List<TrackerRecord> drinks;
   final String layout;
+  final bool bare;
   final Set<String> collapsed;
   final ValueChanged<String> onToggle;
 
@@ -288,11 +282,7 @@ class _Diary extends ConsumerWidget {
                 day: day,
               ),
             if (drinks.isNotEmpty)
-              _DrinksSection(
-                drinks: drinks,
-                open: !collapsed.contains('_drinks'),
-                onToggle: () => onToggle('_drinks'),
-              ),
+              _DrinksSection(drinks: drinks, open: !collapsed.contains('_drinks'), onToggle: () => onToggle('_drinks')),
           ],
         ),
         'compact' => PrismSurface(
@@ -302,18 +292,14 @@ class _Diary extends ConsumerWidget {
               for (final r in _merged())
                 PrismListRow(
                   dense: true,
-                  leading: SizedBox(
-                    width: 64,
-                    child: Text(nrTime(context, nrWhen(r)), style: t.textTheme.bodySmall),
-                  ),
+                  leading: SizedBox(width: 64, child: Text(nrTime(context, nrWhen(r)), style: t.textTheme.bodySmall)),
                   title: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                   trailing: Icon(
                     r.kind == NrKind.drink ? Icons.local_drink_outlined : nrCatIcon(cats, r.str('cat')),
                     size: 18,
                   ),
-                  onTap: () => r.kind == NrKind.drink
-                      ? showNrDrinkSheet(context, editing: r)
-                      : showNrMealDetail(context, r.id),
+                  onTap: () =>
+                      r.kind == NrKind.drink ? showNrDrinkSheet(context, editing: r) : showNrMealDetail(context, r.id),
                 ),
             ],
           ),
@@ -339,6 +325,7 @@ class _Diary extends ConsumerWidget {
         _ => _Timeline(items: _merged()),
       };
     }
+    if (bare) return body;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -370,11 +357,7 @@ class _Timeline extends StatelessWidget {
                   width: 58,
                   child: Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Text(
-                      nrTime(context, nrWhen(r)),
-                      style: t.textTheme.labelSmall,
-                      textAlign: TextAlign.end,
-                    ),
+                    child: Text(nrTime(context, nrWhen(r)), style: t.textTheme.labelSmall, textAlign: TextAlign.end),
                   ),
                 ),
                 SizedBox(
@@ -452,9 +435,7 @@ class _DiarySection extends StatelessWidget {
                   onPressed: () => showNrLogSheet(
                     context,
                     cat: cat.id,
-                    date: nrDay(day) == nrDay(DateTime.now())
-                        ? null
-                        : DateTime(day.year, day.month, day.day, 12),
+                    date: nrDay(day) == nrDay(DateTime.now()) ? null : DateTime(day.year, day.month, day.day, 12),
                   ),
                 ),
                 AnimatedRotation(

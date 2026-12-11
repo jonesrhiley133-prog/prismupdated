@@ -79,9 +79,14 @@ const nrTabs = <(String, IconData, String, String)>[
 ];
 
 const nrTodaySections = <(String, String, String)>[
-  ('quick', 'Quick actions', 'Acciones rápidas'),
+  ('banner', 'Greeting', 'Saludo'),
+  ('overview', 'Today’s overview', 'Resumen de hoy'),
   ('hydration', 'Hydration', 'Hidratación'),
-  ('timeline', 'Food diary', 'Diario de comida'),
+  ('timeline', 'Today’s meals', 'Comidas de hoy'),
+  ('nutrition', 'Nutrition breakdown', 'Desglose nutricional'),
+  ('quick', 'Quick log', 'Registro rápido'),
+  ('goals', 'Goals and trackers', 'Metas y seguimiento'),
+  ('insights', 'Insights', 'Patrones'),
   ('planned', 'Planned meals', 'Comidas planificadas'),
   ('recent', 'Recently logged', 'Registrado hace poco'),
   ('favorites', 'Favorites', 'Favoritos'),
@@ -215,12 +220,7 @@ class NrCustomField {
   final String type;
   final List<String> options;
 
-  Map<String, Object?> toJson() => {
-    'id': id,
-    'label': label,
-    'type': type,
-    if (options.isNotEmpty) 'options': options,
-  };
+  Map<String, Object?> toJson() => {'id': id, 'label': label, 'type': type, if (options.isNotEmpty) 'options': options};
 
   static NrCustomField? fromJson(Object? v) {
     if (v is! Map || v['id'] is! String) return null;
@@ -232,6 +232,44 @@ class NrCustomField {
         for (final x in (v['options'] as List? ?? const []))
           if (x is String) x,
       ],
+    );
+  }
+}
+
+/// A gentle, optional daily goal. Most are checked automatically from what
+/// was logged; `manual` ones are ticked by hand. None of them count streaks.
+class NrGoal {
+  const NrGoal(this.id, this.type, {this.label, this.n, this.key, this.min, this.max});
+  final String id;
+
+  /// water, meals, variety, enjoy, newfood, nutrient, manual.
+  final String type;
+  final String? label;
+  final int? n;
+  final String? key;
+  final num? min;
+  final num? max;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'type': type,
+    'label': ?label,
+    'n': ?n,
+    'key': ?key,
+    'min': ?min,
+    'max': ?max,
+  };
+
+  static NrGoal? fromJson(Object? v) {
+    if (v is! Map || v['id'] is! String || v['type'] is! String) return null;
+    return NrGoal(
+      v['id'] as String,
+      v['type'] as String,
+      label: v['label'] as String?,
+      n: (v['n'] as num?)?.toInt(),
+      key: v['key'] as String?,
+      min: v['min'] as num?,
+      max: v['max'] as num?,
     );
   }
 }
@@ -282,18 +320,17 @@ class NrSettings {
       for (final k in _ls('sections'))
         if (nrTodaySections.any((t) => t.$1 == k)) k,
     ];
-    return [
-      ...saved,
-      for (final t in nrTodaySections)
-        if (!saved.contains(t.$1)) t.$1,
-    ];
+    // Keys added in later versions slot in after their default neighbour.
+    final out = [...saved];
+    for (final (i, t) in nrTodaySections.indexed) {
+      if (out.contains(t.$1)) continue;
+      final before = i == 0 ? -1 : out.indexOf(nrTodaySections[i - 1].$1);
+      out.insert(before + 1, t.$1);
+    }
+    return out;
   }
 
-  Set<String> get hiddenSections => {
-    ..._ls('hiddenSections'),
-    if (!spending) 'spending',
-    if (!journal) 'journal',
-  };
+  Set<String> get hiddenSections => {..._ls('hiddenSections'), if (!spending) 'spending', if (!journal) 'journal'};
 
   List<String> get quick {
     final q = _ls('quick');
@@ -325,6 +362,44 @@ class NrSettings {
   /// Gentle mode: variety, hydration and enjoyment first; no energy figures
   /// or nutrient totals anywhere. Recommended for younger users.
   bool get gentle => _b('gentle', false);
+
+  /// Optional reference ranges the person set (key → min, max). Shown as
+  /// reference only and hidden entirely in gentle mode.
+  Map<String, (num?, num?)> get refs {
+    if (gentle || !showNutrition || _f['refs'] is! Map) return const {};
+    return {
+      for (final e in (_f['refs'] as Map).entries)
+        if (e.key is String && e.value is Map)
+          e.key as String: ((e.value as Map)['min'] as num?, (e.value as Map)['max'] as num?),
+    };
+  }
+
+  /// Gentle goals. Nutrient goals are left out in gentle mode.
+  List<NrGoal> get goals {
+    final raw = _f['goals'];
+    final list = raw is List
+        ? [for (final x in raw) ?NrGoal.fromJson(x)]
+        : [
+            if (goalMl != null) const NrGoal('water', 'water'),
+            const NrGoal('enjoy', 'enjoy'),
+            const NrGoal('variety', 'variety', n: 3),
+          ];
+    return [
+      for (final g in list)
+        if (g.type != 'nutrient' || (showNutrition && !gentle)) g,
+    ];
+  }
+
+  bool get goalsCustomised => _f['goals'] is List;
+
+  /// Manually ticked goals by day (yyyy-mm-dd → goal ids).
+  Set<String> checksOn(String day) => {
+    for (final x in ((_f['checks'] as Map?)?[day] as List? ?? const []))
+      if (x is String) x,
+  };
+
+  Map<String, dynamic> get rawChecks => _f['checks'] is Map ? Map<String, dynamic>.from(_f['checks'] as Map) : {};
+
   List<String> get metrics {
     final m = _ls('metrics');
     return m.isEmpty ? const ['protein', 'carbs', 'fat', 'fiber'] : m;
@@ -567,8 +642,7 @@ class NrTemplate {
   String? get image => _ls('media', const []).firstOrNull ?? _f['image'] as String?;
   String? get barcode => _f['barcode'] as String?;
   int get uses => (_f['uses'] as num?)?.toInt() ?? 0;
-  Map<String, dynamic> get custom =>
-      _f['custom'] is Map ? Map<String, dynamic>.from(_f['custom'] as Map) : const {};
+  Map<String, dynamic> get custom => _f['custom'] is Map ? Map<String, dynamic>.from(_f['custom'] as Map) : const {};
 
   /// Where the template came from: starter, user, off (Open Food Facts).
   String get source => _f['source'] as String? ?? (seed != null ? 'starter' : 'user');
@@ -1060,9 +1134,7 @@ NrSpend nrSpending(Iterable<TrackerRecord> txns, (DateTime, DateTime) range, NrS
     out.byCategory[cat] = (out.byCategory[cat] ?? 0) + a;
     if (t.str(NrTxnField.kind) == NrKind.drink) {
       out.drinks += a;
-    } else if (cat == 'groceries' ||
-        cat == s.finGroceryCategory ||
-        t.str(NrTxnField.kind) == NrKind.shopList) {
+    } else if (cat == 'groceries' || cat == s.finGroceryCategory || t.str(NrTxnField.kind) == NrKind.shopList) {
       out.groceries += a;
     } else {
       out.dining += a;
