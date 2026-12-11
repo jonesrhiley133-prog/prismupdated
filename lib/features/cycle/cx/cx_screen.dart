@@ -16,6 +16,7 @@ import 'package:prism_plurality/features/health/hub/health_lock.dart';
 import 'package:prism_plurality/features/journal/jx/jx_widgets.dart' show JxTabPill;
 import 'package:prism_plurality/features/settings/views/feature_data_screen.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 
 const cxTabs = <(String, IconData, String, String)>[
   ('overview', Icons.donut_large_outlined, 'Overview', 'Resumen'),
@@ -37,18 +38,16 @@ class CxScreen extends ConsumerStatefulWidget {
 class _CxScreenState extends ConsumerState<CxScreen> {
   late String _tab = widget.initialTab;
   bool _unlocked = false;
-  final _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
+  // The page scaffold's own scroll controller (set while the list is built).
+  // The list must use it rather than one of its own so content scrolls under
+  // the fading top bar.
+  ScrollController? _scroll;
 
   void _goTab(String t) {
     if (t == _tab) return;
     setState(() => _tab = t);
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    final c = _scroll;
+    if (c != null && c.hasClients) c.jumpTo(0);
   }
 
   List<Widget> _content(BuildContext context) => switch (_tab) {
@@ -116,13 +115,22 @@ class _CxScreenState extends ConsumerState<CxScreen> {
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
       body: ClampedBody(
-        child: ListView.builder(
-          controller: _scroll,
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + NavBarInset.of(context)),
-          itemCount: children.length + 1,
-          itemBuilder: (context, i) => i == 0
-              ? Padding(padding: const EdgeInsets.only(bottom: 6), child: tabs)
-              : KeyedSubtree(key: ValueKey('$_tab/$i'), child: children[i - 1]),
+        child: Builder(
+          builder: (context) {
+            _scroll = PrimaryScrollController.maybeOf(context);
+            return ListView.builder(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + NavBarInset.of(context)),
+              itemCount: children.length + 1,
+              itemBuilder: (context, i) => i == 0
+                  ? Padding(padding: const EdgeInsets.only(bottom: 6), child: tabs)
+                  // Each row fades in when the tab changes, like other pages.
+                  : SectionSwitcher(
+                      key: ValueKey(i),
+                      id: _tab,
+                      child: KeyedSubtree(key: ValueKey('$_tab/$i'), child: children[i - 1]),
+                    ),
+            );
+          },
         ),
       ),
     );

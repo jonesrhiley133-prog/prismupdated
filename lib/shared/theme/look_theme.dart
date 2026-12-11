@@ -619,7 +619,19 @@ ThemeData withAccent(ThemeData base, Color accent, {ThemeData? palette}) {
     return t;
   }
   if (palette != null) return t;
-  return t.copyWith(colorScheme: t.colorScheme.copyWith(primary: accent));
+  // The containers follow the accent too, so tinted cards and banners take
+  // the member's colour rather than keeping the app's.
+  final cs = t.colorScheme;
+  final container = Color.alphaBlend(accent.withValues(alpha: 0.24), cs.surface);
+  return t.copyWith(
+    colorScheme: cs.copyWith(
+      primary: accent,
+      onPrimary: _on(accent),
+      primaryContainer: container,
+      onPrimaryContainer: _readable(accent, container),
+      surfaceTint: accent,
+    ),
+  );
 }
 
 /// Theme switches (light/dark, presets) happen in one frame. Implicit

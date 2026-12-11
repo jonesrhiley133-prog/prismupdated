@@ -2,6 +2,14 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.63.1] - 2026-12-11
+
+### Fixed
+
+- **Cycle and Fitness top bar fades again.** Both pages scrolled their content separately from the page, so nothing passed under the top bar and it looked like a solid strip. Content now scrolls under the bar and fades out as it does on other pages.
+- **Cycle and Fitness animate like the rest of the app.** Switching tabs fades and slides the new content in. Cycle's Month/Week/Year views and Fitness Health's 7/30/90-day ranges animate too. Reduced motion still turns this off.
+- **Health's "How are you feeling today?" card follows the accent.** Its background is now an accent wash and its drawings use the accent. When an alter's accent is applied, tinted cards and banners across the app now take that colour too, not just buttons.
+
 ## [0.63.0] - 2026-12-11
 
 ### Added

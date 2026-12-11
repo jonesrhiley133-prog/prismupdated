@@ -13,6 +13,7 @@ import 'package:prism_plurality/features/journal/jx/jx_widgets.dart' show JxTabP
 import 'package:prism_plurality/features/settings/views/feature_data_screen.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 
 const fxTabs = <(String, IconData, String, String)>[
   ('overview', Icons.space_dashboard_outlined, 'Overview', 'Resumen'),
@@ -35,18 +36,16 @@ class FxScreen extends ConsumerStatefulWidget {
 
 class _FxScreenState extends ConsumerState<FxScreen> {
   late String _tab = widget.initialTab;
-  final _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
+  // The page scaffold's own scroll controller (set while the list is built).
+  // The list must use it rather than one of its own so content scrolls under
+  // the fading top bar.
+  ScrollController? _scroll;
 
   void _goTab(String t) {
     if (t == _tab) return;
     setState(() => _tab = t);
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    final c = _scroll;
+    if (c != null && c.hasClients) c.jumpTo(0);
   }
 
   Widget _content() => switch (_tab) {
@@ -110,13 +109,17 @@ class _FxScreenState extends ConsumerState<FxScreen> {
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
       body: ClampedBody(
-        child: ListView(
-          controller: _scroll,
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + NavBarInset.of(context)),
-          children: [
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: tabs),
-            KeyedSubtree(key: ValueKey(_tab), child: body),
-          ],
+        child: Builder(
+          builder: (context) {
+            _scroll = PrimaryScrollController.maybeOf(context);
+            return ListView(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + NavBarInset.of(context)),
+              children: [
+                Padding(padding: const EdgeInsets.only(bottom: 10), child: tabs),
+                SectionSwitcher(id: _tab, child: body),
+              ],
+            );
+          },
         ),
       ),
     );

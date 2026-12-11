@@ -13,6 +13,7 @@ import 'package:prism_plurality/features/cycle/utils/cycle_advanced.dart';
 import 'package:prism_plurality/features/cycle/utils/cycle_stats.dart';
 import 'package:prism_plurality/features/health/hub/health_hub_data.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 
 const _basePage = 1200;
 
@@ -289,58 +290,63 @@ class _CxCalendarState extends ConsumerState<CxCalendar> {
           ],
         ),
         const SizedBox(height: 8),
-        switch (view) {
-          'week' => GestureDetector(
-            onHorizontalDragEnd: (d) {
-              final v = d.primaryVelocity ?? 0;
-              if (v.abs() > 200) step(v < 0 ? 1 : -1);
-            },
-            child: _WeekView(start: _weekStart(_week, s.firstWeekday), data: data),
-          ),
-          'year' => _YearView(
-            year: _year,
-            data: data,
-            onMonth: (m) {
-              setState(() => _view = 'month');
-              WidgetsBinding.instance.addPostFrameCallback((_) => _goMonth(m, animate: false));
-              _month = m;
-            },
-          ),
-          _ => LayoutBuilder(
-            builder: (context, c) {
-              final cellW = c.maxWidth / 7;
-              final cellH = (cellW * 0.95).clamp(48.0, 78.0);
-              return Column(
-                children: [
-                  Row(
-                    children: [
-                      for (final n in _weekdayNames(context, s.firstWeekday))
-                        Expanded(
-                          child: ExcludeSemantics(
-                            child: Text(
-                              n,
-                              textAlign: TextAlign.center,
-                              style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+        SectionSwitcher(
+          id: view,
+          child: switch (view) {
+            'week' => GestureDetector(
+              onHorizontalDragEnd: (d) {
+                final v = d.primaryVelocity ?? 0;
+                if (v.abs() > 200) step(v < 0 ? 1 : -1);
+              },
+              child: _WeekView(start: _weekStart(_week, s.firstWeekday), data: data),
+            ),
+            'year' => _YearView(
+              year: _year,
+              data: data,
+              onMonth: (m) {
+                setState(() => _view = 'month');
+                WidgetsBinding.instance.addPostFrameCallback((_) => _goMonth(m, animate: false));
+                _month = m;
+              },
+            ),
+            _ => LayoutBuilder(
+              builder: (context, c) {
+                final cellW = c.maxWidth / 7;
+                final cellH = (cellW * 0.95).clamp(48.0, 78.0);
+                return Column(
+                  children: [
+                    Row(
+                      children: [
+                        for (final n in _weekdayNames(context, s.firstWeekday))
+                          Expanded(
+                            child: ExcludeSemantics(
+                              child: Text(
+                                n,
+                                textAlign: TextAlign.center,
+                                style: t.textTheme.labelSmall?.copyWith(
+                                  color: t.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  SizedBox(
-                    height: cellH * 6,
-                    child: PageView.builder(
-                      controller: _pages,
-                      onPageChanged: (p) => setState(() => _month = _monthForPage(p)),
-                      itemBuilder: (context, p) =>
-                          _MonthGrid(month: _monthForPage(p), data: data, cellHeight: cellH),
+                      ],
                     ),
-                  ),
-                ],
-              );
-            },
-          ),
-        },
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      height: cellH * 6,
+                      child: PageView.builder(
+                        controller: _pages,
+                        onPageChanged: (p) => setState(() => _month = _monthForPage(p)),
+                        itemBuilder: (context, p) =>
+                            _MonthGrid(month: _monthForPage(p), data: data, cellHeight: cellH),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          },
+        ),
         const SizedBox(height: 12),
         CxLegend(data: data),
       ],

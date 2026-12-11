@@ -97,7 +97,12 @@ class HealthHeroBanner extends ConsumerWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: cs.primaryContainer,
+        // A soft wash of the accent across the card.
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [cs.primaryContainer, Color.alphaBlend(cs.primary.withValues(alpha: 0.16), cs.primaryContainer)],
+        ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: cs.primary.withValues(alpha: 0.25)),
       ),
@@ -108,12 +113,12 @@ class HealthHeroBanner extends ConsumerWidget {
             right: -6,
             bottom: -10,
             child: ExcludeSemantics(
-              child: Icon(PhosphorIcons.clipboardText(PhosphorIconsStyle.duotone), size: 112, color: cs.onPrimaryContainer.withValues(alpha: 0.16)),
+              child: Icon(PhosphorIcons.clipboardText(PhosphorIconsStyle.duotone), size: 112, color: cs.primary.withValues(alpha: 0.28)),
             ),
           ),
-          Positioned(right: 18, top: 14, child: ExcludeSemantics(child: Icon(PhosphorIcons.moonStars(PhosphorIconsStyle.fill), size: 26, color: cs.onPrimaryContainer.withValues(alpha: 0.35)))),
-          Positioned(right: 70, top: 30, child: ExcludeSemantics(child: Icon(PhosphorIcons.sparkle(PhosphorIconsStyle.fill), size: 12, color: cs.onPrimaryContainer.withValues(alpha: 0.4)))),
-          Positioned(right: 44, bottom: 30, child: ExcludeSemantics(child: Icon(PhosphorIcons.heartbeat(PhosphorIconsStyle.bold), size: 30, color: cs.onPrimaryContainer.withValues(alpha: 0.3)))),
+          Positioned(right: 18, top: 14, child: ExcludeSemantics(child: Icon(PhosphorIcons.moonStars(PhosphorIconsStyle.fill), size: 26, color: cs.primary.withValues(alpha: 0.6)))),
+          Positioned(right: 70, top: 30, child: ExcludeSemantics(child: Icon(PhosphorIcons.sparkle(PhosphorIconsStyle.fill), size: 12, color: cs.primary.withValues(alpha: 0.7)))),
+          Positioned(right: 44, bottom: 30, child: ExcludeSemantics(child: Icon(PhosphorIcons.heartbeat(PhosphorIconsStyle.bold), size: 30, color: cs.primary.withValues(alpha: 0.5)))),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
             child: Column(

@@ -9,6 +9,7 @@ import 'package:prism_plurality/features/fitness/fx/fx_widgets.dart';
 import 'package:prism_plurality/features/fitness/health/health_sync.dart';
 import 'package:prism_plurality/features/fitness/utils/fitness.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 
 /// Why a metric has no values: not enabled, refused, unsupported here, or
 /// simply nothing recorded yet.
@@ -145,7 +146,15 @@ class _FxHealthTabState extends ConsumerState<FxHealthTab> {
           ),
           style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
         ),
-        for (final (m, series) in withData) _MetricCard(metric: m, series: series, range: _range),
+        SectionSwitcher(
+          id: _range,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (m, series) in withData) _MetricCard(metric: m, series: series, range: _range),
+            ],
+          ),
+        ),
         if (without.isNotEmpty)
           FxSection(
             title: tr(context, 'No data', 'Sin datos'),
