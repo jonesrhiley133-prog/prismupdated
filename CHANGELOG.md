@@ -2,6 +2,31 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.65.0] - 2026-12-11
+
+### Added
+
+- **Fronting Statistics is now a fronting history explorer.** Range chips (7d, 30d, 90d, 1y, All, Custom) and seven tabs:
+  - **Overview:** 16 system statistics, each compared with the previous period. They include total recorded front time, sessions, switches, average/median/longest/shortest session, switches per day, unique fronters, unrecorded time, co-fronting and solo time, combined headmate-hours, the day with the most switches, the longest unchanged front and logging coverage. Also: a coverage bar (solo, co-front, sleep, unrecorded), front time by headmate, insights, a switching heatmap and optional context from other features.
+  - **Headmates:** the expandable list you know, now with full individual reports. A report covers first and most recent front, days fronted, time between sessions, a session-length distribution, weekday and time-of-day patterns, time per status, status history, monthly history, the most common co-fronter and who usually fronts before and after. Groups and subsystems are also shown.
+  - **Switches:** frequency, interval, morning/afternoon/evening/night counts, rapid transitions (window you can change), status and group transitions, switch notes, recent switches, and a transition diagram you can filter by group, with an optional "Unrecorded" node.
+  - **Patterns:** an interactive weekday × hour heatmap of switches, front duration, co-fronting, one headmate or one status. Tap any cell to see its logs.
+  - **Co-fronting:** an overlap matrix, top combinations, status combinations, co-conscious time, solo vs shared over time and co-fronting by time of day.
+  - **Compare:** any two periods side by side, with quick presets for last month, last semester and last year.
+  - **History:** a timeline in headmate colours with day, week, month and year views. It has zoom (buttons or pinch) and scrolling, and you can tap a block to open and edit its session. Monthly trends cover duration, sessions, session length, co-fronting and status distribution.
+- **Settings** cover:
+  - Filters: include or exclude headmates, group or subsystem, statuses, ongoing sessions, archived headmates. Filter presets can be saved.
+  - Display: units (minutes, hours, days, %), the base for percentages, chart colours, bar or line trends, sort order and the rapid-switch window.
+  - Layout: overview sections can be reordered or hidden, and so can individual statistics.
+  - Insights: on or off, by category, how many, and a minimum amount of data.
+  - Across Prism: choose which other features add context.
+- **Export:** CSV (one row per session), JSON, or a PDF report with the sections you choose. Each chart can also be shared as an image.
+
+### Accuracy
+
+- Elapsed time, combined headmate-hours and individual time are kept separate, and every percentage names its base. Missing logs are shown as unrecorded, never as inactivity. Status changes are not counted as switches. Ongoing sessions count up to now. Edits show up straight away.
+- Insights only describe recorded data. They never treat frequent switching, long sessions or absence as a sign of anything. Cross-feature context is shown side by side and never implies cause.
+
 ## [0.64.1] - 2026-12-11
 
 ### Changed

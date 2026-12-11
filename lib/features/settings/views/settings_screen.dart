@@ -27,7 +27,7 @@ import 'package:prism_plurality/features/settings/views/media_settings_screen.da
 import 'package:prism_plurality/features/settings/views/reset_data_screen.dart';
 import 'package:prism_plurality/features/settings/views/about_screen.dart';
 import 'package:prism_plurality/features/settings/views/pin_lock_settings_screen.dart';
-import 'package:prism_plurality/features/settings/views/analytics_screen.dart';
+import 'package:prism_plurality/features/fronting_stats/fs_screen.dart';
 import 'package:prism_plurality/features/settings/views/debug_screen.dart';
 import 'package:prism_plurality/features/settings/views/system_info_screen.dart';
 import 'package:prism_plurality/features/settings/views/custom_fields_screen.dart';
@@ -389,7 +389,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                       title: context.l10n.settingsStatistics,
                       selectionKey: 'analytics',
                       route: AppRoutePaths.settingsAnalytics,
-                      builder: (_) => const AnalyticsScreen(),
+                      builder: (_) => const FrontingStatsScreen(),
                     ),
                   ],
                 ),

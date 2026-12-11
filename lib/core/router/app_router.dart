@@ -178,7 +178,7 @@ import '../../features/settings/views/about_screen.dart';
 import '../../features/settings/views/reset_data_screen.dart';
 import '../../features/settings/views/custom_field_detail_screen.dart';
 import '../../features/settings/views/custom_fields_screen.dart';
-import '../../features/settings/views/analytics_screen.dart' deferred as analytics_page;
+import '../../features/fronting_stats/fs_screen.dart' deferred as analytics_page;
 import '../../features/members/views/note_detail_screen.dart';
 import '../../features/settings/views/pin_lock_settings_screen.dart';
 import '../../features/reminders/views/reminders_screen.dart';
@@ -1078,7 +1078,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'analytics',
                     builder: (context, state) => DeferredPage(
                       load: analytics_page.loadLibrary,
-                      build: () => analytics_page.AnalyticsScreen(),
+                      build: () => analytics_page.FrontingStatsScreen(),
                     ),
                   ),
                   GoRoute(path: 'pin-lock', builder: (context, state) => const PinLockSettingsScreen()),
@@ -1216,7 +1216,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutePaths.statistics,
                 builder: (context, state) => DeferredPage(
                   load: analytics_page.loadLibrary,
-                  build: () => analytics_page.AnalyticsScreen(showBackButton: false),
+                  build: () => analytics_page.FrontingStatsScreen(showBackButton: false),
                 ),
               ),
             ],
