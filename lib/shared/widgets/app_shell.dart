@@ -3206,6 +3206,7 @@ class _WebSidebar extends ConsumerWidget {
                       borderRadius: prismCorners(context, 9),
                       child: Image.memory(
                         ref.watch(customAppIconProvider).value!,
+                        cacheWidth: 128,
                         width: 34,
                         height: 34,
                         filterQuality: FilterQuality.medium,

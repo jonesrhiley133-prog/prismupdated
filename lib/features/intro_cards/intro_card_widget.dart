@@ -208,6 +208,8 @@ class _Front extends StatelessWidget {
                     : member?.avatarImageData != null
                     ? Image.memory(
                         member!.avatarImageData!,
+                        // Decode at display size, not the photo's full size.
+                        cacheWidth: 400,
                         fit: BoxFit.cover,
                         gaplessPlayback: true,
                       )

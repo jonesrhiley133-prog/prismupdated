@@ -224,7 +224,7 @@ class _LoadedImage extends StatelessWidget {
           // No width/height: the parent passes tight constraints so the image
           // fills its box regardless, and omitting them keeps the max-intrinsic
           // width finite so an IntrinsicColumnWidth table cell can measure it.
-          child: Image.memory(bytes, fit: fit, semanticLabel: label),
+          child: Image.memory(bytes, cacheWidth: 1440, fit: fit, semanticLabel: label),
         ),
       ),
     );

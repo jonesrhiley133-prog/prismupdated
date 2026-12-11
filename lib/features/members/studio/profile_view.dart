@@ -1006,6 +1006,7 @@ class StudioHeader extends ConsumerWidget {
       if (bytes != null)
         return Image.memory(
           bytes,
+          cacheWidth: 1440,
           fit: BoxFit.cover,
           alignment: Alignment(0, pos),
           gaplessPlayback: true,

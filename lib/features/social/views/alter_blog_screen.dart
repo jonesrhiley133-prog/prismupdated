@@ -97,6 +97,7 @@ class AlterBlogScreen extends ConsumerWidget {
                           child: banner != null
                               ? Image.memory(
                                   banner,
+                                  cacheWidth: 1440,
                                   fit: BoxFit.cover,
                                   alignment: Alignment(
                                     profile.bannerX,
@@ -1026,6 +1027,7 @@ class BannerPositioner extends StatelessWidget {
               children: [
                 Image.memory(
                   bytes!,
+                  cacheWidth: 1440,
                   height: height,
                   width: double.infinity,
                   fit: BoxFit.cover,

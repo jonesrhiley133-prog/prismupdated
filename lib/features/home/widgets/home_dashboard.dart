@@ -294,7 +294,13 @@ void runQuickAction(BuildContext context, WidgetRef ref, String id) {
 /// Home: the sections the system arranged in Home Studio (or the Primary
 /// fronter's own layout), with the older dashboard cards among them.
 class HomeDashboard extends ConsumerWidget {
-  const HomeDashboard({super.key});
+  const HomeDashboard({super.key}) : sliver = false;
+
+  /// The same sections as a lazily built sliver list, so sections below the
+  /// fold aren't built or laid out until they scroll into view.
+  const HomeDashboard.sliver({super.key}) : sliver = true;
+
+  final bool sliver;
 
   static const _fullWidth = {
     HomeSection.welcome,
@@ -357,8 +363,15 @@ class HomeDashboard extends ConsumerWidget {
         ),
       ));
     }
+    const padding = EdgeInsets.fromLTRB(16, 4, 16, 4);
+    if (sliver) {
+      return SliverPadding(
+        padding: padding,
+        sliver: SliverList(delegate: SliverChildListDelegate(children)),
+      );
+    }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,

@@ -644,7 +644,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                       child: avatarData != null
                           ? PrismCircleAvatar(
                               radius: members.length > 1 ? 58 : 40,
-                              backgroundImage: MemoryImage(avatarData),
+                              backgroundImage: ResizeImage.resizeIfNeeded(360, null, MemoryImage(avatarData)),
                             )
                           : members.isNotEmpty
                           ? _AvatarCluster(

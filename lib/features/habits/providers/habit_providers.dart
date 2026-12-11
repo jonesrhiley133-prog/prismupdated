@@ -130,17 +130,30 @@ final weeklyCompletionsProvider = StreamProvider<List<HabitCompletion>>((ref) {
 final dueHabitsCountProvider = Provider<int>((ref) {
   final habits = ref.watch(activeHabitsProvider).value ?? [];
   final todayCompletions = ref.watch(todayCompletionsProvider).value ?? [];
-  final allCompletions = ref.watch(allCompletionsProvider).value ?? [];
+  // Only interval habits need history, and only their latest completion.
+  // Skipping the full list keeps the nav badge from re-scanning every
+  // completion ever logged on each write.
+  final needsHistory = habits.any(
+    (h) => h.isActive && h.frequency == HabitFrequency.interval && h.intervalDays != null,
+  );
+  final latest = <String, HabitCompletion>{};
+  if (needsHistory) {
+    for (final c in ref.watch(allCompletionsProvider).value ?? const <HabitCompletion>[]) {
+      final prev = latest[c.habitId];
+      if (prev == null || c.completedAt.isAfter(prev.completedAt)) latest[c.habitId] = c;
+    }
+  }
   final completedIds = todayCompletions.map((c) => c.habitId).toSet();
   final now = ref.watch(currentDateProvider);
 
   int count = 0;
   for (final habit in habits) {
     if (!habit.isActive || completedIds.contains(habit.id)) continue;
+    final last = latest[habit.id];
     final isDue = isHabitDueToday(
       habit: habit,
       todayCompletions: todayCompletions,
-      allCompletions: allCompletions,
+      allCompletions: last == null ? const <HabitCompletion>[] : [last],
       now: now,
     );
     if (isDue) count++;

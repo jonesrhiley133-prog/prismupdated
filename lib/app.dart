@@ -137,6 +137,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
   late final AppLifecycleListener _appLifecycleListener;
   Timer? _updateCheckTimer;
   Timer? _whosThereTimer;
+  Timer? _lateBootTimer;
   GoRouter? _watchedRouter;
   String _lastPath = '';
   bool _ranOrphanMediaReconcile = false;
@@ -157,6 +158,11 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     // Who's There: after the launch animation, on resume, and when returning
     // to Home.
     _scheduleWhosThere(const Duration(milliseconds: 3500));
+    // Listeners that read every tracker record (notifications, home-screen
+    // widgets) start a moment after launch, so the first frames aren't spent
+    // loading data nothing on screen needs yet. listenManual keeps them for
+    // the app's lifetime without rebuilding the app.
+    _lateBootTimer = Timer(const Duration(milliseconds: 2500), _startLateBoot);
     _updateCheckTimer = Timer(const Duration(seconds: 8), () {
       if (mounted) unawaited(ref.read(appUpdateNotifierProvider.notifier).autoCheck());
     });
@@ -378,10 +384,23 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     );
   }
 
+  void _startLateBoot() {
+    if (!mounted) return;
+    // Same rule as the other listeners: only once the database is open.
+    if (!ref.read(databaseReadyProvider).hasValue) {
+      _lateBootTimer = Timer(const Duration(milliseconds: 500), _startLateBoot);
+      return;
+    }
+    ref.listenManual(socialNotificationListenerProvider, (_, _) {});
+    ref.listenManual(frontingNotificationListenerProvider, (_, _) {});
+    ref.listenManual(homeWidgetSyncProvider, (_, _) {});
+  }
+
   @override
   void dispose() {
     _updateCheckTimer?.cancel();
     _whosThereTimer?.cancel();
+    _lateBootTimer?.cancel();
     _watchedRouter?.routerDelegate.removeListener(_onRouteChanged);
     _appLifecycleListener.dispose();
     super.dispose();
@@ -597,17 +616,14 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listen(autoBackupListenerProvider, (_, _) {});
     // Optional account: keep this device in sync with the account's others.
     ref.listen(accountSyncListenerProvider, (_, _) {});
-    ref.listen(socialNotificationListenerProvider, (_, _) {});
     ref.listen(socialSyncProvider, (_, _) {});
     // Resumes a Dictionary wiki import that was running when Prism closed.
     ref.listen(importJobProvider, (_, _) {});
     // Keep the fronting reminder listener alive — schedules/cancels based on settings.
     ref.listen(frontingReminderListenerProvider, (_, _) {});
     // Keep the live fronting notification in step with the front.
-    ref.listen(frontingNotificationListenerProvider, (_, _) {});
     ref.listen(frontingNotificationActionsProvider, (_, _) {});
     ref.listen(homeWidgetListenerProvider, (_, _) {});
-    ref.listen(homeWidgetSyncProvider, (_, _) {});
     // Appearance and accessibility follow the user across devices.
     ref.listen(appearanceSyncProvider, (_, _) {});
     ref.listen(a11ySyncProvider, (_, _) {});

@@ -361,7 +361,7 @@ class _FrontingScreenState extends ConsumerState<FrontingScreen> {
           const SliverToBoxAdapter(child: FrontingActionBannerStack()),
         ),
 
-        clampSliver(const SliverToBoxAdapter(child: HomeDashboard())),
+        clampSliver(const HomeDashboard.sliver()),
 
         clampSliver(
           SliverPersistentHeader(

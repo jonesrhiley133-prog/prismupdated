@@ -300,7 +300,7 @@ class _SystemInfoScreenState extends ConsumerState<SystemInfoScreen> {
                     child: avatarData != null
                         ? PrismCircleAvatar(
                             radius: 56,
-                            backgroundImage: MemoryImage(avatarData),
+                            backgroundImage: ResizeImage.resizeIfNeeded(360, null, MemoryImage(avatarData)),
                           )
                         : members.isNotEmpty
                         ? _AvatarCluster(
