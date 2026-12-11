@@ -2,6 +2,49 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.68.0] - 2026-12-11
+
+### Changed
+
+- **Notes has been rebuilt as a notebook workspace.** All your existing notes, folders, notebooks, tags, pins, reminders and versions carry over unchanged. It follows your theme and headmate accent colours.
+  - **Layout.** On a computer or wide tablet there are three panes: sidebar, note list and editor. Each scrolls on its own. Drag the edges to resize the sidebar and list, or hide them (Ctrl+\\). Smaller tablets show the sidebar on demand. Phones go sidebar → list → note.
+  - **Sidebar.** Twelve built-in collections: All Notes, Quick Notes, Recently Edited, Pinned, Favorites, Shared, My Notes, Checklists, Attachments, Archived, Recently Deleted and Templates. Hide, rename, re-icon or reorder them in Customize sidebar. Below them are collapsible Notebooks, Headmates, Smart collections and Tags sections.
+  - **New Note** offers 21 note types, from Checklist and Class notes to Character profile, Recipe, System announcement and Freeform canvas. You can convert a note between types later. Prism asks before turning lines into checklist items, and saves a version first.
+  - **Notebooks** can hold nested folders. They can have a colour, a cover (using the image cropper), an icon, a description, member headmates, a group, a collaborative mode and a default template. You can also reorder, duplicate, merge, archive, export or import into them. Deleting a notebook or folder never deletes its notes.
+
+### Added
+
+- **Block editor.** Type `/` for blocks:
+  - Headings 1–6, bulleted, numbered and nested lists, and checklists.
+  - Quotes, callouts, dividers, tables, code with syntax highlighting, collapsible sections and maths.
+  - Images, video, audio, files and sketches.
+  - Date, time, links, `[[note links]]`, @mentions, emoji, links to other Prism records, templates and a table of contents.
+
+  The toolbar has bold, italic, underline, strikethrough, highlight, inline code, superscript and subscript, text colour, size, alignment, indent, and undo/redo. Each block's menu lets you drag, duplicate, move up or down, turn it into another block, or copy or move it to another note. Checklist items can have a due date, an assignee and a description.
+- **View modes and appearance.** View modes: standard, wide, compact, distraction-free, fullscreen, reading and split. Each note can have its own paper (plain, lined, dotted, graph or grid), tone, texture, accent, font and size, line and paragraph spacing, margins, width, heading style, cover, background image, icon and card colour.
+- **Seven list layouts:** List, Notebook, Grid, Masonry, Timeline, Board (drag a note to another notebook) and Minimal. **Six sorts:** modified, created, title, author, type and manual (drag to reorder). Both are remembered for each place.
+- **Search and filters.** Search covers titles, text, tags, notebooks and folders. Filters can be combined: type, headmate (including unassigned or shared with the system), tags, notebooks, pinned, favourites, checklists, attachments, reminders, hidden notes, edited within a period, and a created date range. Save any search as a **smart collection**.
+- **Templates.** 60 built-in templates in 6 categories. You can preview them, edit them before using them, save any note as a template, and group your own templates into collections.
+- **Headmates.**
+  - Each note records its author, co-authors, last editor and every contributor.
+  - "Writing as" suggests whoever is fronting, but Prism never changes an author on its own. You can turn the suggestion off.
+  - Collaborative notes can show who wrote each block.
+  - **Hide from previews** keeps a note's text out of list previews, Home widgets, Home activity and notifications. This only controls where the note appears. It is not encryption, and the app says so where you turn it on.
+- **Links.** The side panel shows an outline, backlinks, outgoing links, related notes, an optional relationship map, links to other Prism records (School, Calendar, Journal and more), note info and version history.
+- **Tags.** Tags can have colours and categories. You can rename a tag, which also merges it if the new name already exists, or remove it everywhere.
+- **Quick capture** (lightning button): a thought, checklist, photo, voice recording, link or handwriting, saved straight to Quick Notes. Handwriting is saved as a drawing. Prism doesn't claim to convert it to text.
+- **Sketches** use pen pressure only when the device really reports it.
+- **Reminders** are only set when you press Save. Prism never creates one on its own.
+- **Data safety.**
+  - Autosave shows its status as it works, with an adjustable delay.
+  - Unsaved text is kept as a draft on the device and offered back if the app closes. Versions are saved as you go.
+  - If a note changes on another device while you're typing, nothing is overwritten. You choose keep mine, use the other, or keep both.
+  - Recently Deleted keeps notes for a time you choose (or until you empty it).
+  - Storage & clean-up finds duplicates and trims old versions.
+  - Bulk actions on a selection: pin, favourite, tag, move, set author, archive, export, delete or restore.
+- **Import and export.** Import TXT, Markdown, HTML, Word (.docx) and Prism notes backups. Export one note or many as Markdown, text, HTML, PDF or a Prism backup (notebooks, folders, tags, smart collections and templates included). You can also share a note into a chat.
+- **Keyboard and accessibility.** Shortcuts: Ctrl+Alt+N for a new note, Ctrl+Shift+N for quick capture, Ctrl+Shift+F for search, Ctrl+\\ to hide panes. Lists are virtualised. Save status is announced to screen readers. Animations respect reduced motion.
+
 ## [0.67.0] - 2026-12-11
 
 ### Added

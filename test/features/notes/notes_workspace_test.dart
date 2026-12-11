@@ -1,10 +1,15 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:prism_plurality/domain/models/models.dart';
 import 'package:prism_plurality/domain/models/tracker_record.dart';
@@ -14,6 +19,9 @@ import 'package:prism_plurality/features/members/providers/notes_providers.dart'
 import 'package:prism_plurality/features/notes/hub/notes_data.dart';
 import 'package:prism_plurality/features/notes/hub/notes_notifications.dart';
 import 'package:prism_plurality/features/notes/hub/notes_templates.dart';
+import 'package:prism_plurality/features/notes/studio/note_blocks.dart';
+import 'package:prism_plurality/features/notes/studio/notes_io.dart';
+import 'package:prism_plurality/features/notes/studio/notes_studio_data.dart';
 import 'package:prism_plurality/features/notes/views/notes_workspace.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'package:prism_plurality/features/trackers/tracker_kinds.dart';
@@ -68,7 +76,7 @@ List<TrackerRecord> _meta({String? layout}) => [
     NoteField.reminder: _now.add(const Duration(hours: 5)).toIso8601String()}),
   _rec('b1', TrackerKind.noteNotebook, title: 'Book club'),
   ..._folders,
-  if (layout != null) _rec('s', TrackerKind.notesSettings, f: {'layouts': {'all': layout}, 'showMap': true}),
+  if (layout != null) _rec('s', TrackerKind.notesSettings, f: {'layouts': {for (final p in NoteCollection.builtIn) p: layout}, 'showMap': true}),
 ];
 
 final _members = [
@@ -108,7 +116,10 @@ List<NoteView> _views() {
 }
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+  });
 
   group('note helpers', () {
     test('checklists, links and inline tags are read from the text', () {
@@ -151,8 +162,9 @@ void main() {
       expect(plan.last.title, 'Garden plans');
     });
 
-    test('there are 60+ templates across 7 categories and they fill in', () {
-      expect(noteTemplates.length, greaterThanOrEqualTo(60));
+    test('there are 60 templates across 6 categories and they fill in', () {
+      expect(noteTemplates.length, 60);
+      expect(NoteTemplateCategory.all.length, 6);
       for (final c in NoteTemplateCategory.all) {
         expect(noteTemplates.where((t) => t.category == c), isNotEmpty, reason: c);
       }
@@ -170,42 +182,123 @@ void main() {
     });
   });
 
+  group('studio data', () {
+    test('21 note types; conversion only between compatible ones', () {
+      expect(noteTypes.length, 21);
+      expect(noteTypes.map((t) => t.id).toSet().length, 21);
+      expect(canConvertType('standard', 'meeting', bodyEmpty: false), isTrue);
+      expect(bodyAsChecklist('Milk\nEggs'), allOf(contains('- [ ] Milk'), contains('- [ ] Eggs')));
+    });
+
+    test('built-in collections pick the right notes', () {
+      final all = _views();
+      List<String> ids(String place, {String? me}) => notesForPlace(place, all, now: _now, me: me).map((v) => v.id).toList()..sort();
+      expect(NoteCollection.builtIn.length, 12);
+      expect(ids(NoteCollection.all), ['n1', 'n2', 'n4']);
+      expect(ids(NoteCollection.pinned), ['n1']);
+      expect(ids(NoteCollection.favorites), ['n2']);
+      expect(ids(NoteCollection.deleted), ['n3']);
+      expect(ids(NoteCollection.checklists), contains('n1'));
+      expect(ids(NoteCollection.shared), isNot(contains('n4')));
+      expect(ids(NoteCollection.mine, me: 'm-ivy'), ['n1', 'n4']);
+      expect(ids(NoteCollection.notebook('b1')), ['n2']);
+      expect(ids(NoteCollection.member('m-oak')), ['n2']);
+      expect(ids(NoteCollection.tag('garden')), ['n1']);
+    });
+
+    test('private notes stay out of previews but are not encrypted', () {
+      final v = _views()[3];
+      expect(v.isPrivate, isTrue);
+      expect(v.note.body, 'Just for me');
+    });
+
+    test('sorts and filters combine', () {
+      final all = _views().where((v) => !v.inTrash).toList();
+      expect(StudioLayout.values.length, 7);
+      expect(StudioSort.values.length, 6);
+      expect(sortNotes(all, StudioSort.title).map((v) => v.id).first, 'n1');
+      expect(sortNotes(all, StudioSort.title, pinnedFirst: false).map((v) => v.title).toList(), ['Garden plans', 'Quiet thoughts', 'Reading list']);
+      const f = NoteFilter(members: {'m-ivy'}, pinned: true);
+      expect(f.activeCount, 2);
+      expect(all.where((v) => f.matches(v, now: _now)).map((v) => v.id), ['n1']);
+      final round = NoteFilter.fromJson(f.toJson());
+      expect(round.members, {'m-ivy'});
+      expect(round.pinned, isTrue);
+      expect(searchScore(all.first, 'seeds'), greaterThan(0));
+      expect(searchScore(all.first, 'zebra'), 0);
+    });
+
+    test('duplicates are found by content', () {
+      final a = NoteView(_note('d1', 'Same', 'Body text'), null);
+      final b = NoteView(_note('d2', 'same ', 'Body   text'), null);
+      expect(findDuplicates([a, b, _views().first]).single.length, 2);
+    });
+  });
+
+  group('import and export', () {
+    test('markdown, text and html files import', () {
+      final md = importNotesFromFile('trip.md', Uint8List.fromList(utf8.encode('# Trip\n\nPack bags')));
+      expect(md.single.title, 'Trip');
+      expect(md.single.body, contains('Pack bags'));
+      final txt = importNotesFromFile('list.txt', Uint8List.fromList(utf8.encode('Groceries\nMilk')));
+      expect(txt.single.body, contains('Milk'));
+      final html = importNotesFromFile('page.html', Uint8List.fromList(utf8.encode('<h1>Hello</h1><p><b>Bold</b> text</p>')));
+      expect(html.single.body, contains('**Bold**'));
+      expect(importableExtensions, containsAll(['txt', 'md', 'html']));
+    });
+
+    test('exports and the Prism backup round-trip', () async {
+      final v = _views().first;
+      expect(exportMarkdown(v), contains('Garden plans'));
+      expect(exportText(v), contains('Buy seeds'));
+      expect(exportHtml(v), contains('<'));
+      expect((await exportPdf(v)).length, greaterThan(100));
+      final text = writeNotesBackup(notes: _views(), extras: [_folders.first]);
+      final back = readNotesBackup(text);
+      expect(back.notes.length, 4);
+      expect(back.notes.first.meta[NoteField.pinned], isTrue);
+      expect(back.records.single.title, 'Home');
+      expect(() => readNotesBackup('{"nope":1}'), throwsFormatException);
+    });
+
+    test('blocks round-trip through markdown', () {
+      final blocks = parseBlocks('# Title\n\n- [ ] Task\n\n> quote');
+      expect(blocksToMarkdown(blocks), contains('- [ ] Task'));
+    });
+  });
+
   for (final size in const [Size(1080, 2400), Size(2560, 1600)]) {
     final w = size.width.toInt();
-    testWidgets('workspace renders every place ($w wide)', (tester) async {
+    testWidgets('workspace renders every collection ($w wide)', (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 2.5;
       addTearDown(tester.view.reset);
       final places = [
-        NotePlace.home,
-        ...NotePlace.nav,
-        NotePlace.tags,
-        NotePlace.map,
-        NotePlace.folder('f-home'),
-        NotePlace.folder('f-smart'),
-        NotePlace.notebook('b1'),
-        NotePlace.tag('garden'),
+        ...NoteCollection.builtIn,
+        NoteCollection.notebook('b1'),
+        NoteCollection.folder('f-home'),
+        NoteCollection.member('m-ivy'),
+        NoteCollection.tag('garden'),
+        NoteCollection.unassigned,
       ];
       for (final place in places) {
-        await tester.pumpWidget(_app(NotesWorkspaceScreen(key: ValueKey(place), initialPlace: place), layout: NoteLayout.list));
+        await tester.pumpWidget(_app(NotesWorkspaceScreen(key: ValueKey(place), initialPlace: place)));
         await _pump(tester);
         expect(tester.takeException(), isNull, reason: place);
       }
       await tester.pumpWidget(_app(const NotesWorkspaceScreen(key: ValueKey('ov'))));
       await _pump(tester);
-      expect(find.text('Quick note'), findsOneWidget);
       expect(find.text('Garden plans'), findsWidgets);
       expect(find.text('Old draft'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('all 10 layouts render ($w wide)', (tester) async {
+    testWidgets('all 7 layouts render ($w wide)', (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 2.5;
       addTearDown(tester.view.reset);
-      expect(NoteLayout.values.length, 10);
-      for (final l in NoteLayout.values) {
-        await tester.pumpWidget(_app(NotesWorkspaceScreen(key: ValueKey(l), initialPlace: NotePlace.all), layout: l));
+      for (final l in StudioLayout.values) {
+        await tester.pumpWidget(_app(NotesWorkspaceScreen(key: ValueKey(l), initialPlace: NoteCollection.all), layout: l));
         await _pump(tester);
         expect(tester.takeException(), isNull, reason: l);
         expect(find.textContaining('Garden plans'), findsWidgets, reason: l);
@@ -213,17 +306,20 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('note page shows details and backlinks ($w wide)', (tester) async {
+    testWidgets('note page opens the block editor ($w wide)', (tester) async {
+      SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
+        'notes.draft.n1': jsonEncode({'t': 'Garden plans', 'b': 'Unsaved words', 'at': _now.toIso8601String()}),
+      });
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 2.5;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(_app(const NotePage(noteId: 'n1')));
       await _pump(tester);
       expect(tester.takeException(), isNull);
-      expect(find.text('Garden plans'), findsWidgets);
-      expect(find.text('Backlinks'), findsOneWidget);
-      expect(find.text('Reading list'), findsOneWidget);
-      expect(find.text('Buy seeds'), findsOneWidget);
+      expect(find.textContaining('Buy seeds'), findsWidgets);
+      // A draft that differs from the saved note is offered back, not applied.
+      expect(find.text('Restore it'), findsOneWidget);
+      expect(find.textContaining('Unsaved words'), findsNothing);
       await tester.pumpWidget(_app(const NotePage(noteId: 'missing')));
       await _pump(tester);
       expect(find.text('This note no longer exists.'), findsOneWidget);

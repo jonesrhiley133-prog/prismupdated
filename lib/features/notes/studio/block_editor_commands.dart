@@ -392,7 +392,7 @@ extension _EditorCommands on NoteEditorPaneState {
     final b = _base;
     // ignore: invalid_use_of_protected_member
     setState(() => _draft = null);
-    if (b != null) await _prefs.remove(NoteEditorPaneState._draftKey(b.id));
+    if (b != null) await _clearDraft(b.id);
   }
 
   // ── Block menu ──
@@ -813,13 +813,14 @@ class _Banner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
       decoration: BoxDecoration(color: cs.surfaceContainerHigh, border: Border(bottom: BorderSide(color: cs.outlineVariant))),
-      child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 8, children: [
-        Row(mainAxisSize: MainAxisSize.min, children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, size: 18, color: cs.onSurfaceVariant),
           const SizedBox(width: 10),
-          ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
         ]),
-        ...actions,
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: actions),
       ]),
     );
   }

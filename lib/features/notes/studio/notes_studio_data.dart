@@ -115,8 +115,11 @@ String bodyAsChecklist(String body) {
   }
   final out = <NoteBlock>[];
   for (final b in blocks) {
-    if (b.type == BlockType.paragraph && !b.text.contains('\n') && b.text.length < 160) {
-      out.add(NoteBlock(type: BlockType.todo, text: b.text, attrs: {...b.attrs}));
+    final lines = b.text.split('\n');
+    if (b.type == BlockType.paragraph && lines.every((l) => l.length < 160)) {
+      for (final l in lines) {
+        if (l.trim().isNotEmpty) out.add(NoteBlock(type: BlockType.todo, text: l.trim(), attrs: {...b.attrs}));
+      }
     } else {
       out.add(b);
     }

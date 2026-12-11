@@ -153,7 +153,7 @@ class NoteEditorPaneState extends ConsumerState<NoteEditorPane> {
     final title = _title.text.trim();
     _dirty = false;
     unawaited(_studio.saveText(base, title: title, body: md, editor: _writingAs).then((n) {
-      if (n != null) unawaited(_prefs.remove(_draftKey(base.id)));
+      if (n != null) unawaited(_clearDraft(base.id));
     }));
   }
 
@@ -176,6 +176,13 @@ class NoteEditorPaneState extends ConsumerState<NoteEditorPane> {
 
   static String _draftKey(String id) => 'notes.draft.$id';
 
+  /// Removing a draft must never fail a save.
+  Future<void> _clearDraft(String id) async {
+    try {
+      await _prefs.remove(_draftKey(id));
+    } catch (_) {}
+  }
+
   Future<void> _checkDraft(Note n) async {
     try {
       final raw = await _prefs.getString(_draftKey(n.id));
@@ -184,7 +191,7 @@ class NoteEditorPaneState extends ConsumerState<NoteEditorPane> {
       final at = DateTime.tryParse('${j['at']}');
       final body = '${j['b'] ?? ''}', title = '${j['t'] ?? ''}';
       if (at == null || (body.trim() == n.body.trim() && title.trim() == n.title.trim())) {
-        await _prefs.remove(_draftKey(n.id));
+        await _clearDraft(n.id);
         return;
       }
       if (mounted && _base?.id == n.id) setState(() => _draft = (title: title, body: body, at: at));
@@ -263,7 +270,7 @@ class NoteEditorPaneState extends ConsumerState<NoteEditorPane> {
       // Text typed while saving stays dirty.
       final stillDirty = _title.text.trim() != title || blocksToMarkdown(_blocks) != md;
       _base = saved;
-      await _prefs.remove(_draftKey(base.id));
+      await _clearDraft(base.id);
       if (!mounted) return;
       setState(() {
         _dirty = stillDirty;
@@ -322,7 +329,7 @@ class NoteEditorPaneState extends ConsumerState<NoteEditorPane> {
           _theirs = null;
           _load(theirs);
         });
-        await _prefs.remove(_draftKey(base.id));
+        await _clearDraft(base.id);
       case 'both':
         final v = ref.read(noteViewsProvider).where((x) => x.id == base.id).firstOrNull;
         await _studio.create(
@@ -337,7 +344,7 @@ class NoteEditorPaneState extends ConsumerState<NoteEditorPane> {
           _theirs = null;
           _load(theirs);
         });
-        await _prefs.remove(_draftKey(base.id));
+        await _clearDraft(base.id);
         if (mounted) PrismToast.success(context, message: tr(context, 'Your version was saved as a separate note.', 'Tu versión se guardó como otra nota.'));
     }
   }
