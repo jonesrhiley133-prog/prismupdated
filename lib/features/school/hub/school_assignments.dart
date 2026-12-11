@@ -988,53 +988,61 @@ class _AssignmentsViewState extends ConsumerState<AssignmentsView> {
           onlyIds: {for (final a in d.assignments) ?a.memberId},
         ),
         const SizedBox(height: 8),
-        ...switch (_view) {
-          AssignView.list => [
-            if (filtered().isEmpty)
-              SchoolEmpty(
-                _filter == AssignFilter.completed
-                    ? tr(
+        SectionSwitcher(
+          id: _view,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...switch (_view) {
+                AssignView.list => [
+                  if (filtered().isEmpty)
+                    SchoolEmpty(
+                      _filter == AssignFilter.completed
+                          ? tr(
+                              context,
+                              'Nothing finished yet.',
+                              'Aún no hay nada terminado.',
+                            )
+                          : tr(
+                              context,
+                              'You’re all caught up here.',
+                              'Lo tienes todo al día.',
+                            ),
+                      action: tr(context, 'Add', 'Añadir'),
+                      onAction: () => showAssignmentEditor(context, classId: _parent),
+                    ),
+                  for (final a in filtered()) AssignmentTile(a: a),
+                ],
+                AssignView.board => [_Board(items: base)],
+                AssignView.calendar => [
+                  _MonthGrid(
+                    month: _month,
+                    selected: _day,
+                    items: base,
+                    onMonth: (m) => setState(() => _month = m),
+                    onDay: (x) => setState(() => _day = x),
+                  ),
+                  const SizedBox(height: 10),
+                  if (_day != null) ...[
+                    SchoolHeader(
+                      fmtDay(context, _day!),
+                      action: tr(context, 'Add', 'Añadir'),
+                      onAction: () => showAssignmentEditor(
                         context,
-                        'Nothing finished yet.',
-                        'Aún no hay nada terminado.',
-                      )
-                    : tr(
-                        context,
-                        'You’re all caught up here.',
-                        'Lo tienes todo al día.',
+                        classId: _parent,
+                        due: DateTime(_day!.year, _day!.month, _day!.day, 23, 59),
                       ),
-                action: tr(context, 'Add', 'Añadir'),
-                onAction: () => showAssignmentEditor(context, classId: _parent),
-              ),
-            for (final a in filtered()) AssignmentTile(a: a),
-          ],
-          AssignView.board => [_Board(items: base)],
-          AssignView.calendar => [
-            _MonthGrid(
-              month: _month,
-              selected: _day,
-              items: base,
-              onMonth: (m) => setState(() => _month = m),
-              onDay: (x) => setState(() => _day = x),
-            ),
-            const SizedBox(height: 10),
-            if (_day != null) ...[
-              SchoolHeader(
-                fmtDay(context, _day!),
-                action: tr(context, 'Add', 'Añadir'),
-                onAction: () => showAssignmentEditor(
-                  context,
-                  classId: _parent,
-                  due: DateTime(_day!.year, _day!.month, _day!.day, 23, 59),
-                ),
-              ),
-              for (final a in base)
-                if (a.occurredAt != null &&
-                    dayOnly(a.occurredAt!) == dayOnly(_day!))
-                  AssignmentTile(a: a),
+                    ),
+                    for (final a in base)
+                      if (a.occurredAt != null &&
+                          dayOnly(a.occurredAt!) == dayOnly(_day!))
+                        AssignmentTile(a: a),
+                  ],
+                ],
+              },
             ],
-          ],
-        },
+          ),
+        ),
       ],
     );
   }

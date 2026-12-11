@@ -259,11 +259,14 @@ class _MediaLibraryScreenState extends ConsumerState<MediaLibraryScreen> {
                   ),
                 if (_view == LibraryView.deleted && entries.isNotEmpty)
                   SliverToBoxAdapter(child: _deletedBanner(s)),
-                MediaGallerySliver(
-                  entries: entries,
-                  settings: s,
-                  selection: _selection,
-                  onOpen: _open,
+                SliverSectionSwitcher(
+                  id: _view,
+                  sliver: MediaGallerySliver(
+                    entries: entries,
+                    settings: s,
+                    selection: _selection,
+                    onOpen: _open,
+                  ),
                 ),
                 SliverToBoxAdapter(
                   child: SizedBox(height: NavBarInset.of(context) + 96),

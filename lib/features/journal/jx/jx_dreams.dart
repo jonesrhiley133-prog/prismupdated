@@ -39,21 +39,14 @@ class JxLowLight extends ConsumerWidget {
       children: [
         child,
         Positioned.fill(
-          child: IgnorePointer(
-            child: ColoredBox(color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.38)),
-          ),
+          child: IgnorePointer(child: ColoredBox(color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.38))),
         ),
       ],
     );
   }
 }
 
-Future<void> jxRunDreamAction(
-  BuildContext context,
-  WidgetRef ref,
-  String id, {
-  void Function(String)? goPage,
-}) async {
+Future<void> jxRunDreamAction(BuildContext context, WidgetRef ref, String id, {void Function(String)? goPage}) async {
   switch (id) {
     case 'log':
       await showJxDreamEditor(context);
@@ -160,8 +153,7 @@ class JxDreamsHome extends ConsumerWidget {
             night: true,
             title: banner.title ?? tr(context, 'Dream Journal', 'Diario de sueños'),
             subtitle:
-                banner.subtitle ??
-                tr(context, 'Remember the worlds you wander', 'Recuerda los mundos que recorres'),
+                banner.subtitle ?? tr(context, 'Remember the worlds you wander', 'Recuerda los mundos que recorres'),
             onEdit: () => goPage('banner'),
           ),
           const SizedBox(height: 14),
@@ -196,17 +188,8 @@ class JxDreamsHome extends ConsumerWidget {
                   children: [
                     const Icon(Icons.edit_note, size: 20),
                     const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        d.displayTitle(jxEs(context)),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Text(
-                      jxDateLabel(context, d.at, time: false),
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
+                    Expanded(child: Text(d.displayTitle(jxEs(context)), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    Text(jxDateLabel(context, d.at, time: false), style: Theme.of(context).textTheme.labelSmall),
                   ],
                 ),
               ),
@@ -237,14 +220,9 @@ class JxDreamStats extends ConsumerWidget {
         padding: EdgeInsets.zero,
         child: JxCollapsible(
           title: tr(context, 'Overview', 'Resumen'),
-          subtitle: tr(
-            context,
-            '${i.total} dreams · $month this month',
-            '${i.total} sueños · $month este mes',
-          ),
+          subtitle: tr(context, '${i.total} dreams · $month this month', '${i.total} sueños · $month este mes'),
           initiallyExpanded: !collapsed,
-          onChanged: (open) =>
-              ref.read(jxActionsProvider).saveSettings({'dreamStatsOpen': open ? true : null}),
+          onChanged: (open) => ref.read(jxActionsProvider).saveSettings({'dreamStatsOpen': open ? true : null}),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             child: JxStatRow(
@@ -264,11 +242,7 @@ class JxDreamStats extends ConsumerWidget {
                   value: '${i.lucid}',
                   icon: Icons.auto_awesome_outlined,
                 ),
-                JxStatTile(
-                  label: tr(context, 'Recurring', 'Recurrentes'),
-                  value: '${i.recurring}',
-                  icon: Icons.repeat,
-                ),
+                JxStatTile(label: tr(context, 'Recurring', 'Recurrentes'), value: '${i.recurring}', icon: Icons.repeat),
               ],
             ),
           ),
@@ -342,10 +316,7 @@ class _JxDreamBrowserState extends ConsumerState<JxDreamBrowser> {
                 prefixIcon: const Icon(Icons.search),
                 onChanged: (v) {
                   _debounce?.cancel();
-                  _debounce = Timer(
-                    const Duration(milliseconds: 280),
-                    () => setState(() => _query = v.trim()),
-                  );
+                  _debounce = Timer(const Duration(milliseconds: 280), () => setState(() => _query = v.trim()));
                 },
               ),
             ),
@@ -373,8 +344,7 @@ class _JxDreamBrowserState extends ConsumerState<JxDreamBrowser> {
                     child: PrismChip(
                       label: '${classes[c]!.emoji} ${classes[c]!.label(es)}',
                       selected: _classes.contains(c),
-                      onTap: () =>
-                          setState(() => _classes.contains(c) ? _classes.remove(c) : _classes.add(c)),
+                      onTap: () => setState(() => _classes.contains(c) ? _classes.remove(c) : _classes.add(c)),
                     ),
                   ),
               ],
@@ -382,29 +352,34 @@ class _JxDreamBrowserState extends ConsumerState<JxDreamBrowser> {
           ),
         ],
         const SizedBox(height: 8),
-        if (list.isEmpty)
-          EmptyState(
-            icon: const Icon(Icons.nightlight_outlined),
-            title: widget.emptyTitle ?? tr(context, 'No dreams here yet', 'Aún no hay sueños aquí'),
-            subtitle: widget.source.isEmpty
-                ? tr(
-                    context,
-                    'Even a single image or feeling is worth logging.',
-                    'Incluso una imagen o sensación vale la pena.',
-                  )
-                : tr(context, 'Try a different search or filter.', 'Prueba otra búsqueda o filtro.'),
+        SectionSwitcher(
+          id: _favorites,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (list.isEmpty)
+                EmptyState(
+                  icon: const Icon(Icons.nightlight_outlined),
+                  title: widget.emptyTitle ?? tr(context, 'No dreams here yet', 'Aún no hay sueños aquí'),
+                  subtitle: widget.source.isEmpty
+                      ? tr(
+                          context,
+                          'Even a single image or feeling is worth logging.',
+                          'Incluso una imagen o sensación vale la pena.',
+                        )
+                      : tr(context, 'Try a different search or filter.', 'Prueba otra búsqueda o filtro.'),
+                ),
+              for (final (m, ds) in groups) ...[
+                JxMonthHeader(month: m, count: list.where((d) => d.at.year == m.year && d.at.month == m.month).length),
+                for (final d in ds)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: JxDreamCard(dream: d, trash: widget.trash),
+                  ),
+              ],
+            ],
           ),
-        for (final (m, ds) in groups) ...[
-          JxMonthHeader(
-            month: m,
-            count: list.where((d) => d.at.year == m.year && d.at.month == m.month).length,
-          ),
-          for (final d in ds)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: JxDreamCard(dream: d, trash: widget.trash),
-            ),
-        ],
+        ),
         if (list.length > shown.length)
           Center(
             child: PrismButton(
@@ -522,10 +497,7 @@ class JxDreamCard extends ConsumerWidget {
                   ),
                 if (emotions.trim().isNotEmpty) Text(emotions, style: t.labelMedium),
                 if (d.scenes.isNotEmpty)
-                  Text(
-                    tr(context, '${d.scenes.length} scenes', '${d.scenes.length} escenas'),
-                    style: t.labelSmall,
-                  ),
+                  Text(tr(context, '${d.scenes.length} scenes', '${d.scenes.length} escenas'), style: t.labelSmall),
                 if (d.media.isNotEmpty) Icon(Icons.image_outlined, size: 14, color: cs.onSurfaceVariant),
               ],
             ),
@@ -666,11 +638,7 @@ class _JxDreamLibraryPageState extends ConsumerState<JxDreamLibraryPage> {
           return hay.contains(_q.toLowerCase());
         }).toList()..sort((a, b) {
           if (a.favorite != b.favorite) return a.favorite ? -1 : 1;
-          return jxDreamsFor(
-            widget.kind,
-            b.id,
-            dreams,
-          ).length.compareTo(jxDreamsFor(widget.kind, a.id, dreams).length);
+          return jxDreamsFor(widget.kind, b.id, dreams).length.compareTo(jxDreamsFor(widget.kind, a.id, dreams).length);
         });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -729,11 +697,7 @@ class _JxDreamLibraryPageState extends ConsumerState<JxDreamLibraryPage> {
           EmptyState(
             icon: Text(jxKindEmoji(widget.kind), style: const TextStyle(fontSize: 32)),
             title: tr(context, 'Nothing here yet', 'Aún no hay nada aquí'),
-            subtitle: tr(
-              context,
-              'Add one here or while logging a dream.',
-              'Añade uno aquí o al registrar un sueño.',
-            ),
+            subtitle: tr(context, 'Add one here or while logging a dream.', 'Añade uno aquí o al registrar un sueño.'),
           ),
         for (final i in items)
           Padding(
@@ -769,10 +733,7 @@ class _JxDreamLibraryPageState extends ConsumerState<JxDreamLibraryPage> {
                   ),
                   if (i.favorite) const Icon(Icons.star, size: 16),
                   if (i.isPrivate)
-                    const Padding(
-                      padding: EdgeInsets.only(left: 4),
-                      child: Icon(Icons.lock_outline, size: 16),
-                    ),
+                    const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.lock_outline, size: 16)),
                   const Icon(Icons.chevron_right),
                 ],
               ),
@@ -840,24 +801,12 @@ Future<String?> jxEditDreamItem(BuildContext context, WidgetRef ref, String kind
             ),
             const SizedBox(height: 8),
           ],
-          PrismTextField(
-            controller: aliases,
-            labelText: tr(ctx, 'Other names (commas)', 'Otros nombres (comas)'),
-          ),
+          PrismTextField(controller: aliases, labelText: tr(ctx, 'Other names (commas)', 'Otros nombres (comas)')),
           const SizedBox(height: 8),
           PrismTextField(controller: extra, labelText: extraLabel, minLines: 1, maxLines: 4),
           const SizedBox(height: 8),
-          PrismTextField(
-            controller: notes,
-            labelText: tr(ctx, 'My notes', 'Mis notas'),
-            minLines: 2,
-            maxLines: 6,
-          ),
-          PrismSwitchRow(
-            title: tr(ctx, 'Favorite', 'Favorito'),
-            value: fav,
-            onChanged: (v) => set(() => fav = v),
-          ),
+          PrismTextField(controller: notes, labelText: tr(ctx, 'My notes', 'Mis notas'), minLines: 2, maxLines: 6),
+          PrismSwitchRow(title: tr(ctx, 'Favorite', 'Favorito'), value: fav, onChanged: (v) => set(() => fav = v)),
           PrismSwitchRow(
             title: tr(ctx, 'Private', 'Privado'),
             value: private,
@@ -894,9 +843,7 @@ Future<String?> jxEditDreamItem(BuildContext context, WidgetRef ref, String kind
       )).id;
     } else {
       await a.save(
-        editing.r
-            .copyWith(title: name.text.trim(), body: notes.text.trim(), isPrivate: private)
-            .withFields(fields),
+        editing.r.copyWith(title: name.text.trim(), body: notes.text.trim(), isPrivate: private).withFields(fields),
       );
     }
   }
@@ -965,9 +912,7 @@ class _DreamItemPage extends ConsumerWidget {
                 items: [
                   PrismMenuItem(
                     value: 'archive',
-                    label: i.archived
-                        ? tr(context, 'Unarchive', 'Desarchivar')
-                        : tr(context, 'Archive', 'Archivar'),
+                    label: i.archived ? tr(context, 'Unarchive', 'Desarchivar') : tr(context, 'Archive', 'Archivar'),
                     icon: Icons.archive_outlined,
                   ),
                   PrismMenuItem(
@@ -1026,10 +971,7 @@ class _DreamItemPage extends ConsumerWidget {
                   ),
                 ],
               ),
-              if (i.str('extra') != null) ...[
-                const SizedBox(height: 12),
-                Text(i.str('extra')!, style: t.bodyMedium),
-              ],
+              if (i.str('extra') != null) ...[const SizedBox(height: 12), Text(i.str('extra')!, style: t.bodyMedium)],
               if (i.notes.isNotEmpty) ...[
                 JxSectionTitle(tr(context, 'My notes', 'Mis notas')),
                 Text(i.notes, style: t.bodyMedium),
@@ -1118,10 +1060,7 @@ class JxDreamThemesPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(tr(context, 'Themes', 'Temas'), style: t.titleLarge),
-        Text(
-          tr(context, 'Themes you’ve added to dreams.', 'Temas que has añadido a tus sueños.'),
-          style: t.bodySmall,
-        ),
+        Text(tr(context, 'Themes you’ve added to dreams.', 'Temas que has añadido a tus sueños.'), style: t.bodySmall),
         const SizedBox(height: 10),
         if (sorted.isEmpty)
           EmptyState(
@@ -1301,12 +1240,7 @@ class JxDreamInsightsPage extends ConsumerWidget {
                       children: [
                         SizedBox(
                           width: 130,
-                          child: Text(
-                            label(e.key),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.bodySmall,
-                          ),
+                          child: Text(label(e.key), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall),
                         ),
                         Expanded(
                           child: ClipRRect(
@@ -1387,9 +1321,7 @@ class JxDreamInsightsPage extends ConsumerWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            DateFormat.MMM(
-                              Localizations.localeOf(context).toLanguageTag(),
-                            ).format(m).substring(0, 1),
+                            DateFormat.MMM(Localizations.localeOf(context).toLanguageTag()).format(m).substring(0, 1),
                             style: t.labelSmall,
                           ),
                         ],

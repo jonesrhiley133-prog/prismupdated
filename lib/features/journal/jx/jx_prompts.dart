@@ -73,8 +73,7 @@ class _JxPromptsTabState extends ConsumerState<JxPromptsTab> {
     final cats = [
       for (final c in jxPromptCategories)
         if (!s.hiddenPromptCats.contains(c.id)) c,
-      if (all.any((p) => p.category == 'custom'))
-        const JxOption('custom', 'My prompts', 'Mis consignas', '⭐'),
+      if (all.any((p) => p.category == 'custom')) const JxOption('custom', 'My prompts', 'Mis consignas', '⭐'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -131,9 +130,7 @@ class _JxPromptsTabState extends ConsumerState<JxPromptsTab> {
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: Text(tr(context, 'Random prompt', 'Consigna al azar'), style: t.titleSmall),
-                  ),
+                  Expanded(child: Text(tr(context, 'Random prompt', 'Consigna al azar'), style: t.titleSmall)),
                   PrismButton(
                     label: tr(context, 'Shuffle', 'Otra'),
                     icon: Icons.casino_outlined,
@@ -174,11 +171,7 @@ class _JxPromptsTabState extends ConsumerState<JxPromptsTab> {
             Expanded(
               child: PrismTextField(
                 controller: _search,
-                hintText: tr(
-                  context,
-                  'Search ${visible.length} prompts',
-                  'Buscar entre ${visible.length} consignas',
-                ),
+                hintText: tr(context, 'Search ${visible.length} prompts', 'Buscar entre ${visible.length} consignas'),
                 prefixIcon: const Icon(Icons.search),
                 onChanged: (v) => setState(() => _q = v.trim().toLowerCase()),
               ),
@@ -226,11 +219,7 @@ class _JxPromptsTabState extends ConsumerState<JxPromptsTab> {
           Wrap(
             spacing: 6,
             children: [
-              for (final (d, en, esL) in [
-                (1, 'Light', 'Ligera'),
-                (2, 'Medium', 'Media'),
-                (3, 'Deep', 'Profunda'),
-              ])
+              for (final (d, en, esL) in [(1, 'Light', 'Ligera'), (2, 'Medium', 'Media'), (3, 'Deep', 'Profunda')])
                 PrismChip(
                   label: tr(context, en, esL),
                   selected: _depth == d,
@@ -245,82 +234,82 @@ class _JxPromptsTabState extends ConsumerState<JxPromptsTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-                if (list.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      _view == 'favorites'
-                          ? tr(
-                              context,
-                              'Star prompts to save them here.',
-                              'Marca consignas con estrella para guardarlas aquí.',
-                            )
-                          : tr(context, 'No prompts here.', 'No hay consignas aquí.'),
-                      textAlign: TextAlign.center,
-                      style: t.bodySmall,
-                    ),
+              if (list.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    _view == 'favorites'
+                        ? tr(
+                            context,
+                            'Star prompts to save them here.',
+                            'Marca consignas con estrella para guardarlas aquí.',
+                          )
+                        : tr(context, 'No prompts here.', 'No hay consignas aquí.'),
+                    textAlign: TextAlign.center,
+                    style: t.bodySmall,
                   ),
-                for (final p in list.take(120))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: PrismSurface(
-                      padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
-                      onTap: () => _start(p),
-                      child: Row(
-                        children: [
-                          Text(
-                            jxPromptCategories.where((c) => c.id == p.category).firstOrNull?.emoji ?? '⭐',
-                            style: const TextStyle(fontSize: 20),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(child: Text(p.text, style: t.bodyMedium)),
-                          PrismIconButton(
-                            icon: s.favoritePrompts.contains(p.id) ? Icons.star : Icons.star_border,
-                            size: 36,
-                            iconSize: 20,
-                            tooltip: tr(context, 'Save', 'Guardar'),
-                            onPressed: () => ref.read(jxActionsProvider).toggleFavoritePrompt(p.id),
-                          ),
-                          PrismPopupMenu<String>(
-                            icon: Icons.more_vert,
-                            items: [
-                              if (!p.id.startsWith('p.'))
-                                PrismMenuItem(
-                                  value: 'edit',
-                                  label: tr(context, 'Edit', 'Editar'),
-                                  icon: Icons.edit_outlined,
-                                ),
+                ),
+              for (final p in list.take(120))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: PrismSurface(
+                    padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
+                    onTap: () => _start(p),
+                    child: Row(
+                      children: [
+                        Text(
+                          jxPromptCategories.where((c) => c.id == p.category).firstOrNull?.emoji ?? '⭐',
+                          style: const TextStyle(fontSize: 20),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(p.text, style: t.bodyMedium)),
+                        PrismIconButton(
+                          icon: s.favoritePrompts.contains(p.id) ? Icons.star : Icons.star_border,
+                          size: 36,
+                          iconSize: 20,
+                          tooltip: tr(context, 'Save', 'Guardar'),
+                          onPressed: () => ref.read(jxActionsProvider).toggleFavoritePrompt(p.id),
+                        ),
+                        PrismPopupMenu<String>(
+                          icon: Icons.more_vert,
+                          items: [
+                            if (!p.id.startsWith('p.'))
                               PrismMenuItem(
-                                value: 'hide',
-                                label: tr(context, 'Hide this prompt', 'Ocultar esta consigna'),
-                                icon: Icons.visibility_off_outlined,
+                                value: 'edit',
+                                label: tr(context, 'Edit', 'Editar'),
+                                icon: Icons.edit_outlined,
                               ),
-                              if (!p.id.startsWith('p.'))
-                                PrismMenuItem(
-                                  value: 'delete',
-                                  label: tr(context, 'Delete', 'Eliminar'),
-                                  icon: Icons.delete_outline,
-                                  destructive: true,
-                                ),
-                            ],
-                            onSelected: (v) async {
-                              final a = ref.read(jxActionsProvider);
-                              switch (v) {
-                                case 'edit':
-                                  await _editPrompt(p);
-                                case 'hide':
-                                  await a.saveSettings({
-                                    'hidePrompts': [...s.hiddenPrompts, p.id],
-                                  });
-                                case 'delete':
-                                  await a.purge(p.id);
-                              }
-                            },
-                          ),
-                        ],
-                      ),
+                            PrismMenuItem(
+                              value: 'hide',
+                              label: tr(context, 'Hide this prompt', 'Ocultar esta consigna'),
+                              icon: Icons.visibility_off_outlined,
+                            ),
+                            if (!p.id.startsWith('p.'))
+                              PrismMenuItem(
+                                value: 'delete',
+                                label: tr(context, 'Delete', 'Eliminar'),
+                                icon: Icons.delete_outline,
+                                destructive: true,
+                              ),
+                          ],
+                          onSelected: (v) async {
+                            final a = ref.read(jxActionsProvider);
+                            switch (v) {
+                              case 'edit':
+                                await _editPrompt(p);
+                              case 'hide':
+                                await a.saveSettings({
+                                  'hidePrompts': [...s.hiddenPrompts, p.id],
+                                });
+                              case 'delete':
+                                await a.purge(p.id);
+                            }
+                          },
+                        ),
+                      ],
                     ),
                   ),
+                ),
             ],
           ),
         ),
@@ -334,9 +323,7 @@ class _JxPromptsTabState extends ConsumerState<JxPromptsTab> {
     var depth = p?.depth ?? 1;
     final ok = await PrismSheet.show<bool>(
       context: context,
-      title: p == null
-          ? tr(context, 'New prompt', 'Nueva consigna')
-          : tr(context, 'Edit prompt', 'Editar consigna'),
+      title: p == null ? tr(context, 'New prompt', 'Nueva consigna') : tr(context, 'Edit prompt', 'Editar consigna'),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, set) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -480,9 +467,7 @@ class _JxReflectionsTabState extends ConsumerState<JxReflectionsTab> {
     final otd = s.resurfacing ? jxOnThisDay(entries, now) : const <JxEntry>[];
     final otdDreams = s.resurfacing
         ? dreams
-              .where(
-                (d) => d.at.month == now.month && d.at.day == now.day && d.at.year < now.year && !d.isPrivate,
-              )
+              .where((d) => d.at.month == now.month && d.at.day == now.day && d.at.year < now.year && !d.isPrivate)
               .toList()
         : const <JxDream>[];
     final otdReflections = s.resurfacing
@@ -518,8 +503,7 @@ class _JxReflectionsTabState extends ConsumerState<JxReflectionsTab> {
           children: [
             for (final k in ['daily', 'weekly', 'monthly', 'yearly', 'milestone', 'shared'])
               PrismButton(
-                label:
-                    '${jxReflectionKinds.firstWhere((x) => x.id == k).emoji} ${jxLabel(jxReflectionKinds, k, es)}',
+                label: '${jxReflectionKinds.firstWhere((x) => x.id == k).emoji} ${jxLabel(jxReflectionKinds, k, es)}',
                 onPressed: () => jxAddReflection(context, ref, kind: k),
               ),
             PrismButton(
@@ -569,11 +553,7 @@ class _JxReflectionsTabState extends ConsumerState<JxReflectionsTab> {
           for (final e in otd)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: JxEntryCard(
-                entry: e,
-                style: JxCardStyle.compact,
-                onTap: () => showJxEntry(context, e.id),
-              ),
+              child: JxEntryCard(entry: e, style: JxCardStyle.compact, onTap: () => showJxEntry(context, e.id)),
             ),
           for (final d in otdDreams)
             Padding(
@@ -630,17 +610,25 @@ class _JxReflectionsTabState extends ConsumerState<JxReflectionsTab> {
           ),
         ),
         const SizedBox(height: 8),
-        if (list.isEmpty)
-          EmptyState(
-            icon: const Icon(Icons.self_improvement),
-            title: tr(context, 'No reflections yet', 'Aún no hay reflexiones'),
-            subtitle: tr(
-              context,
-              'Reflections are optional. Add one whenever you want.',
-              'Las reflexiones son opcionales. Añade una cuando quieras.',
-            ),
+        SectionSwitcher(
+          id: '$_kind/$_fav',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (list.isEmpty)
+                EmptyState(
+                  icon: const Icon(Icons.self_improvement),
+                  title: tr(context, 'No reflections yet', 'Aún no hay reflexiones'),
+                  subtitle: tr(
+                    context,
+                    'Reflections are optional. Add one whenever you want.',
+                    'Las reflexiones son opcionales. Añade una cuando quieras.',
+                  ),
+                ),
+              for (final r in list.take(60)) JxReflectionCard(reflection: r, showLinks: true),
+            ],
           ),
-        for (final r in list.take(60)) JxReflectionCard(reflection: r, showLinks: true),
+        ),
       ],
     );
   }

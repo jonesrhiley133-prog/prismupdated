@@ -773,20 +773,23 @@ class _DecorationStudioScreenState
                 ),
                 Expanded(
                   flex: 4,
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      4,
-                      16,
-                      24 + NavBarInset.of(context),
+                  child: SectionSwitcher(
+                    id: _tab,
+                    child: ListView(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        4,
+                        16,
+                        24 + NavBarInset.of(context),
+                      ),
+                      children: switch (_tab) {
+                        _Tab.add => _addPanel(context, l),
+                        _Tab.edit => _editPanel(context),
+                        _Tab.layers => _layersPanel(context, l),
+                        _Tab.place => _placePanel(context),
+                        _Tab.save => _savePanel(context),
+                      },
                     ),
-                    children: switch (_tab) {
-                      _Tab.add => _addPanel(context, l),
-                      _Tab.edit => _editPanel(context),
-                      _Tab.layers => _layersPanel(context, l),
-                      _Tab.place => _placePanel(context),
-                      _Tab.save => _savePanel(context),
-                    },
                   ),
                 ),
               ],

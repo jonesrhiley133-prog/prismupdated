@@ -137,16 +137,24 @@ class _PollsListScreenState extends ConsumerState<PollsListScreen> {
                 ]),
               ),
             ),
-            if (tab == PollTab.templates)
-              SliverToBoxAdapter(child: PollTemplateList(shrinkWrap: true, onPick: (spec) => createPollFlow(context, spec: spec)))
-            else if (tab == PollTab.drafts)
-              const SliverToBoxAdapter(child: _DraftList())
-            else if (loading && all.isEmpty)
-              const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(40), child: PrismLoadingState()))
-            else if (polls.isEmpty)
-              SliverToBoxAdapter(child: _empty(tab))
-            else
-              ..._content(polls, layout, s),
+            // Fades in when the tab changes, like other pages.
+            SliverSectionSwitcher(
+              id: tab,
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  if (tab == PollTab.templates)
+                    SliverToBoxAdapter(child: PollTemplateList(shrinkWrap: true, onPick: (spec) => createPollFlow(context, spec: spec)))
+                  else if (tab == PollTab.drafts)
+                    const SliverToBoxAdapter(child: _DraftList())
+                  else if (loading && all.isEmpty)
+                    const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(40), child: PrismLoadingState()))
+                  else if (polls.isEmpty)
+                    SliverToBoxAdapter(child: _empty(tab))
+                  else
+                    ..._content(polls, layout, s),
+                ],
+              ),
+            ),
             SliverToBoxAdapter(child: SizedBox(height: NavBarInset.of(context) + 32)),
           ],
         ),

@@ -22,12 +22,7 @@ import 'package:prism_plurality/shared/ui_kit.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Runs a journal quick action. [goTab] switches the main tab.
-Future<void> jxRunJournalAction(
-  BuildContext context,
-  WidgetRef ref,
-  String id, {
-  void Function(String)? goTab,
-}) async {
+Future<void> jxRunJournalAction(BuildContext context, WidgetRef ref, String id, {void Function(String)? goTab}) async {
   switch (id) {
     case 'new':
       await showJxEditor(context);
@@ -97,20 +92,14 @@ Future<void> jxRunJournalAction(
     case 'gratitude':
       await showJxEditor(context, templateId: 't.gratitude', type: 'gratitude');
     case 'braindump':
-      await showJxEditor(
-        context,
-        type: 'braindump',
-        focus: true,
-        title: tr(context, 'Brain dump', 'Volcado mental'),
-      );
+      await showJxEditor(context, type: 'braindump', focus: true, title: tr(context, 'Brain dump', 'Volcado mental'));
   }
 }
 
-Future<JxTemplate?> jxPickTemplate(BuildContext context, WidgetRef ref) =>
-    PrismSheet.showFullScreen<JxTemplate>(
-      context: context,
-      builder: (ctx, scroll) => _TemplatePicker(scroll: scroll),
-    );
+Future<JxTemplate?> jxPickTemplate(BuildContext context, WidgetRef ref) => PrismSheet.showFullScreen<JxTemplate>(
+  context: context,
+  builder: (ctx, scroll) => _TemplatePicker(scroll: scroll),
+);
 
 class _TemplatePicker extends ConsumerStatefulWidget {
   const _TemplatePicker({this.scroll});
@@ -138,10 +127,7 @@ class _TemplatePickerState extends ConsumerState<_TemplatePicker> {
                 onPressed: () => Navigator.of(context).pop(),
               ),
               Expanded(
-                child: Text(
-                  tr(context, 'Templates', 'Plantillas'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+                child: Text(tr(context, 'Templates', 'Plantillas'), style: Theme.of(context).textTheme.titleMedium),
               ),
             ],
           ),
@@ -313,10 +299,7 @@ class _JxJournalHomeState extends ConsumerState<JxJournalHome> {
           ),
         ],
         if (drafts.isNotEmpty) ...[
-          JxSectionTitle(
-            tr(context, 'Drafts', 'Borradores'),
-            trailing: _seeAll(() => widget.goPage('drafts')),
-          ),
+          JxSectionTitle(tr(context, 'Drafts', 'Borradores'), trailing: _seeAll(() => widget.goPage('drafts'))),
           for (final d in drafts.take(2))
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -350,9 +333,7 @@ class _JxJournalHomeState extends ConsumerState<JxJournalHome> {
                           es
                               ? 'Hace $years ${years == 1 ? 'año' : 'años'}'
                               : '$years ${years == 1 ? 'year' : 'years'} ago',
-                          style: Theme.of(
-                            ctx,
-                          ).textTheme.labelSmall?.copyWith(color: Theme.of(ctx).colorScheme.primary),
+                          style: Theme.of(ctx).textTheme.labelSmall?.copyWith(color: Theme.of(ctx).colorScheme.primary),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -385,11 +366,8 @@ class _JxJournalHomeState extends ConsumerState<JxJournalHome> {
     );
   }
 
-  Widget _seeAll(VoidCallback onTap) => PrismButton(
-    label: tr(context, 'See all', 'Ver todo'),
-    density: PrismControlDensity.compact,
-    onPressed: onTap,
-  );
+  Widget _seeAll(VoidCallback onTap) =>
+      PrismButton(label: tr(context, 'See all', 'Ver todo'), density: PrismControlDensity.compact, onPressed: onTap);
 }
 
 /// Collapsible descriptive counts.
@@ -402,20 +380,14 @@ class JxStatsPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (entries.isEmpty) return const SizedBox.shrink();
     final i = JxInsights.of(entries, DateTime.now());
-    final month = entries
-        .where((e) => e.at.year == DateTime.now().year && e.at.month == DateTime.now().month)
-        .length;
+    final month = entries.where((e) => e.at.year == DateTime.now().year && e.at.month == DateTime.now().month).length;
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: PrismSurface(
         padding: EdgeInsets.zero,
         child: JxCollapsible(
           title: tr(context, 'Overview', 'Resumen'),
-          subtitle: tr(
-            context,
-            '${i.total} entries · $month this month',
-            '${i.total} entradas · $month este mes',
-          ),
+          subtitle: tr(context, '${i.total} entries · $month this month', '${i.total} entradas · $month este mes'),
           initiallyExpanded: !collapsed,
           onChanged: (open) => ref.read(jxActionsProvider).saveSettings({'statsOpen': open ? true : null}),
           child: Padding(
@@ -596,11 +568,7 @@ class _JxEntryBrowserState extends ConsumerState<JxEntryBrowser> {
                 tooltip: tr(context, 'Sort', 'Ordenar'),
                 items: [
                   for (final x in JxSort.values)
-                    PrismMenuItem(
-                      value: x.name,
-                      label: x.label(es),
-                      icon: s.sort == x ? Icons.check : Icons.sort,
-                    ),
+                    PrismMenuItem(value: x.name, label: x.label(es), icon: s.sort == x ? Icons.check : Icons.sort),
                 ],
                 onSelected: (v) => ref.read(jxActionsProvider).saveSettings({'sort': v}),
               ),
@@ -610,11 +578,7 @@ class _JxEntryBrowserState extends ConsumerState<JxEntryBrowser> {
                   tooltip: tr(context, 'Layout', 'Diseño'),
                   items: [
                     for (final l in JxLayout.values)
-                      PrismMenuItem(
-                        value: l.name,
-                        label: l.label(es),
-                        icon: layout == l ? Icons.check : l.icon,
-                      ),
+                      PrismMenuItem(value: l.name, label: l.label(es), icon: layout == l ? Icons.check : l.icon),
                   ],
                   onSelected: (v) => ref.read(jxActionsProvider).saveSettings({'layout': v}),
                 ),
@@ -660,11 +624,7 @@ class _JxEntryBrowserState extends ConsumerState<JxEntryBrowser> {
                       onLongPress: () async {
                         final ok = await PrismDialog.confirm(
                           context: context,
-                          title: tr(
-                            context,
-                            'Delete saved filter “${f.name}”?',
-                            '¿Eliminar el filtro “${f.name}”?',
-                          ),
+                          title: tr(context, 'Delete saved filter “${f.name}”?', '¿Eliminar el filtro “${f.name}”?'),
                           confirmLabel: tr(context, 'Delete', 'Eliminar'),
                           cancelLabel: tr(context, 'Cancel', 'Cancelar'),
                           destructive: true,
@@ -778,33 +738,26 @@ class _JxEntryBrowserState extends ConsumerState<JxEntryBrowser> {
                   tr(context, 'Restore', 'Restaurar'),
                   () => each(a.restore, tr(context, 'Restored', 'Restauradas')),
                 ),
-                b(
-                  Icons.delete_forever_outlined,
-                  tr(context, 'Delete forever', 'Eliminar para siempre'),
-                  () async {
-                    final ok = await PrismDialog.confirm(
-                      context: context,
-                      title: tr(
-                        context,
-                        'Delete ${sel.length} entries forever?',
-                        '¿Eliminar ${sel.length} entradas para siempre?',
-                      ),
-                      message: tr(context, 'This can’t be undone.', 'No se puede deshacer.'),
-                      confirmLabel: tr(context, 'Delete', 'Eliminar'),
-                      cancelLabel: tr(context, 'Cancel', 'Cancelar'),
-                      destructive: true,
-                    );
-                    if (ok && mounted) await each((r) => a.purge(r.id), tr(context, 'Deleted', 'Eliminadas'));
-                  },
-                ),
+                b(Icons.delete_forever_outlined, tr(context, 'Delete forever', 'Eliminar para siempre'), () async {
+                  final ok = await PrismDialog.confirm(
+                    context: context,
+                    title: tr(
+                      context,
+                      'Delete ${sel.length} entries forever?',
+                      '¿Eliminar ${sel.length} entradas para siempre?',
+                    ),
+                    message: tr(context, 'This can’t be undone.', 'No se puede deshacer.'),
+                    confirmLabel: tr(context, 'Delete', 'Eliminar'),
+                    cancelLabel: tr(context, 'Cancel', 'Cancelar'),
+                    destructive: true,
+                  );
+                  if (ok && mounted) await each((r) => a.purge(r.id), tr(context, 'Deleted', 'Eliminadas'));
+                }),
               ] else ...[
                 b(
                   Icons.star_border,
                   tr(context, 'Favorite', 'Favorita'),
-                  () => each(
-                    (r) => a.favorite(r, true),
-                    tr(context, 'Added to favorites', 'Añadidas a favoritas'),
-                  ),
+                  () => each((r) => a.favorite(r, true), tr(context, 'Added to favorites', 'Añadidas a favoritas')),
                 ),
                 b(Icons.folder_outlined, tr(context, 'Add to collection', 'Añadir a colección'), () async {
                   final cols = ref.read(jxItemsProvider(JxKind.collection));
@@ -957,9 +910,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 label: MoodLevel.emoji(i),
                 selected: f.moods.contains(i),
                 onTap: () => setState(
-                  () => f = f.copyWith(
-                    moods: f.moods.contains(i) ? ({...f.moods}..remove(i)) : {...f.moods, i},
-                  ),
+                  () => f = f.copyWith(moods: f.moods.contains(i) ? ({...f.moods}..remove(i)) : {...f.moods, i}),
                 ),
               ),
           ],
@@ -1097,7 +1048,9 @@ class JxLayoutView extends ConsumerWidget {
   );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => SectionSwitcher(id: layout, child: _layout(context, ref));
+
+  Widget _layout(BuildContext context, WidgetRef ref) {
     final es = jxEs(context);
     switch (layout) {
       case JxLayout.timeline:
@@ -1171,8 +1124,7 @@ class JxLayoutView extends ConsumerWidget {
             (groups[c] ??= []).add(e);
           }
         }
-        final keys = groups.keys.toList()
-          ..sort((a, b) => (a == '__none' ? 1 : 0).compareTo(b == '__none' ? 1 : 0));
+        final keys = groups.keys.toList()..sort((a, b) => (a == '__none' ? 1 : 0).compareTo(b == '__none' ? 1 : 0));
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1272,8 +1224,7 @@ class _JxCalendarState extends State<JxCalendar> {
                       builder: (ctx) {
                         final date = DateTime(_month.year, _month.month, d);
                         final n = byDay[date]?.length ?? 0;
-                        final isToday =
-                            date.year == today.year && date.month == today.month && date.day == today.day;
+                        final isToday = date.year == today.year && date.month == today.month && date.day == today.day;
                         final sel = _day == date;
                         return Semantics(
                           button: true,
@@ -1297,18 +1248,11 @@ class _JxCalendarState extends State<JxCalendar> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(
-                                    '$d',
-                                    style: t.labelMedium?.copyWith(color: sel ? cs.onPrimary : null),
-                                  ),
+                                  Text('$d', style: t.labelMedium?.copyWith(color: sel ? cs.onPrimary : null)),
                                   if (n > 0)
                                     Text(
                                       '•' * math.min(n, 3),
-                                      style: TextStyle(
-                                        fontSize: 8,
-                                        height: 1,
-                                        color: sel ? cs.onPrimary : cs.primary,
-                                      ),
+                                      style: TextStyle(fontSize: 8, height: 1, color: sel ? cs.onPrimary : cs.primary),
                                     ),
                                 ],
                               ),
@@ -1374,11 +1318,7 @@ class JxEntriesPage extends ConsumerWidget {
               if (e.favorite) e,
           ],
           goPage: goPage,
-          emptyTitle: tr(
-            context,
-            'Star an entry to keep it here',
-            'Marca una entrada con estrella para verla aquí',
-          ),
+          emptyTitle: tr(context, 'Star an entry to keep it here', 'Marca una entrada con estrella para verla aquí'),
         );
       case 'archived':
         return JxEntryBrowser(
@@ -1413,10 +1353,8 @@ class JxEntriesPage extends ConsumerWidget {
         return JxCalendar(
           entries: ref.watch(jxEntriesProvider),
           onTapEntry: (e) => showJxEntry(context, e.id),
-          onNewForDay: (d) => showJxEditor(
-            context,
-            date: DateTime(d.year, d.month, d.day, DateTime.now().hour, DateTime.now().minute),
-          ),
+          onNewForDay: (d) =>
+              showJxEditor(context, date: DateTime(d.year, d.month, d.day, DateTime.now().hour, DateTime.now().minute)),
         );
       case 'collections':
         return const JxCollectionsPage();
@@ -1521,11 +1459,7 @@ class _JxCollectionsPageState extends ConsumerState<JxCollectionsPage> {
               PrismPopupMenu<String>(
                 icon: Icons.more_horiz,
                 items: [
-                  PrismMenuItem(
-                    value: 'edit',
-                    label: tr(context, 'Edit', 'Editar'),
-                    icon: Icons.edit_outlined,
-                  ),
+                  PrismMenuItem(value: 'edit', label: tr(context, 'Edit', 'Editar'), icon: Icons.edit_outlined),
                   PrismMenuItem(
                     value: 'export',
                     label: tr(context, 'Export entries', 'Exportar entradas'),
@@ -1626,12 +1560,7 @@ class _JxCollectionsPageState extends ConsumerState<JxCollectionsPage> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        col.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: t.titleSmall,
-                                      ),
+                                      Text(col.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleSmall),
                                       Text(
                                         [
                                           tr(
@@ -1639,8 +1568,7 @@ class _JxCollectionsPageState extends ConsumerState<JxCollectionsPage> {
                                             isDream ? '${countIn(col.id)} dreams' : '${countIn(col.id)} entries',
                                             isDream ? '${countIn(col.id)} sueños' : '${countIn(col.id)} entradas',
                                           ),
-                                          if (all.any((x) => x.parent == col.id))
-                                            tr(context, 'folders', 'carpetas'),
+                                          if (all.any((x) => x.parent == col.id)) tr(context, 'folders', 'carpetas'),
                                         ].join(' · '),
                                         style: t.labelSmall,
                                       ),
@@ -1757,15 +1685,9 @@ class JxInsightsPage extends ConsumerWidget {
         JxStatRow(
           tiles: [
             JxStatTile(label: tr(context, 'Entries', 'Entradas'), value: '${i.total}'),
-            JxStatTile(
-              label: tr(context, 'Words', 'Palabras'),
-              value: NumberFormat.compact().format(i.words),
-            ),
+            JxStatTile(label: tr(context, 'Words', 'Palabras'), value: NumberFormat.compact().format(i.words)),
             JxStatTile(label: tr(context, 'Days written', 'Días con entradas'), value: '${i.days}'),
-            JxStatTile(
-              label: tr(context, 'Days in a row (current)', 'Días seguidos (actual)'),
-              value: '${i.streak}',
-            ),
+            JxStatTile(label: tr(context, 'Days in a row (current)', 'Días seguidos (actual)'), value: '${i.streak}'),
           ],
         ),
         JxSectionTitle(tr(context, 'By month', 'Por mes')),
@@ -1786,8 +1708,7 @@ class JxInsightsPage extends ConsumerWidget {
         JxSectionTitle(tr(context, 'Mood recorded', 'Ánimo registrado')),
         bars([
           for (var m = 5; m >= 1; m--)
-            if (i.byMood[m] != null)
-              MapEntry('${MoodLevel.emoji(m)} ${MoodLevel.label(context, m)}', i.byMood[m]!),
+            if (i.byMood[m] != null) MapEntry('${MoodLevel.emoji(m)} ${MoodLevel.label(context, m)}', i.byMood[m]!),
         ]),
         JxSectionTitle(tr(context, 'By weekday', 'Por día de la semana')),
         bars([for (var d = 0; d < 7; d++) MapEntry(weekdays[d], i.byWeekday[d])]),
@@ -1827,11 +1748,7 @@ class _JxTemplatesPageState extends ConsumerState<JxTemplatesPage> {
               tone: PrismButtonTone.filled,
               onPressed: () => _edit(null),
             ),
-            PrismButton(
-              label: tr(context, 'Import', 'Importar'),
-              icon: Icons.download_outlined,
-              onPressed: _import,
-            ),
+            PrismButton(label: tr(context, 'Import', 'Importar'), icon: Icons.download_outlined, onPressed: _import),
             PrismButton(
               label: tr(context, 'Export mine', 'Exportar las mías'),
               icon: Icons.ios_share,
@@ -1901,28 +1818,16 @@ class _JxTemplatesPageState extends ConsumerState<JxTemplatesPage> {
                   PrismPopupMenu<String>(
                     icon: Icons.more_vert,
                     items: [
-                      PrismMenuItem(
-                        value: 'use',
-                        label: tr(context, 'Use', 'Usar'),
-                        icon: Icons.edit_outlined,
-                      ),
+                      PrismMenuItem(value: 'use', label: tr(context, 'Use', 'Usar'), icon: Icons.edit_outlined),
                       PrismMenuItem(value: 'edit', label: tr(context, 'Edit', 'Editar'), icon: Icons.tune),
                       PrismMenuItem(
                         value: 'dup',
                         label: tr(context, 'Duplicate', 'Duplicar'),
                         icon: Icons.copy_outlined,
                       ),
-                      PrismMenuItem(
-                        value: 'share',
-                        label: tr(context, 'Share', 'Compartir'),
-                        icon: Icons.ios_share,
-                      ),
+                      PrismMenuItem(value: 'share', label: tr(context, 'Share', 'Compartir'), icon: Icons.ios_share),
                       if (_isCustom(tpl.id) && idx > 0)
-                        PrismMenuItem(
-                          value: 'up',
-                          label: tr(context, 'Move up', 'Subir'),
-                          icon: Icons.arrow_upward,
-                        ),
+                        PrismMenuItem(value: 'up', label: tr(context, 'Move up', 'Subir'), icon: Icons.arrow_upward),
                       if (_isCustom(tpl.id))
                         PrismMenuItem(
                           value: 'down',
@@ -1931,9 +1836,7 @@ class _JxTemplatesPageState extends ConsumerState<JxTemplatesPage> {
                         ),
                       PrismMenuItem(
                         value: 'hide',
-                        label: _isCustom(tpl.id)
-                            ? tr(context, 'Delete', 'Eliminar')
-                            : tr(context, 'Hide', 'Ocultar'),
+                        label: _isCustom(tpl.id) ? tr(context, 'Delete', 'Eliminar') : tr(context, 'Hide', 'Ocultar'),
                         icon: Icons.visibility_off_outlined,
                         destructive: true,
                       ),
@@ -1981,11 +1884,7 @@ class _JxTemplatesPageState extends ConsumerState<JxTemplatesPage> {
         if (mounted) {
           PrismToast.show(
             context,
-            message: tr(
-              context,
-              'Template copied — paste it to share',
-              'Plantilla copiada: pégala para compartirla',
-            ),
+            message: tr(context, 'Template copied — paste it to share', 'Plantilla copiada: pégala para compartirla'),
           );
         }
       case 'up' || 'down':
@@ -2054,10 +1953,7 @@ class _JxTemplatesPageState extends ConsumerState<JxTemplatesPage> {
             PrismSelect<String>(
               labelText: tr(ctx, 'Entry type', 'Tipo de entrada'),
               value: types.any((x) => x.id == type) ? type : 'journal',
-              items: [
-                for (final x in types)
-                  PrismSelectItem(value: x.id, label: '${x.emoji} ${x.label(jxEs(ctx))}'),
-              ],
+              items: [for (final x in types) PrismSelectItem(value: x.id, label: '${x.emoji} ${x.label(jxEs(ctx))}')],
               onChanged: (v) => set(() => type = v ?? 'journal'),
             ),
             const SizedBox(height: 8),
@@ -2083,25 +1979,14 @@ class _JxTemplatesPageState extends ConsumerState<JxTemplatesPage> {
       final custom = ref.read(jxItemsProvider(JxKind.template));
       final fields = {'emoji': emoji.text.trim().isEmpty ? '⭐' : emoji.text.trim(), 'cat': cat, 'type': type};
       if (tpl == null) {
-        await a.createItem(
-          JxKind.template,
-          name.text,
-          notes: body.text,
-          fields: fields,
-          sortOrder: custom.length,
-        );
+        await a.createItem(JxKind.template, name.text, notes: body.text, fields: fields, sortOrder: custom.length);
       } else if (_isCustom(tpl.id)) {
         final r = custom.firstWhere((c) => c.id == tpl.id).r;
         await a.save(r.copyWith(title: name.text.trim(), body: body.text).withFields(fields));
       } else {
         final o = custom.where((c) => c.str('base') == tpl.id).firstOrNull;
         if (o == null) {
-          await a.createItem(
-            JxKind.template,
-            name.text,
-            notes: body.text,
-            fields: {...fields, 'base': tpl.id},
-          );
+          await a.createItem(JxKind.template, name.text, notes: body.text, fields: {...fields, 'base': tpl.id});
         } else {
           await a.save(o.r.copyWith(title: name.text.trim(), body: body.text).withFields(fields));
         }
@@ -2113,9 +1998,7 @@ class _JxTemplatesPageState extends ConsumerState<JxTemplatesPage> {
   }
 
   Future<void> _export() async {
-    final mine = ref
-        .read(jxItemsProvider(JxKind.template))
-        .where((c) => c.str('base') == null && !c.archived);
+    final mine = ref.read(jxItemsProvider(JxKind.template)).where((c) => c.str('base') == null && !c.archived);
     final data = {
       'prismTemplates': 1,
       'templates': [
@@ -2139,10 +2022,8 @@ class _JxTemplatesPageState extends ConsumerState<JxTemplatesPage> {
       builder: (ctx) => PrismTextField(controller: ctrl, minLines: 4, maxLines: 8),
       actions: [
         Builder(
-          builder: (ctx) => PrismButton(
-            label: tr(ctx, 'Cancel', 'Cancelar'),
-            onPressed: () => Navigator.of(ctx).pop(false),
-          ),
+          builder: (ctx) =>
+              PrismButton(label: tr(ctx, 'Cancel', 'Cancelar'), onPressed: () => Navigator.of(ctx).pop(false)),
         ),
         Builder(
           builder: (ctx) => PrismButton(
@@ -2271,10 +2152,7 @@ class _JxImportExportPageState extends ConsumerState<JxImportExportPage> {
                           : DateFormat.yMMMd().format(_from!),
                       icon: Icons.event,
                       onPressed: () async {
-                        final d = await showPrismDatePicker(
-                          context: context,
-                          initialDate: _from ?? DateTime.now(),
-                        );
+                        final d = await showPrismDatePicker(context: context, initialDate: _from ?? DateTime.now());
                         setState(() => _from = d);
                       },
                     ),
@@ -2301,14 +2179,8 @@ class _JxImportExportPageState extends ConsumerState<JxImportExportPage> {
             for (final (id, en, es) in jxExportFormats)
               PrismButton(
                 label: tr(context, en, es),
-                onPressed: () => jxShareEntries(
-                  context,
-                  ref,
-                  pick,
-                  dreams: pickDreams,
-                  format: id,
-                  includeLibrary: id == 'native',
-                ),
+                onPressed: () =>
+                    jxShareEntries(context, ref, pick, dreams: pickDreams, format: id, includeLibrary: id == 'native'),
               ),
           ],
         ),
@@ -2349,11 +2221,7 @@ Future<void> jxArrangeActionsSheet(BuildContext context, WidgetRef ref, String t
     PrismSheet.show<void>(
       context: context,
       title: tr(context, 'Quick actions', 'Acciones rápidas'),
-      subtitle: tr(
-        context,
-        'Drag to reorder. Switch off to hide.',
-        'Arrastra para ordenar. Desactiva para ocultar.',
-      ),
+      subtitle: tr(context, 'Drag to reorder. Switch off to hide.', 'Arrastra para ordenar. Desactiva para ocultar.'),
       builder: (ctx) => Consumer(
         builder: (ctx, ref, _) {
           final s = ref.watch(jxSettingsProvider);

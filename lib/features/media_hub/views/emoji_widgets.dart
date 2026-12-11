@@ -622,7 +622,7 @@ class _ChatEmojiPickerState extends ConsumerState<_ChatEmojiPicker> {
               ],
             ),
           ),
-        Expanded(child: body),
+        Expanded(child: SectionSwitcher(id: _tab, child: body)),
       ],
     );
   }

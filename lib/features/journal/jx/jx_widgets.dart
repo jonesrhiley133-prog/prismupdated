@@ -582,7 +582,7 @@ class JxEntryCard extends ConsumerWidget {
     );
     if (style == JxCardStyle.compact) {
       return PrismSurface(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         onTap: onTap,
         onLongPress: onLongPress,
         accentColor: selected ? cs.primary : null,

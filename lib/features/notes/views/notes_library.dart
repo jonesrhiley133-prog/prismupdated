@@ -719,7 +719,7 @@ extension _NotesLibrary on _NotesWorkspaceState {
               ],
             ),
             const SizedBox(height: 12),
-            if (folders.isEmpty) Text(tr(context, 'No folders yet.', 'Aún no hay carpetas.')) else body,
+            if (folders.isEmpty) Text(tr(context, 'No folders yet.', 'Aún no hay carpetas.')) else SectionSwitcher(id: view, child: body),
           ],
         ),
       ),

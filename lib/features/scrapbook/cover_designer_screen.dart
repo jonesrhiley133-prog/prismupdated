@@ -382,7 +382,7 @@ class _CoverDesignerState extends ConsumerState<CoverDesignerScreen> {
             Expanded(child: _preview(d, book)),
             if (_c.selected.isNotEmpty) _selectionBar(),
             _tabs(),
-            SizedBox(height: 250, child: _panel(d)),
+            SizedBox(height: 250, child: SectionSwitcher(id: _tab, child: _panel(d))),
           ],
         ),
       ),
