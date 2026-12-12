@@ -44,6 +44,7 @@ import 'package:prism_plurality/features/fronting/providers/fronting_providers.d
 import 'package:prism_plurality/features/fronting/views/session_detail_screen.dart';
 import 'package:prism_plurality/features/members/navigation/member_navigation_branch.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
+import 'package:prism_plurality/features/fronting/widgets/front_stats_sections.dart';
 import 'package:prism_plurality/features/members/providers/member_stats_providers.dart';
 import 'package:prism_plurality/features/members/utils/member_accent_color.dart';
 import 'package:prism_plurality/features/members/views/add_edit_member_sheet.dart';
@@ -335,6 +336,10 @@ class _MemberDetailBody extends ConsumerWidget {
       _RetainedProfileSection(
         key: const ValueKey('frontingStats'),
         child: _FrontingStatsSection(memberId: member.id),
+      ),
+      _RetainedProfileSection(
+        key: const ValueKey('moodHealthStats'),
+        child: MemberMoodHealthSections(memberId: member.id),
       ),
       const SizedBox(height: 8),
       _RetainedProfileSection(

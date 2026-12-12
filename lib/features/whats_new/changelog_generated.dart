@@ -6,6 +6,13 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.77.0',
+    date: DateTime(2026, 12, 12),
+    features: const [
+      LocalizedText('Headmate profiles show mood and health stats. Two new sections appear under the fronting stats on each profile:\n• Mood (last 30 days): average mood, number of check-ins, energy and stress, a 14-day mood chart, mood by time of day, mood while fronting, and what they felt most.\n• Health (last 90 days): how many health check-ins about them were shared with the system, when the last one was, what was noted most, and the three most recent check-ins with their severity. Private health entries are never shown.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.76.0',
     date: DateTime(2026, 12, 12),
     features: const [

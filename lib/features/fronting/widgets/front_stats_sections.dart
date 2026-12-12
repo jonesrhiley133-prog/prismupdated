@@ -51,6 +51,10 @@ enum FrontStatsStyle {
 
   /// The session page: cards 16 px apart, bold headers.
   session,
+
+  /// The member profile: icon and title above the card, like the other
+  /// profile sections.
+  profile,
 }
 
 String fmtMinutes(num minutes) {
@@ -492,6 +496,284 @@ class MemberFrontStatsSections extends ConsumerWidget {
   }
 }
 
+/// One shared health check-in about a headmate, for their profile.
+class _MemberHealth {
+  const _MemberHealth(this.at, this.labels, this.severity);
+  final DateTime at;
+  final List<String> labels;
+  final Severity? severity;
+}
+
+/// Shared health check-ins about [memberId] (private ones stay out).
+final _memberHealthProvider = Provider.autoDispose
+    .family<List<_MemberHealth>, String>((ref, memberId) {
+      final recs =
+          ref.watch(trackerKindProvider(TrackerKind.healthCheckin)).value ??
+          const [];
+      final out = <_MemberHealth>[
+        for (final r in recs)
+          if (r.fields['visibility'] == 'system' &&
+              Attribution.of(r).subjects.contains(memberId))
+            () {
+              final sym = r.symptoms;
+              Severity? worst;
+              for (final x in sym) {
+                if (x.severity != null &&
+                    (worst == null || x.severity!.index > worst.index)) {
+                  worst = x.severity;
+                }
+              }
+              return _MemberHealth(r.happenedAt, [
+                for (final x in sym)
+                  if (x.label.trim().isNotEmpty) x.label.trim(),
+              ], worst);
+            }(),
+      ]..sort((a, b) => b.at.compareTo(a.at));
+      return out;
+    });
+
+/// Mood and health for a headmate's profile, styled like the other
+/// profile sections.
+class MemberMoodHealthSections extends ConsumerWidget {
+  const MemberMoodHealthSections({super.key, required this.memberId});
+
+  final String memberId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final history = ref.watch(frontHistoryProvider(30)).value ?? const [];
+    final moods = ref.watch(moodEntriesProvider).value ?? const <MoodEntry>[];
+    final members = ref.watch(allMembersProvider).value ?? const <Member>[];
+    final me = members.where((m) => m.id == memberId).firstOrNull;
+    final accent =
+        me != null && me.customColorEnabled && me.customColorHex != null
+        ? AppColors.fromHex(me.customColorHex!)
+        : theme.colorScheme.primary;
+    final now = DateTime.now();
+    final s = MemberFrontStats.compute(
+      memberId: memberId,
+      sessions: history,
+      moods: moods,
+      now: now,
+    );
+    final mood = s.mood;
+    final dayMood = [
+      for (var p = 0; p < 4; p++)
+        () {
+          final v = [
+            for (final m in moods)
+              if (m.memberId == memberId &&
+                  m.recordedAt.isAfter(
+                    now.subtract(const Duration(days: 30)),
+                  ) &&
+                  dayPart(m.recordedAt) == p)
+                m.mood,
+          ];
+          return v.isEmpty ? 0 : v.reduce((a, b) => a + b) / v.length;
+        }(),
+    ];
+    final health = ref.watch(_memberHealthProvider(memberId));
+    final recent = [
+      for (final h in health)
+        if (h.at.isAfter(now.subtract(const Duration(days: 90)))) h,
+    ];
+    final sym = <String, int>{};
+    for (final h in recent) {
+      for (final l in h.labels) {
+        sym[l] = (sym[l] ?? 0) + 1;
+      }
+    }
+    final topSym = sym.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    if (mood == null && health.isEmpty) return const SizedBox.shrink();
+    const st = FrontStatsStyle.profile;
+    final cards = <Widget>[
+      if (mood != null)
+        _StatsCard(
+          style: st,
+          icon: Icons.mood_outlined,
+          title: tr(context, 'Mood · last 30 days', 'Ánimo · últimos 30 días'),
+          children: [
+            _TileGrid(
+              tiles: [
+                (
+                  '${moodFace(mood.average)} ${mood.average.toStringAsFixed(1)}',
+                  tr(context, 'Average mood', 'Ánimo medio'),
+                ),
+                ('${mood.count}', tr(context, 'Check-ins', 'Registros')),
+                if (mood.energy != null)
+                  (
+                    '${mood.energy!.toStringAsFixed(1)}/5',
+                    tr(context, 'Energy', 'Energía'),
+                  ),
+                if (mood.stress != null)
+                  (
+                    '${mood.stress!.toStringAsFixed(1)}/5',
+                    tr(context, 'Stress', 'Estrés'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _SubHeader(tr(context, 'Last 14 days', 'Últimos 14 días')),
+            const SizedBox(height: 8),
+            _MoodStrip(daily: mood.daily, color: accent),
+            if (dayMood.where((v) => v > 0).length >= 2) ...[
+              const SizedBox(height: 16),
+              _SubHeader(tr(context, 'By time of day', 'Por hora del día')),
+              const SizedBox(height: 8),
+              _MoodBars(
+                labels: _dayPartLabels(context),
+                values: [for (final v in dayMood) v.toDouble()],
+                color: accent,
+              ),
+            ],
+            if (s.moodWhileFronting != null) ...[
+              const SizedBox(height: 12),
+              _Line(
+                icon: Icons.swap_horiz_rounded,
+                text: tr(
+                  context,
+                  'Check-ins while fronting averaged ${s.moodWhileFronting!.average.toStringAsFixed(1)} (${s.moodWhileFronting!.count}).',
+                  'Los registros al frente promediaron ${s.moodWhileFronting!.average.toStringAsFixed(1)} (${s.moodWhileFronting!.count}).',
+                ),
+              ),
+            ],
+            if (mood.topEmotions.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _SubHeader(tr(context, 'Felt most', 'Lo que más sintió')),
+              const SizedBox(height: 8),
+              _Chips([
+                for (final (e, n) in mood.topEmotions)
+                  '${emotionLabel(e)} · $n',
+              ]),
+            ],
+          ],
+        ),
+      if (health.isNotEmpty)
+        _StatsCard(
+          style: st,
+          icon: Icons.healing_outlined,
+          title: tr(
+            context,
+            'Health · last 90 days',
+            'Salud · últimos 90 días',
+          ),
+          children: [
+            _TileGrid(
+              tiles: [
+                (
+                  '${recent.length}',
+                  tr(context, 'Shared check-ins', 'Registros compartidos'),
+                ),
+                (
+                  _ago(context, health.first.at),
+                  tr(context, 'Last check-in', 'Último registro'),
+                ),
+              ],
+            ),
+            if (topSym.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _SubHeader(tr(context, 'Most noted', 'Lo más anotado')),
+              const SizedBox(height: 8),
+              _Chips([for (final e in topSym.take(5)) '${e.key} · ${e.value}']),
+            ],
+            const SizedBox(height: 12),
+            _SubHeader(tr(context, 'Recent', 'Recientes')),
+            const SizedBox(height: 4),
+            for (final h in health.take(3))
+              _Line(
+                icon: Icons.circle,
+                text:
+                    '${MaterialLocalizations.of(context).formatShortMonthDay(h.at)} · '
+                    '${h.labels.isEmpty ? tr(context, 'Check-in', 'Registro') : h.labels.join(', ')}'
+                    '${h.severity == null ? '' : ' · ${severityLabel(h.severity!, Localizations.localeOf(context).languageCode == 'es')}'}',
+              ),
+            const SizedBox(height: 8),
+            _Note(
+              tr(
+                context,
+                'Only check-ins shared with the system are shown here.',
+                'Solo se muestran los registros compartidos con el sistema.',
+              ),
+            ),
+          ],
+        ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, c) in cards.indexed) EntranceFade(index: i, child: c),
+      ],
+    );
+  }
+}
+
+/// Mood bars on a 1–5 scale.
+class _MoodBars extends StatelessWidget {
+  const _MoodBars({
+    required this.labels,
+    required this.values,
+    required this.color,
+  });
+  final List<String> labels;
+  final List<double> values;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var i = 0; i < values.length; i++)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: 56,
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Container(
+                        height: values[i] <= 0
+                            ? 4
+                            : 8 + 48 * ((values[i] - 1) / 4).clamp(0, 1),
+                        decoration: BoxDecoration(
+                          color: values[i] <= 0
+                              ? theme.colorScheme.onSurface.withValues(
+                                  alpha: 0.08,
+                                )
+                              : color.withValues(alpha: 0.3 + 0.13 * values[i]),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    labels[i],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  Text(
+                    values[i] <= 0 ? '–' : values[i].toStringAsFixed(1),
+                    style: theme.textTheme.labelSmall,
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 List<String> _dayPartLabels(BuildContext context) => [
   tr(context, 'Night', 'Noche'),
   tr(context, 'Morning', 'Mañana'),
@@ -517,15 +799,56 @@ class _StatsCard extends StatelessWidget {
     required this.style,
     required this.title,
     required this.children,
+    this.icon,
   });
 
   final FrontStatsStyle style;
   final String title;
   final List<Widget> children;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (style == FrontStatsStyle.profile) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  icon ?? Icons.insights_outlined,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: PrismSectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: children,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     final period = style == FrontStatsStyle.period;
     return PrismSectionCard(
       margin: period

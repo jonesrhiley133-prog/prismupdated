@@ -2,6 +2,14 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.77.0] - 2026-12-12
+
+### Added
+
+- **Headmate profiles show mood and health stats.** Two new sections appear under the fronting stats on each profile:
+  - **Mood (last 30 days):** average mood, number of check-ins, energy and stress, a 14-day mood chart, mood by time of day, mood while fronting, and what they felt most.
+  - **Health (last 90 days):** how many health check-ins about them were shared with the system, when the last one was, what was noted most, and the three most recent check-ins with their severity. Private health entries are never shown.
+
 ## [0.76.0] - 2026-12-12
 
 ### Added
