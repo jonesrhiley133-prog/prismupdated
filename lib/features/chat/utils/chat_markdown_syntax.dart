@@ -68,10 +68,14 @@ String escapeLeadingHeadings(String input) {
       .join('\n');
 }
 
+/// Bulleted (`- item`) and numbered (`1. item`) list lines.
+final _listLineRegex = RegExp(r'^\s*(?:[-+]|\d{1,3}[.)])\s+\S', multiLine: true);
+
 /// Fast check: does the string contain any char that could trigger markdown
 /// or a mention? Used by the widget's fast path to skip parsing entirely.
 bool hasMarkdownChars(String input) {
   if (chatSmallTextLineRegex.hasMatch(input)) return true;
+  if (_listLineRegex.hasMatch(input)) return true;
 
   for (var i = 0; i < input.length; i++) {
     switch (input[i]) {
@@ -82,6 +86,7 @@ bool hasMarkdownChars(String input) {
       case '@':
       case '|':
       case '>':
+      case '~':
         return true;
     }
   }
@@ -359,6 +364,7 @@ final md.ExtensionSet chatExtensionSet =
     md.ExtensionSet(md.ExtensionSet.commonMark.blockSyntaxes, [
       CustomEmojiSyntax(),
       SpoilerSyntax(),
+      md.StrikethroughSyntax(),
       MentionSyntax(),
       BroadcastMentionSyntax(),
       ...md.ExtensionSet.commonMark.inlineSyntaxes,

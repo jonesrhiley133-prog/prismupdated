@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/features/chat/widgets/chat_message_text.dart';
 import 'package:prism_plurality/features/chat/widgets/chat_message_text.dart'
     show isEmojiOnlyMessage, emojiStickerFontSize;
 import 'package:prism_plurality/features/media_hub/emoji_data.dart'
@@ -1141,19 +1142,23 @@ class _Bubble extends ConsumerWidget {
                   ),
                 ),
               ),
-            if (text.isNotEmpty)
+            if (text.isNotEmpty && emojiOnly)
               Text(
                 text,
-                style: emojiOnly
-                    ? bodyStyle?.copyWith(
-                        color: theme.colorScheme.onSurface,
-                        fontSize: emojiStickerFontSize(
-                          text,
-                          bodyStyle,
-                        ),
-                        height: 1.0,
-                      )
-                    : bodyStyle,
+                style: bodyStyle?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  fontSize: emojiStickerFontSize(text, bodyStyle),
+                  height: 1.0,
+                ),
+              )
+            else if (text.isNotEmpty)
+              // Same markdown as the main chat: **bold**, *italic*, lists,
+              // quotes, `code`, ||spoilers|| and links.
+              ChatMessageText(
+                content: text,
+                authorMap: null,
+                baseStyle: bodyStyle ?? theme.textTheme.bodyMedium!,
+                defaultColor: bodyStyle?.color ?? theme.colorScheme.onSurface,
               ),
           ],
           const SizedBox(height: 2),

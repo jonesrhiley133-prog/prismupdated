@@ -18,6 +18,7 @@ import 'package:prism_plurality/features/chat/chat_plus/chat_look_view.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_studio_view.dart';
 import 'package:prism_plurality/features/chat/chat_plus/chat_plus_data.dart';
 import 'package:prism_plurality/features/chat/providers/chat_providers.dart';
+import 'package:prism_plurality/features/chat/widgets/chat_formatting_guide.dart';
 import 'package:prism_plurality/features/media_hub/views/emoji_studio_screen.dart';
 import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/features/chat/providers/klipy_providers.dart';
@@ -225,6 +226,19 @@ class ChatFeatureSettingsScreen extends ConsumerWidget {
               child: PrismGroupedSectionCard(
                 child: Column(
                   children: [
+                    PrismListRow(
+                      leading: const Icon(Icons.format_bold_rounded),
+                      title: Text(tr(context, 'Formatting guide', 'Guía de formato')),
+                      subtitle: Text(
+                        tr(
+                          context,
+                          'Bold, italics, spoilers, lists, quotes and more: what to type in any chat',
+                          'Negrita, cursiva, spoilers, listas, citas y más: qué escribir en cualquier chat',
+                        ),
+                      ),
+                      showChevron: true,
+                      onTap: () => showChatFormattingGuide(context),
+                    ),
                     PrismListRow(
                       leading: const Icon(Icons.palette_outlined),
                       title: Text(
