@@ -936,12 +936,12 @@ class _FsHistoryTabState extends ConsumerState<FsHistoryTab> {
                   child: Text(tr(context, 'Outside the selected period. Change the range at the top to see it.', 'Fuera del periodo elegido. Cambia el rango arriba.'), style: t.textTheme.bodySmall),
                 )
               else if (_view == 'year')
-                _YearGrid(year: start.year, report: r, colors: colors, onDay: (d) => setState(() {
+                SectionSwitcher(id: (_view, start), child: _YearGrid(year: start.year, report: r, colors: colors, onDay: (d) => setState(() {
                   _anchor = d;
                   _view = 'day';
-                }))
+                })))
               else
-                GestureDetector(
+                SectionSwitcher(id: (_view, start), child: GestureDetector(
                   onScaleUpdate: (d) {
                     if (d.pointerCount < 2) return;
                     setState(() => _zoom = (_zoom * (1 + (d.scale - 1) * 0.05)).clamp(1, 8).toDouble());
@@ -999,7 +999,7 @@ class _FsHistoryTabState extends ConsumerState<FsHistoryTab> {
                       );
                     },
                   ),
-                ),
+                )),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 12,

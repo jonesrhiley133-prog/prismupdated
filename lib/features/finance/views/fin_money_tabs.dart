@@ -686,12 +686,12 @@ class _AccountProfileState extends ConsumerState<_AccountProfile> {
             selected: _days,
             onChanged: (d) => setState(() => _days = d),
           )),
-          child: FinLineChart(
+          child: SectionSwitcher(id: _days, child: FinLineChart(
             points: [for (final h in hist) h.$2],
             color: a.integer(FinField.color) == null ? theme.colorScheme.primary : Color(a.integer(FinField.color)!),
             semanticSummary: tr(context, 'Balance went from ${v.moneyIn(hist.first.$2, cur)} to ${v.moneyIn(hist.last.$2, cur)} over $_days days',
                 'El saldo pasó de ${v.moneyIn(hist.first.$2, cur)} a ${v.moneyIn(hist.last.$2, cur)} en $_days días'),
-          ),
+          )),
         ),
         if (a.str(FinField.description) != null) ...[
           const SizedBox(height: 12),

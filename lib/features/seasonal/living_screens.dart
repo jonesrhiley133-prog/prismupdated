@@ -219,30 +219,38 @@ class _LivingCollectionsScreenState
                 ],
               ),
             ),
-            if (_family == 'all' && favs.isNotEmpty) ...[
-              PrismSectionHeader(title: tr(context, 'FAVOURITES', 'FAVORITOS')),
-              for (final c in favs) genreRow(c),
-            ],
-            if (_family == 'all' && recent.isNotEmpty && q.isEmpty) ...[
-              PrismSectionHeader(
-                title: tr(context, 'RECENTLY USED', 'USADOS RECIENTEMENTE'),
+            SectionSwitcher(
+              id: _family,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_family == 'all' && favs.isNotEmpty) ...[
+                    PrismSectionHeader(title: tr(context, 'FAVOURITES', 'FAVORITOS')),
+                    for (final c in favs) genreRow(c),
+                  ],
+                  if (_family == 'all' && recent.isNotEmpty && q.isEmpty) ...[
+                    PrismSectionHeader(
+                      title: tr(context, 'RECENTLY USED', 'USADOS RECIENTEMENTE'),
+                    ),
+                    for (final c in recent.take(4)) genreRow(c),
+                  ],
+                  for (final f in families) ...[
+                    if (livingInGroup(f.$1).any(hit))
+                      PrismSectionHeader(title: f.$2.toUpperCase()),
+                    for (final c in livingInGroup(f.$1))
+                      if (hit(c)) genreRow(c),
+                  ],
+                  if (!livingCollections.any(hit))
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        tr(context, 'Nothing matches.', 'Nada coincide.'),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                ],
               ),
-              for (final c in recent.take(4)) genreRow(c),
-            ],
-            for (final f in families) ...[
-              if (livingInGroup(f.$1).any(hit))
-                PrismSectionHeader(title: f.$2.toUpperCase()),
-              for (final c in livingInGroup(f.$1))
-                if (hit(c)) genreRow(c),
-            ],
-            if (!livingCollections.any(hit))
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  tr(context, 'Nothing matches.', 'Nada coincide.'),
-                  textAlign: TextAlign.center,
-                ),
-              ),
+            ),
           ],
         ),
       ),

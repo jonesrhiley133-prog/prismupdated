@@ -150,7 +150,7 @@ class _WorkSchedulePageState extends ConsumerState<WorkSchedulePage> {
           ],
         ),
         const SizedBox(height: 12),
-        WorkPanel(
+        SectionSwitcher(id: (_view, from), child: WorkPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -204,7 +204,7 @@ class _WorkSchedulePageState extends ConsumerState<WorkSchedulePage> {
               ],
             ],
           ),
-        ),
+        )),
         const SizedBox(height: 12),
         if (_view != _View.month || all.isNotEmpty)
           for (final d in [for (var x = from; x.isBefore(to); x = addDays(x, 1)) x])

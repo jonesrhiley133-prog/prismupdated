@@ -53,8 +53,31 @@ int? nrIsoMinutes(Object? v) {
 }
 
 const _units = [
-  'cups', 'cup', 'tbsp', 'tablespoons', 'tablespoon', 'tsp', 'teaspoons', 'teaspoon', 'g', 'grams', 'kg', 'ml',
-  'l', 'oz', 'ounces', 'lb', 'lbs', 'pounds', 'cloves', 'clove', 'cans', 'can', 'pinch', 'slices', 'slice',
+  'cups',
+  'cup',
+  'tbsp',
+  'tablespoons',
+  'tablespoon',
+  'tsp',
+  'teaspoons',
+  'teaspoon',
+  'g',
+  'grams',
+  'kg',
+  'ml',
+  'l',
+  'oz',
+  'ounces',
+  'lb',
+  'lbs',
+  'pounds',
+  'cloves',
+  'clove',
+  'cans',
+  'can',
+  'pinch',
+  'slices',
+  'slice',
 ];
 
 /// Splits "2 1/2 cups flour" into quantity, unit and name.
@@ -86,7 +109,11 @@ NrIngredient nrParseIngredient(String raw) {
 /// Reads schema.org Recipe JSON-LD from [html]; null when there is none.
 NrImportedRecipe? nrParseRecipeHtml(String html) {
   final scripts = RegExp(
-    r'<script[^>]*type=["' "'" r']application/ld\+json["' "'" r'][^>]*>([\s\S]*?)</script>',
+    r'<script[^>]*type=["'
+    "'"
+    r']application/ld\+json["'
+    "'"
+    r'][^>]*>([\s\S]*?)</script>',
     caseSensitive: false,
   ).allMatches(html);
   for (final s in scripts) {
@@ -116,13 +143,8 @@ Map? _findRecipe(Object? j) {
   return null;
 }
 
-String _clean(String s) => s
-    .replaceAll(RegExp(r'<[^>]+>'), '')
-    .replaceAll('&amp;', '&')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&quot;', '"')
-    .replaceAll('&nbsp;', ' ')
-    .trim();
+String _clean(String s) =>
+    s.replaceAll(RegExp(r'<[^>]+>'), '').replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&nbsp;', ' ').trim();
 
 NrImportedRecipe? _toRecipe(Map r) {
   final name = r['name'];
@@ -168,9 +190,7 @@ Future<NrImportedRecipe?> nrFetchRecipe(String url) async {
   final u = Uri.tryParse(url.trim());
   if (u == null || !(u.scheme == 'https' || u.scheme == 'http')) return null;
   try {
-    final r = await http
-        .get(u, headers: {'User-Agent': BuildInfo.userAgent, 'Accept': 'text/html'})
-        .timeout(const Duration(seconds: 15));
+    final r = await http.get(u, headers: {'User-Agent': BuildInfo.userAgent, 'Accept': 'text/html'}).timeout(const Duration(seconds: 15));
     if (r.statusCode != 200) return null;
     return nrParseRecipeHtml(utf8.decode(r.bodyBytes, allowMalformed: true));
   } catch (_) {
@@ -199,19 +219,18 @@ class _NrRecipesTabState extends ConsumerState<NrRecipesTab> {
         if (nrCollectionScope(c) == 'recipe' && c.parentId == null) c,
     ];
     final q = _q.toLowerCase();
-    final list = all
-        .where(
-          (r) =>
-              (q.isEmpty ||
-                  r.title.toLowerCase().contains(q) ||
-                  nrRecipeIngredients(r).any((i) => i.name.toLowerCase().contains(q))) &&
-              (!_ready || nrMissingIngredients(r, pantry).isEmpty),
-        )
-        .toList()
-      ..sort((a, b) {
-        if (a.flag('favorite') != b.flag('favorite')) return a.flag('favorite') ? -1 : 1;
-        return a.title.toLowerCase().compareTo(b.title.toLowerCase());
-      });
+    final list =
+        all
+            .where(
+              (r) =>
+                  (q.isEmpty || r.title.toLowerCase().contains(q) || nrRecipeIngredients(r).any((i) => i.name.toLowerCase().contains(q))) &&
+                  (!_ready || nrMissingIngredients(r, pantry).isEmpty),
+            )
+            .toList()
+          ..sort((a, b) {
+            if (a.flag('favorite') != b.flag('favorite')) return a.flag('favorite') ? -1 : 1;
+            return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+          });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -265,14 +284,22 @@ class _NrRecipesTabState extends ConsumerState<NrRecipesTab> {
           ),
         ],
         const SizedBox(height: 8),
-        if (list.isEmpty)
-          NrEmpty(
-            all.isEmpty
-                ? nrL(context, 'Save the recipes you make here.', 'Guarda aquí las recetas que preparas.')
-                : nrL(context, 'No recipes match.', 'Ninguna receta coincide.'),
-            icon: Icons.receipt_long_outlined,
+        SectionSwitcher(
+          id: _ready,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (list.isEmpty)
+                NrEmpty(
+                  all.isEmpty
+                      ? nrL(context, 'Save the recipes you make here.', 'Guarda aquí las recetas que preparas.')
+                      : nrL(context, 'No recipes match.', 'Ninguna receta coincide.'),
+                  icon: Icons.receipt_long_outlined,
+                ),
+              for (final r in list) _RecipeRow(recipe: r, pantry: pantry),
+            ],
           ),
-        for (final r in list) _RecipeRow(recipe: r, pantry: pantry),
+        ),
       ],
     );
   }
@@ -290,11 +317,8 @@ class _NrRecipesTabState extends ConsumerState<NrRecipesTab> {
       builder: (ctx) => PrismTextField(controller: c, autofocus: true, hintText: 'https://', keyboardType: TextInputType.url),
       actions: [
         Builder(
-          builder: (c2) => PrismButton(
-            label: nrL(c2, 'Import', 'Importar'),
-            tone: PrismButtonTone.filled,
-            onPressed: () => Navigator.of(c2).pop(c.text.trim()),
-          ),
+          builder: (c2) =>
+              PrismButton(label: nrL(c2, 'Import', 'Importar'), tone: PrismButtonTone.filled, onPressed: () => Navigator.of(c2).pop(c.text.trim())),
         ),
       ],
     );
@@ -393,7 +417,10 @@ class _RecipeDetailState extends ConsumerState<_RecipeDetail> {
     final steps = nrRecipeSteps(r);
     final cost = nrRecipeCost(r);
     final t = Theme.of(context);
-    final cols = [for (final c in ref.watch(nrCollectionsProvider)) if (nrCollectionScope(c) == 'recipe') c];
+    final cols = [
+      for (final c in ref.watch(nrCollectionsProvider))
+        if (nrCollectionScope(c) == 'recipe') c,
+    ];
     final cooked = ref.watch(nrMealsProvider).where((m) => m.str('recipe') == r.id).length;
     return SafeArea(
       child: Column(
@@ -429,7 +456,11 @@ class _RecipeDetailState extends ConsumerState<_RecipeDetail> {
                     if (cost.cents > 0 && !s.hidePrices)
                       Text(
                         cost.unpriced > 0
-                            ? nrL(context, '≈ ${nrMoney(ref, (cost.cents * _scale).round())} (+${cost.unpriced} unpriced)', '≈ ${nrMoney(ref, (cost.cents * _scale).round())} (+${cost.unpriced} sin precio)')
+                            ? nrL(
+                                context,
+                                '≈ ${nrMoney(ref, (cost.cents * _scale).round())} (+${cost.unpriced} unpriced)',
+                                '≈ ${nrMoney(ref, (cost.cents * _scale).round())} (+${cost.unpriced} sin precio)',
+                              )
                             : '≈ ${nrMoney(ref, (cost.cents * _scale).round())}',
                       ),
                   ],
@@ -438,7 +469,11 @@ class _RecipeDetailState extends ConsumerState<_RecipeDetail> {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      nrL(context, 'Favourite of ${r.strings('favs').map((m) => nrMemberName(members, m)).join(', ')}', 'Favorita de ${r.strings('favs').map((m) => nrMemberName(members, m)).join(', ')}'),
+                      nrL(
+                        context,
+                        'Favourite of ${r.strings('favs').map((m) => nrMemberName(members, m)).join(', ')}',
+                        'Favorita de ${r.strings('favs').map((m) => nrMemberName(members, m)).join(', ')}',
+                      ),
                       style: t.textTheme.bodySmall,
                     ),
                   ),
@@ -498,10 +533,10 @@ class _RecipeDetailState extends ConsumerState<_RecipeDetail> {
                         Expanded(
                           child: Text(
                             NrIngredient(
-                              name: i.name,
-                              qty: i.qty == null ? null : double.parse((i.qty! * _scale).toStringAsFixed(2)),
-                              unit: i.unit,
-                            ).describe() +
+                                  name: i.name,
+                                  qty: i.qty == null ? null : double.parse((i.qty! * _scale).toStringAsFixed(2)),
+                                  unit: i.unit,
+                                ).describe() +
                                 (i.optional ? nrL(context, ' (optional)', ' (opcional)') : '') +
                                 (i.note == null ? '' : ' — ${i.note}'),
                           ),
@@ -509,10 +544,7 @@ class _RecipeDetailState extends ConsumerState<_RecipeDetail> {
                       ],
                     ),
                   ),
-                if ((r.str('subs') ?? '').isNotEmpty) ...[
-                  NrHeading(nrL(context, 'Substitutions', 'Sustituciones')),
-                  Text(r.str('subs')!),
-                ],
+                if ((r.str('subs') ?? '').isNotEmpty) ...[NrHeading(nrL(context, 'Substitutions', 'Sustituciones')), Text(r.str('subs')!)],
                 NrHeading(nrL(context, 'Steps', 'Pasos')),
                 for (final (k, st) in steps.indexed)
                   Padding(
@@ -525,7 +557,10 @@ class _RecipeDetailState extends ConsumerState<_RecipeDetail> {
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [Text(st.text), if (st.timer != null) NrStepTimer(seconds: st.timer!)],
+                            children: [
+                              Text(st.text),
+                              if (st.timer != null) NrStepTimer(seconds: st.timer!),
+                            ],
                           ),
                         ),
                       ],
@@ -549,9 +584,13 @@ class _RecipeDetailState extends ConsumerState<_RecipeDetail> {
                           selected: c.strings('items').contains(r.id),
                           onTap: () {
                             final items = c.strings('items');
-                            ref.read(trackerNotifierProvider.notifier).save(
-                              c.withFields({'items': items.contains(r.id) ? ([...items]..remove(r.id)) : [...items, r.id]}),
-                            );
+                            ref
+                                .read(trackerNotifierProvider.notifier)
+                                .save(
+                                  c.withFields({
+                                    'items': items.contains(r.id) ? ([...items]..remove(r.id)) : [...items, r.id],
+                                  }),
+                                );
                           },
                         ),
                     ],
@@ -629,14 +668,13 @@ class _NrStepTimerState extends State<NrStepTimer> {
       padding: const EdgeInsets.only(top: 4),
       child: Row(
         children: [
-          PrismButton(
-            icon: _t == null ? Icons.timer_outlined : Icons.pause,
-            density: PrismControlDensity.compact,
-            label: '$m:$s',
-            onPressed: _toggle,
-          ),
+          PrismButton(icon: _t == null ? Icons.timer_outlined : Icons.pause, density: PrismControlDensity.compact, label: '$m:$s', onPressed: _toggle),
           if (_left != widget.seconds && _t == null)
-            PrismButton(label: nrL(context, 'Reset', 'Reiniciar'), onPressed: () => setState(() => _left = widget.seconds), density: PrismControlDensity.compact),
+            PrismButton(
+              label: nrL(context, 'Reset', 'Reiniciar'),
+              onPressed: () => setState(() => _left = widget.seconds),
+              density: PrismControlDensity.compact,
+            ),
         ],
       ),
     );
@@ -645,11 +683,10 @@ class _NrStepTimerState extends State<NrStepTimer> {
 
 // ── Editor ───────────────────────────────────────────────────────────────────
 
-Future<void> showNrRecipeEditor(BuildContext context, {TrackerRecord? editing, NrImportedRecipe? imported, String? sourceUrl}) =>
-    PrismSheet.showFullScreen(
-      context: context,
-      builder: (ctx, scroll) => _RecipeEditor(editing: editing, imported: imported, sourceUrl: sourceUrl, scroll: scroll),
-    );
+Future<void> showNrRecipeEditor(BuildContext context, {TrackerRecord? editing, NrImportedRecipe? imported, String? sourceUrl}) => PrismSheet.showFullScreen(
+  context: context,
+  builder: (ctx, scroll) => _RecipeEditor(editing: editing, imported: imported, sourceUrl: sourceUrl, scroll: scroll),
+);
 
 class _IngRow {
   _IngRow(NrIngredient? i)
@@ -709,9 +746,7 @@ class _RecipeEditorState extends ConsumerState<_RecipeEditor> {
   late final _subs = TextEditingController(text: e?.str('subs'));
   late final _notes = TextEditingController(text: e?.str('notes'));
   late final _source = TextEditingController(text: e?.str('source') ?? widget.sourceUrl);
-  late final List<_IngRow> _ing = [
-    for (final i in e == null ? (im?.ingredients ?? const <NrIngredient>[]) : nrRecipeIngredients(e!)) _IngRow(i),
-  ];
+  late final List<_IngRow> _ing = [for (final i in e == null ? (im?.ingredients ?? const <NrIngredient>[]) : nrRecipeIngredients(e!)) _IngRow(i)];
   late final List<_StepRow> _steps = [
     for (final s in e == null ? [for (final x in im?.steps ?? const <String>[]) NrStep(x)] : nrRecipeSteps(e!)) _StepRow(s),
   ];
@@ -763,7 +798,9 @@ class _RecipeEditorState extends ConsumerState<_RecipeEditor> {
         const SizedBox(height: 8),
         Row(
           children: [
-            Expanded(child: PrismTextField(controller: _servings, labelText: nrL(context, 'Serves', 'Raciones'))),
+            Expanded(
+              child: PrismTextField(controller: _servings, labelText: nrL(context, 'Serves', 'Raciones')),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: PrismTextField(controller: _prep, labelText: nrL(context, 'Prep (min)', 'Prep. (min)'), keyboardType: TextInputType.number),
@@ -780,11 +817,19 @@ class _RecipeEditorState extends ConsumerState<_RecipeEditor> {
             padding: const EdgeInsets.only(bottom: 6),
             child: Row(
               children: [
-                SizedBox(width: 56, child: PrismTextField(controller: row.qty, isDense: true, hintText: '1', keyboardType: const TextInputType.numberWithOptions(decimal: true))),
+                SizedBox(
+                  width: 56,
+                  child: PrismTextField(controller: row.qty, isDense: true, hintText: '1', keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+                ),
                 const SizedBox(width: 4),
-                SizedBox(width: 64, child: PrismTextField(controller: row.unit, isDense: true, hintText: nrL(context, 'unit', 'ud.'))),
+                SizedBox(
+                  width: 64,
+                  child: PrismTextField(controller: row.unit, isDense: true, hintText: nrL(context, 'unit', 'ud.')),
+                ),
                 const SizedBox(width: 4),
-                Expanded(child: PrismTextField(controller: row.name, isDense: true, hintText: nrL(context, 'ingredient', 'ingrediente'))),
+                Expanded(
+                  child: PrismTextField(controller: row.name, isDense: true, hintText: nrL(context, 'ingredient', 'ingrediente')),
+                ),
                 const SizedBox(width: 4),
                 SizedBox(
                   width: 68,
@@ -812,7 +857,12 @@ class _RecipeEditorState extends ConsumerState<_RecipeEditor> {
           ),
         Align(
           alignment: Alignment.centerLeft,
-          child: PrismButton(label: nrL(context, 'Add ingredient', 'Añadir ingrediente'), onPressed: () => setState(() => _ing.add(_IngRow(null))), icon: Icons.add, density: PrismControlDensity.compact),
+          child: PrismButton(
+            label: nrL(context, 'Add ingredient', 'Añadir ingrediente'),
+            onPressed: () => setState(() => _ing.add(_IngRow(null))),
+            icon: Icons.add,
+            density: PrismControlDensity.compact,
+          ),
         ),
         NrHeading(nrL(context, 'Steps', 'Pasos')),
         for (final (k, row) in _steps.indexed)
@@ -828,13 +878,23 @@ class _RecipeEditorState extends ConsumerState<_RecipeEditor> {
                   width: 72,
                   child: PrismTextField(controller: row.minutes, isDense: true, hintText: nrL(context, 'timer min', 'min'), keyboardType: TextInputType.number),
                 ),
-                PrismIconButton(icon: Icons.close, size: 32, tooltip: nrL(context, 'Remove', 'Quitar'), onPressed: () => setState(() => _steps.removeAt(k).dispose())),
+                PrismIconButton(
+                  icon: Icons.close,
+                  size: 32,
+                  tooltip: nrL(context, 'Remove', 'Quitar'),
+                  onPressed: () => setState(() => _steps.removeAt(k).dispose()),
+                ),
               ],
             ),
           ),
         Align(
           alignment: Alignment.centerLeft,
-          child: PrismButton(label: nrL(context, 'Add step', 'Añadir paso'), onPressed: () => setState(() => _steps.add(_StepRow(null))), icon: Icons.add, density: PrismControlDensity.compact),
+          child: PrismButton(
+            label: nrL(context, 'Add step', 'Añadir paso'),
+            onPressed: () => setState(() => _steps.add(_StepRow(null))),
+            icon: Icons.add,
+            density: PrismControlDensity.compact,
+          ),
         ),
         TrackerLabel(nrL(context, 'Photos', 'Fotos')),
         MediaAttachRow(ids: _media, allowVideo: false, allowAudio: false, onChanged: (v) => setState(() => _media = v)),
@@ -912,12 +972,7 @@ Future<TrackerRecord?> nrPickRecipe(BuildContext context) => PrismSheet.show<Tra
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final r in list)
-            PrismListRow(
-              dense: true,
-              leading: const Icon(Icons.receipt_long_outlined),
-              title: Text(r.title),
-              onTap: () => Navigator.of(ctx).pop(r),
-            ),
+            PrismListRow(dense: true, leading: const Icon(Icons.receipt_long_outlined), title: Text(r.title), onTap: () => Navigator.of(ctx).pop(r)),
         ],
       );
     },

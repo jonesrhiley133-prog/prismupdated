@@ -12,8 +12,7 @@ import 'package:prism_plurality/shared/media/prism_media.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 
 /// Icon for a meal category (custom categories share one icon).
-IconData nrCatIcon(List<NrMealCat> cats, String? id) =>
-    cats.where((c) => c.id == id).firstOrNull?.icon ?? Icons.restaurant_outlined;
+IconData nrCatIcon(List<NrMealCat> cats, String? id) => cats.where((c) => c.id == id).firstOrNull?.icon ?? Icons.restaurant_outlined;
 
 /// One meal in a list: photo or category icon, name, time and a short line
 /// of details. Tapping opens the detail sheet.
@@ -53,10 +52,7 @@ class NrMealTile extends ConsumerWidget {
         },
         child: Row(
           children: [
-            if (!dense) ...[
-              NrThumb(media: r.strings('media').firstOrNull, icon: nrCatIcon(cats, r.str('cat')), size: 40),
-              const SizedBox(width: 10),
-            ],
+            if (!dense) ...[NrThumb(media: r.strings('media').firstOrNull, icon: nrCatIcon(cats, r.str('cat')), size: 40), const SizedBox(width: 10)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,8 +81,7 @@ class NrMealTile extends ConsumerWidget {
               ),
             const SizedBox(width: 6),
             NrMemberStack(ids: nrMembersOf(r)),
-            if (p?.paid != null && !s.hidePrices)
-              Padding(padding: const EdgeInsets.only(left: 8), child: Text(nrMoney(ref, p!.paid!))),
+            if (p?.paid != null && !s.hidePrices) Padding(padding: const EdgeInsets.only(left: 8), child: Text(nrMoney(ref, p!.paid!))),
           ],
         ),
       ),
@@ -126,12 +121,7 @@ class NrMealPhoto extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
                   color: t.colorScheme.surface.withValues(alpha: 0.82),
-                  child: Text(
-                    '${meal.title} · ${nrTime(context, nrWhen(meal))}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.labelSmall,
-                  ),
+                  child: Text('${meal.title} · ${nrTime(context, nrWhen(meal))}', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.labelSmall),
                 ),
               ),
             ],
@@ -197,7 +187,10 @@ class _NrMealsTabState extends ConsumerState<NrMealsTab> {
     final now = DateTime.now();
     final cats = ref.watch(nrMealCatsProvider(Localizations.localeOf(context).languageCode));
     final all = ref.watch(nrMealsProvider);
-    final meals = [for (final m in all) if (_keep(m, now)) m]..sort((a, b) => nrWhen(b).compareTo(nrWhen(a)));
+    final meals = [
+      for (final m in all)
+        if (_keep(m, now)) m,
+    ]..sort((a, b) => nrWhen(b).compareTo(nrWhen(a)));
     final shown = meals.take(_limit).toList();
     final days = <DateTime>[];
     for (final m in shown) {
@@ -234,11 +227,7 @@ class _NrMealsTabState extends ConsumerState<NrMealsTab> {
               for (final c in cats)
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
-                  child: PrismChip(
-                    label: c.name,
-                    selected: _cat == c.id,
-                    onTap: () => setState(() => _cat = _cat == c.id ? null : c.id),
-                  ),
+                  child: PrismChip(label: c.name, selected: _cat == c.id, onTap: () => setState(() => _cat = _cat == c.id ? null : c.id)),
                 ),
               const SizedBox(width: 6),
               for (final (k, en, es) in const [
@@ -249,56 +238,53 @@ class _NrMealsTabState extends ConsumerState<NrMealsTab> {
               ])
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
-                  child: PrismChip(
-                    label: nrL(context, en, es),
-                    selected: _kind == k,
-                    onTap: () => setState(() => _kind = _kind == k ? null : k),
-                  ),
+                  child: PrismChip(label: nrL(context, en, es), selected: _kind == k, onTap: () => setState(() => _kind = _kind == k ? null : k)),
                 ),
             ],
           ),
         ),
         const SizedBox(height: 4),
-        if (meals.isEmpty)
-          NrEmpty(
-            all.isEmpty
-                ? nrL(context, 'Meals you log appear here.', 'Aquí aparecen las comidas que registras.')
-                : nrL(context, 'Nothing matches these filters.', 'Nada coincide con estos filtros.'),
-            icon: Icons.restaurant_menu_outlined,
-            action: all.isEmpty ? nrL(context, 'Log food', 'Registrar comida') : null,
-            onAction: all.isEmpty ? () => showNrLogSheet(context) : null,
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              nrL(context, '${meals.length} logged', '${meals.length} registradas'),
-              style: t.textTheme.bodySmall,
-            ),
+        SectionSwitcher(
+          id: (_cat, _kind, _range),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (meals.isEmpty)
+                NrEmpty(
+                  all.isEmpty
+                      ? nrL(context, 'Meals you log appear here.', 'Aquí aparecen las comidas que registras.')
+                      : nrL(context, 'Nothing matches these filters.', 'Nada coincide con estos filtros.'),
+                  icon: Icons.restaurant_menu_outlined,
+                  action: all.isEmpty ? nrL(context, 'Log food', 'Registrar comida') : null,
+                  onAction: all.isEmpty ? () => showNrLogSheet(context) : null,
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(nrL(context, '${meals.length} logged', '${meals.length} registradas'), style: t.textTheme.bodySmall),
+                ),
+              for (final day in days) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 12, bottom: 4),
+                  child: Text(
+                    day == today
+                        ? nrL(context, 'Today', 'Hoy')
+                        : day == today.subtract(const Duration(days: 1))
+                        ? nrL(context, 'Yesterday', 'Ayer')
+                        : nrDate(context, day),
+                    style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.primary),
+                  ),
+                ),
+                for (final m in shown.where((x) => nrDay(nrWhen(x)) == day)) NrMealTile(meal: m),
+              ],
+              if (meals.length > _limit)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: PrismButton(label: nrL(context, 'Show more', 'Ver más'), tone: PrismButtonTone.subtle, onPressed: () => setState(() => _limit += 120)),
+                ),
+            ],
           ),
-        for (final day in days) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 12, bottom: 4),
-            child: Text(
-              day == today
-                  ? nrL(context, 'Today', 'Hoy')
-                  : day == today.subtract(const Duration(days: 1))
-                  ? nrL(context, 'Yesterday', 'Ayer')
-                  : nrDate(context, day),
-              style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.primary),
-            ),
-          ),
-          for (final m in shown.where((x) => nrDay(nrWhen(x)) == day)) NrMealTile(meal: m),
-        ],
-        if (meals.length > _limit)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: PrismButton(
-              label: nrL(context, 'Show more', 'Ver más'),
-              tone: PrismButtonTone.subtle,
-              onPressed: () => setState(() => _limit += 120),
-            ),
-          ),
+        ),
       ],
     );
   }

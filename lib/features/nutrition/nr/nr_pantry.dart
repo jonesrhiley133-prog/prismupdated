@@ -33,9 +33,7 @@ class _NrPantryTabState extends ConsumerState<NrPantryTab> {
     final now = DateTime.now();
     final places = nrStoragePlaces(context, s);
     final q = _q.toLowerCase();
-    final shown = items
-        .where((p) => (_storage == null || p.str('storage') == _storage) && (q.isEmpty || p.title.toLowerCase().contains(q)))
-        .toList()
+    final shown = items.where((p) => (_storage == null || p.str('storage') == _storage) && (q.isEmpty || p.title.toLowerCase().contains(q))).toList()
       ..sort((a, b) {
         final da = nrDaysToExpiry(a, now), db = nrDaysToExpiry(b, now);
         if (da != null && db != null) return da.compareTo(db);
@@ -47,8 +45,14 @@ class _NrPantryTabState extends ConsumerState<NrPantryTab> {
       for (final p in items)
         if ((nrDaysToExpiry(p, now) ?? 99) <= 3) p,
     ];
-    final low = [for (final p in items) if (nrLowStock(p)) p];
-    final canMake = [for (final r in recipes) if (nrRecipeIngredients(r).isNotEmpty && nrMissingIngredients(r, items).isEmpty) r];
+    final low = [
+      for (final p in items)
+        if (nrLowStock(p)) p,
+    ];
+    final canMake = [
+      for (final r in recipes)
+        if (nrRecipeIngredients(r).isNotEmpty && nrMissingIngredients(r, items).isEmpty) r,
+    ];
     final t = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,11 +67,7 @@ class _NrPantryTabState extends ConsumerState<NrPantryTab> {
               ),
             ),
             const SizedBox(width: 6),
-            PrismIconButton(
-              icon: Icons.qr_code_scanner,
-              tooltip: nrL(context, 'Add by barcode', 'Añadir por código'),
-              onPressed: () => _scan(context),
-            ),
+            PrismIconButton(icon: Icons.qr_code_scanner, tooltip: nrL(context, 'Add by barcode', 'Añadir por código'), onPressed: () => _scan(context)),
             PrismIconButton(
               icon: Icons.add,
               tooltip: nrL(context, 'Add item', 'Añadir artículo'),
@@ -102,45 +102,49 @@ class _NrPantryTabState extends ConsumerState<NrPantryTab> {
             ],
           ),
         ),
-        if (expiring.isNotEmpty && _storage == null && q.isEmpty) ...[
-          NrHeading(nrL(context, 'Use soon', 'Usar pronto'), icon: Icons.schedule),
-          for (final p in expiring) _PantryRow(item: p),
-        ],
-        if (low.isNotEmpty && _storage == null && q.isEmpty) ...[
-          NrHeading(
-            nrL(context, 'Running low', 'Queda poco'),
-            icon: Icons.trending_down,
-            action: nrL(context, 'Add to shopping', 'Añadir a compras'),
-            onAction: () async {
-              final n = await nrAddToShopping(ref, [for (final p in low) p.title]);
-              if (context.mounted) PrismToast.show(context, message: nrL(context, 'Added $n', 'Añadidos $n'));
-            },
-          ),
-          for (final p in low) _PantryRow(item: p),
-        ],
-        if (canMake.isNotEmpty && _storage == null && q.isEmpty) ...[
-          NrHeading(nrL(context, 'You have what you need for', 'Tienes lo necesario para'), icon: Icons.receipt_long_outlined),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
+        SectionSwitcher(
+          id: _storage,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final r in canMake.take(8))
-                PrismChip(label: r.title,
-selected: false, onTap: () => showNrRecipeDetail(context, r.id)),
+              if (expiring.isNotEmpty && _storage == null && q.isEmpty) ...[
+                NrHeading(nrL(context, 'Use soon', 'Usar pronto'), icon: Icons.schedule),
+                for (final p in expiring) _PantryRow(item: p),
+              ],
+              if (low.isNotEmpty && _storage == null && q.isEmpty) ...[
+                NrHeading(
+                  nrL(context, 'Running low', 'Queda poco'),
+                  icon: Icons.trending_down,
+                  action: nrL(context, 'Add to shopping', 'Añadir a compras'),
+                  onAction: () async {
+                    final n = await nrAddToShopping(ref, [for (final p in low) p.title]);
+                    if (context.mounted) PrismToast.show(context, message: nrL(context, 'Added $n', 'Añadidos $n'));
+                  },
+                ),
+                for (final p in low) _PantryRow(item: p),
+              ],
+              if (canMake.isNotEmpty && _storage == null && q.isEmpty) ...[
+                NrHeading(nrL(context, 'You have what you need for', 'Tienes lo necesario para'), icon: Icons.receipt_long_outlined),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [for (final r in canMake.take(8)) PrismChip(label: r.title, selected: false, onTap: () => showNrRecipeDetail(context, r.id))],
+                ),
+              ],
+              NrHeading(_storage == null ? nrL(context, 'All items', 'Todos los artículos') : places.firstWhere((p) => p.$1 == _storage).$2),
+              if (shown.isEmpty)
+                NrEmpty(
+                  nrL(context, 'Nothing here yet. Completing a shopping trip fills this in.', 'Aún no hay nada. Completar una compra lo llena.'),
+                  icon: Icons.kitchen_outlined,
+                ),
+              for (final p in shown) _PantryRow(item: p),
+              const SizedBox(height: 8),
+              Text(
+                nrL(context, 'Expiry dates are the ones you enter; trust your senses too.', 'Las fechas son las que ingresas; confía también en tus sentidos.'),
+                style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+              ),
             ],
           ),
-        ],
-        NrHeading(_storage == null ? nrL(context, 'All items', 'Todos los artículos') : places.firstWhere((p) => p.$1 == _storage).$2),
-        if (shown.isEmpty)
-          NrEmpty(
-            nrL(context, 'Nothing here yet. Completing a shopping trip fills this in.', 'Aún no hay nada. Completar una compra lo llena.'),
-            icon: Icons.kitchen_outlined,
-          ),
-        for (final p in shown) _PantryRow(item: p),
-        const SizedBox(height: 8),
-        Text(
-          nrL(context, 'Expiry dates are the ones you enter; trust your senses too.', 'Las fechas son las que ingresas; confía también en tus sentidos.'),
-          style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -199,33 +203,17 @@ class _PantryRow extends ConsumerWidget {
                       ?expiry,
                       if (nrLowStock(p)) nrL(context, 'low', 'poco'),
                     ].join(' · '),
-                    style: t.textTheme.bodySmall?.copyWith(
-                      color: (days ?? 9) <= 1 ? t.colorScheme.error : t.colorScheme.onSurfaceVariant,
-                    ),
+                    style: t.textTheme.bodySmall?.copyWith(color: (days ?? 9) <= 1 ? t.colorScheme.error : t.colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
             ),
-            PrismIconButton(
-              icon: Icons.remove,
-              size: 32,
-              tooltip: nrL(context, 'Use one', 'Usar uno'),
-              onPressed: () => nrAdjustPantry(ref, p, -1),
-            ),
+            PrismIconButton(icon: Icons.remove, size: 32, tooltip: nrL(context, 'Use one', 'Usar uno'), onPressed: () => nrAdjustPantry(ref, p, -1)),
             SizedBox(
               width: 36,
-              child: Text(
-                q == null ? '–' : (q % 1 == 0 ? '${q.toInt()}' : q.toStringAsFixed(1)),
-                textAlign: TextAlign.center,
-                style: t.textTheme.titleSmall,
-              ),
+              child: Text(q == null ? '–' : (q % 1 == 0 ? '${q.toInt()}' : q.toStringAsFixed(1)), textAlign: TextAlign.center, style: t.textTheme.titleSmall),
             ),
-            PrismIconButton(
-              icon: Icons.add,
-              size: 32,
-              tooltip: nrL(context, 'Add one', 'Añadir uno'),
-              onPressed: () => nrAdjustPantry(ref, p, 1),
-            ),
+            PrismIconButton(icon: Icons.add, size: 32, tooltip: nrL(context, 'Add one', 'Añadir uno'), onPressed: () => nrAdjustPantry(ref, p, 1)),
           ],
         ),
       ),
@@ -240,11 +228,10 @@ Future<void> nrAdjustPantry(WidgetRef ref, TrackerRecord p, num delta) {
   return ref.read(trackerNotifierProvider.notifier).save(p.withFields({'qty': q}));
 }
 
-Future<void> showNrPantryEditor(BuildContext context, {TrackerRecord? editing, String? name, String? barcode, String? storage}) =>
-    PrismSheet.showFullScreen(
-      context: context,
-      builder: (ctx, scroll) => _PantryEditor(editing: editing, name: name, barcode: barcode, storage: storage, scroll: scroll),
-    );
+Future<void> showNrPantryEditor(BuildContext context, {TrackerRecord? editing, String? name, String? barcode, String? storage}) => PrismSheet.showFullScreen(
+  context: context,
+  builder: (ctx, scroll) => _PantryEditor(editing: editing, name: name, barcode: barcode, storage: storage, scroll: scroll),
+);
 
 class _PantryEditor extends ConsumerStatefulWidget {
   const _PantryEditor({this.editing, this.name, this.barcode, this.storage, required this.scroll});
@@ -305,7 +292,9 @@ class _PantryEditorState extends ConsumerState<_PantryEditor> {
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(child: PrismTextField(controller: _unit, labelText: nrL(context, 'Unit', 'Unidad'))),
+            Expanded(
+              child: PrismTextField(controller: _unit, labelText: nrL(context, 'Unit', 'Unidad')),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: PrismTextField(
@@ -326,7 +315,7 @@ class _PantryEditorState extends ConsumerState<_PantryEditor> {
             PrismChip(
               avatar: const Icon(Icons.add, size: 16),
               label: nrL(context, 'New place', 'Nuevo lugar'),
-selected: false,
+              selected: false,
               onTap: () async {
                 final c = TextEditingController();
                 final ok = await PrismDialog.show<bool>(
@@ -334,13 +323,17 @@ selected: false,
                   title: nrL(context, 'Storage place', 'Lugar'),
                   builder: (ctx) => PrismTextField(controller: c, autofocus: true),
                   actions: [
-                    Builder(builder: (c2) => PrismButton(label: 'OK', tone: PrismButtonTone.filled, onPressed: () => Navigator.of(c2).pop(true))),
+                    Builder(
+                      builder: (c2) => PrismButton(label: 'OK', tone: PrismButtonTone.filled, onPressed: () => Navigator.of(c2).pop(true)),
+                    ),
                   ],
                 );
                 final v = c.text.trim();
                 c.dispose();
                 if (ok == true && v.isNotEmpty) {
-                  await nrSaveSettings(ref, {'storages': [...s.customStorage, v]});
+                  await nrSaveSettings(ref, {
+                    'storages': [...s.customStorage, v],
+                  });
                   setState(() => _storage = v);
                 }
               },
@@ -354,7 +347,9 @@ selected: false,
           children: [
             PrismButton(
               icon: Icons.shopping_bag_outlined,
-              label: _bought == null ? nrL(context, 'Bought: not set', 'Comprado: sin fecha') : nrL(context, 'Bought ${nrShortDate(context, _bought!)}', 'Comprado ${nrShortDate(context, _bought!)}'),
+              label: _bought == null
+                  ? nrL(context, 'Bought: not set', 'Comprado: sin fecha')
+                  : nrL(context, 'Bought ${nrShortDate(context, _bought!)}', 'Comprado ${nrShortDate(context, _bought!)}'),
               onPressed: () async {
                 final d = await pick(_bought);
                 if (d != null) setState(() => _bought = d);
@@ -362,14 +357,20 @@ selected: false,
             ),
             PrismButton(
               icon: Icons.event_busy_outlined,
-              label: _expires == null ? nrL(context, 'Expires: not set', 'Caduca: sin fecha') : nrL(context, 'Expires ${nrShortDate(context, _expires!)}', 'Caduca ${nrShortDate(context, _expires!)}'),
+              label: _expires == null
+                  ? nrL(context, 'Expires: not set', 'Caduca: sin fecha')
+                  : nrL(context, 'Expires ${nrShortDate(context, _expires!)}', 'Caduca ${nrShortDate(context, _expires!)}'),
               onPressed: () async {
                 final d = await pick(_expires, future: true);
                 if (d != null) setState(() => _expires = d);
               },
             ),
             if (_expires != null)
-              PrismButton(label: nrL(context, 'Clear expiry', 'Quitar fecha'), onPressed: () => setState(() => _expires = null), density: PrismControlDensity.compact),
+              PrismButton(
+                label: nrL(context, 'Clear expiry', 'Quitar fecha'),
+                onPressed: () => setState(() => _expires = null),
+                density: PrismControlDensity.compact,
+              ),
           ],
         ),
         const SizedBox(height: 8),
@@ -383,7 +384,9 @@ selected: false,
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(child: PrismTextField(controller: _barcode, labelText: nrL(context, 'Barcode', 'Código'))),
+            Expanded(
+              child: PrismTextField(controller: _barcode, labelText: nrL(context, 'Barcode', 'Código')),
+            ),
           ],
         ),
         Padding(

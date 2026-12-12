@@ -31,9 +31,7 @@ Future<String?> nrPickJsonText() async {
 bool _matches(NrTemplate t, String q) {
   if (q.isEmpty) return true;
   final s = q.toLowerCase();
-  return t.name.toLowerCase().contains(s) ||
-      t.ingredients.any((i) => i.toLowerCase().contains(s)) ||
-      (t.cuisine ?? '').contains(s);
+  return t.name.toLowerCase().contains(s) || t.ingredients.any((i) => i.toLowerCase().contains(s)) || (t.cuisine ?? '').contains(s);
 }
 
 List<NrTemplate> _sorted(Iterable<NrTemplate> l) => l.toList()
@@ -173,19 +171,11 @@ class _NrLibraryTabState extends ConsumerState<NrLibraryTab> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(right: 6),
-                child: PrismChip(
-                  label: nrL(context, 'Mine', 'Mías'),
-                  selected: _mine,
-                  onTap: () => setState(() => _mine = !_mine),
-                ),
+                child: PrismChip(label: nrL(context, 'Mine', 'Mías'), selected: _mine, onTap: () => setState(() => _mine = !_mine)),
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 6),
-                child: PrismChip(
-                  label: nrL(context, 'Archived', 'Archivadas'),
-                  selected: _archived,
-                  onTap: () => setState(() => _archived = !_archived),
-                ),
+                child: PrismChip(label: nrL(context, 'Archived', 'Archivadas'), selected: _archived, onTap: () => setState(() => _archived = !_archived)),
               ),
               for (final g in nrFoodGroups.entries)
                 Padding(
@@ -220,64 +210,82 @@ class _NrLibraryTabState extends ConsumerState<NrLibraryTab> {
           ),
         ),
         const SizedBox(height: 6),
-        if (list.isEmpty)
-          NrEmpty(
-            nrL(context, 'No templates match.', 'Ninguna plantilla coincide.'),
-            icon: Icons.search_off,
-            action: _query.isEmpty ? null : nrL(context, 'Create "$_query"', 'Crear "$_query"'),
-            onAction: () => showNrTemplateEditor(context, name: _query),
-          )
-        else ...[
-          for (final t in list.take(_limit)) NrTemplateRow(template: t),
-          if (list.length > _limit)
-            Center(
-              child: PrismButton(label: nrL(context, 'Show more (${list.length - _limit})', 'Mostrar más (${list.length - _limit})'), onPressed: () => setState(() => _limit += 60), density: PrismControlDensity.compact),
-            ),
-        ],
-        if (s.onlineLookup && _query.length >= 3) ...[
-          NrHeading(
-            nrL(context, 'Open Food Facts', 'Open Food Facts'),
-            action: _searching ? null : nrL(context, 'Search online', 'Buscar en línea'),
-            onAction: _searchOnline,
+        SectionSwitcher(
+          id: (_group, _cuisine, _mine, _archived),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (list.isEmpty)
+                NrEmpty(
+                  nrL(context, 'No templates match.', 'Ninguna plantilla coincide.'),
+                  icon: Icons.search_off,
+                  action: _query.isEmpty ? null : nrL(context, 'Create "$_query"', 'Crear "$_query"'),
+                  onAction: () => showNrTemplateEditor(context, name: _query),
+                )
+              else ...[
+                for (final t in list.take(_limit)) NrTemplateRow(template: t),
+                if (list.length > _limit)
+                  Center(
+                    child: PrismButton(
+                      label: nrL(context, 'Show more (${list.length - _limit})', 'Mostrar más (${list.length - _limit})'),
+                      onPressed: () => setState(() => _limit += 60),
+                      density: PrismControlDensity.compact,
+                    ),
+                  ),
+              ],
+              if (s.onlineLookup && _query.length >= 3) ...[
+                NrHeading(
+                  nrL(context, 'Open Food Facts', 'Open Food Facts'),
+                  action: _searching ? null : nrL(context, 'Search online', 'Buscar en línea'),
+                  onAction: _searchOnline,
+                ),
+                if (_searching)
+                  const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Center(child: PrismLoadingState()),
+                  ),
+                for (final p in _online)
+                  PrismListRow(
+                    dense: true,
+                    leading: const Icon(Icons.public),
+                    title: Text(p.displayName),
+                    subtitle: Text(
+                      [
+                        if (p.serving != null) p.serving!,
+                        if (p.nutrition.isNotEmpty) nrL(context, 'values per ${p.basis}', 'valores por ${p.basis}'),
+                      ].join(' · '),
+                    ),
+                    trailing: PrismIconButton(
+                      icon: Icons.bookmark_add_outlined,
+                      tooltip: nrL(context, 'Save to library', 'Guardar en biblioteca'),
+                      onPressed: () => _saveOff(context, p),
+                    ),
+                  ),
+              ],
+            ],
           ),
-          if (_searching) const Padding(padding: EdgeInsets.all(12), child: Center(child: PrismLoadingState())),
-          for (final p in _online)
-            PrismListRow(
-              dense: true,
-              leading: const Icon(Icons.public),
-              title: Text(p.displayName),
-              subtitle: Text(
-                [
-                  if (p.serving != null) p.serving!,
-                  if (p.nutrition.isNotEmpty) nrL(context, 'values per ${p.basis}', 'valores por ${p.basis}'),
-                ].join(' · '),
-              ),
-              trailing: PrismIconButton(
-                icon: Icons.bookmark_add_outlined,
-                tooltip: nrL(context, 'Save to library', 'Guardar en biblioteca'),
-                onPressed: () => _saveOff(context, p),
-              ),
-            ),
-        ],
+        ),
       ],
     );
   }
 
   Future<void> _saveOff(BuildContext context, NrOffProduct p) async {
-    await ref.read(trackerNotifierProvider.notifier).create(
-      kind: NrKind.food,
-      title: p.displayName,
-      fields: {
-        'group': 'convenience',
-        'serving': p.serving,
-        'ingredients': p.ingredients,
-        'allergens': p.allergens,
-        'n': p.nutrition.isEmpty ? null : p.nutrition,
-        'nSource': p.nutrition.isEmpty ? null : 'off:${p.basis}',
-        'barcode': p.code.isEmpty ? null : p.code,
-        'source': 'off',
-      },
-    );
+    await ref
+        .read(trackerNotifierProvider.notifier)
+        .create(
+          kind: NrKind.food,
+          title: p.displayName,
+          fields: {
+            'group': 'convenience',
+            'serving': p.serving,
+            'ingredients': p.ingredients,
+            'allergens': p.allergens,
+            'n': p.nutrition.isEmpty ? null : p.nutrition,
+            'nSource': p.nutrition.isEmpty ? null : 'off:${p.basis}',
+            'barcode': p.code.isEmpty ? null : p.code,
+            'source': 'off',
+          },
+        );
     if (context.mounted) PrismToast.show(context, message: nrL(context, 'Saved', 'Guardado'));
   }
 
@@ -348,7 +356,10 @@ Future<int> nrImportTemplates(WidgetRef ref, String text) async {
     if (x is! Map || x['name'] is! String) continue;
     final name = (x['name'] as String).trim();
     if (name.isEmpty || !have.add(name.toLowerCase())) continue;
-    List<String> ls(String k) => [for (final v in (x[k] as List? ?? const [])) if (v is String) v];
+    List<String> ls(String k) => [
+      for (final v in (x[k] as List? ?? const []))
+        if (v is String) v,
+    ];
     await notifier.create(
       kind: NrKind.food,
       title: name,
@@ -381,11 +392,7 @@ class NrTemplateRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = template;
     final cs = Theme.of(context).colorScheme;
-    final sub = [
-      nrGroupName(context, t.group),
-      if (t.cuisine != null && t.cuisine != 'other') nrCuisineName(context, t.cuisine!),
-      ?t.serving,
-    ].join(' · ');
+    final sub = [nrGroupName(context, t.group), if (t.cuisine != null && t.cuisine != 'other') nrCuisineName(context, t.cuisine!), ?t.serving].join(' · ');
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: PrismSurface(
@@ -444,8 +451,10 @@ Future<void> nrSaveTemplateFields(WidgetRef ref, NrTemplate t, Map<String, Objec
 
 // ── Detail ───────────────────────────────────────────────────────────────────
 
-Future<void> showNrTemplateDetail(BuildContext context, String key) =>
-    PrismSheet.show(context: context, builder: (ctx) => _TemplateDetail(keyId: key));
+Future<void> showNrTemplateDetail(BuildContext context, String key) => PrismSheet.show(
+  context: context,
+  builder: (ctx) => _TemplateDetail(keyId: key),
+);
 
 class _TemplateDetail extends ConsumerWidget {
   const _TemplateDetail({required this.keyId});
@@ -457,7 +466,10 @@ class _TemplateDetail extends ConsumerWidget {
     if (t == null) return NrEmpty(nrL(context, 'Removed.', 'Eliminada.'));
     final s = ref.watch(nrSettingsProvider);
     final th = Theme.of(context);
-    final cols = [for (final c in ref.watch(nrCollectionsProvider)) if (nrCollectionScope(c) == 'food') c];
+    final cols = [
+      for (final c in ref.watch(nrCollectionsProvider))
+        if (nrCollectionScope(c) == 'food') c,
+    ];
     final mealsCount = ref.watch(nrMealsProvider).where((m) => m.str('tpl') == t.key).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -535,11 +547,13 @@ class _TemplateDetail extends ConsumerWidget {
                   selected: c.strings('items').contains(t.key),
                   onTap: () {
                     final items = c.strings('items');
-                    ref.read(trackerNotifierProvider.notifier).save(
-                      c.withFields({
-                        'items': items.contains(t.key) ? ([...items]..remove(t.key)) : [...items, t.key],
-                      }),
-                    );
+                    ref
+                        .read(trackerNotifierProvider.notifier)
+                        .save(
+                          c.withFields({
+                            'items': items.contains(t.key) ? ([...items]..remove(t.key)) : [...items, t.key],
+                          }),
+                        );
                   },
                 ),
             ],
@@ -619,11 +633,10 @@ class _TemplateDetail extends ConsumerWidget {
 
 // ── Editor ───────────────────────────────────────────────────────────────────
 
-Future<void> showNrTemplateEditor(BuildContext context, {NrTemplate? template, bool duplicate = false, String? name}) =>
-    PrismSheet.showFullScreen(
-      context: context,
-      builder: (ctx, scroll) => _TemplateEditor(template: template, duplicate: duplicate, name: name, scroll: scroll),
-    );
+Future<void> showNrTemplateEditor(BuildContext context, {NrTemplate? template, bool duplicate = false, String? name}) => PrismSheet.showFullScreen(
+  context: context,
+  builder: (ctx, scroll) => _TemplateEditor(template: template, duplicate: duplicate, name: name, scroll: scroll),
+);
 
 class _TemplateEditor extends ConsumerStatefulWidget {
   const _TemplateEditor({this.template, required this.duplicate, this.name, required this.scroll});
@@ -637,17 +650,13 @@ class _TemplateEditor extends ConsumerStatefulWidget {
 
 class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
   late final NrTemplate? t = widget.template;
-  late final _name = TextEditingController(
-    text: widget.duplicate ? '${t?.name ?? ''} (2)' : (t?.name ?? widget.name ?? ''),
-  );
+  late final _name = TextEditingController(text: widget.duplicate ? '${t?.name ?? ''} (2)' : (t?.name ?? widget.name ?? ''));
   late final _serving = TextEditingController(text: t?.serving);
   late final _ingredients = TextEditingController(text: t?.ingredients.join(', '));
   late final _prep = TextEditingController(text: t?.prep);
   late final _price = TextEditingController(text: nrCentsText(t?.price));
   late final _barcode = TextEditingController(text: t?.barcode);
-  late final Map<String, TextEditingController> _n = {
-    for (final x in nrNutrients) x.$1: TextEditingController(text: t?.nutrition[x.$1]?.toString() ?? ''),
-  };
+  late final Map<String, TextEditingController> _n = {for (final x in nrNutrients) x.$1: TextEditingController(text: t?.nutrition[x.$1]?.toString() ?? '')};
   late String _group = t?.group ?? 'homemade';
   late String? _meal = t?.meal;
   late String? _cuisine = t?.cuisine;
@@ -670,9 +679,7 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
     final s = ref.watch(nrSettingsProvider);
     final cats = ref.watch(nrMealCatsProvider(Localizations.localeOf(context).languageCode));
     return TrackerEditorScaffold(
-      title: t == null || widget.duplicate
-          ? nrL(context, 'New food template', 'Nueva plantilla')
-          : nrL(context, 'Edit template', 'Editar plantilla'),
+      title: t == null || widget.duplicate ? nrL(context, 'New food template', 'Nueva plantilla') : nrL(context, 'Edit template', 'Editar plantilla'),
       canSave: _name.text.trim().isNotEmpty,
       scrollController: widget.scroll,
       onSave: _save,
@@ -701,10 +708,7 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
         Wrap(
           spacing: 6,
           runSpacing: 6,
-          children: [
-            for (final c in cats)
-              PrismChip(label: c.name, selected: _meal == c.id, onTap: () => setState(() => _meal = _meal == c.id ? null : c.id)),
-          ],
+          children: [for (final c in cats) PrismChip(label: c.name, selected: _meal == c.id, onTap: () => setState(() => _meal = _meal == c.id ? null : c.id))],
         ),
         TrackerLabel(nrL(context, 'Cuisine', 'Cocina')),
         NrChoice(options: nrCuisines, value: _cuisine, onChanged: (v) => setState(() => _cuisine = v)),
@@ -718,23 +722,13 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
           maxLines: 3,
         ),
         const SizedBox(height: 8),
-        PrismTextField(
-          controller: _prep,
-          labelText: nrL(context, 'Preparation notes', 'Notas de preparación'),
-          minLines: 1,
-          maxLines: 4,
-        ),
+        PrismTextField(controller: _prep, labelText: nrL(context, 'Preparation notes', 'Notas de preparación'), minLines: 1, maxLines: 4),
         TrackerLabel(nrL(context, 'Dietary tags', 'Etiquetas dietéticas')),
         NrTagPicker(options: nrDietTags, selected: _diet, onChanged: (v) => setState(() => _diet = v)),
         TrackerLabel(nrL(context, 'Allergens', 'Alérgenos')),
         NrTagPicker(options: nrAllergens, selected: _allergens, onChanged: (v) => setState(() => _allergens = v)),
         TrackerLabel(nrL(context, 'Photo', 'Foto')),
-        MediaAttachRow(
-          ids: _media,
-          allowVideo: false,
-          allowAudio: false,
-          onChanged: (v) => setState(() => _media = v.take(1).toList()),
-        ),
+        MediaAttachRow(ids: _media, allowVideo: false, allowAudio: false, onChanged: (v) => setState(() => _media = v.take(1).toList())),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -747,16 +741,15 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: PrismTextField(
-                controller: _barcode,
-                labelText: nrL(context, 'Barcode', 'Código de barras'),
-                keyboardType: TextInputType.number,
-              ),
+              child: PrismTextField(controller: _barcode, labelText: nrL(context, 'Barcode', 'Código de barras'), keyboardType: TextInputType.number),
             ),
           ],
         ),
         if (s.showNutrition)
-          PrismExpandableSection(title: Text(nrL(context, 'Nutrition per serving (optional)', 'Nutrición por ración (opcional)')), subtitle: Text(nrL(context, 'Leave blank if unknown', 'Déjalo en blanco si no lo sabes')), children: [
+          PrismExpandableSection(
+            title: Text(nrL(context, 'Nutrition per serving (optional)', 'Nutrición por ración (opcional)')),
+            subtitle: Text(nrL(context, 'Leave blank if unknown', 'Déjalo en blanco si no lo sabes')),
+            children: [
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -775,7 +768,8 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
                 ],
               ),
               const SizedBox(height: 8),
-            ]),
+            ],
+          ),
         TrackerLabel(nrL(context, 'Headmates who like this', 'Integrantes a quienes les gusta')),
         _MemberMulti(selected: _members, onChanged: (v) => setState(() => _members = v)),
         PrismSwitchRow(
@@ -816,12 +810,7 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
     } else if (t!.record != null) {
       await notifier.save(t!.record!.copyWith(title: _name.text.trim(), body: _prep.text.trim()).withFields(fields));
     } else {
-      await notifier.create(
-        kind: NrKind.food,
-        title: _name.text.trim(),
-        body: _prep.text.trim(),
-        fields: {'builtin': t!.key, ...fields},
-      );
+      await notifier.create(kind: NrKind.food, title: _name.text.trim(), body: _prep.text.trim(), fields: {'builtin': t!.key, ...fields});
     }
     if (mounted) Navigator.of(context).pop();
   }
@@ -916,7 +905,10 @@ class _CollectionView extends ConsumerWidget {
     final all = ref.watch(nrCollectionsProvider);
     final c = all.where((x) => x.id == id).firstOrNull;
     if (c == null) return NrEmpty(nrL(context, 'Removed.', 'Eliminada.'));
-    final children = [for (final x in all) if (x.parentId == id) x];
+    final children = [
+      for (final x in all)
+        if (x.parentId == id) x,
+    ];
     final scope = nrCollectionScope(c);
     final tpls = ref.watch(nrTemplateByKeyProvider);
     final drinks = {for (final d in ref.watch(nrDrinkTplsProvider)) d.key: d};
@@ -951,26 +943,21 @@ class _CollectionView extends ConsumerWidget {
                 ],
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: PrismButton(label: nrL(context, 'Add a collection inside', 'Añadir colección dentro'), onPressed: () => showNrCollectionEditor(context, scope: scope, parent: id), icon: Icons.create_new_folder_outlined, density: PrismControlDensity.compact),
+                  child: PrismButton(
+                    label: nrL(context, 'Add a collection inside', 'Añadir colección dentro'),
+                    onPressed: () => showNrCollectionEditor(context, scope: scope, parent: id),
+                    icon: Icons.create_new_folder_outlined,
+                    density: PrismControlDensity.compact,
+                  ),
                 ),
                 NrHeading(nrL(context, 'Items', 'Elementos')),
                 if (items.isEmpty)
-                  NrEmpty(
-                    nrL(
-                      context,
-                      'Add items from their detail page in the library.',
-                      'Añade elementos desde su página en la biblioteca.',
-                    ),
-                  ),
+                  NrEmpty(nrL(context, 'Add items from their detail page in the library.', 'Añade elementos desde su página en la biblioteca.')),
                 for (final k in items)
                   if (scope == 'food' && tpls[k] != null)
                     NrTemplateRow(template: tpls[k]!)
                   else if (scope == 'drink' && drinks[k] != null)
-                    PrismListRow(
-                      dense: true,
-                      leading: Icon(nrDrinkIcon(drinks[k]!.group)),
-                      title: Text(drinks[k]!.name),
-                    )
+                    PrismListRow(dense: true, leading: Icon(nrDrinkIcon(drinks[k]!.group)), title: Text(drinks[k]!.name))
                   else if (scope == 'recipe' && recipes[k] != null)
                     PrismListRow(dense: true, leading: const Icon(Icons.receipt_long_outlined), title: Text(recipes[k]!.title)),
               ],
@@ -982,12 +969,11 @@ class _CollectionView extends ConsumerWidget {
   }
 }
 
-Future<void> showNrCollectionEditor(BuildContext context, {required String scope, TrackerRecord? editing, String? parent}) =>
-    PrismSheet.show(
-      context: context,
-      title: editing == null ? nrL(context, 'New collection', 'Nueva colección') : nrL(context, 'Collection', 'Colección'),
-      builder: (ctx) => _CollectionEditor(scope: scope, editing: editing, parent: parent),
-    );
+Future<void> showNrCollectionEditor(BuildContext context, {required String scope, TrackerRecord? editing, String? parent}) => PrismSheet.show(
+  context: context,
+  title: editing == null ? nrL(context, 'New collection', 'Nueva colección') : nrL(context, 'Collection', 'Colección'),
+  builder: (ctx) => _CollectionEditor(scope: scope, editing: editing, parent: parent),
+);
 
 class _CollectionEditor extends ConsumerStatefulWidget {
   const _CollectionEditor({required this.scope, this.editing, this.parent});
@@ -1019,12 +1005,7 @@ class _CollectionEditorState extends ConsumerState<_CollectionEditor> {
       const SizedBox(height: 8),
       PrismTextField(controller: _desc, labelText: nrL(context, 'Description', 'Descripción'), maxLines: 3, minLines: 1),
       TrackerLabel(nrL(context, 'Banner', 'Portada')),
-      MediaAttachRow(
-        ids: _banner,
-        allowVideo: false,
-        allowAudio: false,
-        onChanged: (v) => setState(() => _banner = v.take(1).toList()),
-      ),
+      MediaAttachRow(ids: _banner, allowVideo: false, allowAudio: false, onChanged: (v) => setState(() => _banner = v.take(1).toList())),
       const SizedBox(height: 12),
       Row(
         children: [

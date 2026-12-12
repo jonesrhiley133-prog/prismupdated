@@ -256,94 +256,102 @@ class _FriendsSectionState extends ConsumerState<FriendsSection> {
                 ],
               ),
               const SizedBox(height: 10),
-              if (ids.isEmpty)
-                EmptyState(
-                  icon: Icon(PhosphorIcons.usersThree()),
-                  title: tr(context, 'No friends yet', 'Aún no hay amigos'),
-                  subtitle: tr(
-                    context,
-                    'Find systems in Discover and send a friend request.',
-                    'Busca sistemas en Descubrir y envía una solicitud.',
-                  ),
-                )
-              else if (list.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    tr(context, 'No friends match.', 'Ningún amigo coincide.'),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              for (final p in list)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: SystemCard(
-                    profile: p,
-                    me: widget.me,
-                    favorite: fav(p),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        PrismTopBarAction(
-                          icon: PhosphorIcons.chatCircleText(),
-                          tooltip: tr(context, 'Message', 'Mensaje'),
-                          onPressed: () async {
-                            String? id;
-                            final ok = await runSocial(
-                              context,
-                              () async => id = await b.openConversation(
-                                widget.me,
-                                SocialActor(p.id),
-                              ),
-                            );
-                            if (ok && context.mounted)
-                              await context.push(chatRoute(id!));
-                          },
+              SectionSwitcher(
+                id: (_tab, _sort),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (ids.isEmpty)
+                      EmptyState(
+                        icon: Icon(PhosphorIcons.usersThree()),
+                        title: tr(context, 'No friends yet', 'Aún no hay amigos'),
+                        subtitle: tr(
+                          context,
+                          'Find systems in Discover and send a friend request.',
+                          'Busca sistemas en Descubrir y envía una solicitud.',
                         ),
-                        PrismPopupMenu<String>(
-                          icon: AppIcons.moreVert,
-                          tooltip: tr(context, 'More', 'Más'),
-                          items: [
-                            PrismMenuItem(
-                              value: 'profile',
-                              label: tr(context, 'View profile', 'Ver perfil'),
-                              icon: PhosphorIcons.userCircle(),
-                            ),
-                            PrismMenuItem(
-                              value: 'fav',
-                              label: fav(p)
-                                  ? tr(
+                      )
+                    else if (list.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          tr(context, 'No friends match.', 'Ningún amigo coincide.'),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    for (final p in list)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: SystemCard(
+                          profile: p,
+                          me: widget.me,
+                          favorite: fav(p),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              PrismTopBarAction(
+                                icon: PhosphorIcons.chatCircleText(),
+                                tooltip: tr(context, 'Message', 'Mensaje'),
+                                onPressed: () async {
+                                  String? id;
+                                  final ok = await runSocial(
+                                    context,
+                                    () async => id = await b.openConversation(
+                                      widget.me,
+                                      SocialActor(p.id),
+                                    ),
+                                  );
+                                  if (ok && context.mounted)
+                                    await context.push(chatRoute(id!));
+                                },
+                              ),
+                              PrismPopupMenu<String>(
+                                icon: AppIcons.moreVert,
+                                tooltip: tr(context, 'More', 'Más'),
+                                items: [
+                                  PrismMenuItem(
+                                    value: 'profile',
+                                    label: tr(context, 'View profile', 'Ver perfil'),
+                                    icon: PhosphorIcons.userCircle(),
+                                  ),
+                                  PrismMenuItem(
+                                    value: 'fav',
+                                    label: fav(p)
+                                        ? tr(
+                                            context,
+                                            'Remove favorite',
+                                            'Quitar de favoritos',
+                                          )
+                                        : tr(context, 'Favorite', 'Favorito'),
+                                    icon: PhosphorIcons.star(),
+                                  ),
+                                  PrismMenuItem(
+                                    value: 'remove',
+                                    label: tr(
                                       context,
-                                      'Remove favorite',
-                                      'Quitar de favoritos',
-                                    )
-                                  : tr(context, 'Favorite', 'Favorito'),
-                              icon: PhosphorIcons.star(),
-                            ),
-                            PrismMenuItem(
-                              value: 'remove',
-                              label: tr(
-                                context,
-                                'Remove friend',
-                                'Quitar amigo',
+                                      'Remove friend',
+                                      'Quitar amigo',
+                                    ),
+                                    icon: PhosphorIcons.userMinus(),
+                                    destructive: true,
+                                  ),
+                                  PrismMenuItem(
+                                    value: 'block',
+                                    label: tr(context, 'Block', 'Bloquear'),
+                                    icon: PhosphorIcons.prohibit(),
+                                    destructive: true,
+                                  ),
+                                ],
+                                onSelected: (v) =>
+                                    friendAction(context, ref, widget.me, p, v),
                               ),
-                              icon: PhosphorIcons.userMinus(),
-                              destructive: true,
-                            ),
-                            PrismMenuItem(
-                              value: 'block',
-                              label: tr(context, 'Block', 'Bloquear'),
-                              icon: PhosphorIcons.prohibit(),
-                              destructive: true,
-                            ),
-                          ],
-                          onSelected: (v) =>
-                              friendAction(context, ref, widget.me, p, v),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
+                  ],
                 ),
+              ),
             ],
           ),
         ),

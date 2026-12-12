@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:file_picker/file_picker.dart';
@@ -278,6 +279,8 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
             ],
             SizedBox(height: NavBarInset.of(context) + 96),
           ];
+          // The segmented control and its gap stay; the rest fades in per tab.
+          const head = 2;
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             children: [
@@ -288,7 +291,16 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: children,
+                    children: [
+                      ...children.take(head),
+                      SectionSwitcher(
+                        id: (_tab, _sort),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: children.sublist(head),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

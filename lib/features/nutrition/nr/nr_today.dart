@@ -138,11 +138,12 @@ class _NrTodayTabState extends ConsumerState<NrTodayTab> {
       builder: (context, c) {
         final wide = c.maxWidth >= 680;
         final children = <Widget>[];
-        void add(Widget w) => children.add(Padding(padding: const EdgeInsets.only(top: 12), child: w));
+        // Cards fade in again when another day is picked; the week strip stays put.
+        void add(Widget w, {bool still = false}) => children.add(Padding(padding: const EdgeInsets.only(top: 12), child: still ? w : SectionSwitcher(id: _day, child: w)));
         var i = 0;
         while (i <= items.length) {
           if (i == weekAt) {
-            add(week);
+            add(week, still: true);
             if (i == items.length) break;
           }
           if (i == items.length) break;

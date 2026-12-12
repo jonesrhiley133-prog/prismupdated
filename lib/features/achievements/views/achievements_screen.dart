@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -187,6 +188,8 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
             ),
             const SizedBox(height: 8),
           ];
+          // Everything below the view switch fades in when it changes.
+          final head = children.length;
           if (_view == _AchView.progress) {
             children.add(
               SingleChildScrollView(
@@ -288,7 +291,16 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: children,
+                    children: [
+                      ...children.take(head),
+                      SectionSwitcher(
+                        id: (_view, _category),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: children.sublist(head),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

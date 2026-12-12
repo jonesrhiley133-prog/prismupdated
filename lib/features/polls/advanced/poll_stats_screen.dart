@@ -117,63 +117,71 @@ class _PollStatsScreenState extends ConsumerState<PollStatsScreen> {
               selected: _days,
               onChanged: (v) => setState(() => _days = v),
             ),
-            const SizedBox(height: 12),
-            PrismSurface(
-              padding: const EdgeInsets.all(14),
-              child: Column(children: [
-                stat(tr(context, 'Polls created', 'Encuestas creadas'), '${polls.length}', PhosphorIcons.chartBar()),
-                stat(tr(context, 'Votes cast', 'Votos emitidos'), '${votes.length}', PhosphorIcons.checkSquare()),
-                stat(tr(context, 'Average participation', 'Participación media'), avgRate == null ? '—' : '${(avgRate * 100).round()}%', PhosphorIcons.usersThree()),
-                stat(tr(context, 'Finished polls', 'Encuestas terminadas'), '${finished.length}', PhosphorIcons.flagCheckered()),
-                stat(tr(context, 'Average time open', 'Tiempo medio abierta'), avgHours == null ? '—' : avgHours < 48 ? tr(context, '${avgHours.toStringAsFixed(1)} h', '${avgHours.toStringAsFixed(1)} h') : tr(context, '${(avgHours / 24).toStringAsFixed(1)} days', '${(avgHours / 24).toStringAsFixed(1)} días'), PhosphorIcons.timer()),
-                stat(tr(context, 'Comments', 'Comentarios'), '$comments', PhosphorIcons.chatCircle()),
-              ]),
+            SectionSwitcher(
+              id: _days,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 12),
+                  PrismSurface(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(children: [
+                      stat(tr(context, 'Polls created', 'Encuestas creadas'), '${polls.length}', PhosphorIcons.chartBar()),
+                      stat(tr(context, 'Votes cast', 'Votos emitidos'), '${votes.length}', PhosphorIcons.checkSquare()),
+                      stat(tr(context, 'Average participation', 'Participación media'), avgRate == null ? '—' : '${(avgRate * 100).round()}%', PhosphorIcons.usersThree()),
+                      stat(tr(context, 'Finished polls', 'Encuestas terminadas'), '${finished.length}', PhosphorIcons.flagCheckered()),
+                      stat(tr(context, 'Average time open', 'Tiempo medio abierta'), avgHours == null ? '—' : avgHours < 48 ? tr(context, '${avgHours.toStringAsFixed(1)} h', '${avgHours.toStringAsFixed(1)} h') : tr(context, '${(avgHours / 24).toStringAsFixed(1)} days', '${(avgHours / 24).toStringAsFixed(1)} días'), PhosphorIcons.timer()),
+                      stat(tr(context, 'Comments', 'Comentarios'), '$comments', PhosphorIcons.chatCircle()),
+                    ]),
+                  ),
+                  const SizedBox(height: 16),
+                  PollSectionTitle(tr(context, 'Weekly activity', 'Actividad semanal'), icon: PhosphorIcons.chartLineUp()),
+                  Semantics(
+                    label: tr(
+                      context,
+                      'Weekly activity, oldest first. Polls created: ${created.join(', ')}. Votes: ${cast.join(', ')}.',
+                      'Actividad semanal, de más antigua a reciente. Encuestas creadas: ${created.join(', ')}. Votos: ${cast.join(', ')}.',
+                    ),
+                    excludeSemantics: true,
+                    child: SizedBox(height: 140, child: _WeekBars(created: created, votes: cast)),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(spacing: 14, children: [
+                    PollMetaItem(icon: PhosphorIcons.square(PhosphorIconsStyle.fill), text: tr(context, 'Polls created', 'Encuestas creadas')),
+                    PollMetaItem(icon: PhosphorIcons.circle(PhosphorIconsStyle.fill), text: tr(context, 'Votes', 'Votos')),
+                  ]),
+                  if (me != null) ...[
+                    const SizedBox(height: 16),
+                    PollSectionTitle(memberName == null ? tr(context, 'Your participation', 'Tu participación') : tr(context, 'Your participation ($memberName)', 'Tu participación ($memberName)'), icon: PhosphorIcons.userCircle()),
+                    PrismSurface(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(children: [
+                        stat(tr(context, 'Voted in', 'Votaste en'), '$mineVoted / ${mineEligible.length}', PhosphorIcons.checkCircle()),
+                        stat(tr(context, 'Polls you created', 'Encuestas creadas por ti'), '$mineCreated', PhosphorIcons.sparkle()),
+                      ]),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(tr(context, 'Only shown for whoever is selected. Headmates are never ranked against each other, and anonymous votes count only as totals.', 'Solo se muestra para quien esté seleccionado. Nunca se compara a los headmates entre sí y los votos anónimos solo cuentan como totales.'), style: theme.textTheme.bodySmall),
+                    ),
+                  ],
+                  breakdown(tr(context, 'Status', 'Estado'), PhosphorIcons.broadcast(), status, (k) => switch (k) {
+                    'active' => tr(context, 'Active', 'Activas'),
+                    'scheduled' => tr(context, 'Scheduled', 'Programadas'),
+                    'closed' => tr(context, 'Closed', 'Cerradas'),
+                    'expired' => tr(context, 'Expired', 'Expiradas'),
+                    'archived' => tr(context, 'Archived', 'Archivadas'),
+                    _ => k,
+                  }),
+                  breakdown(tr(context, 'Poll types', 'Tipos'), PhosphorIcons.squaresFour(), types, (k) => tr(context, PollFormats.of(k).en, PollFormats.of(k).es)),
+                  breakdown(tr(context, 'Categories', 'Categorías'), PhosphorIcons.tag(), categories, (k) {
+                    final c = categoryById(cats, k);
+                    return c == null ? k : categoryName(context, c);
+                  }),
+                  breakdown(tr(context, 'Decisions', 'Decisiones'), PhosphorIcons.gavel(), decisions, (k) => tr(context, DecisionStatus.label(k).$1, DecisionStatus.label(k).$2)),
+                ],
+              ),
             ),
-            const SizedBox(height: 16),
-            PollSectionTitle(tr(context, 'Weekly activity', 'Actividad semanal'), icon: PhosphorIcons.chartLineUp()),
-            Semantics(
-              label: tr(
-                context,
-                'Weekly activity, oldest first. Polls created: ${created.join(', ')}. Votes: ${cast.join(', ')}.',
-                'Actividad semanal, de más antigua a reciente. Encuestas creadas: ${created.join(', ')}. Votos: ${cast.join(', ')}.',
-              ),
-              excludeSemantics: true,
-              child: SizedBox(height: 140, child: _WeekBars(created: created, votes: cast)),
-            ),
-            const SizedBox(height: 6),
-            Wrap(spacing: 14, children: [
-              PollMetaItem(icon: PhosphorIcons.square(PhosphorIconsStyle.fill), text: tr(context, 'Polls created', 'Encuestas creadas')),
-              PollMetaItem(icon: PhosphorIcons.circle(PhosphorIconsStyle.fill), text: tr(context, 'Votes', 'Votos')),
-            ]),
-            if (me != null) ...[
-              const SizedBox(height: 16),
-              PollSectionTitle(memberName == null ? tr(context, 'Your participation', 'Tu participación') : tr(context, 'Your participation ($memberName)', 'Tu participación ($memberName)'), icon: PhosphorIcons.userCircle()),
-              PrismSurface(
-                padding: const EdgeInsets.all(14),
-                child: Column(children: [
-                  stat(tr(context, 'Voted in', 'Votaste en'), '$mineVoted / ${mineEligible.length}', PhosphorIcons.checkCircle()),
-                  stat(tr(context, 'Polls you created', 'Encuestas creadas por ti'), '$mineCreated', PhosphorIcons.sparkle()),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(tr(context, 'Only shown for whoever is selected. Headmates are never ranked against each other, and anonymous votes count only as totals.', 'Solo se muestra para quien esté seleccionado. Nunca se compara a los headmates entre sí y los votos anónimos solo cuentan como totales.'), style: theme.textTheme.bodySmall),
-              ),
-            ],
-            breakdown(tr(context, 'Status', 'Estado'), PhosphorIcons.broadcast(), status, (k) => switch (k) {
-              'active' => tr(context, 'Active', 'Activas'),
-              'scheduled' => tr(context, 'Scheduled', 'Programadas'),
-              'closed' => tr(context, 'Closed', 'Cerradas'),
-              'expired' => tr(context, 'Expired', 'Expiradas'),
-              'archived' => tr(context, 'Archived', 'Archivadas'),
-              _ => k,
-            }),
-            breakdown(tr(context, 'Poll types', 'Tipos'), PhosphorIcons.squaresFour(), types, (k) => tr(context, PollFormats.of(k).en, PollFormats.of(k).es)),
-            breakdown(tr(context, 'Categories', 'Categorías'), PhosphorIcons.tag(), categories, (k) {
-              final c = categoryById(cats, k);
-              return c == null ? k : categoryName(context, c);
-            }),
-            breakdown(tr(context, 'Decisions', 'Decisiones'), PhosphorIcons.gavel(), decisions, (k) => tr(context, DecisionStatus.label(k).$1, DecisionStatus.label(k).$2)),
           ],
         ),
       ),

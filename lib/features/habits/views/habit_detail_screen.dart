@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:prism_plurality/domain/models/habit.dart';
 import 'package:prism_plurality/domain/models/habit_completion.dart';
 import 'package:prism_plurality/domain/models/member.dart';
@@ -181,7 +182,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                 ),
 
                 // ── Stats Row ──────────────────────────────────
-                statsAsync.when(
+                SectionSwitcher(id: _timeframe, child: SectionSwitcher(id: _timeframe, child: statsAsync.when(
                   loading: () => const Padding(
                     padding: EdgeInsets.all(16),
                     child: PrismLoadingState(),
@@ -192,7 +193,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                   ),
                   data: (stats) =>
                       _StatsRow(stats: stats, habitColor: habitColor),
-                ),
+                ))),
 
                 // ── Recent Completions ─────────────────────────
                 PrismSectionHeader(
