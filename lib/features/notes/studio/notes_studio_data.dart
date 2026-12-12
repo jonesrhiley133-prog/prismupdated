@@ -20,6 +20,7 @@ import 'package:prism_plurality/features/fronting_roles/roles_data.dart';
 import 'package:prism_plurality/features/members/providers/notes_providers.dart';
 import 'package:prism_plurality/features/notes/hub/notes_data.dart';
 import 'package:prism_plurality/features/notes/studio/note_blocks.dart';
+import 'package:prism_plurality/features/notes/studio/note_card_art.dart';
 import 'package:prism_plurality/features/notes/studio/notes_io.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'package:prism_plurality/features/trackers/tracker_kinds.dart';
@@ -219,14 +220,64 @@ class StudioSettings {
   /// Library layout per place, remembered.
   String layoutFor(String place) {
     final v = base.layouts[place];
-    return StudioLayout.values.contains(v) ? v as String : StudioLayout.list;
+    if (StudioLayout.values.contains(v)) return v as String;
+    return defaultLayout;
   }
+
+  /// Layout used where none was chosen (masonry unless changed).
+  String get defaultLayout => StudioLayout.values.contains(_f['defaultLayout']) ? _f['defaultLayout'] as String : StudioLayout.masonry;
 
   String sortFor(String place) {
     final m = _f['sorts'];
     final v = m is Map ? m[place] : null;
-    return StudioSort.values.contains(v) ? v as String : StudioSort.modified;
+    return StudioSort.values.contains(v) ? v as String : defaultSort;
   }
+
+  String get defaultSort => StudioSort.values.contains(_f['defaultSort']) ? _f['defaultSort'] as String : StudioSort.modified;
+
+  /// How note cards look in the library.
+  NoteCardPrefs get cards => NoteCardPrefs.fromJson(_f['cards']);
+
+  /// Illustrated backgrounds on cards and the header (all at once).
+  bool get decorations => _f['decorations'] != false;
+
+  /// Cards without their own accent take their author's colour.
+  bool get inheritAccent => _f['inheritAccent'] == true;
+
+  /// Category pills under the search bar, in order.
+  List<String> get categories {
+    final l = [for (final x in (_f['categories'] as List? ?? const [])) if (x is String && NoteCategory.values.contains(x)) x];
+    return l.isEmpty ? NoteCategory.defaults : l;
+  }
+
+  String get defaultCategory => NoteCategory.values.contains(_f['defaultCategory']) ? _f['defaultCategory'] as String : NoteCategory.all;
+  bool get showPinned => _f['showPinned'] != false;
+  bool get pinnedCollapsed => _f['pinnedCollapsed'] == true;
+
+  /// Pinned notes in the order the user arranged them.
+  List<String> get pinOrder => [for (final x in (_f['pinOrder'] as List? ?? const [])) if (x is String) x];
+
+  /// What a tap on the + button makes: a note type id, or 'menu'.
+  String get fabAction => _f['fabAction'] is String ? _f['fabAction'] as String : 'standard';
+
+  /// relative, short or long.
+  String get dateStyle => const ['relative', 'short', 'long'].contains(_f['dateStyle']) ? _f['dateStyle'] as String : 'relative';
+
+  /// Background preset given to new notes (null = plain).
+  String? get defaultLook => _f['defaultLook'] as String?;
+  String get defaultType => _f['defaultType'] is String ? _f['defaultType'] as String : 'standard';
+  String? get defaultNotebook => _f['defaultNotebook'] as String?;
+  String? get defaultTemplate => _f['defaultTemplate'] as String?;
+  String? get defaultPaper => _f['defaultPaper'] as String?;
+  String? get defaultFont => _f['defaultFont'] as String?;
+  bool get spellcheck => _f['spellcheck'] != false;
+  bool get wordCount => _f['wordCount'] == true;
+
+  /// Show text of private notes in card previews (off by default).
+  bool get privatePreviews => _f['privatePreviews'] == true;
+
+  /// The moon and clouds beside the Notes heading.
+  bool get headerArt => _f['headerArt'] != false;
 
   double get sidebarWidth => (_f['sidebarW'] as num?)?.toDouble().clamp(200, 420) ?? 260;
   double get libraryWidth => (_f['libraryW'] as num?)?.toDouble().clamp(260, 560) ?? 340;
@@ -244,6 +295,176 @@ class StudioSettings {
 
 final studioSettingsProvider = Provider<StudioSettings>((ref) => StudioSettings(ref.watch(notesSettingsProvider)));
 
+/// Category pills on the Notes page.
+abstract final class NoteCategory {
+  static const all = 'all';
+  static const pinned = 'pinned';
+  static const shared = 'shared';
+  static const tags = 'tags';
+  static const folders = 'folders';
+  static const favorites = 'favorites';
+  static const checklists = 'checklists';
+  static const headmates = 'headmates';
+  static const archived = 'archived';
+  static const recent = 'recent';
+  static const notebooks = 'notebooks';
+  static const templates = 'templates';
+  static const quick = 'quick';
+  static const attachments = 'attachments';
+  static const defaults = [all, pinned, shared, tags, folders];
+  static const values = [all, pinned, shared, tags, folders, favorites, checklists, headmates, archived, recent, notebooks, templates, quick, attachments];
+
+  /// Categories that browse something (tags, folders…) instead of listing notes.
+  static const browsers = {tags, folders, headmates, notebooks};
+
+  /// The collection a listing category shows.
+  static String placeOf(String c) => switch (c) {
+    pinned => NoteCollection.pinned,
+    shared => NoteCollection.shared,
+    favorites => NoteCollection.favorites,
+    checklists => NoteCollection.checklists,
+    archived => NoteCollection.archived,
+    recent => NoteCollection.recent,
+    templates => NoteCollection.templates,
+    quick => NoteCollection.quick,
+    attachments => NoteCollection.attachments,
+    _ => NoteCollection.all,
+  };
+
+  /// The category a collection belongs under.
+  static String ofPlace(String place) {
+    if (place.startsWith('tag:')) return tags;
+    if (place.startsWith('notebook:') || place.startsWith('folder:')) return folders;
+    if (place.startsWith('member:')) return headmates;
+    for (final c in values) {
+      if (!browsers.contains(c) && placeOf(c) == place) return c;
+    }
+    return all;
+  }
+
+  static String label(String c, {bool es = false}) => switch (c) {
+    all => es ? 'Todas' : 'All',
+    pinned => es ? 'Fijadas' : 'Pinned',
+    shared => es ? 'Compartidas' : 'Shared',
+    tags => es ? 'Etiquetas' : 'Tags',
+    folders => es ? 'Carpetas' : 'Folders',
+    favorites => es ? 'Favoritas' : 'Favorites',
+    checklists => es ? 'Listas' : 'Checklists',
+    headmates => 'Headmates',
+    archived => es ? 'Archivadas' : 'Archived',
+    recent => es ? 'Editadas hace poco' : 'Recently edited',
+    notebooks => es ? 'Cuadernos' : 'Notebooks',
+    templates => es ? 'Plantillas' : 'Templates',
+    quick => es ? 'Notas rápidas' : 'Quick notes',
+    attachments => es ? 'Adjuntos' : 'Attachments',
+    _ => c,
+  };
+}
+
+/// Card display preferences for the library.
+class NoteCardPrefs {
+  const NoteCardPrefs({
+    this.columns = 0,
+    this.gap = 10,
+    this.padding = 14,
+    this.radius = 16,
+    this.previewLines = 4,
+    this.titleSize = 'm',
+    this.showMeta = true,
+    this.showAvatar = true,
+    this.showTags = true,
+    this.showDate = true,
+    this.showChecklist = true,
+    this.showAttachments = true,
+    this.density = 'comfortable',
+  });
+
+  /// 0 = as many as fit.
+  final int columns;
+  final double gap, padding, radius;
+  final int previewLines;
+
+  /// s, m or l.
+  final String titleSize;
+  final bool showMeta, showAvatar, showTags, showDate, showChecklist, showAttachments;
+
+  /// compact, comfortable or cozy.
+  final String density;
+
+  double get densityScale => switch (density) {
+    'compact' => 0.75,
+    'cozy' => 1.2,
+    _ => 1,
+  };
+
+  factory NoteCardPrefs.fromJson(Object? j) {
+    if (j is! Map) return const NoteCardPrefs();
+    double d(String k, double def, double lo, double hi) => ((j[k] as num?)?.toDouble() ?? def).clamp(lo, hi);
+    bool b(String k) => j[k] != false;
+    return NoteCardPrefs(
+      columns: ((j['cols'] as num?)?.toInt() ?? 0).clamp(0, 6),
+      gap: d('gap', 10, 4, 24),
+      padding: d('pad', 14, 8, 24),
+      radius: d('r', 16, 4, 28),
+      previewLines: ((j['lines'] as num?)?.toInt() ?? 4).clamp(1, 12),
+      titleSize: const ['s', 'm', 'l'].contains(j['title']) ? j['title'] as String : 'm',
+      showMeta: b('meta'),
+      showAvatar: b('avatar'),
+      showTags: b('tags'),
+      showDate: b('date'),
+      showChecklist: b('check'),
+      showAttachments: b('files'),
+      density: const ['compact', 'comfortable', 'cozy'].contains(j['density']) ? j['density'] as String : 'comfortable',
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'cols': columns,
+    'gap': gap,
+    'pad': padding,
+    'r': radius,
+    'lines': previewLines,
+    'title': titleSize,
+    'meta': showMeta,
+    'avatar': showAvatar,
+    'tags': showTags,
+    'date': showDate,
+    'check': showChecklist,
+    'files': showAttachments,
+    'density': density,
+  };
+
+  NoteCardPrefs copyWith({int? columns, double? gap, double? padding, double? radius, int? previewLines, String? titleSize, bool? showMeta, bool? showAvatar, bool? showTags, bool? showDate, bool? showChecklist, bool? showAttachments, String? density}) => NoteCardPrefs(
+    columns: columns ?? this.columns,
+    gap: gap ?? this.gap,
+    padding: padding ?? this.padding,
+    radius: radius ?? this.radius,
+    previewLines: previewLines ?? this.previewLines,
+    titleSize: titleSize ?? this.titleSize,
+    showMeta: showMeta ?? this.showMeta,
+    showAvatar: showAvatar ?? this.showAvatar,
+    showTags: showTags ?? this.showTags,
+    showDate: showDate ?? this.showDate,
+    showChecklist: showChecklist ?? this.showChecklist,
+    showAttachments: showAttachments ?? this.showAttachments,
+    density: density ?? this.density,
+  );
+
+  @override
+  bool operator ==(Object o) => o is NoteCardPrefs && o.toJson().toString() == toJson().toString();
+
+  @override
+  int get hashCode => toJson().toString().hashCode;
+}
+
+/// Every note by id (for cards that watch only their own note).
+final noteViewIndexProvider = Provider<Map<String, NoteView>>((ref) => {for (final v in ref.watch(noteViewsProvider)) v.id: v});
+
+/// One note; notifies only when that note (or its meta) changes, so
+/// ticking a checklist item on a card rebuilds only that card.
+final noteViewByIdProvider = Provider.family<NoteView?, String>((ref, id) => ref.watch(noteViewIndexProvider.select((m) => m[id])));
+
+
 abstract final class StudioLayout {
   static const list = 'list';
   static const notebook = 'notebook';
@@ -252,7 +473,9 @@ abstract final class StudioLayout {
   static const timeline = 'timeline';
   static const board = 'board';
   static const minimal = 'minimal';
-  static const values = [list, notebook, grid, masonry, timeline, board, minimal];
+  static const compactMasonry = 'cmasonry';
+  static const sticky = 'sticky';
+  static const values = [masonry, compactMasonry, grid, list, minimal, notebook, sticky, timeline, board];
 }
 
 abstract final class StudioSort {
@@ -262,7 +485,9 @@ abstract final class StudioSort {
   static const author = 'author';
   static const manual = 'manual';
   static const type = 'type';
-  static const values = [modified, created, title, author, manual, type];
+  static const oldest = 'oldest';
+  static const titleDesc = 'titleDesc';
+  static const values = [modified, created, oldest, title, titleDesc, author, type, manual];
 }
 
 // ─────────────────────────────── Note style ───────────────────────────────
@@ -419,6 +644,7 @@ extension NoteViewStudio on NoteView {
 
   String? get conflictOf => _mf[NoteX.conflictOf] as String?;
   bool get hasAttachments => attachmentNames(note.body).isNotEmpty || note.body.contains('](media:') || note.body.contains('![');
+  NoteLook get look => NoteLook.fromJson(_mf[NoteLook.key]);
   bool get isChecklisty => type == 'checklist' || type == 'shopping' || type == 'reminder' || checklist.any;
 }
 
@@ -781,7 +1007,9 @@ List<NoteView> notesForPlace(
 List<NoteView> sortNotes(List<NoteView> notes, String sort, {Map<String, String> names = const {}, bool pinnedFirst = true}) {
   int cmp(NoteView a, NoteView b) => switch (sort) {
     StudioSort.created => b.note.createdAt.compareTo(a.note.createdAt),
+    StudioSort.oldest => a.note.createdAt.compareTo(b.note.createdAt),
     StudioSort.title => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+    StudioSort.titleDesc => b.title.toLowerCase().compareTo(a.title.toLowerCase()),
     StudioSort.author => (names[a.note.memberId] ?? '~').toLowerCase().compareTo((names[b.note.memberId] ?? '~').toLowerCase()),
     StudioSort.type => a.type.compareTo(b.type),
     StudioSort.manual => (a.manualOrder ?? -a.note.createdAt.millisecondsSinceEpoch.toDouble()).compareTo(b.manualOrder ?? -b.note.createdAt.millisecondsSinceEpoch.toDouble()),

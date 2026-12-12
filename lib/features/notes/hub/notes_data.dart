@@ -54,6 +54,12 @@ class NoteView {
 
   String get id => note.id;
   Map<String, dynamic> get _f => meta?.fields ?? const {};
+
+  @override
+  bool operator ==(Object other) => other is NoteView && other.note == note && (identical(other.meta, meta) || other.meta == meta);
+
+  @override
+  int get hashCode => Object.hash(note, meta?.id);
   bool _b(String k) => _f[k] == true;
   String? _s(String k) => _f[k] is String ? _f[k] as String : null;
   List<String> _l(String k) => _f[k] is List ? [for (final x in _f[k] as List) if (x is String) x] : const [];
