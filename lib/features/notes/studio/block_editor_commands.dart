@@ -668,7 +668,20 @@ class _TopBar extends ConsumerWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             if (book != null)
               Text(book.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
-            _StatusText(state: s._state, savedAt: s._savedAt),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Flexible(child: _StatusText(state: s._state, savedAt: s._savedAt)),
+              if (ref.watch(studioSettingsProvider.select((st) => st.wordCount)))
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Text(
+                    () {
+                      final n = RegExp(r'\S+').allMatches([s._title.text, for (final b in s._blocks) b.text].join(' ')).length;
+                      return tr(context, '$n ${n == 1 ? 'word' : 'words'}', '$n ${n == 1 ? 'palabra' : 'palabras'}');
+                    }(),
+                    style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ),
+            ]),
           ]),
         ),
         if (!narrow) ...[

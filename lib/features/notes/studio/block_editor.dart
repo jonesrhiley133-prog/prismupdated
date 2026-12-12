@@ -718,6 +718,16 @@ class NoteEditorPaneState extends ConsumerState<NoteEditorPane> {
 
   // ─────────────────────────── Build ───────────────────────────
 
+  /// Native spell check when the person keeps it on and the platform has a
+  /// spell check service; otherwise the field runs without one.
+  SpellCheckConfiguration get _spellCheck {
+    final on = ref.read(studioSettingsProvider).spellcheck;
+    if (!on || kIsWeb || !WidgetsBinding.instance.platformDispatcher.nativeSpellCheckServiceDefined) {
+      return const SpellCheckConfiguration.disabled();
+    }
+    return const SpellCheckConfiguration();
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(noteViewsProvider.select((all) => all.where((x) => x.id == widget.noteId).firstOrNull?.note), (_, n) => _onExternal(n));

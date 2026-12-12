@@ -172,7 +172,7 @@ class _NotesLibraryState extends ConsumerState<NotesLibrary> {
       } else {
         slivers.add(SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: layout == StudioLayout.board ? 0 : hPad - (layout == StudioLayout.list || layout == StudioLayout.minimal || layout == StudioLayout.timeline || layout == StudioLayout.notebook ? 6 : 0)),
-          sliver: _notesSliver(context, notes, layout, cfg, sort == StudioSort.manual && q.isEmpty, width - hPad * 2),
+          sliver: SliverLayoutBuilder(builder: (context, c) => _notesSliver(context, notes, layout, cfg, sort == StudioSort.manual && q.isEmpty, c.crossAxisExtent)),
         ));
       }
     }
@@ -364,8 +364,8 @@ class _NotesHeader extends ConsumerWidget {
     final settings = ref.watch(studioSettingsProvider);
     final notesLabel = tr(context, total == 1 ? '1 note' : '$total notes', total == 1 ? '1 nota' : '$total notas');
     final pinLabel = tr(context, '$pinned pinned', '$pinned fijadas');
-    return SizedBox(
-      height: 84,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 84),
       child: Stack(children: [
         if (art)
           Positioned(
@@ -696,10 +696,10 @@ class _PinnedSection extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
         padding: EdgeInsets.fromLTRB(hPad, 18, hPad - 6, 8),
-        child: Row(children: [
+        child: LayoutBuilder(builder: (context, c) => Row(children: [
           Icon(PhosphorIcons.pushPin(PhosphorIconsStyle.fill), size: 18, color: cs.primary),
           const SizedBox(width: 8),
-          Text(tr(context, 'Pinned', 'Fijadas'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Flexible(child: Text(tr(context, 'Pinned', 'Fijadas'), maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -710,8 +710,7 @@ class _PinnedSection extends ConsumerWidget {
           TextButton(
             onPressed: () => state.setCategory(NoteCategory.pinned),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(tr(context, 'View all', 'Ver todas')),
-              const SizedBox(width: 2),
+              if (c.maxWidth >= 360) ...[Text(tr(context, 'View all', 'Ver todas')), const SizedBox(width: 2)],
               Icon(PhosphorIcons.caretRight(), size: 14),
             ]),
           ),
@@ -723,7 +722,7 @@ class _PinnedSection extends ConsumerWidget {
             tooltip: collapsed ? tr(context, 'Show pinned notes', 'Mostrar fijadas') : tr(context, 'Collapse pinned notes', 'Contraer fijadas'),
             onPressed: () => studio.updateSettings({'pinnedCollapsed': !collapsed}),
           ),
-        ]),
+        ])),
       ),
       AnimatedSize(
         duration: reduce ? Duration.zero : const Duration(milliseconds: 240),

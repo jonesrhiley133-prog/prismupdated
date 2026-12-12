@@ -214,8 +214,8 @@ void main() {
 
     test('sorts and filters combine', () {
       final all = _views().where((v) => !v.inTrash).toList();
-      expect(StudioLayout.values.length, 7);
-      expect(StudioSort.values.length, 6);
+      expect(StudioLayout.values.length, 9);
+      expect(StudioSort.values.length, 8);
       expect(sortNotes(all, StudioSort.title).map((v) => v.id).first, 'n1');
       expect(sortNotes(all, StudioSort.title, pinnedFirst: false).map((v) => v.title).toList(), ['Garden plans', 'Quiet thoughts', 'Reading list']);
       const f = NoteFilter(members: {'m-ivy'}, pinned: true);
@@ -267,7 +267,7 @@ void main() {
     });
   });
 
-  for (final size in const [Size(1080, 2400), Size(2560, 1600)]) {
+  for (final size in const [Size(900, 1800), Size(1080, 2400), Size(2000, 2700), Size(2560, 1600)]) {
     final w = size.width.toInt();
     testWidgets('workspace renders every collection ($w wide)', (tester) async {
       tester.view.physicalSize = size;
@@ -293,7 +293,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('all 7 layouts render ($w wide)', (tester) async {
+    testWidgets('every layout renders ($w wide)', (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 2.5;
       addTearDown(tester.view.reset);

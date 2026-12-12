@@ -254,6 +254,7 @@ class EditBlock extends StatelessWidget {
         textAlign: _align(b.align),
         keyboardType: TextInputType.multiline,
         cursorColor: look.colors.accent,
+        spellCheckConfiguration: state._spellCheck,
         onChanged: (v) => state._onBlockText(b, v),
         decoration: InputDecoration.collapsed(
           hintText: hint ?? (state._activeId == b.id && b.text.isEmpty ? tr(context, 'Type / for blocks, or just write', 'Escribe / para bloques, o simplemente escribe') : null),
