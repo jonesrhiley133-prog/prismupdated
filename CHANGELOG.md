@@ -2,6 +2,13 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.73.1] - 2026-12-12
+
+### Changed
+
+- **Gift icons look like a wrapped present.** The ribbon on the Prism is now a flat satin band down the front edge and around the middle, with a shaded side, a two-loop bow and hanging tails. Before, it looked like a red letter or a cross.
+- **Eid al-Fitr and Eid al-Adha have their own scenes.** Before, they used the same night scene as Ramadan. Eid al-Fitr now shows a festive carved arch with a string of lights, hanging paper stars, a patterned floor and the new moon outside. Eid al-Adha shows golden desert dunes with palm trees, a low sun (or the moon at night) and a small flock of sheep beside the Prism. Ramadan keeps the night sky with lanterns over the city.
+
 ## [0.73.0] - 2026-12-12
 
 ### Changed

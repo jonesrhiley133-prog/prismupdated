@@ -721,23 +721,121 @@ void _baubles(Canvas c, PrismGeo g, List<Color> cols) {
 /// A gift ribbon wrapped over the Prism with a bow at the peak.
 void _giftRibbon(Canvas c, PrismGeo g, Color col) {
   final u = g.u;
-  final band = _line(col, u * 3)..strokeCap = StrokeCap.butt;
-  final hi = _line(_mix(col, const Color(0xFFFFFFFF), 0.35), u * 0.8);
-  // Down the middle of each face, from the peak to the base.
-  for (final (a, b) in [(g.left, g.front), (g.front, g.right)]) {
-    final m = _lerp(a, b, 0.5);
-    c.drawLine(g.apex, m, band);
-    c.drawLine(g.apex, m, hi);
+  final shade = _mix(col, const Color(0xFF000000), 0.3);
+  final light = _mix(col, const Color(0xFFFFFFFF), 0.4);
+  Path quad(Offset a, Offset b, Offset c2, Offset d) => Path()
+    ..moveTo(a.dx, a.dy)
+    ..lineTo(b.dx, b.dy)
+    ..lineTo(c2.dx, c2.dy)
+    ..lineTo(d.dx, d.dy)
+    ..close();
+  // A flat ribbon lying on the two front faces: one band straight down the
+  // front ridge, one band wrapped around the middle. The left face is in
+  // shadow, so its half of each band is darker, like real satin.
+  const w = 0.16;
+  final ridgeL = Path()
+    ..moveTo(g.apex.dx, g.apex.dy)
+    ..lineTo(_lerp(g.front, g.left, w).dx, _lerp(g.front, g.left, w).dy)
+    ..lineTo(g.front.dx, g.front.dy)
+    ..close();
+  final ridgeR = Path()
+    ..moveTo(g.apex.dx, g.apex.dy)
+    ..lineTo(g.front.dx, g.front.dy)
+    ..lineTo(_lerp(g.front, g.right, w).dx, _lerp(g.front, g.right, w).dy)
+    ..close();
+  const t1 = 0.56, t2 = 0.7;
+  final wrapL = quad(_lerp(g.apex, g.left, t1), _lerp(g.apex, g.front, t1), _lerp(g.apex, g.front, t2), _lerp(g.apex, g.left, t2));
+  final wrapR = quad(_lerp(g.apex, g.front, t1), _lerp(g.apex, g.right, t1), _lerp(g.apex, g.right, t2), _lerp(g.apex, g.front, t2));
+  c.drawPath(wrapL, _fill(shade));
+  c.drawPath(wrapR, _fill(col));
+  c.drawPath(ridgeL, _fill(shade));
+  c.drawPath(ridgeR, _fill(col));
+  // Satin sheen along the ridge and the band's edges.
+  c.drawLine(g.apex, g.front, _line(light.withValues(alpha: 0.9), u * 0.9));
+  final edge = _line(light.withValues(alpha: 0.6), u * 0.5);
+  for (final t in [t1, t2]) {
+    c.drawLine(_lerp(g.apex, g.front, t), _lerp(g.apex, g.right, t), edge);
   }
-  // Around the faces at the same height (following the folds).
-  const t = 0.58;
-  final wrap = Path()
-    ..moveTo(_lerp(g.apex, g.left, t).dx, _lerp(g.apex, g.left, t).dy)
-    ..lineTo(_lerp(g.apex, g.front, t).dx, _lerp(g.apex, g.front, t).dy)
-    ..lineTo(_lerp(g.apex, g.right, t).dx, _lerp(g.apex, g.right, t).dy);
-  c.drawPath(wrap, band);
-  c.drawPath(wrap, hi);
-  _bow(c, g.apex + Offset(0, u * 0.5), u * 10, col);
+  // Tails falling from the knot, then the bow itself.
+  final knot = g.apex + Offset(0, u * 1);
+  for (final side in [-1.0, 1.0]) {
+    final tail = Path()
+      ..moveTo(knot.dx, knot.dy)
+      ..quadraticBezierTo(knot.dx + side * u * 4, knot.dy + u * 8, knot.dx + side * u * 9, knot.dy + u * 15)
+      ..lineTo(knot.dx + side * u * 6, knot.dy + u * 14)
+      ..lineTo(knot.dx + side * u * 5.5, knot.dy + u * 17)
+      ..quadraticBezierTo(knot.dx + side * u * 1.5, knot.dy + u * 9, knot.dx - side * u * 0.5, knot.dy + u * 1.5)
+      ..close();
+    c.drawPath(tail, _fill(side < 0 ? shade : col));
+  }
+  _loopBow(c, knot, u * 7, col, shade, light);
+}
+
+/// A full bow with two rounded loops and a knot (seen from the front).
+void _loopBow(Canvas c, Offset o, double r, Color col, Color shade, Color light) {
+  for (final side in [-1.0, 1.0]) {
+    final loop = Path()
+      ..moveTo(o.dx, o.dy)
+      ..cubicTo(o.dx + side * r * 0.4, o.dy - r * 1.3, o.dx + side * r * 1.7, o.dy - r * 1.1, o.dx + side * r * 1.5, o.dy - r * 0.1)
+      ..cubicTo(o.dx + side * r * 1.4, o.dy + r * 0.6, o.dx + side * r * 0.5, o.dy + r * 0.5, o.dx, o.dy)
+      ..close();
+    c.drawPath(loop, _fill(side < 0 ? shade : col));
+    // The loop's inner fold.
+    final fold = Path()
+      ..moveTo(o.dx + side * r * 0.3, o.dy - r * 0.1)
+      ..quadraticBezierTo(o.dx + side * r * 0.9, o.dy - r * 0.7, o.dx + side * r * 1.2, o.dy - r * 0.2);
+    c.drawPath(fold, _line(_mix(shade, const Color(0xFF000000), 0.25), r * 0.12));
+    c.drawPath(loop, _line(light.withValues(alpha: 0.5), r * 0.07));
+  }
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: o, width: r * 0.7, height: r * 0.8), Radius.circular(r * 0.2)), _fill(col));
+  c.drawLine(o + Offset(-r * 0.15, -r * 0.25), o + Offset(-r * 0.15, r * 0.25), _line(light, r * 0.1));
+}
+
+void _palm(Canvas c, Offset base, double h, Color col, {double lean = 0.15}) {
+  final top = base + Offset(h * lean, -h);
+  final trunk = Path()
+    ..moveTo(base.dx - h * 0.035, base.dy)
+    ..quadraticBezierTo(base.dx + h * lean * 0.2, base.dy - h * 0.5, top.dx - h * 0.015, top.dy)
+    ..lineTo(top.dx + h * 0.015, top.dy)
+    ..quadraticBezierTo(base.dx + h * lean * 0.2 + h * 0.05, base.dy - h * 0.5, base.dx + h * 0.035, base.dy)
+    ..close();
+  c.drawPath(trunk, _fill(col));
+  for (var i = 0; i < 7; i++) {
+    final a = -math.pi + i * math.pi / 6 + (i.isEven ? 0.08 : -0.05);
+    final len = h * (0.36 + (i % 3) * 0.05);
+    final tip = top + Offset(math.cos(a) * len, math.sin(a) * len * 0.55 + len * 0.35);
+    final mid = top + Offset(math.cos(a) * len * 0.5, math.sin(a) * len * 0.5 - len * 0.05);
+    final leaf = Path()
+      ..moveTo(top.dx, top.dy)
+      ..quadraticBezierTo(mid.dx, mid.dy - h * 0.04, tip.dx, tip.dy)
+      ..quadraticBezierTo(mid.dx, mid.dy + h * 0.04, top.dx, top.dy)
+      ..close();
+    c.drawPath(leaf, _fill(col));
+  }
+}
+
+void _sheep(Canvas c, Offset o, double r, Color wool, Color dark, {bool left = false}) {
+  final d = left ? -1.0 : 1.0;
+  for (final x in [-0.4, 0.4]) {
+    c.drawLine(o + Offset(x * r, r * 0.3), o + Offset(x * r, r * 0.95), _line(dark, r * 0.16));
+  }
+  for (final (dx, dy, rr) in [(-0.45, 0.0, 0.42), (0.0, -0.2, 0.5), (0.45, 0.0, 0.42), (0.0, 0.2, 0.48), (-0.2, 0.15, 0.4), (0.25, 0.15, 0.4)]) {
+    c.drawCircle(o + Offset(dx * r, dy * r), rr * r, _fill(wool));
+  }
+  final head = o + Offset(d * r * 0.85, -r * 0.2);
+  c.drawOval(Rect.fromCenter(center: head, width: r * 0.55, height: r * 0.42), _fill(dark));
+  c.drawOval(Rect.fromCenter(center: head + Offset(-d * r * 0.15, -r * 0.18), width: r * 0.3, height: r * 0.14), _fill(dark));
+}
+
+/// A pointed (Moorish-style) arch outline, from the floor up.
+Path _pointedArch(double s, double cx, double w, double base, double spring, double top) {
+  final l = s * (cx - w / 2), r = s * (cx + w / 2), m = s * cx;
+  return Path()
+    ..moveTo(l, s * base)
+    ..lineTo(l, s * spring)
+    ..quadraticBezierTo(l, s * (spring + top) / 2 - s * 0.06, m, s * top)
+    ..quadraticBezierTo(r, s * (spring + top) / 2 - s * 0.06, r, s * spring)
+    ..lineTo(r, s * base);
 }
 
 void _bow(Canvas c, Offset o, double r, Color col) {
@@ -2122,6 +2220,107 @@ void paintIconScene(Canvas c, double s, String scene, int v, int seed) {
       for (final (x, len) in [(0.22, 0.16), (0.8, 0.24)]) {
         _lantern(c, Offset(s * x, 0), s * 0.034, _c(0xFFFFB627), _c(0xFFE8C55A), string: s * len);
       }
+    case 'eidfitr':
+      // Eid al-Fitr: a festive room seen through a carved arch, with paper
+      // stars, a string of lights and the new moon outside.
+      final skies = [
+        [_c(0xFFFF9EB5), _c(0xFFFFD27A)],
+        [_c(0xFF0F6E6A), _c(0xFF8FE3C8)],
+        [_c(0xFF8A6BD1), _c(0xFFFFB38A)],
+        [_c(0xFF2A1450), _c(0xFF8A2F7A)],
+        [_c(0xFFFF7A6B), _c(0xFFFFE0A3)],
+      ][k];
+      final wall = [_c(0xFF7A1F4A), _c(0xFF06403E), _c(0xFF3E2470), _c(0xFF150A2A), _c(0xFF7A2A1A)][k];
+      final gold = _c(0xFFFFD36B);
+      c.drawRect(Rect.fromLTWH(0, 0, s, s), _fill(wall));
+      // Wall pattern: a soft eight-point star lattice.
+      for (var x = 0.0; x <= s; x += s * 0.12) {
+        for (var y = 0.0; y <= s; y += s * 0.12) {
+          c.drawPath(_star(Offset(x, y), s * 0.03, points: 8, inner: 0.7), _fill(gold.withValues(alpha: 0.08)));
+        }
+      }
+      final arch = _pointedArch(s, 0.5, 0.48, 1.05, 0.46, 0.2);
+      c.save();
+      c.clipPath(Path.from(arch)..close());
+      _sky(c, s, skies);
+      if (k == 3) _stars(c, s, 20, _c(0xFFFFF1C1), seed, maxY: 0.5);
+      _moon(c, Offset(s * 0.6, s * 0.33), s * 0.045, _c(0xFFFFF4C9), skies.first, crescent: true);
+      _hills(c, s, 0.86, _mix(skies.last, wall, 0.5), amp: 0.04, seed: seed);
+      c.restore();
+      c.drawPath(arch, _line(gold, s * 0.016));
+      c.drawPath(_pointedArch(s, 0.5, 0.54, 1.05, 0.46, 0.17), _line(gold.withValues(alpha: 0.45), s * 0.006));
+      // A string of lights swagged across the arch.
+      final la = Offset(s * 0.18, s * 0.22), lb = Offset(s * 0.82, s * 0.22);
+      final swag = Path()
+        ..moveTo(la.dx, la.dy)
+        ..quadraticBezierTo(s * 0.5, s * 0.44, lb.dx, lb.dy);
+      c.drawPath(swag, _line(_c(0xFF3A2A10), s * 0.004));
+      final cols = [_c(0xFFFFD36B), _c(0xFFFF7AA8), _c(0xFF6BE3D4), _c(0xFFFFFFFF)];
+      for (var i = 1; i < 10; i++) {
+        final t = i / 10;
+        final pt = Offset(la.dx + (lb.dx - la.dx) * t, la.dy + s * 0.14 * 2 * t * (1 - t));
+        c.drawCircle(pt, s * 0.014, _glow(cols[i % 4].withValues(alpha: 0.6), s * 0.012));
+        c.drawCircle(pt, s * 0.008, _fill(cols[i % 4]));
+      }
+      // Hanging paper stars on strings.
+      for (final (x, len, r) in [(0.22, 0.26, 0.042), (0.79, 0.22, 0.046), (0.25, 0.42, 0.03), (0.76, 0.4, 0.032)]) {
+        final o = Offset(s * x, s * (0.12 + len));
+        c.drawLine(Offset(s * x, s * 0.1), o - Offset(0, s * r), _line(gold.withValues(alpha: 0.7), s * 0.003));
+        c.drawPath(_star(o, s * r, points: 8, inner: 0.55), _fill(gold));
+        c.drawPath(_star(o, s * r * 0.55, points: 8, inner: 0.55), _fill(cols[(seed + (x * 10).round()) % 3 + 1]));
+      }
+      // Patterned floor.
+      c.drawRect(Rect.fromLTWH(0, s * 0.86, s, s * 0.14), _fill(_mix(wall, const Color(0xFF000000), 0.35)));
+      for (var x = 0.0; x < s; x += s * 0.08) {
+        c.drawPath(_star(Offset(x + s * 0.04, s * 0.9), s * 0.018, points: 4, inner: 0.4), _fill(gold.withValues(alpha: 0.35)));
+      }
+      if (k == 1 || k == 4) _confetti(c, s, cols, seed, 16);
+    case 'eidadha':
+      // Eid al-Adha: golden desert dunes, palms, a flock grazing and the
+      // sun (or moon) low on the horizon.
+      final skies = [
+        [_c(0xFF7FB8E8), _c(0xFFFFD9A0)],
+        [_c(0xFFFFB45A), _c(0xFFFFE7A8)],
+        [_c(0xFFB0476A), _c(0xFFFFA25A)],
+        [_c(0xFF1E1A4A), _c(0xFF8A4A7A)],
+        [_c(0xFF2E7A8A), _c(0xFFF3C77A)],
+      ][k];
+      final sand = [
+        (_c(0xFFE9B872), _c(0xFFD49A52), _c(0xFFB97A3A)),
+        (_c(0xFFF2C27A), _c(0xFFE0A050), _c(0xFFC4803A)),
+        (_c(0xFFD98A5A), _c(0xFFC06A44), _c(0xFF8E4A34)),
+        (_c(0xFF7A5A7A), _c(0xFF5A3E62), _c(0xFF3A2848)),
+        (_c(0xFFE4B06E), _c(0xFFC98E50), _c(0xFF9E6A3A)),
+      ][k];
+      _sky(c, s, skies);
+      if (k == 3) {
+        _stars(c, s, 26, _c(0xFFFFF1C1), seed, maxY: 0.55);
+        _moon(c, Offset(s * 0.72, s * 0.26), s * 0.07, _c(0xFFFFF1C1), skies.first, crescent: true);
+      } else {
+        final sun = Offset(s * (k == 2 ? 0.3 : 0.7), s * 0.62);
+        c.drawCircle(sun, s * 0.2, _glow(_c(0xFFFFF1C1).withValues(alpha: 0.5), s * 0.08));
+        c.drawCircle(sun, s * 0.11, _fill(_c(0xFFFFF4D6)));
+      }
+      _hills(c, s, 0.66, sand.$1, amp: 0.06, seed: seed);
+      final dark = _mix(sand.$3, const Color(0xFF000000), 0.45);
+      _palm(c, Offset(s * 0.22, s * 0.74), s * 0.36, dark, lean: -0.1);
+      _palm(c, Offset(s * 0.3, s * 0.76), s * 0.24, dark, lean: 0.12);
+      _palm(c, Offset(s * 0.8, s * 0.74), s * 0.3, dark, lean: 0.1);
+      _hills(c, s, 0.78, sand.$2, amp: 0.05, seed: seed + 3);
+      _hills(c, s, 0.92, sand.$3, amp: 0.03, seed: seed + 6);
+      if (k != 3) {
+        for (var i = 0; i < 3; i++) {
+          final o = Offset(s * (0.36 + i * 0.07), s * (0.2 + _rnd(seed, i) * 0.06));
+          final w = s * 0.022;
+          c.drawPath(
+            Path()
+              ..moveTo(o.dx - w, o.dy)
+              ..quadraticBezierTo(o.dx - w / 2, o.dy - w * 0.6, o.dx, o.dy)
+              ..quadraticBezierTo(o.dx + w / 2, o.dy - w * 0.6, o.dx + w, o.dy),
+            _line(dark.withValues(alpha: 0.7), s * 0.004),
+          );
+        }
+      }
     case 'candles':
       final skies = [
         [_c(0xFF0A1A4A), _c(0xFF1F4E9A)],
@@ -2520,6 +2719,11 @@ void paintTrimsFront(Canvas c, PrismGeo g, List<String> trims, ui.Image? logo, i
         _paintSplash(c, g, [_c(0xFFFF3D7F), _c(0xFFFFC300), _c(0xFF1FB5FF), _c(0xFF7CDB3A), _c(0xFFB04BFF)], seed);
       case 'crescent':
         _scaled(c, g.apex, 1.25, () => _crescentTop(c, g, _c(0xFFE8C55A), _c(0xFF0F3D3A)));
+      case 'flock':
+        final u = g.u;
+        _sheep(c, g.left + Offset(-u * 1, u * 6), u * 6, const Color(0xFFFFF8EC), const Color(0xFF2A2020), left: true);
+        _sheep(c, g.right + Offset(u * 2, u * 7), u * 5.5, const Color(0xFFFFF8EC), const Color(0xFF2A2020));
+        _sheep(c, g.front + Offset(u * 12, u * 4), u * 4.5, const Color(0xFFF2E8D8), const Color(0xFF2A2020));
       case 'fanous':
         _fanous(c, g, _c(0xFFE8C55A), _c(0xFFFFB627));
       case 'starPattern':
@@ -2622,14 +2826,14 @@ const iconTrims = {
   'clovers', 'coins', 'topHat', 'rainbowEdges', 'vines', 'blossoms', 'sunglasses', 'lei', 'shells', 'drops',
   'waterline', 'crystals', 'mushrooms', 'notes', 'bolt', 'sketch', 'pixels', 'candy', 'clouds', 'ringFront',
   'orbitFront', 'doorway', 'patchwork', 'halo', 'anchor', 'keys', 'nested', 'dayNight', 'fog', 'tapestry', 'pages',
-  'garden', 'lightBands',
+  'garden', 'lightBands', 'flock',
 };
 
 /// Every themed scene id.
 const iconScenes = {
   'christmas', 'halloween', 'harvest', 'fireworks', 'hearts', 'meadow', 'lanterns', 'diyas', 'powder', 'crescent',
   'candles', 'kinara', 'muertos', 'carnival', 'clover', 'pride', 'koinobori', 'earth', 'blossom', 'beach',
-  'snowpeaks', 'rain',
+  'snowpeaks', 'rain', 'eidfitr', 'eidadha',
 };
 
 /// Rotation about a point, for small shapes.
