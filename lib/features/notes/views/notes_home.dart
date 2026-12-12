@@ -155,7 +155,22 @@ class _NotesLibraryState extends ConsumerState<NotesLibrary> {
     final bottomPad = navInset + 32;
 
     final slivers = <Widget>[
-      SliverToBoxAdapter(child: _NotesHeader(state: w.state, place: place, category: w.category, total: live.length, sort: sort, openId: w.openId, hPad: hPad)),
+      // The same pinned, fading top bar as the rest of Prism, with the
+      // title centred and set a little lower than a plain bar.
+      SliverPinnedTopBar(
+        child: PrismTopBar(
+          title: notesPageTitle(context, ref, place, w.category),
+          subtitle: tr(context, live.length == 1 ? '1 note' : '${live.length} notes', live.length == 1 ? '1 nota' : '${live.length} notas'),
+          height: PrismTokens.topBarHeight + 14,
+          leading: Center(widthFactor: 1, child: _RoundButton(icon: PhosphorIcons.sidebar(), tooltip: tr(context, 'Notebooks and collections', 'Cuadernos y colecciones'), size: PrismTokens.topBarActionSize, tinted: true, onTap: w.state.showSidebar)),
+          backBeforeLeading: true,
+          actions: [
+            _NotesOptionsButton(state: w.state, place: place, sort: sort, openId: w.openId),
+            _NotesAddButton(state: w.state),
+          ],
+        ),
+      ),
+      const SliverToBoxAdapter(child: SizedBox(height: 6)),
       SliverToBoxAdapter(child: _SearchRow(state: w.state, filter: w.filter, active: rest.activeCount, hPad: hPad)),
       SliverToBoxAdapter(child: _CategoryPills(state: w.state, current: w.category, categories: settings.categories, hPad: hPad)),
       if (!browsing && NoteCategory.ofPlace(place) != place && !_isCategoryPlace(place)) SliverToBoxAdapter(child: _PlaceChip(state: w.state, place: place, count: notes.length, hPad: hPad)),
@@ -394,84 +409,46 @@ class _NotesLibraryState extends ConsumerState<NotesLibrary> {
 
 // ─────────────────────────────── Header ───────────────────────────────
 
-class _NotesHeader extends ConsumerWidget {
-  const _NotesHeader({required this.state, required this.place, required this.category, required this.total, required this.sort, required this.openId, required this.hPad});
+/// Layout, sort and the rest of the Notes options, behind one button so the
+/// title can sit in the middle of the bar.
+class _NotesOptionsButton extends ConsumerWidget {
+  const _NotesOptionsButton({required this.state, required this.place, required this.sort, required this.openId});
   final NotesWorkspaceState state;
   final String place;
-  final String category;
-  final int total;
   final String sort;
   final String? openId;
-  final double hPad;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final settings = ref.watch(studioSettingsProvider);
-    final studio = ref.read(studioActionsProvider);
-    final title = notesPageTitle(context, ref, place, category);
     final menu = _menu(context, ref, settings);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 14, hPad, 16),
-      child: Row(children: [
-        _RoundButton(icon: PhosphorIcons.sidebar(), tooltip: tr(context, 'Notebooks and collections', 'Cuadernos y colecciones'), size: 52, tinted: true, onTap: state.showSidebar),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 2),
-            Text(tr(context, total == 1 ? '1 note' : '$total notes', total == 1 ? '1 nota' : '$total notas'), maxLines: 1, style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-          ]),
-        ),
-        const SizedBox(width: 8),
-        BlurPopupAnchor(
-          width: 240,
-          maxHeight: 420,
-          itemCount: StudioSort.values.length,
-          semanticLabel: tr(context, 'Sort notes', 'Ordenar notas'),
-          itemBuilder: (ctx, i, close) {
-            final s = StudioSort.values[i];
-            return PrismListRow(
-              dense: true,
-              leading: Icon(s == sort ? PhosphorIcons.check() : PhosphorIcons.circle(), size: 18, color: s == sort ? cs.primary : null),
-              title: Text(sortName(context, s)),
-              onTap: () {
-                close();
-                unawaited(studio.setSort(place, s));
-              },
-            );
+    return BlurPopupAnchor(
+      width: 270,
+      maxHeight: 500,
+      itemCount: menu.length,
+      semanticLabel: tr(context, 'Layout, sort and options', 'Diseño, orden y opciones'),
+      itemBuilder: (ctx, i, close) {
+        final (icon, label, run) = menu[i];
+        return PrismListRow(
+          dense: true,
+          leading: Icon(icon, size: 20),
+          title: Text(label),
+          onTap: () {
+            close();
+            run();
           },
-          child: _RoundButton(icon: PhosphorIcons.sortAscending(), tooltip: tr(context, 'Sort: ${sortName(context, sort)}', 'Orden: ${sortName(context, sort)}')),
-        ),
-        const SizedBox(width: 8),
-        BlurPopupAnchor(
-          width: 270,
-          maxHeight: 480,
-          itemCount: menu.length,
-          semanticLabel: tr(context, 'Layout and options', 'Diseño y opciones'),
-          itemBuilder: (ctx, i, close) {
-            final (icon, label, run) = menu[i];
-            return PrismListRow(
-              dense: true,
-              leading: Icon(icon, size: 20),
-              title: Text(label),
-              onTap: () {
-                close();
-                run();
-              },
-            );
-          },
-          child: _RoundButton(icon: PhosphorIcons.squaresFour(), tooltip: tr(context, 'Layout and options', 'Diseño y opciones')),
-        ),
-        const SizedBox(width: 8),
-        _NotesAddButton(state: state),
-      ]),
+        );
+      },
+      child: _RoundButton(icon: PhosphorIcons.squaresFour(), size: PrismTokens.topBarActionSize, tooltip: tr(context, 'Layout, sort and options', 'Diseño, orden y opciones')),
     );
   }
 
   List<(IconData, String, VoidCallback)> _menu(BuildContext context, WidgetRef ref, StudioSettings s) => [
     (PhosphorIcons.squaresFour(), tr(context, 'Layout and cards', 'Diseño y tarjetas'), () => unawaited(showLayoutSheet(context, ref, place))),
+    (PhosphorIcons.sortAscending(), tr(context, 'Sort: ${sortName(context, sort)}', 'Orden: ${sortName(context, sort)}'), () async {
+      final picked = await chooseOne<String>(context, title: tr(context, 'Sort notes', 'Ordenar notas'), options: [for (final s in StudioSort.values) (s, sortName(context, s), s == sort ? PhosphorIcons.check() : PhosphorIcons.sortAscending())], current: sort);
+      if (picked != null) await ref.read(studioActionsProvider).setSort(place, picked);
+    }),
     (state._selecting ? PhosphorIcons.xSquare() : PhosphorIcons.checkSquareOffset(), state._selecting ? tr(context, 'Stop selecting', 'Dejar de seleccionar') : tr(context, 'Select notes', 'Seleccionar notas'), () => state.setSelecting(!state._selecting)),
     (PhosphorIcons.lightning(), tr(context, 'Quick capture', 'Captura rápida'), () => unawaited(showQuickCapture(context, ref, onOpen: state.openNote))),
     (PhosphorIcons.copy(), tr(context, 'New from a template', 'Nueva desde plantilla'), () => unawaited(state.newFromTemplate())),
@@ -569,7 +546,7 @@ class _NotesAddButton extends ConsumerWidget {
           child: InkWell(
             onTap: () => action == 'menu' ? showCreateMenu(context, ref, state) : state.createKind(action),
             onLongPress: () => showCreateMenu(context, ref, state),
-            child: SizedBox(width: 46, height: 46, child: Icon(PhosphorIcons.plus(PhosphorIconsStyle.bold), color: cs.onPrimary, size: 22)),
+            child: SizedBox(width: PrismTokens.topBarActionSize, height: PrismTokens.topBarActionSize, child: Icon(PhosphorIcons.plus(PhosphorIconsStyle.bold), color: cs.onPrimary, size: 22)),
           ),
         ),
       ),

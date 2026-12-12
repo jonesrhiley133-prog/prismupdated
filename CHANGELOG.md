@@ -2,6 +2,15 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.71.1] - 2026-12-12
+
+### Changed
+
+- **The Notes title bar now matches the rest of Prism.**
+  - The title is centred and sits a little lower, with the note count under it.
+  - Notes now scroll under a top bar that fades out, like other pages.
+  - Sort moved into the layout and options button next to the + button, which leaves room for the title in the middle.
+
 ## [0.71.0] - 2026-12-12
 
 ### Added
