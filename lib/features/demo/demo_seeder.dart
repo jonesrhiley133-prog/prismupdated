@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:drift/drift.dart' show Batch;
+import 'package:drift/drift.dart' show Batch, Value;
 import 'package:uuid/uuid.dart';
 
 import 'package:prism_plurality/core/database/app_database.dart'
@@ -23,6 +23,8 @@ import 'package:prism_plurality/domain/models/habit_completion.dart';
 import 'package:prism_plurality/domain/models/location.dart';
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/domain/models/mood_entry.dart';
+import 'package:prism_plurality/features/health/health_model.dart';
+import 'package:prism_plurality/features/health/symptom_catalog.dart';
 import 'package:prism_plurality/features/scrapbook/scrap_models.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 
@@ -64,6 +66,7 @@ class DemoSeeder {
   final _tracker = <TrackerRecordsCompanion>[];
   final _habits = <HabitsCompanion>[];
   final _habitDone = <HabitCompletionsCompanion>[];
+  final _notes = <NotesCompanion>[];
 
   T _pick<T>(List<T> xs) => xs[_r.nextInt(xs.length)];
   bool _chance(double p) => _r.nextDouble() < p;
@@ -1346,6 +1349,9 @@ class DemoSeeder {
           : 0,
     );
 
+    onProgress?.call(0.82, 'pages');
+    _seedNewPages(now, {for (final a in alters) a.name: a.id});
+
     onProgress?.call(0.86, 'saving');
     await _write();
     onProgress?.call(0.98, 'settings');
@@ -1355,6 +1361,527 @@ class DemoSeeder {
       s.copyWith(hasCompletedOnboarding: true, systemName: 'Demo System'),
     );
     onProgress?.call(1, 'done');
+  }
+
+  /// Notes, Finance, School, Relationships, Health and Cozy: the pages
+  /// added after the first demo, so every hub opens with something in it.
+  void _seedNewPages(DateTime now, Map<String, String> id) {
+    DateTime ago(int days, [int hour = 12, int minute = 0]) {
+      final d = now.subtract(Duration(days: days));
+      return DateTime(d.year, d.month, d.day, hour, minute);
+    }
+
+    // Notes.
+    final shared = _rec(
+      TrackerKind.noteFolder,
+      title: 'Shared',
+      fields: {'color': 0xFF4E79A7, 'icon': '🤝'},
+    );
+    final school = _rec(
+      TrackerKind.noteFolder,
+      title: 'School',
+      fields: {'color': 0xFF59A14F, 'icon': '📚'},
+    );
+    final journal = _rec(
+      TrackerKind.noteNotebook,
+      title: 'House notebook',
+      fields: {'color': 0xFFB07AA1, 'icon': '🏠'},
+    );
+    final notes = [
+      (
+        'Grocery list',
+        '- [x] Oat milk\n- [x] Bread\n- [ ] Apples\n- [ ] Rice\n- [ ] Tea (the peach one!)',
+        'Sol',
+        1,
+        {
+          'pinned': true,
+          'folder': shared.id,
+          'tags': ['home'],
+          'color': 0xFFEDC948,
+        },
+      ),
+      (
+        'Front change checklist',
+        '## When you come forward\n\n1. Check the time and date\n2. Read the board\n3. Drink some water\n4. Tell the others who is here\n\n> [!tip] Nobody is in trouble for being confused.',
+        'Rowan',
+        6,
+        {
+          'pinned': true,
+          'folder': shared.id,
+          'tags': ['system', 'grounding'],
+          'paper': 'lined',
+        },
+      ),
+      (
+        'Therapy topics',
+        '### Things to bring up\n- Sleep has been better\n- The work presentation\n- **Mira** wants to share a drawing\n\n### Homework\n- [ ] Write one kind thing each day',
+        'Juniper',
+        3,
+        {
+          'favorite': true,
+          'tags': ['therapy'],
+          'color': 0xFF76B7B2,
+        },
+      ),
+      (
+        'Stories Mira likes',
+        '- The fox who lost her mitten\n- Anything with dragons\n- The bedtime one about the moon boat',
+        'Mira',
+        9,
+        {
+          'notebook': journal.id,
+          'tags': ['littles'],
+          'color': 0xFFF28E2B,
+        },
+      ),
+      (
+        'Essay outline: city gardens',
+        '## Thesis\nCommunity gardens make neighbourhoods calmer and healthier.\n\n## Sections\n1. History\n2. Health\n3. Food\n\n| Source | Notes |\n|---|---|\n| Library book | chapter 4 |',
+        'Juniper',
+        2,
+        {
+          'folder': school.id,
+          'tags': ['school', 'essay'],
+          'paper': 'grid',
+        },
+      ),
+      (
+        'Recipe: lentil soup',
+        '**Serves 4**\n\n- 1 cup red lentils\n- 1 onion\n- 2 carrots\n- Stock, cumin, lemon\n\nSoften the veg, add lentils and stock, simmer 25 minutes.',
+        'Sol',
+        12,
+        {
+          'notebook': journal.id,
+          'tags': ['food'],
+          'color': 0xFF59A14F,
+        },
+      ),
+      (
+        'Sketch ideas',
+        '- Rainy window with plants\n- Our headspace lighthouse\n- Portraits of everyone as birds',
+        'Wren',
+        5,
+        {
+          'tags': ['art'],
+          'color': 0xFFB07AA1,
+          'paper': 'dots',
+        },
+      ),
+      (
+        'Phone call script',
+        'Hi, I would like to book an appointment. My name is ___. I am free on ___. Thank you!',
+        'Kai',
+        15,
+        {
+          'folder': shared.id,
+          'tags': ['scripts'],
+        },
+      ),
+      (
+        'Old moving notes',
+        'Boxes labelled, keys returned.',
+        'Kai',
+        40,
+        {'archived': true},
+      ),
+    ];
+    for (final (title, body, who, days, meta) in notes) {
+      final noteId = _uuid.v4();
+      final at = ago(days, _between(8, 21), _between(0, 59));
+      _notes.add(
+        NotesCompanion.insert(
+          id: noteId,
+          title: title,
+          body: body,
+          memberId: Value(id[who]),
+          date: at,
+          createdAt: at,
+          modifiedAt: at.add(Duration(minutes: _between(5, 300))),
+        ),
+      );
+      _rec(
+        TrackerKind.noteMeta,
+        fields: {
+          'noteId': noteId,
+          'authors': [id[who]],
+          ...meta,
+        },
+        at: at,
+      );
+    }
+
+    // Finance (cents).
+    final checking = _rec(
+      TrackerKind.financeAccount,
+      title: 'Everyday account',
+      amount: 84250,
+      fields: {'accountType': 'checking', 'color': 0xFF4E79A7, 'icon': '💳'},
+    );
+    final savings = _rec(
+      TrackerKind.financeAccount,
+      title: 'Savings',
+      amount: 215000,
+      fields: {'accountType': 'savings', 'color': 0xFF59A14F, 'icon': '🐷'},
+    );
+    _rec(
+      TrackerKind.financeAccount,
+      title: 'Cash jar',
+      amount: 4500,
+      fields: {'accountType': 'cash', 'color': 0xFFEDC948, 'icon': '🫙'},
+    );
+    for (var w = 0; w < 9; w++) {
+      if (w.isEven) {
+        _rec(
+          TrackerKind.financeTxn,
+          title: 'Paycheck',
+          amount: 142000,
+          at: ago(w * 7 + 2, 9),
+          memberId: id['Kai'],
+          fields: {
+            'type': 'income',
+            'category': 'salary',
+            'account': checking.id,
+          },
+        );
+      }
+    }
+    const spends = [
+      ('Groceries', 'groceries', 2400, 6800, 'Sol', 'Corner market'),
+      ('Coffee', 'dining', 350, 650, 'Juniper', 'Café'),
+      ('Bus pass top-up', 'transport', 1500, 2500, 'Kai', 'Transit'),
+      ('Art supplies', 'shopping', 900, 3200, 'Wren', 'Craft store'),
+      ('Stickers', 'personal', 200, 600, 'Mira', 'Book shop'),
+      ('Takeaway', 'dining', 1400, 2900, 'Ash', 'Noodle bar'),
+    ];
+    for (var d = 0; d < 60; d++) {
+      if (!_chance(0.55)) continue;
+      final (title, cat, lo, hi, who, shop) = _pick(spends);
+      _rec(
+        TrackerKind.financeTxn,
+        title: title,
+        amount: _between(lo, hi),
+        at: ago(d, _between(9, 20)),
+        memberId: id[who],
+        fields: {
+          'type': 'expense',
+          'category': cat,
+          'account': checking.id,
+          'merchant': shop,
+        },
+      );
+    }
+    _rec(
+      TrackerKind.financeTxn,
+      title: 'Move to savings',
+      amount: 20000,
+      at: ago(10, 10),
+      fields: {
+        'type': 'transfer',
+        'account': checking.id,
+        'toAccount': savings.id,
+      },
+    );
+    for (final (title, cents, cats) in [
+      ('Food', 45000, ['groceries', 'dining']),
+      ('Fun money', 12000, ['entertainment', 'shopping', 'personal']),
+      ('Getting around', 8000, ['transport']),
+    ]) {
+      _rec(
+        TrackerKind.financeBudget,
+        title: title,
+        amount: cents,
+        fields: {'period': 'monthly', 'categories': cats},
+      );
+    }
+    _rec(
+      TrackerKind.financeGoal,
+      title: 'Weekend by the sea',
+      amount: 60000,
+      fields: {'saved': 23500, 'color': 0xFF76B7B2, 'icon': '🌊'},
+    );
+    _rec(
+      TrackerKind.financeGoal,
+      title: 'Drawing tablet',
+      amount: 35000,
+      memberId: id['Wren'],
+      fields: {'saved': 9000, 'color': 0xFFB07AA1, 'icon': '🎨'},
+    );
+    for (final (title, cents, days, cat, kind) in [
+      ('Rent', 95000, 9, 'housing', 'bill'),
+      ('Phone plan', 2500, 4, 'utilities', 'bill'),
+      ('Music streaming', 1099, 12, 'subscriptions', 'subscription'),
+      ('Cloud storage', 299, 20, 'subscriptions', 'subscription'),
+    ]) {
+      _rec(
+        TrackerKind.financeRecurring,
+        title: title,
+        amount: cents,
+        at: now.add(Duration(days: days)),
+        fields: {
+          'type': 'expense',
+          'category': cat,
+          'account': checking.id,
+          'interval': 'monthly',
+          'rkind': kind,
+          'status': 'active',
+        },
+      );
+    }
+
+    // School.
+    final classes = <String, TrackerRecord>{};
+    for (final (i, (name, teacher, room, color, days, start)) in [
+      ('Biology', 'Dr. Okafor', 'Lab 2', 0xFF59A14F, [1, 3], 9 * 60),
+      ('Art history', 'Ms. Lindqvist', 'Room 14', 0xFFB07AA1, [2, 4], 11 * 60),
+      ('Writing', 'Mr. Alvarez', 'Room 7', 0xFF4E79A7, [1, 5], 13 * 60),
+      ('Statistics', 'Prof. Haddad', 'Hall B', 0xFFF28E2B, [3], 15 * 60),
+    ].indexed) {
+      classes[name] = _rec(
+        TrackerKind.schoolClass,
+        title: name,
+        memberId: id[name == 'Statistics' ? 'Kai' : 'Juniper'],
+        sort: i,
+        fields: {
+          'teacher': teacher,
+          'room': room,
+          'color': color,
+          'credits': 3,
+          'targetPercent': 85,
+          'schedule': [
+            for (final d in days)
+              {'weekday': d, 'start': start, 'end': start + 75},
+          ],
+        },
+      );
+    }
+    for (final (title, cls, type, due, status, earned) in [
+      ('Cell structure worksheet', 'Biology', 'homework', -6, 'graded', 18),
+      ('Lab report: osmosis', 'Biology', 'lab', 3, 'doing', null),
+      ('Midterm', 'Biology', 'exam', 12, 'todo', null),
+      ('Renaissance reading', 'Art history', 'reading', 1, 'todo', null),
+      (
+        'Gallery visit reflection',
+        'Art history',
+        'essay',
+        -3,
+        'submitted',
+        null,
+      ),
+      ('City gardens essay', 'Writing', 'essay', 6, 'doing', null),
+      ('Peer review', 'Writing', 'homework', -10, 'graded', 9),
+      ('Problem set 4', 'Statistics', 'homework', 2, 'todo', null),
+      ('Quiz: probability', 'Statistics', 'quiz', -8, 'graded', 17),
+    ]) {
+      final done = const {'graded', 'submitted', 'done'}.contains(status);
+      _rec(
+        TrackerKind.schoolAssignment,
+        title: title,
+        parentId: classes[cls]!.id,
+        at: now.add(Duration(days: due)),
+        ended: done ? now.add(Duration(days: due - 1)) : null,
+        memberId: classes[cls]!.memberId,
+        fields: {
+          'type': type,
+          'status': status,
+          'priority': type == 'exam' ? 3 : 2,
+          if (earned != null) ...{'earned': earned, 'possible': 20},
+        },
+      );
+    }
+    for (var d = 1; d < 21; d++) {
+      if (!_chance(0.5)) continue;
+      final cls = _pick(classes.values.toList());
+      final minutes = _pick([25, 25, 45, 50, 60]);
+      final at = ago(d, _between(15, 20));
+      _rec(
+        TrackerKind.schoolStudy,
+        title: 'Study session',
+        parentId: cls.id,
+        at: at,
+        ended: at.add(Duration(minutes: minutes)),
+        memberId: cls.memberId,
+        fields: {
+          'mode': 'pomodoro',
+          'minutes': minutes,
+          'focus': _between(3, 5),
+        },
+      );
+    }
+    for (var d = 1; d < 15; d++) {
+      for (final cls in classes.values) {
+        final meets = (cls.fields['schedule'] as List).any(
+          (m) => (m as Map)['weekday'] == ago(d).weekday,
+        );
+        if (!meets) continue;
+        _rec(
+          TrackerKind.schoolAttendance,
+          title: cls.title,
+          parentId: cls.id,
+          at: ago(d, 9),
+          memberId: cls.memberId,
+          fields: {'status': _chance(0.9) ? 'present' : 'tardy'},
+        );
+      }
+    }
+
+    // Relationships inside the system.
+    for (final (a, b, labels, closeness, trust) in [
+      ('Juniper', 'Sol', ['best_friends'], 5, 5),
+      ('Kai', 'Ash', ['close_friends'], 4, 4),
+      ('Sol', 'Mira', ['caretaker'], 5, 5),
+      ('Wren', 'Mira', ['friends'], 4, 4),
+      ('Rowan', 'Kai', ['trusted'], 3, 4),
+      ('Juniper', 'Wren', ['sibling'], 4, 4),
+    ]) {
+      _rec(
+        TrackerKind.relationship,
+        title: '$a & $b',
+        memberId: id[a],
+        at: ago(_between(20, 60)),
+        fields: {
+          'otherType': 'member',
+          'otherId': id[b],
+          'labels': labels,
+          'status': 'active',
+          'dyn': {'closeness': closeness, 'trust': trust},
+        },
+      );
+    }
+    _rec(
+      TrackerKind.relationship,
+      title: 'Robin',
+      memberId: id['Juniper'],
+      at: ago(50),
+      body: 'Friend from the art class. Knows about the system.',
+      fields: {
+        'otherType': 'person',
+        'otherName': 'Robin',
+        'labels': ['friends'],
+        'status': 'active',
+        'dyn': {'closeness': 4, 'trust': 4},
+      },
+    );
+
+    // Health check-ins, shared with the whole system.
+    for (final (days, who, label, cat, sev, note) in [
+      (
+        2,
+        'Juniper',
+        'Headache',
+        SymptomCategory.head,
+        Severity.mild,
+        'Too much screen time',
+      ),
+      (
+        5,
+        'Kai',
+        'Sore shoulders',
+        SymptomCategory.muscles,
+        Severity.moderate,
+        null,
+      ),
+      (
+        9,
+        'Sol',
+        'Hay fever',
+        SymptomCategory.allergies,
+        Severity.mild,
+        'Pollen is high',
+      ),
+      (
+        13,
+        'Ash',
+        'Tired all day',
+        SymptomCategory.energy,
+        Severity.moderate,
+        null,
+      ),
+      (
+        20,
+        'Juniper',
+        'Stomach ache',
+        SymptomCategory.digestive,
+        Severity.mild,
+        null,
+      ),
+    ]) {
+      final at = ago(days, _between(9, 19));
+      _rec(
+        TrackerKind.healthCheckin,
+        title: label,
+        body: note,
+        at: at,
+        memberId: id[who],
+        private: true,
+        fields: {
+          'scope': 'members',
+          'subjects': [id[who]],
+          'author': id[who],
+          'visibility': 'system',
+          'symptoms': [
+            HealthSymptom(
+              label: label,
+              category: cat,
+              severity: sev,
+              score: sev == Severity.mild ? 3 : 5,
+              onset: at,
+            ).toJson(),
+          ],
+          'timePrecision': 'exact',
+          'clientId': _uuid.v4(),
+        },
+      );
+    }
+
+    // Cozy lounge and garden.
+    for (final (days, who, body, mood) in [
+      (0, 'Sol', 'Made soup for everyone tonight 🍲', '😊'),
+      (1, 'Mira', 'I drew a cat with a hat!!', '🤩'),
+      (2, 'Kai', 'Work was long. Taking a quiet evening.', '😌'),
+      (4, 'Wren', 'New sketchbook started. Page one is the lighthouse.', '🎨'),
+      (
+        6,
+        'Juniper',
+        'Thank you all for helping with the move to the new routine 💛',
+        '🥰',
+      ),
+    ]) {
+      _rec(
+        TrackerKind.cozyPost,
+        body: body,
+        memberId: id[who],
+        at: ago(days, _between(10, 21)),
+        fields: {
+          'mood': mood,
+          'reactions': {
+            '💛': [id['Juniper'], id['Sol']],
+          },
+        },
+      );
+    }
+    for (final (name, species, who, waters) in [
+      ('Sunny', 'sunflower', 'Mira', 8),
+      ('Fern', 'sprout', 'Sol', 4),
+      ('Prickles', 'cactus', 'Ash', 15),
+      ('Rosie', 'rose', 'Wren', 2),
+    ]) {
+      _rec(
+        TrackerKind.cozyPlant,
+        title: name,
+        memberId: id[who],
+        at: ago(waters + 4),
+        fields: {
+          'species': species,
+          'water': [
+            for (var i = waters; i > 0; i--)
+              {
+                'by': id[_pick(['Mira', 'Sol', 'Wren', 'Juniper'])],
+                'at': ago(i, 9).toIso8601String(),
+              },
+          ],
+        },
+      );
+    }
   }
 
   Future<void> _write() async {
@@ -1379,5 +1906,6 @@ class DemoSeeder {
     await chunked(_tracker, (b, p) => b.insertAll(db.trackerRecords, p));
     await chunked(_habits, (b, p) => b.insertAll(db.habits, p));
     await chunked(_habitDone, (b, p) => b.insertAll(db.habitCompletions, p));
+    await chunked(_notes, (b, p) => b.insertAll(db.notes, p));
   }
 }

@@ -2,6 +2,31 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.76.0] - 2026-12-12
+
+### Added
+
+- **Fronting period page: stats for the group.** Below the list of who was out, you now see the last 90 days for those same headmates:
+  - **Together:** how long all of them were out at once, how many times, the average and longest stretch, when they were last together, and what time of day they usually front together.
+  - **Time:** each headmate's own time out, and for groups of three or more, the time each pair shared.
+  - **Mood:** their average mood while together compared with other times, and what they felt most.
+  - **Health:** health check-ins they shared with the system, how many were logged while together, and what was noted most. Private health entries are never counted.
+- **Session page: that headmate's stats.** The last 30 days of fronting: total time, this week, number of sessions, average and longest session, their share of all front time, days fronted, and their current streak. Charts show the time of day and day of the week they front, who they front with (and how much time they spend out alone), and their mood: average mood, energy and stress, a 14-day mood chart, mood while fronting, and what they felt most.
+- **Insights: a new look across all of Prism.** The Insights page now covers the last 30 days of everything you track:
+  - **Numbers:** fronting time and changes, mood, sleep, habits, journal entries, notes, dreams, workouts, study, work, Cozy posts and scrapbook pages.
+  - **Fronting:** who fronted most, how much of the time more than one headmate was out, and when fronting happens.
+  - **Mood:** a 30-day mood chart, mood by day of the week and time of day, and what was felt most.
+  - **How things connect:** mood on days with a workout, journal entry, habit, study session, drinks logged, work, a Cozy post or a dream, compared with other days. A link only shows when there are enough days on both sides.
+  - **Body and routines:** habits, workouts, meals and drinks, sleep, and shared health check-ins.
+  - **Money, school and work:** money in and out and the biggest spending category, study time, finished assignments, and hours worked.
+- **Prism Wrapped: system stats.** New cards cover time fronted, the number of fronting changes, co-fronting, the longest stretch, the average per day, new headmates, the time of day and day of the week fronting changes happen, mood check-ins and feelings, and sleep. Headmates are never ranked.
+- **Demo mode fills the newer pages too:** Notes (with folders, a notebook, pinned and archived notes), Finance (accounts, two months of spending, budgets, goals, bills and subscriptions), School (classes with schedules, assignments, grades, study sessions and attendance), Relationships, Health check-ins, and the Cozy lounge and garden. Everything in it is made up.
+
+### Fixed
+
+- **Changing the app icon no longer closes Prism or switches back to a holiday icon.** The new icon is applied once you leave Prism, because some launchers close an app when its icon changes. Automatic holiday icons are now applied once per holiday, so they no longer replace an icon you chose. Turning automatic holiday icons off brings your own icon back.
+- **Update notifications and What's New work again.** Prism sends a notification when a new version is available. The in-app changelog had stopped at 0.43.1, so What's New never appeared after an update. It now lists every release, including this one.
+
 ## [0.75.0] - 2026-12-12
 
 ### Added

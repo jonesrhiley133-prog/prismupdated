@@ -11,6 +11,7 @@ import 'package:prism_plurality/core/app_icon/icon_art.dart';
 import 'package:prism_plurality/core/app_icon/icon_catalog.dart';
 import 'package:prism_plurality/features/appearance/appearance_library.dart';
 import 'package:prism_plurality/features/seasonal/seasonal_catalog.dart';
+import 'package:prism_plurality/features/seasonal/seasonal_icon_scheduler.dart';
 import 'package:prism_plurality/features/settings/views/prism_icon_creator.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 
@@ -141,6 +142,18 @@ Widget appIconPicture(AppIconPreset p, double size, String shape) =>
         ),
       );
 
+/// What to say after picking an icon. On Android the launcher icon is
+/// switched when the person leaves Prism (switching while it's open can
+/// close the app on many launchers).
+String iconChangedMessage(BuildContext context) =>
+    !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+    ? tr(
+        context,
+        'Icon chosen. It changes when you leave Prism.',
+        'Icono elegido. Cambiará cuando salgas de Prism.',
+      )
+    : tr(context, 'Icon changed', 'Icono cambiado');
+
 String _platformNote(BuildContext context) {
   if (kIsWeb) {
     return tr(
@@ -152,7 +165,7 @@ String _platformNote(BuildContext context) {
   return switch (defaultTargetPlatform) {
     TargetPlatform.android => tr(
       context,
-      'Every built-in icon, seasonal ones included, changes Prism\'s real app icon. No shortcut is added. Some launchers take a few seconds to update. Custom designs can be exported as images.',
+      'Every built-in icon, seasonal ones included, changes Prism\'s real app icon. No shortcut is added. The new icon appears when you leave Prism (some launchers take a few seconds more). Custom designs can be exported as images.',
       'Todos los iconos incluidos, también los de temporada, cambian el icono real de Prism. No se añade ningún acceso directo. Algunos lanzadores tardan unos segundos. Los diseños propios se pueden exportar como imagen.',
     ),
     TargetPlatform.iOS => tr(
@@ -310,7 +323,7 @@ class _AppIconGalleryScreenState extends ConsumerState<AppIconGalleryScreen> {
                         PrismToast.show(
                           context,
                           message: ok
-                              ? tr(context, 'Icon changed', 'Icono cambiado')
+                              ? iconChangedMessage(context)
                               : tr(
                                   context,
                                   'This device can\'t change the icon.',
@@ -398,7 +411,7 @@ class _AppIconGalleryScreenState extends ConsumerState<AppIconGalleryScreen> {
                     PrismToast.show(
                       context,
                       message: ok
-                          ? tr(context, 'Icon changed', 'Icono cambiado')
+                          ? iconChangedMessage(context)
                           : tr(
                               context,
                               'Couldn\'t change the icon.',
@@ -670,6 +683,8 @@ class _AppIconGalleryScreenState extends ConsumerState<AppIconGalleryScreen> {
                 value: _auto,
                 onChanged: (v) async {
                   await ref.read(appIconServiceProvider).setAutoSeasonal(v);
+                  // Turning it off puts your own icon back.
+                  if (!v) await revertSeasonalIcon(ref);
                   setState(() => _auto = v);
                 },
               ),

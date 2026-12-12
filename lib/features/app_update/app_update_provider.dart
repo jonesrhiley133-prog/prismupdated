@@ -1,5 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:prism_plurality/core/services/local_notification_service.dart';
+import 'package:prism_plurality/shared/notify.dart';
 
 import 'package:prism_plurality/features/app_update/app_update_service.dart';
 
@@ -97,6 +103,7 @@ class AppUpdateNotifier extends Notifier<AppUpdateState> {
         lastChecked: now ?? DateTime.now(),
         dismissedBuild: state.dismissedBuild,
       );
+      if (info != null) unawaited(_notifyOnce(info));
     } on AppUpdateException catch (e) {
       state = AppUpdateState(
         phase: quiet ? AppUpdatePhase.idle : AppUpdatePhase.error,
@@ -104,6 +111,29 @@ class AppUpdateNotifier extends Notifier<AppUpdateState> {
         lastChecked: now ?? DateTime.now(),
         dismissedBuild: state.dismissedBuild,
       );
+    }
+  }
+
+  static const _notifiedKey = 'prism.appUpdate.notifiedBuild';
+  static const _notificationId = 1500099000;
+
+  /// Posts one system notification per new build, so an update is noticed
+  /// even when Home (and its banner) isn't open.
+  Future<void> _notifyOnce(AppUpdateInfo info) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if ((prefs.getInt(_notifiedKey) ?? 0) >= info.buildNumber) return;
+      await prefs.setInt(_notifiedKey, info.buildNumber);
+      await ref
+          .read(localNotificationServiceProvider)
+          .showImmediate(
+            id: _notificationId,
+            title: 'Prism ${info.version} is available',
+            body: 'Open Prism to see what changed and update.',
+            details: PrismNotify.details('prism_updates', 'App updates'),
+          );
+    } on Object catch (e) {
+      debugPrint('Update notification failed: $e');
     }
   }
 

@@ -14,6 +14,7 @@ import 'package:prism_plurality/features/cycle/utils/cycle_stats.dart';
 import 'package:prism_plurality/features/cycle/views/cycle_screen.dart';
 import 'package:prism_plurality/features/insights/providers/insight_providers.dart';
 import 'package:prism_plurality/features/insights/utils/insight_engine.dart';
+import 'package:prism_plurality/features/insights/views/insights_across_prism.dart';
 import 'package:prism_plurality/features/locations/providers/location_providers.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/mood/data/body_map.dart';
@@ -191,6 +192,7 @@ class _DailyInsightsScreenState extends ConsumerState<DailyInsightsScreen> {
       else
         for (final p in insight.patterns) _PatternTile(pattern: p),
       const SizedBox(height: 16),
+      InsightsAcrossPrism(day: _day),
       if (insight.suggestions.isNotEmpty) ...[
         _SectionTitle(l10n.insightsSuggestions),
         for (final s in insight.suggestions) _SuggestionTile(suggestion: s),

@@ -1,7 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
+import 'package:prism_plurality/core/database/database_providers.dart';
 import 'package:prism_plurality/domain/models/calendar_event.dart';
+import 'package:prism_plurality/domain/models/member.dart';
+import 'package:prism_plurality/domain/models/mood_entry.dart';
+import 'package:prism_plurality/features/members/providers/members_providers.dart';
+import 'package:prism_plurality/features/mood/providers/mood_providers.dart';
 import 'package:prism_plurality/features/appearance/services/appearance_store.dart';
 import 'package:prism_plurality/features/calendar/providers/calendar_providers.dart';
 import 'package:prism_plurality/features/companions/companion_data.dart';
@@ -497,6 +502,47 @@ class WrapActions {
         else
           i,
     ];
+    // System stats: fronting, sleep, mood check-ins and new headmates.
+    // Read here (not in wrapItemsProvider) so years of history aren't
+    // rebuilt every time something changes.
+    try {
+      final sessions = await ref
+          .read(frontingSessionRepositoryProvider)
+          .getSessionsBetween(from, to);
+      for (final f in sessions) {
+        if (f.isDeleted) continue;
+        final a = f.startTime.isBefore(from) ? from : f.startTime;
+        final e = f.endTime ?? DateTime.now();
+        final b = e.isAfter(to) ? to : e;
+        final mins = b.difference(a).inMinutes;
+        if (mins <= 0) continue;
+        items.add(
+          WrapItem(
+            id: f.id,
+            kind: f.isSleep ? 'sleep' : 'front',
+            at: a,
+            memberId: f.isSleep ? null : f.memberId,
+            value: mins,
+            extra: {'end': b.millisecondsSinceEpoch},
+          ),
+        );
+      }
+    } catch (_) {}
+    for (final m in ref.read(moodEntriesProvider).value ?? const <MoodEntry>[]) {
+      items.add(
+        WrapItem(
+          id: m.id,
+          kind: 'mood',
+          at: m.recordedAt,
+          memberId: m.memberId,
+          value: m.mood,
+          extra: {'emotions': m.emotions},
+        ),
+      );
+    }
+    for (final m in ref.read(allMembersProvider).value ?? const <Member>[]) {
+      items.add(WrapItem(id: m.id, kind: 'member', at: m.createdAt, memberId: m.id));
+    }
     if (highlights.isNotEmpty) {
       final journal =
           ref.read(trackerKindProvider(TrackerKind.journalEntry)).value ??

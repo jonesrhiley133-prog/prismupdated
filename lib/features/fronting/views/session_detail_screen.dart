@@ -25,6 +25,7 @@ import 'package:prism_plurality/shared/widgets/prism_button.dart';
 import 'package:prism_plurality/shared/widgets/prism_dialog.dart';
 import 'package:prism_plurality/shared/widgets/prism_toast.dart';
 import 'package:prism_plurality/features/fronting/ui/delete_strategy_dialog.dart';
+import 'package:prism_plurality/features/fronting/widgets/front_stats_sections.dart';
 import 'package:prism_plurality/features/fronting/widgets/fronting_duration_text.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/members/utils/member_profile_header_resolver.dart';
@@ -390,6 +391,10 @@ class _SessionDetailBody extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
+
+        // This headmate's fronting and mood over the last 30 days.
+        if (!session.isSleep && session.memberId != null)
+          MemberFrontStatsSections(memberId: session.memberId!),
 
         // Confidence
         if (session.confidence != null) ...[

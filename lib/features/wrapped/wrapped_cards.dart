@@ -271,7 +271,7 @@ class WrapCardView extends ConsumerWidget {
             _rise(0.5, Text(card.note, style: TextStyle(fontSize: u * 0.042))),
           ],
         );
-      case 'games' || 'musicNew' || 'highlights':
+      case 'games' || 'musicNew' || 'highlights' || 'systemFronting' || 'systemCheckins':
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -323,7 +323,7 @@ class WrapCardView extends ConsumerWidget {
               ),
           ],
         );
-      case 'gameCategories' || 'colors':
+      case 'gameCategories' || 'colors' || 'systemRhythm':
         final max = card.chart.fold<num>(1, (a, c) => math.max(a, c.$2));
         final colors = card.kind == 'colors';
         return Column(

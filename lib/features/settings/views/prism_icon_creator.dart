@@ -13,7 +13,7 @@ import 'package:prism_plurality/core/app_icon/icon_catalog.dart';
 import 'package:prism_plurality/core/app_icon/icon_scenes.dart';
 import 'package:prism_plurality/features/experiences/color_sheet.dart';
 import 'package:prism_plurality/features/settings/views/app_icon_gallery.dart'
-    show IconArtView, iconMasks;
+    show IconArtView, iconChangedMessage, iconMasks;
 import 'package:prism_plurality/features/settings/views/app_icon_maker.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 import 'package:prism_plurality/shared/widgets/prism_section.dart';
@@ -352,7 +352,7 @@ class _CreatorState extends ConsumerState<_Creator> {
         PrismToast.show(
           context,
           message: ok
-              ? tr(context, 'Icon changed', 'Icono cambiado')
+              ? iconChangedMessage(context)
               : tr(context, 'Couldn\'t change the icon.', 'No se pudo cambiar el icono.'),
         );
       }

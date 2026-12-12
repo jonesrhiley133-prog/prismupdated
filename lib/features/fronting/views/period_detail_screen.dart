@@ -20,6 +20,7 @@ import 'package:prism_plurality/features/fronting/validation/fronting_validation
 import 'package:prism_plurality/features/fronting/views/period_detail_args.dart';
 import 'package:prism_plurality/features/fronting/views/session_detail_screen.dart';
 import 'package:prism_plurality/features/fronting/widgets/comments_for_range_section.dart';
+import 'package:prism_plurality/features/fronting/widgets/front_stats_sections.dart';
 import 'package:prism_plurality/features/fronting/widgets/fronting_duration_text.dart';
 import 'package:prism_plurality/features/members/navigation/member_navigation_branch.dart';
 import 'package:prism_plurality/features/members/providers/members_batch_provider.dart';
@@ -316,6 +317,12 @@ class _PeriodDetailScreenState extends ConsumerState<PeriodDetailScreen> {
             _BrieflyJoinedSection(sessionIds: widget.sessionIds),
             _AlwaysPresentSection(sessionIds: widget.sessionIds),
           ],
+          GroupFrontStatsSections(
+            memberIds: [
+              for (final id in widget.sessionIds)
+                ?ref.watch(sessionByIdProvider(id)).value?.memberId,
+            ],
+          ),
           if (commentRange != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),

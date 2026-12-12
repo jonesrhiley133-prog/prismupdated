@@ -205,6 +205,7 @@ class WrapCard {
 
 /// Card categories the user can include or leave out.
 const wrapCategories = <String, String>{
+  'system': 'System stats',
   'entertainment': 'Games & play',
   'music': 'Music',
   'creativity': 'Creativity',
@@ -216,6 +217,7 @@ const wrapCategories = <String, String>{
 };
 
 String wrapCategoryOf(String kind) => switch (kind) {
+  'systemFronting' || 'systemRhythm' || 'systemCheckins' => 'system',
   'games' || 'gameCategories' || 'gameMoments' => 'entertainment',
   'music' || 'musicArtists' || 'musicNew' => 'music',
   'creativity' || 'colors' => 'creativity',
@@ -323,6 +325,10 @@ List<WrapCard> generateWrap(WrapInput input) {
   );
 
   final companionOnly = s.type == 'companion';
+
+  if (!companionOnly && want('system')) {
+    cards.addAll(_systemCards(input, of));
+  }
 
   if (!companionOnly && want('entertainment')) {
     final games = of('game');
@@ -658,4 +664,114 @@ List<Map<String, Object?>> generateWrapJson(Map<String, Object?> raw) {
     ],
   );
   return [for (final c in generateWrap(input)) c.toJson()];
+}
+
+
+String _hours(num minutes) {
+  final m = minutes.round();
+  if (m < 60) return '${m}m';
+  final h = m ~/ 60, r = m % 60;
+  return r == 0 ? '${h}h' : '${h}h ${r}m';
+}
+
+/// Fronting, sleep and check-in stats. Counts only what was recorded and
+/// never ranks headmates (no per-person times or "top fronter").
+List<WrapCard> _systemCards(
+  WrapInput input,
+  List<WrapItem> Function(String) of,
+) {
+  final out = <WrapCard>[];
+  final whole = input.scope.type == 'system';
+  // Fronting sessions: [at] is the start, value the minutes inside the
+  // period (clipped by the data layer), extra['end'] the end (ms).
+  final fronts = of('front');
+  if (fronts.isNotEmpty) {
+    final total = fronts.fold<num>(0, (a, f) => a + f.value);
+    final people = {for (final f in fronts) ?f.memberId}.length;
+    final longest = fronts.fold<num>(0, (a, f) => f.value > a ? f.value : a);
+    final days = input.to.difference(input.from).inDays.clamp(1, 100000);
+    // Time with two or more headmates fronting at once.
+    final edges = <(int, int)>[];
+    for (final f in fronts) {
+      final a = f.at.millisecondsSinceEpoch;
+      final b = (f.extra['end'] as num?)?.toInt() ?? a + (f.value * 60000).round();
+      edges
+        ..add((a, 1))
+        ..add((b, -1));
+    }
+    edges.sort((x, y) => x.$1 != y.$1 ? x.$1.compareTo(y.$1) : x.$2.compareTo(y.$2));
+    var depth = 0, last = 0, co = 0;
+    for (final (t, d) in edges) {
+      if (depth >= 2) co += t - last;
+      depth += d;
+      last = t;
+    }
+    final newMembers = of('member').length;
+    out.add(
+      WrapCard(
+        id: 'systemFronting',
+        kind: 'systemFronting',
+        title: 'Fronting',
+        headline: '${_hours(total)} fronted',
+        subtitle: 'across ${_plural(fronts.length, 'fronting change')}',
+        items: [
+          if (whole) ('Headmates who fronted', '$people', '🫂'),
+          if (co > 0) ('Co-fronting', _hours(co / 60000), '🤝'),
+          ('Longest stretch', _hours(longest), '⏳'),
+          ('Average a day', _hours(total / days), '📅'),
+          if (whole && newMembers > 0) ('New headmates added', '$newMembers', '🌱'),
+        ],
+      ),
+    );
+    if (fronts.length >= 3) {
+      final buckets = {'Night': 0, 'Morning': 0, 'Afternoon': 0, 'Evening': 0};
+      final week = {for (final d in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) d: 0};
+      for (final f in fronts) {
+        final h = f.at.hour;
+        final k = h < 6 ? 'Night' : h < 12 ? 'Morning' : h < 18 ? 'Afternoon' : 'Evening';
+        buckets[k] = buckets[k]! + 1;
+        final w = const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][f.at.weekday - 1];
+        week[w] = week[w]! + 1;
+      }
+      final busiest = buckets.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+      out.add(
+        WrapCard(
+          id: 'systemRhythm',
+          kind: 'systemRhythm',
+          title: 'Your rhythm',
+          headline: 'Most changes happened in the ${busiest.toLowerCase()}',
+          chart: [
+            for (final e in buckets.entries) (e.key, e.value),
+            if (input.to.difference(input.from).inDays >= 7)
+              for (final e in week.entries) (e.key, e.value),
+          ],
+          note: 'Fronting changes by time of day${input.to.difference(input.from).inDays >= 7 ? ' and day of the week' : ''}.',
+        ),
+      );
+    }
+  }
+  final moods = of('mood');
+  final sleeps = of('sleep');
+  if (moods.isNotEmpty || sleeps.isNotEmpty) {
+    final emo = _top(moods.expand((m) => (m.extra['emotions'] as List?)?.cast<String>() ?? const <String>[]), 3);
+    final avgMood = moods.isEmpty ? 0 : moods.fold<num>(0, (a, m) => a + m.value) / moods.length;
+    final faces = ['😞', '🙁', '😐', '🙂', '😄'];
+    final sleepTotal = sleeps.fold<num>(0, (a, x) => a + x.value);
+    out.add(
+      WrapCard(
+        id: 'systemCheckins',
+        kind: 'systemCheckins',
+        title: 'Checking in',
+        headline: moods.isNotEmpty ? _plural(moods.length, 'mood check-in') : _plural(sleeps.length, 'sleep logged', 'sleeps logged'),
+        items: [
+          if (moods.isNotEmpty)
+            ('Average mood', '${avgMood.toStringAsFixed(1)} / 5', faces[(avgMood.round() - 1).clamp(0, 4)]),
+          for (final (e, n) in emo) ('Felt $e', _plural(n, 'time'), '💭'),
+          if (sleeps.isNotEmpty) ('Sleep tracked', _plural(sleeps.length, 'night'), '🌙'),
+          if (sleeps.isNotEmpty) ('Average sleep', _hours(sleepTotal / sleeps.length), '😴'),
+        ],
+      ),
+    );
+  }
+  return out;
 }

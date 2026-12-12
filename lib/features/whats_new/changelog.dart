@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:prism_plurality/features/whats_new/changelog_generated.dart';
+
 /// Text in each supported language; falls back to English.
 @immutable
 class LocalizedText {
@@ -29,8 +31,27 @@ class ChangelogRelease {
   final List<LocalizedText> fixes;
 }
 
-/// Newest first. Add an entry (and bump pubspec.yaml) with every release.
-final List<ChangelogRelease> prismChangelog = [
+/// Every release, newest first: the hand-written (translated) notes below,
+/// plus every other release in CHANGELOG.md (see changelog_generated.dart,
+/// made by tool/sync_changelog.py), so new releases always show in the app.
+final List<ChangelogRelease> prismChangelog = () {
+  final have = {for (final r in _translatedChangelog) r.version};
+  final all = [
+    ..._translatedChangelog,
+    for (final r in generatedChangelog)
+      if (!have.contains(r.version)) r,
+  ];
+  int key(String v) {
+    final p = v.split('.').map(int.parse).toList();
+    return p[0] * 1000000 + p[1] * 1000 + p[2];
+  }
+
+  all.sort((a, b) => key(b.version).compareTo(key(a.version)));
+  return all;
+}();
+
+/// Notes with Spanish translations, newest first.
+final List<ChangelogRelease> _translatedChangelog = [
   ChangelogRelease(
     version: '0.43.1',
     date: DateTime(2026, 11, 25),

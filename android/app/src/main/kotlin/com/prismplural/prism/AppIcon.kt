@@ -15,6 +15,7 @@ import android.os.Build
 object AppIcon {
     private const val PREFS = "prism_app_icon"
     private const val KEY = "current"
+    private const val PENDING = "pending"
 
     /** The original icons (logo over a drawn background). */
     private val baseIds = listOf(
@@ -84,10 +85,33 @@ object AppIcon {
         return ids.filter { isEnabled(context, it) }
     }
 
-    fun current(context: Context): String = enabled(context).firstOrNull() ?: "classic"
+    fun current(context: Context): String =
+        prefs(context).getString(PENDING, null)?.takeIf { it in ids }
+            ?: enabled(context).firstOrNull() ?: "classic"
+
+    /**
+     * Chooses [id]. Switching launcher aliases makes many launchers (and some
+     * Android versions) close the app, so the switch waits until the person
+     * leaves Prism: see [applyPending], called from MainActivity.
+     */
+    fun set(context: Context, id: String): Boolean {
+        if (id !in ids) return false
+        prefs(context).edit().putString(PENDING, id).apply()
+        return true
+    }
+
+    /** Applies a chosen icon, if one is waiting. Safe to call any time Prism is in the background. */
+    fun applyPending(context: Context) {
+        val id = prefs(context).getString(PENDING, null) ?: return
+        prefs(context).edit().remove(PENDING).apply()
+        try {
+            switchNow(context, id)
+        } catch (_: Exception) {
+        }
+    }
 
     /** Enables [id] first, then disables the others, so there is never a moment with no icon. */
-    fun set(context: Context, id: String): Boolean {
+    private fun switchNow(context: Context, id: String): Boolean {
         if (id !in ids) return false
         val pm = context.packageManager
         val on = enabled(context)

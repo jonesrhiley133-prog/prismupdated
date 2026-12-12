@@ -50,6 +50,18 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingWidgetOpen: String? = null
     private var pendingWidgetOpenId: Int = -1
 
+    // A new app icon is applied once Prism is in the background, because
+    // switching launcher entries can close the app on many launchers.
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        AppIcon.applyPending(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (isFinishing) AppIcon.applyPending(this)
+    }
+
     override fun onDestroy() {
         PrismWidgets.channel = null
         MusicPlayback.channel = null
