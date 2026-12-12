@@ -236,26 +236,6 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "current" -> result.success(AppIcon.current(this))
-                    "pinShortcut" -> {
-                        val png = call.argument<ByteArray>("png")
-                        if (png == null) {
-                            result.error("bad_args", "png missing", null)
-                        } else {
-                            try {
-                                result.success(AppIcon.pinCustomShortcut(this, png, call.argument<String>("label") ?: "Prism"))
-                            } catch (e: Exception) {
-                                result.error("pin_failed", e.message, null)
-                            }
-                        }
-                    }
-                    "updateShortcut" -> {
-                        val png = call.argument<ByteArray>("png")
-                        try {
-                            result.success(png != null && AppIcon.updatePinnedShortcut(this, png, call.argument<String>("label") ?: "Prism"))
-                        } catch (e: Exception) {
-                            result.success(false)
-                        }
-                    }
                     "set" -> {
                         val id = call.argument<String>("id")
                         try {

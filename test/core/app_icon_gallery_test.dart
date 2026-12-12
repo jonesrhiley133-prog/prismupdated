@@ -8,6 +8,7 @@ import 'package:prism_plurality/core/app_icon/app_icon.dart';
 import 'package:prism_plurality/core/app_icon/custom_icon.dart';
 import 'package:prism_plurality/core/app_icon/icon_art.dart';
 import 'package:prism_plurality/core/app_icon/icon_catalog.dart';
+import 'package:prism_plurality/core/app_icon/icon_scenes.dart';
 import 'package:prism_plurality/domain/models/tracker_record.dart';
 import 'package:prism_plurality/features/appearance/appearance_library.dart';
 import 'package:prism_plurality/features/seasonal/seasonal_catalog.dart';
@@ -59,7 +60,7 @@ void main() {
     expect(d.map((x) => sig(x.art)).toSet(), hasLength(60));
     // Not recolours: many different backdrop/figure compositions.
     expect(
-      d.map((x) => '${x.art.bg}|${x.art.fg}').toSet().length,
+      d.map((x) => '${x.art.bg}|${x.art.trims}|${x.art.deco}').toSet().length,
       greaterThan(45),
     );
     for (final g in iconArtGroups) {
@@ -67,22 +68,46 @@ void main() {
     }
     for (final x in d) {
       expect(iconBackgrounds, contains(x.art.bg));
-      expect(iconFigures, contains(x.art.fg));
+      expect(x.art.fg, 'prism', reason: 'every icon keeps the Prism shape');
       _paint(x.art);
     }
   });
 
-  test('15 seasonal icons per holiday and season', () {
+  test('20 plurality designs, each its own scene around the Prism', () {
+    final d = pluralIconDesigns;
+    expect(d, hasLength(20));
+    expect(d.map((x) => x.id).toSet(), hasLength(20));
+    expect(d.map((x) => x.en).toSet(), hasLength(20));
+    for (final x in d) {
+      expect(x.art.fg, 'prism');
+      expect(x.art.trims, isNotEmpty, reason: x.id);
+      for (final t in x.art.trims) {
+        expect(iconTrims, contains(t), reason: '${x.id}: $t');
+      }
+      expect(iconDesignById(x.id)?.id, x.id);
+      _paint(x.art);
+    }
+  });
+
+  test('5 seasonal icons per holiday and season, drawn scenes on the Prism', () {
     for (final c in seasonalCollections) {
       final list = seasonalIconDesigns(c.id);
-      expect(list, hasLength(15), reason: c.id);
-      expect(list.map((x) => x.id).toSet(), hasLength(15));
+      expect(list, hasLength(5), reason: c.id);
+      expect(list.map((x) => x.id).toSet(), hasLength(5));
       expect(
-        list.map((x) => '${x.art.bg}|${x.art.glyph}|${x.art.c1}').toSet(),
-        hasLength(15),
+        list.map((x) => '${x.art.scene}|${x.art.v}|${x.art.trims}').toSet(),
+        hasLength(5),
         reason: c.id,
       );
-      expect(iconDesignById(list[7].id)?.id, list[7].id);
+      for (final x in list) {
+        expect(x.art.fg, 'prism');
+        expect(iconScenes, contains(x.art.scene), reason: x.id);
+        for (final t in x.art.trims) {
+          expect(iconTrims, contains(t), reason: '${x.id}: $t');
+        }
+      }
+      expect(iconDesignById(list[3].id)?.id, list[3].id);
+      expect(appIconPresetById(list[3].id)?.art, isNotNull);
     }
     _paint(seasonalIconDesigns('christmas').first.art);
     expect(
@@ -93,9 +118,13 @@ void main() {
   });
 
   test('every launcher icon has its Android alias and art', () {
-    final all = allAppIconPresets;
-    expect(all, hasLength(92));
-    expect(all.map((p) => p.id).toSet(), hasLength(92));
+    final all = [
+      ...allAppIconPresets,
+      for (final d in allSeasonalIconDesigns)
+        AppIconPreset(d.id, d.en, d.es, art: d.art, group: 'seasonal'),
+    ];
+    expect(allAppIconPresets, hasLength(112));
+    expect(all.map((p) => p.id).toSet(), hasLength(all.length));
     final manifest = File(
       'android/app/src/main/AndroidManifest.xml',
     ).readAsStringSync();
@@ -206,8 +235,8 @@ void main() {
     await t.tap(find.text('Seasonal library'));
     await t.pump(const Duration(milliseconds: 300));
     final first = seasonalCollections.first.id;
-    expect(find.byKey(ValueKey('icon:seas.$first.0')), findsOneWidget);
-    expect(find.byKey(ValueKey('icon:seas.$first.14')), findsOneWidget);
+    expect(find.byKey(ValueKey('icon:seas_${first}_0')), findsOneWidget);
+    expect(find.byKey(ValueKey('icon:seas_${first}_4')), findsOneWidget);
     expect(
       find.text('Change the icon for holidays automatically'),
       findsOneWidget,

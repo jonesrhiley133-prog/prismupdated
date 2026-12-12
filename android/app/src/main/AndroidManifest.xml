@@ -1503,6 +1503,2166 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name=".LauncherManyFacets"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_many_facets"
+            android:roundIcon="@mipmap/ic_launcher_many_facets"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherInnerWorld"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_inner_world"
+            android:roundIcon="@mipmap/ic_launcher_inner_world"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSystemWeb"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_system_web"
+            android:roundIcon="@mipmap/ic_launcher_system_web"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFrontRoom"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_front_room"
+            android:roundIcon="@mipmap/ic_launcher_front_room"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherCompanions"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_companions"
+            android:roundIcon="@mipmap/ic_launcher_companions"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherMirrorHall"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_mirror_hall"
+            android:roundIcon="@mipmap/ic_launcher_mirror_hall"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherKaleidoscope"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_kaleidoscope"
+            android:roundIcon="@mipmap/ic_launcher_kaleidoscope"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherPatchwork"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_patchwork"
+            android:roundIcon="@mipmap/ic_launcher_patchwork"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherNesting"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_nesting"
+            android:roundIcon="@mipmap/ic_launcher_nesting"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherOrbiting"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_orbiting"
+            android:roundIcon="@mipmap/ic_launcher_orbiting"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlock"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flock"
+            android:roundIcon="@mipmap/ic_launcher_flock"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSharedJournal"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_shared_journal"
+            android:roundIcon="@mipmap/ic_launcher_shared_journal"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherInnerGarden"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_inner_garden"
+            android:roundIcon="@mipmap/ic_launcher_inner_garden"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSwitching"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_switching"
+            android:roundIcon="@mipmap/ic_launcher_switching"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherMist"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_mist"
+            android:roundIcon="@mipmap/ic_launcher_mist"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherGrounding"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_grounding"
+            android:roundIcon="@mipmap/ic_launcher_grounding"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherBridges"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_bridges"
+            android:roundIcon="@mipmap/ic_launcher_bridges"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherKeyring"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_keyring"
+            android:roundIcon="@mipmap/ic_launcher_keyring"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherTapestry"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_tapestry"
+            android:roundIcon="@mipmap/ic_launcher_tapestry"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherLighthouse"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_lighthouse"
+            android:roundIcon="@mipmap/ic_launcher_lighthouse"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_christmas_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_christmas_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_christmas_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_christmas_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_christmas_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_christmas_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_christmas_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_christmas_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_christmas_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_christmas_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_christmas_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_christmas_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_christmas_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_christmas_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_christmas_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_halloween_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_halloween_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_halloween_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_halloween_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_halloween_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_halloween_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_halloween_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_halloween_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_halloween_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_halloween_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_halloween_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_halloween_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_halloween_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_halloween_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_halloween_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_thanksgiving_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_thanksgiving_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_thanksgiving_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_thanksgiving_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_thanksgiving_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_thanksgiving_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_thanksgiving_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_thanksgiving_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_thanksgiving_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_thanksgiving_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_thanksgiving_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_thanksgiving_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_thanksgiving_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_thanksgiving_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_thanksgiving_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_nye_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_nye_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_nye_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_nye_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_nye_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_nye_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_nye_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_nye_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_nye_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_nye_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_nye_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_nye_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_nye_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_nye_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_nye_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_newyear_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_newyear_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_newyear_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_newyear_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_newyear_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_newyear_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_newyear_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_newyear_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_newyear_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_newyear_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_newyear_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_newyear_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_newyear_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_newyear_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_newyear_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_valentine_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_valentine_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_valentine_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_valentine_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_valentine_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_valentine_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_valentine_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_valentine_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_valentine_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_valentine_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_valentine_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_valentine_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_valentine_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_valentine_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_valentine_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_easter_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_easter_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_easter_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_easter_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_easter_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_easter_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_easter_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_easter_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_easter_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_easter_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_easter_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_easter_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_easter_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_easter_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_easter_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_lunarnewyear_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_lunarnewyear_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_lunarnewyear_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_lunarnewyear_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_lunarnewyear_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_lunarnewyear_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_lunarnewyear_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_lunarnewyear_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_lunarnewyear_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_lunarnewyear_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_lunarnewyear_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_lunarnewyear_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_lunarnewyear_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_lunarnewyear_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_lunarnewyear_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_midautumn_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_midautumn_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_midautumn_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_midautumn_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_midautumn_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_midautumn_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_midautumn_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_midautumn_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_midautumn_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_midautumn_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_midautumn_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_midautumn_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_midautumn_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_midautumn_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_midautumn_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_chuseok_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_chuseok_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_chuseok_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_chuseok_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_chuseok_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_chuseok_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_chuseok_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_chuseok_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_chuseok_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_chuseok_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_chuseok_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_chuseok_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_chuseok_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_chuseok_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_chuseok_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_seollal_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_seollal_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_seollal_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_seollal_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_seollal_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_seollal_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_seollal_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_seollal_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_seollal_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_seollal_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_seollal_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_seollal_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_seollal_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_seollal_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_seollal_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_diwali_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_diwali_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_diwali_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_diwali_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_diwali_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_diwali_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_diwali_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_diwali_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_diwali_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_diwali_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_diwali_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_diwali_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_diwali_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_diwali_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_diwali_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_holi_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_holi_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_holi_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_holi_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_holi_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_holi_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_holi_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_holi_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_holi_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_holi_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_holi_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_holi_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_holi_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_holi_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_holi_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_ramadan_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_ramadan_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_ramadan_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_ramadan_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_ramadan_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_ramadan_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_ramadan_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_ramadan_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_ramadan_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_ramadan_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_ramadan_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_ramadan_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_ramadan_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_ramadan_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_ramadan_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_eidfitr_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_eidfitr_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_eidfitr_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_eidfitr_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_eidfitr_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_eidfitr_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_eidfitr_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_eidfitr_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_eidfitr_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_eidfitr_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_eidfitr_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_eidfitr_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_eidfitr_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_eidfitr_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_eidfitr_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_eidadha_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_eidadha_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_eidadha_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_eidadha_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_eidadha_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_eidadha_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_eidadha_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_eidadha_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_eidadha_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_eidadha_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_eidadha_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_eidadha_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_eidadha_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_eidadha_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_eidadha_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_hanukkah_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_hanukkah_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_hanukkah_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_hanukkah_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_hanukkah_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_hanukkah_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_hanukkah_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_hanukkah_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_hanukkah_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_hanukkah_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_hanukkah_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_hanukkah_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_hanukkah_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_hanukkah_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_hanukkah_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_kwanzaa_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_kwanzaa_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_kwanzaa_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_kwanzaa_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_kwanzaa_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_kwanzaa_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_kwanzaa_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_kwanzaa_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_kwanzaa_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_kwanzaa_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_kwanzaa_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_kwanzaa_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_kwanzaa_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_kwanzaa_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_kwanzaa_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_diademuertos_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_diademuertos_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_diademuertos_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_diademuertos_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_diademuertos_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_diademuertos_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_diademuertos_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_diademuertos_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_diademuertos_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_diademuertos_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_diademuertos_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_diademuertos_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_diademuertos_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_diademuertos_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_diademuertos_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_mardigras_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_mardigras_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_mardigras_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_mardigras_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_mardigras_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_mardigras_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_mardigras_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_mardigras_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_mardigras_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_mardigras_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_mardigras_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_mardigras_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_mardigras_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_mardigras_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_mardigras_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_carnival_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_carnival_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_carnival_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_carnival_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_carnival_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_carnival_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_carnival_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_carnival_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_carnival_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_carnival_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_carnival_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_carnival_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_carnival_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_carnival_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_carnival_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_stpatricks_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_stpatricks_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_stpatricks_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_stpatricks_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_stpatricks_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_stpatricks_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_stpatricks_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_stpatricks_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_stpatricks_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_stpatricks_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_stpatricks_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_stpatricks_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_stpatricks_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_stpatricks_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_stpatricks_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_pride_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_pride_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_pride_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_pride_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_pride_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_pride_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_pride_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_pride_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_pride_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_pride_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_pride_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_pride_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_pride_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_pride_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_pride_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_childrensday_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_childrensday_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_childrensday_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_childrensday_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_childrensday_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_childrensday_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_childrensday_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_childrensday_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_childrensday_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_childrensday_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_childrensday_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_childrensday_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_childrensday_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_childrensday_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_childrensday_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_earthday_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_earthday_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_earthday_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_earthday_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_earthday_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_earthday_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_earthday_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_earthday_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_earthday_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_earthday_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_earthday_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_earthday_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_earthday_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_earthday_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_earthday_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_cherryblossom_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_cherryblossom_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_cherryblossom_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_cherryblossom_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_cherryblossom_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_cherryblossom_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_cherryblossom_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_cherryblossom_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_cherryblossom_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_cherryblossom_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_cherryblossom_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_cherryblossom_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_cherryblossom_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_cherryblossom_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_cherryblossom_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_spring_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_spring_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_spring_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_spring_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_spring_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_spring_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_spring_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_spring_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_spring_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_spring_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_spring_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_spring_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_spring_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_spring_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_spring_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_summer_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_summer_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_summer_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_summer_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_summer_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_summer_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_summer_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_summer_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_summer_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_summer_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_summer_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_summer_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_summer_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_summer_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_summer_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_autumn_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_autumn_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_autumn_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_autumn_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_autumn_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_autumn_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_autumn_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_autumn_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_autumn_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_autumn_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_autumn_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_autumn_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_autumn_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_autumn_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_autumn_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_winter_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_winter_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_winter_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_winter_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_winter_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_winter_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_winter_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_winter_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_winter_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_winter_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_winter_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_winter_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_winter_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_winter_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_winter_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_rainy_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_rainy_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_rainy_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_rainy_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_rainy_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_rainy_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_rainy_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_rainy_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_rainy_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_rainy_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_rainy_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_rainy_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_rainy_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_rainy_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_rainy_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_monsoon_0"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_monsoon_0"
+            android:roundIcon="@mipmap/ic_launcher_seas_monsoon_0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_monsoon_1"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_monsoon_1"
+            android:roundIcon="@mipmap/ic_launcher_seas_monsoon_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_monsoon_2"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_monsoon_2"
+            android:roundIcon="@mipmap/ic_launcher_seas_monsoon_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_monsoon_3"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_monsoon_3"
+            android:roundIcon="@mipmap/ic_launcher_seas_monsoon_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherSeas_monsoon_4"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_seas_monsoon_4"
+            android:roundIcon="@mipmap/ic_launcher_seas_monsoon_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
         <!-- Locations: native_geofence (OS geofencing, no constant GPS). -->
         <receiver
             android:name="com.chunkytofustudios.native_geofence.receivers.NativeGeofenceBroadcastReceiver"

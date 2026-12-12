@@ -152,8 +152,8 @@ String _platformNote(BuildContext context) {
   return switch (defaultTargetPlatform) {
     TargetPlatform.android => tr(
       context,
-      'Permanent icons switch Prism\'s real launcher icon (some launchers take a few seconds). Seasonal and custom icons go on a home-screen shortcut, because Android only switches between icons built into the app; once added, seasonal changes update it without asking again.',
-      'Los iconos permanentes cambian el icono real del lanzador. Los de temporada y personalizados van en un acceso directo, porque Android solo cambia entre iconos incluidos; después se actualiza sin preguntar.',
+      'Every built-in icon, seasonal ones included, changes Prism\'s real app icon. No shortcut is added. Some launchers take a few seconds to update. Custom designs can be exported as images.',
+      'Todos los iconos incluidos, también los de temporada, cambian el icono real de Prism. No se añade ningún acceso directo. Algunos lanzadores tardan unos segundos. Los diseños propios se pueden exportar como imagen.',
     ),
     TargetPlatform.iOS => tr(
       context,
@@ -367,20 +367,16 @@ class _AppIconGalleryScreenState extends ConsumerState<AppIconGalleryScreen> {
           PrismButton(
             label: kIsWeb
                 ? tr(ctx, 'Use on this tab', 'Usar en esta pestaña')
-                : tr(
-                    ctx,
-                    'Add as home-screen icon',
-                    'Añadir a la pantalla de inicio',
-                  ),
-            icon: Icons.add_to_home_screen,
+                : tr(ctx, 'Use as app icon', 'Usar como icono de la app'),
+            icon: Icons.check,
             tone: PrismButtonTone.filled,
             expanded: true,
             onPressed: !appIconSupported
                 ? () {}
                 : () async {
                     final ok = await ref
-                        .read(appIconServiceProvider)
-                        .setDesign(d);
+                        .read(appIconProvider.notifier)
+                        .select(d.id);
                     ref
                         .read(appearanceLibraryProvider.notifier)
                         .used('icon:${d.id}');
@@ -389,17 +385,11 @@ class _AppIconGalleryScreenState extends ConsumerState<AppIconGalleryScreen> {
                     PrismToast.show(
                       context,
                       message: ok
-                          ? (kIsWeb
-                                ? tr(context, 'Icon changed', 'Icono cambiado')
-                                : tr(
-                                    context,
-                                    'Confirm to add it to your home screen',
-                                    'Confirma para añadirlo a la pantalla de inicio',
-                                  ))
+                          ? tr(context, 'Icon changed', 'Icono cambiado')
                           : tr(
                               context,
-                              'This launcher doesn\'t support home-screen shortcuts.',
-                              'Este lanzador no admite accesos directos.',
+                              'Couldn\'t change the icon.',
+                              'No se pudo cambiar el icono.',
                             ),
                     );
                   },
@@ -636,8 +626,8 @@ class _AppIconGalleryScreenState extends ConsumerState<AppIconGalleryScreen> {
               Text(
                 tr(
                   context,
-                  'Fifteen icons for each holiday and season, kept apart from the permanent set. Seasonal decorations never change your icon on their own.',
-                  'Quince iconos para cada fiesta y estación. Las decoraciones de temporada nunca cambian tu icono por sí solas.',
+                  'Five icons for each holiday and season, each a real app icon. Seasonal decorations never change your icon on their own.',
+                  'Cinco iconos para cada fiesta y estación, cada uno un icono real de la app. Las decoraciones de temporada nunca cambian tu icono por sí solas.',
                 ),
                 style: theme.textTheme.bodySmall,
               ),
@@ -649,8 +639,8 @@ class _AppIconGalleryScreenState extends ConsumerState<AppIconGalleryScreen> {
                 ),
                 subtitle: tr(
                   context,
-                  'Uses a seasonal icon while a holiday you celebrate is showing in Seasonal Living, then goes back. Android: updates the Prism home-screen shortcut once you\'ve added one.',
-                  'Usa un icono de temporada mientras se muestra una fiesta que celebras y luego vuelve. Android: actualiza el acceso directo de Prism.',
+                  'Uses a seasonal icon while a holiday you celebrate is showing in Seasonal Living, then goes back to the icon you picked.',
+                  'Usa un icono de temporada mientras se muestra una fiesta que celebras y luego vuelve al icono que elegiste.',
                 ),
                 value: _auto,
                 onChanged: (v) async {

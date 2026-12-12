@@ -2,6 +2,19 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.73.0] - 2026-12-12
+
+### Changed
+
+- **Every app icon is redrawn around the Prism shape.** All gallery icons and all seasonal icons now show the Prism pyramid in the middle, with a hand-drawn background and decorations made for each theme. Christmas icons have a snowy night with pine trees, and the Prism wears string lights, baubles, a star, a snow cap or a gift ribbon. Halloween has a full moon, bats and a witch's hat or a glowing pumpkin face. The other holidays and seasons each get their own scenes and decorations too: lanterns, menorah and kinara candles, papel picado, cherry blossoms, carp streamers, fireworks and more.
+- **Seasonal icons change Prism's real app icon.** Picking a seasonal icon, or letting Prism change it for a holiday, now switches the actual launcher icon, the same way the other icons do. Prism no longer adds a shortcut to your home screen. When the holiday ends, the icon you picked yourself comes back.
+- **Custom icons from Icon Studio no longer add a home-screen shortcut on Android.** Android only lets an app use icons that are built into it, so your own designs are saved in Prism and can be exported as an image. If an older version of Prism added a shortcut, it is turned off the next time you change the icon, and you can remove it.
+- Each holiday and season now has five seasonal icons.
+
+### Added
+
+- **20 new plurality icons:** Many Facets, Inner World, System Web, Front Room, Companions, Hall of Mirrors, Kaleidoscope, Patchwork, Nesting, Orbiting, Flock, Shared Journal, Inner Garden, Switching, Mist, Grounding, Bridges, Keyring, Tapestry and Lighthouse. Each one is a real app icon with its own scene around the Prism.
+
 ## [0.72.1] - 2026-12-12
 
 ### Fixed

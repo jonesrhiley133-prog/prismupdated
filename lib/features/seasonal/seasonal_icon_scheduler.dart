@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,23 +33,21 @@ class _SeasonalIconSchedulerState extends ConsumerState<SeasonalIconScheduler> {
     if (!await svc.autoSeasonal()) return;
     final d = designFor(v);
     if (d?.id == _applied) return;
+    final icons = ref.read(appIconProvider.notifier);
     if (d != null) {
-      if (await svc.setDesign(d, ask: false)) _applied = d.id;
+      if (await icons.select(d.id, remember: false)) _applied = d.id;
       return;
     }
-    // The holiday is over: put the usual icon back.
-    final current = ref.read(appIconProvider).value ?? 'classic';
-    final preset = appIconPresetById(current);
-    if (kIsWeb && preset != null) {
-      await svc.set(current);
-    } else if (preset?.art != null) {
-      await svc.setDesign(
-        IconDesign(preset!.id, preset.en, preset.es, preset.group, preset.art!),
-        ask: false,
-      );
+    // The holiday is over: put the person's own icon back.
+    if (_applied == null && !_isSeasonal(ref.read(appIconProvider).value)) {
+      return;
     }
+    final back = await svc.chosen();
+    if (back != 'custom') await icons.select(back, remember: false);
     _applied = null;
   }
+
+  static bool _isSeasonal(String? id) => id != null && id.startsWith('seas_');
 
   @override
   void initState() {

@@ -88,14 +88,61 @@ fairycore|Fairycore|Fairycore|cute|bokeh|flower|none|sparkles|2A2340|6E8B5E|F6C1
 
 int _hex(String h) => 0xFF000000 | int.parse(h, radix: 16);
 
+/// The figure each older design used, now a decoration on the Prism.
+const _figureTrims = <String, List<String>>{
+  'planet': ['ring', 'ringFront'],
+  'moon': ['moon'],
+  'sun': ['sun'],
+  'star': ['star'],
+  'constellation': ['constellation'],
+  'crystal': ['crystals'],
+  'mushroom': ['mushrooms'],
+  'leaf': ['leavesGreen'],
+  'cloud': ['clouds'],
+  'drop': ['drops'],
+  'flower': ['flowers'],
+  'heart': ['heart'],
+  'bow': ['bow'],
+  'note': ['notes'],
+  'gamepad': ['pixels'],
+  'candy': ['candy'],
+  'arch': ['arch'],
+  'fan': ['fan'],
+  'bolt': ['bolt'],
+  'pencil': ['sketch'],
+};
+
+/// Extra theme decorations for particular designs.
+const _extraTrims = <String, List<String>>{
+  'galactic': ['orbit', 'orbitFront'],
+  'forest': ['leavesGreen'],
+  'ocean': ['waterline'],
+  'rainyWindow': ['drops'],
+  'knitted': ['scarf'],
+  'victorian': ['goldEdges'],
+  'stainedGlass': ['goldEdges'],
+  'artDeco': ['goldEdges'],
+  'plush': ['bow'],
+  'dreamcore': ['clouds'],
+  'botanical': ['vines'],
+  'kawaii': ['hearts'],
+  'pixel': ['pixels'],
+  'futuristic': ['ring', 'ringFront'],
+  'cottagecore': ['flowerCrown'],
+};
+
+const _glowGroups = {'celestial', 'tech'};
+
 List<IconDesign>? _permanent;
 
-/// The 60 permanent designs, every one a different composition.
+/// The 60 permanent designs. Each keeps the Prism in the middle, on a
+/// backdrop drawn for its theme, with decorations on the Prism itself.
 List<IconDesign> get permanentIconDesigns => _permanent ??= [
   for (final l in _rows.split('\n'))
     if (l.trim().isNotEmpty)
       () {
         final p = l.split('|');
+        final logo = p[6] == 'none' ? 'color' : p[6];
         return IconDesign(
           p[0],
           p[1],
@@ -103,98 +150,187 @@ List<IconDesign> get permanentIconDesigns => _permanent ??= [
           p[3],
           IconArt(
             bg: p[4],
-            fg: p[5],
-            logo: p[6],
+            fg: 'prism',
+            logo: logo,
             deco: p[7],
             c1: _hex(p[8]),
             c2: _hex(p[9]),
             c3: _hex(p[10]),
+            trims: [...?_figureTrims[p[5]], ...?_extraTrims[p[0]]],
+            glow: _glowGroups.contains(p[3]) ? _hex(p[10]) : null,
+          ),
+        );
+      }(),
+];
+
+// id|English|Spanish|bg|logo|deco|c1|c2|c3|glow|trims
+const _pluralRows = '''
+manyFacets|Many Facets|Muchas facetas|nebula|color|sparkles|1A0B3A|3A1C71|FF8FB1|FFB39DFF|refraction,lightBands
+innerWorld|Inner World|Mundo interior|forest|color|stars|14281E|0A1A12|FFE9A8|FFFFE9A8|doorway,leavesGreen
+systemWeb|System Web|Red del sistema|starfield|color|none|0D1B3E|1E2F5E|FFFFFF|FF9AE6FF|threads
+frontRoom|Front Room|Sala del frente|radial|color|sparkles|5A2A14|1A0A05|FFE9A8|FFFFC94D|halo,lightsWarm
+companions|Companions|Compañía|aurora|color|stars|071A2B|3DFFB2|B37BFF|FFB37BFF|companions
+mirrorHall|Hall of Mirrors|Sala de espejos|grid|color|none|1B0B3A|3A1C71|FF6FD8|FFFF6FD8|mirrors
+kaleidoscope|Kaleidoscope|Caleidoscopio|iridescent|color|sparkles|FFB8E1|A8E6FF|C7B8FF||kaleido
+patchwork|Patchwork|Retazos|knit|color|none|8E6BB0|E9D3F0|F2E3C6||patchwork
+nesting|Nesting|Anidados|radial|color|rings|2E1A5C|120A2A|C9B6FF|FFC9B6FF|nested
+orbiting|Orbiting|En órbita|starfield|color|stars|0A0E2E|231651|FFD6F5|FFFFD6F5|orbit,orbitFront
+flock|Flock|Bandada|clouds|tint|none|F9D5E5|A7C7E7|6E5A9A||birds
+sharedJournal|Shared Journal|Diario compartido|paper|tint|dots|FDF6EC|E8D8C0|8E7CC3||pages
+innerGarden|Inner Garden|Jardín interior|watercolor|color|none|FFF8F0|B5E3C8|E58FA6||garden
+switching|Switching|Cambio|linear|color|stars|FFB627|2A1B5E|FFFFFF|FFFFE9A8|dayNight
+mist|Mist|Niebla|bokeh|color|sparkles|5A6E8C|2A2A4A|F0EAFF|FFF0EAFF|fog
+grounding|Grounding|Anclaje|waves|color|none|0B6E99|073B4C|5FC8E8|FF5FC8E8|anchor
+bridges|Bridges|Puentes|aurora|color|stars|0A1A2E|7CFFCB|FFB8E1|FFFFE9C2|bridge,bubbles
+keyring|Keyring|Llavero|damask|color|none|3A1E4A|C9A227|F1E6D6|FFE8C55A|keys
+tapestry|Tapestry|Tapiz|stained|color|none|2E1A5C|C9A227|7B2D8B||tapestry
+lighthouse|Lighthouse|Faro|waves|color|stars|0A1430|14385C|FFF1C1|FFFFF1C1|beam
+''';
+
+List<IconDesign>? _plural;
+
+/// Twenty plurality designs: many facets, inner worlds, companions, threads.
+List<IconDesign> get pluralIconDesigns => _plural ??= [
+  for (final l in _pluralRows.split('\n'))
+    if (l.trim().isNotEmpty)
+      () {
+        final p = l.split('|');
+        return IconDesign(
+          p[0],
+          p[1],
+          p[2],
+          'plural',
+          IconArt(
+            bg: p[3],
+            fg: 'prism',
+            logo: p[4],
+            deco: p[5],
+            c1: _hex(p[6]),
+            c2: _hex(p[7]),
+            c3: _hex(p[8]),
+            glow: p[9].isEmpty ? null : int.parse(p[9], radix: 16),
+            trims: p[10].split(','),
           ),
         );
       }(),
 ];
 
 IconDesign? iconDesignById(String id) {
-  for (final d in permanentIconDesigns) {
+  for (final d in [...permanentIconDesigns, ...pluralIconDesigns]) {
     if (d.id == id) return d;
   }
-  if (id.startsWith('seas.')) {
-    final dot = id.lastIndexOf('.');
-    final n = int.tryParse(id.substring(dot + 1));
-    final list = seasonalIconDesigns(id.substring(5, dot));
-    if (n != null && n >= 0 && n < list.length) return list[n];
+  final m = RegExp(r'^seas[._]([a-z]+)[._](\d+)$').firstMatch(id);
+  if (m != null) {
+    final list = seasonalIconDesigns(m[1]!);
+    final n = int.parse(m[2]!);
+    if (n < list.length) return list[n];
   }
   return null;
 }
 
-/// Backgrounds and finishing details seasonal icons cycle through, so a
-/// holiday's 15 icons don't just swap colours.
-const _seasonalBgs = [
-  'radial',
-  'starfield',
-  'paper',
-  'stained',
-  'cutout',
-  'glass',
-  'watercolor',
-  'deco',
-  'knit',
-  'stripes',
-  'dots',
-  'frosted',
-  'sunburst',
-  'bokeh',
-  'linear',
-];
-const _seasonalDeco = ['sparkles', 'none', 'dots', 'stars', 'rings'];
+/// How the Prism is lit in each scene: (glass tint, glow behind).
+const _sceneLook = <String, (int?, int?)>{
+  'christmas': (null, 0xFFFFD27A),
+  'halloween': (0xFFFFE6CC, 0xFFFF8A1F),
+  'harvest': (0xFFFFF0DC, 0xFFFFC067),
+  'fireworks': (null, 0xFFFFD34D),
+  'hearts': (0xFFFFE3EC, 0xFFFFFFFF),
+  'meadow': (0xFFD9D0F5, null),
+  'lanterns': (0xFFFFEEDD, 0xFFFFB627),
+  'diyas': (0xFFFFF0D8, 0xFFFFB627),
+  'powder': (0xFFD8CCF5, null),
+  'crescent': (0xFFF4FFF8, 0xFFE8C55A),
+  'candles': (0xFFEAF2FF, 0xFF9AD0FF),
+  'kinara': (0xFFFFF4E0, 0xFFFFB627),
+  'muertos': (0xFFFFF0F4, 0xFFFF9F1C),
+  'carnival': (0xFFF6E8FF, 0xFFFFD34D),
+  'clover': (0xFFEFFFF2, 0xFFB6FF9B),
+  'pride': (null, 0xFFFFFFFF),
+  'koinobori': (0xFFC8DCF5, null),
+  'earth': (0xFFEFFFF6, 0xFF7EC8F0),
+  'blossom': (0xFFF0C8DC, null),
+  'beach': (0xFFFFF6E8, 0xFFFFD34D),
+  'snowpeaks': (0xFFE3EEFF, 0xFFBFE3FF),
+  'rain': (0xFFE8F2FF, null),
+};
+
+/// Five icons per holiday or season: (scene, variant, decorations).
+const _seasonalTable = <String, List<(String, int, String)>>{
+  'christmas': [('christmas', 0, 'snowcap,lights,star'), ('christmas', 1, 'gift'), ('christmas', 2, 'garland,baubles,star'), ('christmas', 3, 'snowcap,icicles,starSilver'), ('christmas', 4, 'lights,baubles')],
+  'halloween': [('halloween', 0, 'witchHat'), ('halloween', 1, 'pumpkin'), ('halloween', 2, 'drips,spider'), ('halloween', 3, 'cobweb,spider'), ('halloween', 4, 'dripsPurple,witchHat')],
+  'thanksgiving': [('harvest', 0, 'leaves'), ('harvest', 1, 'scarf,leaves'), ('harvest', 2, 'lightsWarm'), ('harvest', 3, 'scarf'), ('harvest', 4, 'leaves,lightsWarm')],
+  'nye': [('fireworks', 0, 'partyHat,confetti'), ('fireworks', 1, 'goldEdges,confetti'), ('fireworks', 2, 'streamers'), ('fireworks', 3, 'partyHatPink,streamers'), ('fireworks', 4, 'star,goldEdges')],
+  'newyear': [('fireworks', 3, 'confetti'), ('fireworks', 2, 'partyHat'), ('fireworks', 4, 'goldEdges,lightsWarm'), ('fireworks', 0, 'starSilver,confetti'), ('fireworks', 1, 'partyHatPink')],
+  'valentine': [('hearts', 0, 'heart'), ('hearts', 1, 'hearts,bow'), ('hearts', 2, 'flowerCrown,hearts'), ('hearts', 3, 'heartGold,lightsWarm'), ('hearts', 4, 'gift')],
+  'easter': [('meadow', 0, 'bunny'), ('meadow', 1, 'eggStripes'), ('meadow', 2, 'flowers'), ('meadow', 3, 'bunny,flowers'), ('meadow', 4, 'eggStripes,flowerCrown')],
+  'lunarnewyear': [('lanterns', 0, 'tassel,lantern'), ('lanterns', 1, 'goldEdges,lantern'), ('lanterns', 3, 'tassel'), ('lanterns', 0, 'goldEdges,lightsWarm'), ('lanterns', 1, 'tassel,lightsWarm')],
+  'midautumn': [('lanterns', 2, 'lantern'), ('lanterns', 4, 'goldEdges'), ('lanterns', 2, 'tassel,lightsWarm'), ('lanterns', 4, 'lantern,goldEdges'), ('lanterns', 1, 'lantern')],
+  'chuseok': [('harvest', 0, 'tassel'), ('lanterns', 2, 'leaves'), ('harvest', 3, 'goldEdges,lantern'), ('harvest', 4, 'lantern'), ('lanterns', 4, 'scarfBlue')],
+  'seollal': [('lanterns', 0, 'tassel,goldEdges'), ('snowpeaks', 2, 'tassel'), ('lanterns', 3, 'lantern'), ('snowpeaks', 0, 'scarf,tassel'), ('lanterns', 1, 'goldEdges,lantern')],
+  'diwali': [('diyas', 0, 'flame,marigolds'), ('diyas', 1, 'lightsWarm,marigolds'), ('diyas', 2, 'flame,goldEdges'), ('diyas', 3, 'marigoldCrown'), ('diyas', 4, 'lightsWarm,flame')],
+  'holi': [('powder', 0, 'splash'), ('powder', 1, 'splash,confetti'), ('powder', 2, 'splash,flowerCrown'), ('powder', 3, 'splash,streamers'), ('powder', 4, 'splash')],
+  'ramadan': [('crescent', 0, 'crescent,fanous'), ('crescent', 1, 'crescent'), ('crescent', 2, 'fanous,starPattern'), ('crescent', 3, 'starPattern,goldEdges'), ('crescent', 4, 'crescent,lightsWarm')],
+  'eidfitr': [('crescent', 3, 'crescent,goldEdges'), ('crescent', 0, 'lightsWarm,starPattern'), ('crescent', 1, 'fanous,confetti'), ('crescent', 2, 'crescent,starPattern'), ('crescent', 4, 'goldEdges,fanous')],
+  'eidadha': [('crescent', 4, 'crescent,starPattern'), ('crescent', 2, 'goldEdges'), ('crescent', 3, 'fanous'), ('crescent', 0, 'starPattern,lightsWarm'), ('crescent', 1, 'crescent,goldEdges')],
+  'hanukkah': [('candles', 0, 'menorah,starSilver'), ('candles', 1, 'flameBlue'), ('candles', 2, 'menorah'), ('candles', 3, 'starSilver,lightsWarm'), ('candles', 4, 'menorah,goldEdges')],
+  'kwanzaa': [('kinara', 0, 'kinara'), ('kinara', 1, 'woven'), ('kinara', 2, 'kinara,woven'), ('kinara', 3, 'flame,woven'), ('kinara', 4, 'kinara,goldEdges')],
+  'diademuertos': [('muertos', 0, 'marigoldCrown,papel'), ('muertos', 1, 'skull'), ('muertos', 2, 'marigolds,skull'), ('muertos', 3, 'papel'), ('muertos', 4, 'skull,marigoldCrown')],
+  'mardigras': [('carnival', 0, 'beads,mask'), ('carnival', 1, 'beads'), ('carnival', 2, 'maskGold'), ('carnival', 3, 'mask,confetti'), ('carnival', 4, 'beads,goldEdges')],
+  'carnival': [('carnival', 2, 'maskGold,confetti'), ('carnival', 4, 'streamers,beads'), ('carnival', 1, 'mask'), ('carnival', 0, 'confetti,partyHat'), ('carnival', 3, 'beads,streamers')],
+  'stpatricks': [('clover', 0, 'topHat'), ('clover', 1, 'clovers'), ('clover', 2, 'coins,rainbowEdges'), ('clover', 3, 'topHat,coins'), ('clover', 4, 'clovers,goldEdges')],
+  'pride': [('pride', 0, 'refraction'), ('pride', 1, 'rainbowEdges'), ('pride', 2, 'heart'), ('pride', 3, 'refraction,confetti'), ('pride', 4, 'rainbowEdges,hearts')],
+  'childrensday': [('koinobori', 0, 'kite'), ('koinobori', 1, 'partyHat'), ('koinobori', 2, 'kite,confetti'), ('koinobori', 3, 'flowerCrown'), ('koinobori', 4, 'streamers')],
+  'earthday': [('earth', 0, 'vines'), ('earth', 1, 'vines,flowers'), ('earth', 2, 'leavesGreen'), ('earth', 3, 'vines'), ('earth', 4, 'flowers,leavesGreen')],
+  'cherryblossom': [('blossom', 0, 'blossoms'), ('blossom', 1, 'blossoms,flowerCrown'), ('blossom', 2, 'blossoms,lantern'), ('blossom', 3, 'blossoms,bow'), ('blossom', 4, 'blossoms')],
+  'spring': [('meadow', 3, 'flowers'), ('meadow', 1, 'vines'), ('meadow', 4, 'flowerCrown,birds'), ('meadow', 0, 'umbrella,drops'), ('meadow', 2, 'blossoms')],
+  'summer': [('beach', 0, 'sunglasses'), ('beach', 1, 'lei'), ('beach', 2, 'shells,waterline'), ('beach', 3, 'sunglasses,lei'), ('beach', 4, 'lightsWarm,shells')],
+  'autumn': [('harvest', 1, 'leaves'), ('harvest', 2, 'scarf'), ('harvest', 3, 'leaves,scarf'), ('harvest', 0, 'lightsWarm,leaves'), ('harvest', 4, 'scarf')],
+  'winter': [('snowpeaks', 0, 'snowcap'), ('snowpeaks', 1, 'snowcap,icicles'), ('snowpeaks', 2, 'scarfBlue,snowcap'), ('snowpeaks', 3, 'icicles,starSilver'), ('snowpeaks', 4, 'scarfBlue')],
+  'rainy': [('rain', 0, 'umbrella,drops'), ('rain', 1, 'drops'), ('rain', 2, 'umbrellaBlue'), ('rain', 3, 'drops,leavesGreen'), ('rain', 4, 'umbrellaBlue,drops')],
+  'monsoon': [('rain', 2, 'drops,waterline'), ('rain', 3, 'umbrella'), ('rain', 0, 'waterline'), ('rain', 1, 'umbrellaBlue,waterline'), ('rain', 4, 'drops,birdsLight')],
+};
+
+/// Every holiday and season that has icons.
+Iterable<String> get seasonalIconCollections => _seasonalTable.keys;
 
 final Map<String, List<IconDesign>> _seasonal = {};
 
-/// Fifteen icons for a holiday or season, each built from one of its looks:
-/// that look's colours, one of the collection's own symbols, and its own
-/// backdrop. Kept in a separate library from the permanent designs.
+/// Five icons for a holiday or season. Each is the Prism in a scene drawn
+/// for the occasion, decorated for it (a snow cap and lights at Christmas,
+/// a witch's hat at Halloween, lanterns at Lunar New Year...). All of them
+/// are real launcher icons on Android.
 List<IconDesign> seasonalIconDesigns(String collectionId) =>
     _seasonal.putIfAbsent(collectionId, () {
+      final rows = _seasonalTable[collectionId];
       final col = collectionById(collectionId);
-      // Holidays and seasons only; living genres aren't seasonal.
-      if (col == null || col.kind == SeasonalKind.living) return const [];
-      final glyphs = <String>[];
-      void add(String g) {
-        if (g.trim().isNotEmpty && !glyphs.contains(g)) glyphs.add(g);
+      if (rows == null || col == null || col.kind == SeasonalKind.living) {
+        return const [];
       }
-
-      add(col.emoji);
-      for (final v in col.variations) {
-        v.icons.forEach(add);
-      }
-      for (final v in col.variations) {
-        for (final g in [...v.hangers, ...v.cornerEmoji, ...v.furniture]) {
-          add(g);
-        }
-      }
-      final out = <IconDesign>[];
-      for (var i = 0; i < 15; i++) {
-        final v = col.variations[(i * 5) % col.variations.length];
-        final p = v.palette;
-        final g = glyphs[i % glyphs.length];
-        out.add(
+      final pal = col.variations.first.palette;
+      return [
+        for (final (i, (scene, v, trims)) in rows.indexed)
           IconDesign(
-            'seas.$collectionId.$i',
-            '${col.name} · ${v.name}',
-            '${col.name} · ${v.name}',
+            'seas_${collectionId}_$i',
+            '${col.name} ${i + 1}',
+            '${col.name} ${i + 1}',
             collectionId,
             IconArt(
-              bg: _seasonalBgs[i],
-              fg: 'glyph',
-              glyph: g,
-              logo: i % 3 == 0 ? 'white' : 'none',
-              deco: _seasonalDeco[i % _seasonalDeco.length],
-              c1: p.primary,
-              c2: p.base,
-              c3: p.accent,
+              bg: 'linear',
+              fg: 'prism',
+              scene: scene,
+              v: v,
+              trims: trims.split(','),
+              tint: _sceneLook[scene]?.$1,
+              glow: _sceneLook[scene]?.$2,
+              c1: pal.primary,
+              c2: pal.base,
+              c3: pal.accent,
             ),
           ),
-        );
-      }
-      return out;
+      ];
     });
+
+/// Every seasonal icon, in catalogue order.
+List<IconDesign> get allSeasonalIconDesigns => [
+  for (final c in seasonalIconCollections) ...seasonalIconDesigns(c),
+];

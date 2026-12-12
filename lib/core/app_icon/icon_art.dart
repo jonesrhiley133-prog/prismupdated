@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/painting.dart';
 import 'package:flutter/widgets.dart' show Matrix4;
 
+import 'package:prism_plurality/core/app_icon/icon_scenes.dart';
+
 /// One app icon design, drawn entirely in code so previews cost nothing to
 /// ship. [bg] picks the backdrop, [fg] the central figure, [logo] how the
 /// Prism mark is treated, and [deco] an extra layer of detail.
@@ -19,7 +21,27 @@ class IconArt {
     this.logo = 'color',
     this.deco = 'none',
     this.glyph,
+    this.scene,
+    this.v = 0,
+    this.trims = const [],
+    this.tint,
+    this.glow,
   });
+
+  /// A hand-drawn themed backdrop (see [iconScenes]); replaces [bg].
+  final String? scene;
+
+  /// Which variant of [scene] (palette and layout).
+  final int v;
+
+  /// Decorations on and around the Prism (see [iconTrims]).
+  final List<String> trims;
+
+  /// Multiplies the Prism's glass colour; null keeps it as drawn.
+  final int? tint;
+
+  /// A soft coloured light behind the Prism.
+  final int? glow;
 
   /// See [iconBackgrounds].
   final String bg;
@@ -130,9 +152,38 @@ void paintIconArt(
   final rect = Rect.fromLTWH(0, 0, s, s);
   c.save();
   c.clipRect(rect);
-  _background(c, s, art, seed);
+  if (art.scene != null) {
+    paintIconScene(c, s, art.scene!, art.v, seed);
+  } else {
+    _background(c, s, art, seed);
+  }
   _deco(c, s, art, seed);
-  _figure(c, s, art, logo);
+  if (art.fg == 'prism') {
+    // Every design keeps the Prism itself, decorated for its theme.
+    final g = PrismGeo(s);
+    paintTrimsBehind(c, g, art.trims, logo, seed);
+    final mode = art.logo;
+    drawScenePrism(
+      c,
+      g,
+      logo,
+      tint: switch (mode) {
+        'glass' => const Color(0xD9FFFFFF),
+        'outline' => art.c,
+        'tint' => Color.lerp(const Color(0xFFFFFFFF), art.c, 0.55)!,
+        _ => art.tint == null ? const Color(0xFFFFFFFF) : Color(art.tint!),
+      },
+      glow: art.glow == null ? null : Color(art.glow!),
+      mode: mode,
+      solid: switch (mode) {
+        'black' => const Color(0xFF16161C),
+        _ => null,
+      },
+    );
+    paintTrimsFront(c, g, art.trims, logo, seed);
+  } else {
+    _figure(c, s, art, logo);
+  }
   c.restore();
 }
 

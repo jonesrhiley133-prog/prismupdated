@@ -698,11 +698,7 @@ class _MakerState extends ConsumerState<_Maker> {
         PrismButton(
           label: kIsWeb
               ? tr(context, 'Use this icon', 'Usar este icono')
-              : tr(
-                  context,
-                  'Add to home screen',
-                  'Añadir a la pantalla de inicio',
-                ),
+              : tr(context, 'Save design', 'Guardar diseño'),
           icon: PhosphorIcons.check(),
           tone: PrismButtonTone.filled,
           isLoading: _busy,
@@ -716,19 +712,13 @@ class _MakerState extends ConsumerState<_Maker> {
             PrismToast.show(
               context,
               message: ok
-                  ? (kIsWeb
-                        ? tr(context, 'Icon updated', 'Icono actualizado')
-                        : tr(
-                            context,
-                            'Confirm to add your icon to the home screen',
-                            'Confirma para añadir tu icono a la pantalla de inicio',
-                          ))
+                  ? tr(context, 'Icon updated', 'Icono actualizado')
                   : tr(
                       context,
-                      'This launcher doesn’t support custom icons.',
-                      'Este lanzador no admite iconos personalizados.',
+                      'Design saved. Use Export PNG to keep a copy.',
+                      'Diseño guardado. Usa Exportar PNG para guardar una copia.',
                     ),
-              icon: ok ? PhosphorIcons.check() : PhosphorIcons.warning(),
+              icon: PhosphorIcons.check(),
             );
             if (ok) Navigator.of(context).pop();
           },
@@ -743,8 +733,8 @@ class _MakerState extends ConsumerState<_Maker> {
                 )
               : tr(
                   context,
-                  'Android only lets apps switch between built-in icons, so your design is added as a home-screen shortcut that opens Prism. You can then remove the old icon from your home screen.',
-                  'Android solo permite cambiar entre iconos incluidos, así que tu diseño se añade como acceso directo que abre Prism. Después puedes quitar el icono anterior de la pantalla de inicio.',
+                  'Android only lets an app use icons built into it as its launcher icon, so your own design is saved here and can be exported as an image. Pick any of the built-in icons in the gallery to change the real app icon.',
+                  'Android solo permite usar como icono del lanzador los iconos incluidos en la app, así que tu diseño se guarda aquí y se puede exportar como imagen. Elige un icono de la galería para cambiar el icono real.',
                 ),
           style: theme.textTheme.bodySmall,
         ),
