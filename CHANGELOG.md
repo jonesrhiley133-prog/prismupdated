@@ -2,6 +2,16 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.73.2] - 2026-12-12
+
+### Changed
+
+- **Lunar New Year, Seollal, Mid-Autumn and Chuseok each have their own icon scenes.** Before, they shared the same lantern scene.
+  - **Lunar New Year:** red and gold, with lanterns, strings of firecrackers, gold coins at the base and a gold border along the bottom.
+  - **Seollal:** a snowy morning over a hanok roof, with snowy mountains, a Korean shield kite and saekdong rainbow stripes. Some versions wrap the stripes around the Prism or hang a lucky silk pouch from it.
+  - **Mid-Autumn Festival:** a full moon with the jade rabbit, swirling clouds, an osmanthus branch, a paper lantern and mooncakes around the Prism.
+  - **Chuseok:** the autumn harvest scene, with saekdong stripes or a lucky pouch on the Prism.
+
 ## [0.73.1] - 2026-12-12
 
 ### Changed

@@ -791,6 +791,110 @@ void _loopBow(Canvas c, Offset o, double r, Color col, Color shade, Color light)
   c.drawLine(o + Offset(-r * 0.15, -r * 0.25), o + Offset(-r * 0.15, r * 0.25), _line(light, r * 0.1));
 }
 
+/// A string of red firecrackers hanging from [top].
+void _firecrackers(Canvas c, Offset top, double len, double r) {
+  c.drawLine(top, top + Offset(0, len), _line(const Color(0xFFE8C55A), r * 0.12));
+  final n = (len / (r * 1.5)).floor();
+  for (var i = 1; i <= n; i++) {
+    final y = top.dy + i * r * 1.5;
+    for (final side in [-1.0, 1.0]) {
+      final o = Offset(top.dx + side * r * 0.55, y);
+      c.save();
+      c.translate(o.dx, o.dy);
+      c.rotate(side * 0.5);
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: r * 0.55, height: r * 1.3), Radius.circular(r * 0.12)), _fill(const Color(0xFFE0241E)));
+      c.drawRect(Rect.fromCenter(center: Offset(0, -r * 0.5), width: r * 0.55, height: r * 0.14), _fill(const Color(0xFFE8C55A)));
+      c.restore();
+    }
+  }
+  c.drawPath(_star(top + Offset(0, len + r * 0.8), r * 0.9, points: 4, inner: 0.5), _fill(const Color(0xFFE8C55A)));
+}
+
+/// A curved hanok-style tiled roof spanning the width at height [y].
+void _hanokRoof(Canvas c, double s, double y, double x0, double x1, Color tile, Color wall) {
+  final w = x1 - x0;
+  final eaves = Path()
+    ..moveTo(s * (x0 - 0.03), s * (y - 0.035))
+    ..quadraticBezierTo(s * (x0 + w * 0.12), s * (y + 0.02), s * (x0 + w * 0.5), s * (y + 0.02))
+    ..quadraticBezierTo(s * (x0 + w * 0.88), s * (y + 0.02), s * (x1 + 0.03), s * (y - 0.035))
+    ..lineTo(s * (x1 - w * 0.12), s * (y - 0.1))
+    ..quadraticBezierTo(s * (x0 + w * 0.5), s * (y - 0.08), s * (x0 + w * 0.12), s * (y - 0.1))
+    ..close();
+  c.drawRect(Rect.fromLTRB(s * (x0 + w * 0.1), s * (y + 0.01), s * (x1 - w * 0.1), s * 1.05), _fill(wall));
+  // Wooden posts and lattice windows.
+  for (var i = 0; i <= 4; i++) {
+    final x = s * (x0 + w * 0.1 + (w * 0.8) * i / 4);
+    c.drawLine(Offset(x, s * (y + 0.01)), Offset(x, s), _line(const Color(0xFF6B3A22), s * 0.008));
+  }
+  c.drawPath(eaves, _fill(tile));
+  for (var i = 0; i < 12; i++) {
+    final x = s * (x0 + w * (0.08 + i * 0.077));
+    c.drawLine(Offset(x, s * (y - 0.075)), Offset(x, s * (y + 0.005)), _line(_mix(tile, const Color(0xFFFFFFFF), 0.18), s * 0.003));
+  }
+}
+
+/// Saekdong: the rainbow stripes of a hanbok sleeve.
+const _saekdong = [Color(0xFFE63946), Color(0xFFFFD34D), Color(0xFF2EC45A), Color(0xFF3A7BD5), Color(0xFFFF8FB1), Color(0xFFFFFFFF)];
+
+/// A Korean shield kite (bangpae-yeon): a rectangle with a round hole.
+void _yeon(Canvas c, Offset o, double w, double angle) {
+  c.save();
+  c.translate(o.dx, o.dy);
+  c.rotate(angle);
+  final r = Rect.fromCenter(center: Offset.zero, width: w, height: w * 1.3);
+  c.drawRect(r, _fill(const Color(0xFFFFFBF0)));
+  c.drawRect(Rect.fromLTWH(r.left, r.top, w, w * 0.3), _fill(const Color(0xFFE63946)));
+  c.drawArc(Rect.fromCenter(center: Offset(0, r.top + w * 0.3), width: w * 0.5, height: w * 0.4), 0, math.pi, true, _fill(const Color(0xFF3A7BD5)));
+  c.drawRect(Rect.fromLTWH(r.left, r.bottom - w * 0.12, w, w * 0.12), _fill(const Color(0xFF2EC45A)));
+  c.drawCircle(Offset(0, w * 0.12), w * 0.2, _fill(const Color(0x33000000)));
+  c.drawRect(r, _line(const Color(0xFF6B3A22), w * 0.03));
+  c.drawLine(Offset(r.left, r.top), Offset(r.right, r.bottom), _line(const Color(0x556B3A22), w * 0.02));
+  c.drawLine(Offset(r.right, r.top), Offset(r.left, r.bottom), _line(const Color(0x556B3A22), w * 0.02));
+  final tail = Path()..moveTo(0, r.bottom);
+  for (var i = 1; i <= 6; i++) {
+    tail.lineTo((i.isEven ? 1 : -1) * w * 0.12, r.bottom + i * w * 0.22);
+  }
+  c.drawPath(tail, _line(const Color(0xFFE63946), w * 0.04));
+  c.restore();
+}
+
+/// A round mooncake with a pressed pattern.
+void _mooncake(Canvas c, Offset o, double r) {
+  c.drawOval(Rect.fromCenter(center: o + Offset(0, r * 0.25), width: r * 2.1, height: r * 1.1), _fill(const Color(0xFF8A4F1E)));
+  c.drawOval(Rect.fromCenter(center: o, width: r * 2.1, height: r * 1.1), _fill(const Color(0xFFD9962F)));
+  for (var i = 0; i < 12; i++) {
+    final a = i * math.pi / 6;
+    c.drawCircle(o + Offset(math.cos(a) * r * 0.92, math.sin(a) * r * 0.48), r * 0.1, _fill(const Color(0xFFB8741F)));
+  }
+  c.drawOval(Rect.fromCenter(center: o, width: r * 1.2, height: r * 0.62), _line(const Color(0xFF9A5A18), r * 0.08));
+  c.drawPath(_star(o, r * 0.3, points: 4, inner: 0.4), _fill(const Color(0xFF9A5A18)));
+}
+
+/// A rabbit sitting, seen side on (for the moon).
+void _rabbit(Canvas c, Offset o, double r, Color col) {
+  final p = _fill(col);
+  c.drawOval(Rect.fromCenter(center: o, width: r * 1.6, height: r * 1.2), p);
+  c.drawCircle(o + Offset(r * 0.75, -r * 0.55), r * 0.45, p);
+  for (final dx in [0.6, 0.85]) {
+    c.save();
+    c.translate(o.dx + r * dx, o.dy - r * 0.8);
+    c.rotate(-0.35 + dx * 0.3);
+    c.drawOval(Rect.fromCenter(center: Offset(0, -r * 0.45), width: r * 0.26, height: r * 0.95), p);
+    c.restore();
+  }
+  c.drawCircle(o + Offset(-r * 0.8, r * 0.05), r * 0.22, p);
+}
+
+/// Stylised auspicious clouds: stacked curls.
+void _auspiciousCloud(Canvas c, Offset o, double w, Color col, Color edge) {
+  for (final (dx, dy, r) in [(-0.3, 0.05, 0.2), (0.0, -0.05, 0.26), (0.3, 0.05, 0.2)]) {
+    final cc = o + Offset(dx * w, dy * w);
+    c.drawCircle(cc, r * w, _fill(col));
+    c.drawArc(Rect.fromCircle(center: cc, radius: r * w * 0.6), math.pi, math.pi * 1.5, false, _line(edge, w * 0.025));
+  }
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: o + Offset(0, w * 0.14), width: w * 1.1, height: w * 0.16), Radius.circular(w * 0.08)), _fill(col));
+}
+
 void _palm(Canvas c, Offset base, double h, Color col, {double lean = 0.15}) {
   final top = base + Offset(h * lean, -h);
   final trunk = Path()
@@ -2151,20 +2255,86 @@ void paintIconScene(Canvas c, double s, String scene, int v, int seed) {
       final skies = [
         [_c(0xFFC8102E), _c(0xFF6E0A14)],
         [_c(0xFF14062E), _c(0xFF6E0A2E)],
-        [_c(0xFF1F2A5C), _c(0xFF0A0E2A)],
+        [_c(0xFF8C0A14), _c(0xFF3A0508)],
         [_c(0xFFE8B04A), _c(0xFFC8102E)],
-        [_c(0xFF0A2A2A), _c(0xFF2A4A6E)],
+        [_c(0xFFFF4A2E), _c(0xFF8C0A14)],
       ][k];
       _sky(c, s, skies);
       // Gold plum blossoms scattered across the sky.
       for (var i = 0; i < 12; i++) {
         _flower(c, Offset(_rnd(seed, i) * s, _rnd(seed, i + 9) * s), s * (0.012 + _rnd(seed, i + 2) * 0.01), _c(0xFFE8C55A).withValues(alpha: 0.35), _c(0xFFE8C55A).withValues(alpha: 0.5));
       }
-      if (k == 2 || k == 4) _moon(c, Offset(s * 0.7, s * 0.27), s * 0.09, _c(0xFFFFE9A8), skies.first);
-      for (final (x, len, r) in [(0.24, 0.14, 0.05), (0.78, 0.26, 0.042), (0.16, 0.38, 0.036)]) {
-        if ((k == 2 || k == 4) && x > 0.5) continue;
+      for (final (x, len, r) in [(0.27, 0.14, 0.05), (0.73, 0.2, 0.045)]) {
         _lantern(c, Offset(s * x, 0), s * r, _c(0xFFE0241E), _c(0xFFE8C55A), string: s * len);
       }
+      _firecrackers(c, Offset(s * 0.2, s * 0.32), s * 0.36, s * 0.028);
+      _firecrackers(c, Offset(s * 0.8, s * 0.38), s * 0.3, s * 0.028);
+      // A row of gold ingots and coins along the bottom.
+      c.drawRect(Rect.fromLTWH(0, s * 0.9, s, s * 0.1), _fill(_c(0xFF5A0508)));
+      for (var x = s * 0.04; x < s; x += s * 0.08) {
+        c.drawPath(_star(Offset(x, s * 0.92), s * 0.016, points: 4, inner: 0.45), _fill(_c(0xFFE8C55A).withValues(alpha: 0.7)));
+      }
+    case 'midautumn':
+      // Mid-Autumn: a huge full moon with the jade rabbit, drifting clouds,
+      // osmanthus blossoms and mooncakes.
+      final skies = [
+        [_c(0xFF0A1238), _c(0xFF243C7A)],
+        [_c(0xFF0A2A3A), _c(0xFF1F6E7A)],
+        [_c(0xFF1A0E3A), _c(0xFF4A2A7A)],
+        [_c(0xFF05101F), _c(0xFF0F3A5C)],
+        [_c(0xFF2A1A4A), _c(0xFFB0476A)],
+      ][k];
+      _sky(c, s, skies);
+      _stars(c, s, 18, _c(0xFFFFF1C1), seed, maxY: 0.6);
+      final mo = Offset(s * 0.36, s * 0.36);
+      final mr = s * 0.17;
+      c.drawCircle(mo, mr * 1.35, _glow(_c(0xFFFFE9A8).withValues(alpha: 0.45), s * 0.08));
+      c.drawCircle(mo, mr, _fill(_c(0xFFFFF0C2)));
+      for (final (dx, dy, r) in [(-0.4, -0.3, 0.12), (0.35, 0.25, 0.09), (-0.15, 0.45, 0.07), (0.5, -0.35, 0.06)]) {
+        c.drawCircle(mo + Offset(dx * mr, dy * mr), r * mr, _fill(_c(0xFFF2DC9A)));
+      }
+      _rabbit(c, mo + Offset(-mr * 0.35, -mr * 0.05), mr * 0.28, _c(0xFFE6C77A));
+      final cloud = _mix(skies.last, const Color(0xFFFFFFFF), 0.25);
+      _auspiciousCloud(c, Offset(s * 0.3, s * 0.5), s * 0.14, cloud, skies.first.withValues(alpha: 0.5));
+      _auspiciousCloud(c, Offset(s * 0.74, s * 0.28), s * 0.12, cloud, skies.first.withValues(alpha: 0.5));
+      // Osmanthus branch in the corner.
+      final br = Path()
+        ..moveTo(s * 1.02, s * 0.58)
+        ..quadraticBezierTo(s * 0.86, s * 0.6, s * 0.74, s * 0.7);
+      c.drawPath(br, _line(_c(0xFF3A2414), s * 0.012));
+      for (var i = 0; i < 14; i++) {
+        final o = Offset(s * (0.74 + _rnd(seed, i) * 0.26), s * (0.56 + _rnd(seed, i + 4) * 0.16));
+        c.drawCircle(o, s * 0.009, _fill(_c(0xFFFFB627)));
+      }
+      _lantern(c, Offset(s * 0.66, 0), s * 0.036, _c(0xFFFF8A1F), _c(0xFFE8C55A), string: s * (k.isEven ? 0.38 : 0.32));
+    case 'seollal':
+      // Seollal: a snowy morning over a hanok roof, a shield kite in the
+      // sky and saekdong rainbow stripes.
+      final skies = [
+        [_c(0xFFBFE0FF), _c(0xFFF4F8FF)],
+        [_c(0xFFFFD9E4), _c(0xFFFFF6EC)],
+        [_c(0xFF8EC9F0), _c(0xFFEAF6FF)],
+        [_c(0xFF1F2E5C), _c(0xFF6A7FB8)],
+        [_c(0xFFFFE6B8), _c(0xFFF4FBFF)],
+      ][k];
+      _sky(c, s, skies);
+      if (k == 3) _stars(c, s, 16, _c(0xFFFFFFFF), seed, maxY: 0.5);
+      {
+        final o = Offset(s * 0.74, s * 0.3);
+        c.drawCircle(o, s * 0.12, _glow((k == 3 ? _c(0xFFFFF4D6) : _c(0xFFFF6B5A)).withValues(alpha: 0.35), s * 0.05));
+        c.drawCircle(o, s * 0.07, _fill(k == 3 ? _c(0xFFFFF4D6) : _c(0xFFFF6B5A)));
+      }
+      _mountains(c, s, 0.68, _mix(skies.last, _c(0xFF5A6E9A), 0.45), _c(0xFFFFFFFF), seed);
+      _yeon(c, Offset(s * 0.3, s * 0.32), s * 0.09, -0.2);
+      c.drawLine(Offset(s * 0.3, s * 0.38), Offset(s * 0.22, s * 0.8), _line(_c(0x66333333), s * 0.003));
+      _hanokRoof(c, s, 0.78, 0.0, 1.0, k == 3 ? _c(0xFF2A2E3E) : _c(0xFF3E4656), _c(0xFFF2EBDD));
+      // Snow on the roof ridge.
+      c.drawRect(Rect.fromLTWH(s * 0.12, s * 0.685, s * 0.76, s * 0.012), _fill(_c(0xFFFFFFFF)));
+      // A saekdong band under the eaves.
+      for (var i = 0; i < _saekdong.length; i++) {
+        c.drawRect(Rect.fromLTWH(0, s * (0.8 + i * 0.009), s, s * 0.009), _fill(_saekdong[i].withValues(alpha: 0.9)));
+      }
+      _snowfall(c, s, 18, seed);
     case 'diyas':
       final skies = [
         [_c(0xFF1A0B3A), _c(0xFF4A1A6E)],
@@ -2719,6 +2889,46 @@ void paintTrimsFront(Canvas c, PrismGeo g, List<String> trims, ui.Image? logo, i
         _paintSplash(c, g, [_c(0xFFFF3D7F), _c(0xFFFFC300), _c(0xFF1FB5FF), _c(0xFF7CDB3A), _c(0xFFB04BFF)], seed);
       case 'crescent':
         _scaled(c, g.apex, 1.25, () => _crescentTop(c, g, _c(0xFFE8C55A), _c(0xFF0F3D3A)));
+      case 'mooncakes':
+        final u = g.u;
+        _mooncake(c, g.left + Offset(-u * 2, u * 5), u * 6);
+        _mooncake(c, g.right + Offset(u * 3, u * 6), u * 5.5);
+        _mooncake(c, g.front + Offset(u * 13, u * 3), u * 4.5);
+      case 'saekdong':
+        // Rainbow sleeve stripes wrapped around the Prism's middle.
+        const t0 = 0.5, step = 0.035;
+        for (var i = 0; i < _saekdong.length; i++) {
+          final a = t0 + i * step, b = a + step;
+          for (final (p, q) in [(g.left, g.front), (g.front, g.right)]) {
+            final band = Path()
+              ..moveTo(_lerp(g.apex, p, a).dx, _lerp(g.apex, p, a).dy)
+              ..lineTo(_lerp(g.apex, q, a).dx, _lerp(g.apex, q, a).dy)
+              ..lineTo(_lerp(g.apex, q, b).dx, _lerp(g.apex, q, b).dy)
+              ..lineTo(_lerp(g.apex, p, b).dx, _lerp(g.apex, p, b).dy)
+              ..close();
+            c.drawPath(band, _fill(p == g.left ? _mix(_saekdong[i], const Color(0xFF000000), 0.18) : _saekdong[i]));
+          }
+        }
+      case 'pouch':
+        // Bokjumeoni, a lucky silk pouch, hanging from the right edge.
+        final u = g.u;
+        final top = _lerp(g.front, g.right, 0.5);
+        c.drawLine(top, top + Offset(0, u * 4), _line(const Color(0xFFE8C55A), u * 0.8));
+        final o = top + Offset(0, u * 10);
+        c.save();
+        c.translate(top.dx, top.dy);
+        c.scale(1.5);
+        c.translate(-top.dx, -top.dy);
+        final bag = Path()
+          ..moveTo(o.dx - u * 3, o.dy - u * 5)
+          ..quadraticBezierTo(o.dx - u * 8, o.dy + u * 4, o.dx, o.dy + u * 5)
+          ..quadraticBezierTo(o.dx + u * 8, o.dy + u * 4, o.dx + u * 3, o.dy - u * 5)
+          ..close();
+        c.drawPath(bag, _fill(const Color(0xFFE63946)));
+        c.drawRect(Rect.fromCenter(center: o - Offset(0, u * 4.5), width: u * 7, height: u * 1.6), _fill(const Color(0xFF3A7BD5)));
+        c.drawCircle(o + Offset(0, u * 0.5), u * 1.8, _fill(const Color(0xFFFFD34D)));
+        c.drawPath(bag, _line(const Color(0xFFE8C55A), u * 0.5));
+        c.restore();
       case 'flock':
         final u = g.u;
         _sheep(c, g.left + Offset(-u * 1, u * 6), u * 6, const Color(0xFFFFF8EC), const Color(0xFF2A2020), left: true);
@@ -2826,14 +3036,14 @@ const iconTrims = {
   'clovers', 'coins', 'topHat', 'rainbowEdges', 'vines', 'blossoms', 'sunglasses', 'lei', 'shells', 'drops',
   'waterline', 'crystals', 'mushrooms', 'notes', 'bolt', 'sketch', 'pixels', 'candy', 'clouds', 'ringFront',
   'orbitFront', 'doorway', 'patchwork', 'halo', 'anchor', 'keys', 'nested', 'dayNight', 'fog', 'tapestry', 'pages',
-  'garden', 'lightBands', 'flock',
+  'garden', 'lightBands', 'flock', 'mooncakes', 'saekdong', 'pouch',
 };
 
 /// Every themed scene id.
 const iconScenes = {
   'christmas', 'halloween', 'harvest', 'fireworks', 'hearts', 'meadow', 'lanterns', 'diyas', 'powder', 'crescent',
   'candles', 'kinara', 'muertos', 'carnival', 'clover', 'pride', 'koinobori', 'earth', 'blossom', 'beach',
-  'snowpeaks', 'rain', 'eidfitr', 'eidadha',
+  'snowpeaks', 'rain', 'eidfitr', 'eidadha', 'midautumn', 'seollal',
 };
 
 /// Rotation about a point, for small shapes.
