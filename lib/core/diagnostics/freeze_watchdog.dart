@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:prism_plurality/core/graphics/graphics_platform.dart';
 
 /// Records what Prism was doing when it stops responding.
 ///
@@ -26,8 +27,16 @@ abstract final class FreezeWatchdog {
   static SendPort? _port;
   static String? _reportPath;
   static Timer? _beat;
+  /// Last frame that reached the screen (engine frame timings).
   static Duration _lastFrame = Duration.zero;
+
+  /// Last frame the app itself built (Dart side), shown or not.
+  static Duration _lastUiFrame = Duration.zero;
   static bool _stallLogged = false;
+  static bool _kicked = false;
+  static Duration? _stallStart;
+  static int _stalls = 0;
+  static String _renderer = '?';
   static bool _foreground = true;
   static bool started = false;
   // ignore: unused_field
@@ -81,7 +90,20 @@ abstract final class FreezeWatchdog {
       started = false;
       return;
     }
+    unawaited(
+      GraphicsPlatform.info().then((d) => _renderer = d.renderer ?? 'default'),
+    );
+    SchedulerBinding.instance.addPersistentFrameCallback(
+      (_) => _lastUiFrame = _clock.elapsed,
+    );
     SchedulerBinding.instance.addTimingsCallback((timings) {
+      if (_stallStart != null) {
+        crumb(
+          'drawing again after ${((_clock.elapsed - _stallStart!).inMilliseconds / 1000).toStringAsFixed(1)}s',
+        );
+        _stallStart = null;
+      }
+      _kicked = false;
       for (final t in timings) {
         _lastFrame = _clock.elapsed;
         _stallLogged = false;
@@ -100,7 +122,7 @@ abstract final class FreezeWatchdog {
       onStateChange: (state) {
         crumb('lifecycle ${state.name}');
         _foreground = state == AppLifecycleState.resumed;
-        if (_foreground) _lastFrame = _clock.elapsed;
+        if (_foreground) _lastFrame = _lastUiFrame = _clock.elapsed;
         // Backgrounded apps may be frozen by Android; don't report that.
         _port?.send(state == AppLifecycleState.resumed ? 'active' : 'idle');
       },
@@ -120,15 +142,33 @@ abstract final class FreezeWatchdog {
       final waiting =
           SchedulerBinding.instance.hasScheduledFrame ||
           SchedulerBinding.instance.transientCallbackCount > 0;
+      final now = _clock.elapsed;
+      // A frame was asked for but the screen hasn't called back to build it
+      // for a while: the request to the display (vsync) was likely lost.
+      // Asking again is harmless if one is already on its way.
+      if (waiting &&
+          _foreground &&
+          !_kicked &&
+          now - _lastFrame > const Duration(milliseconds: 1500) &&
+          now - _lastUiFrame > const Duration(milliseconds: 1500)) {
+        _kicked = true;
+        PlatformDispatcher.instance.scheduleFrame();
+      }
       if (waiting &&
           _foreground &&
           !_stallLogged &&
-          _clock.elapsed - _lastFrame > const Duration(seconds: 4)) {
+          now - _lastFrame > const Duration(seconds: 4)) {
         _stallLogged = true;
+        _stallStart = _lastFrame;
+        _stalls++;
+        // Built recently but nothing reached the screen: the renderer (GPU)
+        // is stuck. Nothing built: the display stopped asking for frames.
+        final built = now - _lastUiFrame < const Duration(seconds: 2);
         crumb(
-          'frames stalled ${(_clock.elapsed - _lastFrame).inSeconds}s '
-          '(animations running: ${SchedulerBinding.instance.transientCallbackCount}, '
-          'phase: ${SchedulerBinding.instance.schedulerPhase.name})',
+          'frames stalled ${(now - _lastFrame).inSeconds}s, '
+          '${built ? 'built but not shown (renderer)' : 'none built (display not asking)'}'
+          ' (animations running: ${SchedulerBinding.instance.transientCallbackCount}, '
+          'renderer: $_renderer, stall #$_stalls)',
         );
         _port?.send(_trail.join('\n'));
         _port?.send('stall');
@@ -180,7 +220,7 @@ void _watch(List<Object?> args) {
           'Prism stopped drawing the screen\n'
           'Version: $version\n'
           'When: ${now.toIso8601String()}\n'
-          'No frames for over 4s. If a "UI thread busy" line is just above, app code was blocking; otherwise drawing (GPU) was stuck.\n'
+          'No frames for over 4s. If a "UI thread busy" line is just above, app code was blocking. "built but not shown" means the renderer (GPU) was stuck; if that keeps happening, try Settings, Graphics & Performance, Hardware acceleration: Compatibility. "none built" means the screen stopped asking Prism for frames.\n'
           '\nLast events (seconds since start):\n$trail\n',
         );
       } catch (_) {}

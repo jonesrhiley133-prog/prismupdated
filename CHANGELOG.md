@@ -2,6 +2,16 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.72.1] - 2026-12-12
+
+### Fixed
+
+- **Prism recovers by itself when the screen stops updating.** Sometimes Android stops asking Prism for new frames, and the screen sits still for several seconds even though the app is fine. Prism now notices after about a second and a half and asks the screen again, so the picture comes back right away.
+
+### Changed
+
+- **Freeze reports say more about what went wrong.** A "stopped drawing" report now shows whether Prism had drawn the frame and the graphics card didn't show it, or whether the screen had stopped asking for frames at all. It also shows which renderer was in use and how long each pause lasted. If the graphics card is the problem, the report suggests the Compatibility setting under Graphics & Performance, Hardware acceleration.
+
 ## [0.72.0] - 2026-12-12
 
 ### Changed
