@@ -2,6 +2,40 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.70.0] - 2026-12-12
+
+### Added
+
+- **A redesigned Notes home.**
+  - A new header shows how many notes you have and how many are pinned, with buttons for layout and more options.
+  - The search bar now has its own filter button. Search also looks through author names and checklist items.
+  - **Category pills** let you jump between All, Pinned, Shared, Tags and Folders. You can choose which pills appear and in what order, from Favorites, Checklists, Headmates, Archived, Recently edited, Notebooks, Templates, Quick notes and Attachments.
+  - **Pinned notes** sit in their own row at the top. You can scroll it sideways, reorder it, collapse it or open them all with "View all". The row hides itself when nothing is pinned.
+  - **Recent notes** show in a two-column masonry grid with cards of different heights. Tablets and desktops get more columns, sized to the space the list actually has.
+  - **The new-note button** is a rounded square above the navigation bar. Tap it to make a note, or press and hold it to pick what kind of note to make.
+- **Note cards show more at a glance.**
+  - Checklist cards show the items with tick circles, a progress bar and a count such as "1/3". Ticking an item saves straight away. The cards stay where they are for a few seconds so they don't jump while you're ticking.
+  - Cards with pictures show the picture or a small collage. Audio shows a waveform with a play button, and links and documents get their own rows.
+  - Each card shows the date, tags, author and attachment icons. You can turn each of these off.
+- **Card backgrounds.** There are 114 painted backgrounds in 16 styles, such as celestial, cozy, nature, cottagecore, gothic, cyberpunk, pixel and seasonal. You can also use your own picture, cropped with Prism's cropper. For any note, or several at once, you can change the background colour, opacity, overlay, text, border, corners and accent colour. Backgrounds can follow your theme colours, and their illustrations can be turned off for one note or for all notes.
+- **More layouts:** Masonry (the new default), Compact masonry, Uniform grid, Detailed list, Compact list, Notebook collection, Sticky-note board and Timeline. The layout menu also sets columns, spacing, padding, corner size, preview length and title size, and which details cards show. Layouts you had already picked are kept.
+- **More ways to sort:** oldest first, Z to A, by author and by note type.
+- **Note menu additions:** Open and Customize appearance. When several notes are selected, you can change all their appearances at once.
+- **Notes settings** are now grouped into Appearance, Organization, Editing, Privacy and Data. New options include:
+  - the default layout, category, notebook, template, paper, font and card background;
+  - spell check, and a word count in the editor;
+  - whether reminder notifications show the note's text.
+
+### Changed
+
+- **More of the app animates.** Some sections used to switch instantly when you changed a filter, range or view. They now fade in like the rest of Prism. This covers:
+  - Nourish: switching days on Today, and filtering meals, insights, the pantry, the food library and recipes;
+  - Music tabs, Achievements, the Friends list, habit statistics and a finance account's balance range;
+  - the work schedule, poll statistics, the Living looks gallery and the fronting statistics calendar.
+
+  These fades stay off when reduced motion is on.
+- **Notes redraw less.** Ticking a checklist or editing one note now redraws only that note's card, not the whole list. Cards that haven't changed are reused, and painted backgrounds are drawn once and cached.
+
 ## [0.69.0] - 2026-12-11
 
 ### Changed
