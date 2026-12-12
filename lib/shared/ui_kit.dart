@@ -27,6 +27,7 @@ export 'package:prism_plurality/shared/theme/prism_shapes.dart'
         PrismClipRound,
         PrismCircleAvatar;
 export 'package:prism_plurality/shared/widgets/app_shell.dart' show NavBarInset;
+export 'package:prism_plurality/shared/widgets/entrance_fade.dart';
 export 'package:prism_plurality/shared/widgets/section_switcher.dart';
 export 'package:prism_plurality/shared/widgets/clamped_body.dart';
 export 'package:prism_plurality/shared/widgets/empty_state.dart';

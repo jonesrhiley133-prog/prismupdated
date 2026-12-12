@@ -225,7 +225,7 @@ class StudioSettings {
   }
 
   /// Layout used where none was chosen (masonry unless changed).
-  String get defaultLayout => StudioLayout.values.contains(_f['defaultLayout']) ? _f['defaultLayout'] as String : StudioLayout.masonry;
+  String get defaultLayout => StudioLayout.values.contains(_f['defaultLayout']) ? _f['defaultLayout'] as String : StudioLayout.list;
 
   String sortFor(String place) {
     final m = _f['sorts'];
@@ -276,9 +276,6 @@ class StudioSettings {
   /// Show text of private notes in card previews (off by default).
   bool get privatePreviews => _f['privatePreviews'] == true;
 
-  /// The moon and clouds beside the Notes heading.
-  bool get headerArt => _f['headerArt'] != false;
-
   /// Shared notes' text in reminder notifications.
   bool get notifyText => _f['notifyText'] != false;
 
@@ -314,7 +311,7 @@ abstract final class NoteCategory {
   static const templates = 'templates';
   static const quick = 'quick';
   static const attachments = 'attachments';
-  static const defaults = [all, pinned, shared, tags, folders];
+  static const defaults = [all, pinned, folders, tags];
   static const values = [all, pinned, shared, tags, folders, favorites, checklists, headmates, archived, recent, notebooks, templates, quick, attachments];
 
   /// Categories that browse something (tags, folders…) instead of listing notes.

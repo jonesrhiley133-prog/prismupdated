@@ -460,3 +460,152 @@ class _CardFooter extends StatelessWidget {
     ]);
   }
 }
+
+/// A note as a full-width row: icon tile, title, one line of preview, and a
+/// line of date, tag and counts, with the note menu and favourite star on the
+/// right. Pinned rows get an accent stripe and a pin. Watches only its own
+/// note, so ticking or editing another note doesn't rebuild it.
+class NoteRowCard extends ConsumerWidget {
+  const NoteRowCard({super.key, required this.id, required this.state, required this.cfg, this.pinned = false, this.selected = false, this.selecting = false, this.open = false});
+  final String id;
+  final NotesWorkspaceState state;
+  final NoteCardConfig cfg;
+  final bool pinned;
+  final bool selected;
+  final bool selecting;
+  final bool open;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final v = ref.watch(noteViewByIdProvider(id));
+    if (v == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final p = cfg.prefs;
+    final hidden = v.isPrivate && !cfg.privatePreviews;
+    final info = hidden ? null : _infoOf(v.note);
+    final title = v.title.isEmpty ? tr(context, 'Untitled', 'Sin título') : v.title;
+    var preview = hidden ? '' : notePreview(NoteCard._withoutChecklist(v.note.body, info?.checklist.isNotEmpty ?? false), max: 160);
+    if (preview == title) preview = '';
+    final accent = v.color != null ? Color(v.color!) : cs.primary;
+    final author = p.showAvatar ? ref.watch(noteMembersProvider)[v.note.memberId] : null;
+    final small = theme.textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant);
+    final checks = info?.checklist ?? const <(String, bool)>[];
+    final files = info == null ? 0 : info.files.length + info.images.length + info.audio.length + info.videos;
+    final radius = BorderRadius.circular(18);
+
+    final bg = selected
+        ? cs.primary.withValues(alpha: 0.16)
+        : open
+        ? cs.primary.withValues(alpha: 0.10)
+        : cs.surfaceContainerHigh;
+
+    final meta = Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      if (p.showDate) Text(cardDate(context, v.updated, cfg.dateStyle), style: small),
+      if (p.showTags && v.tags.isNotEmpty)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(color: accent.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(10)),
+          child: Text(v.tags.first, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelMedium?.copyWith(color: accent, fontWeight: FontWeight.w600)),
+        ),
+      if (p.showChecklist && checks.isNotEmpty)
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(PhosphorIcons.checkSquare(), size: 15, color: cs.onSurfaceVariant),
+          const SizedBox(width: 4),
+          Text('${checks.where((c) => c.$2).length}/${checks.length}', style: small),
+        ]),
+      if (p.showAttachments && files > 0)
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(PhosphorIcons.paperclip(), size: 15, color: cs.onSurfaceVariant),
+          const SizedBox(width: 3),
+          Text('$files', style: small),
+        ]),
+      if (v.reminder != null && !v.reminderDone) Icon(PhosphorIcons.bell(), size: 15, color: cs.onSurfaceVariant),
+      if (v.isPrivate) Icon(PhosphorIcons.eyeSlash(), size: 15, color: cs.onSurfaceVariant),
+      if (author != null) MemberDot(author, size: 20),
+    ]);
+
+    final tile = Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(15)),
+      child: selecting
+          ? Icon(selected ? PhosphorIcons.checkCircle(PhosphorIconsStyle.fill) : PhosphorIcons.circle(), size: 24, color: selected ? cs.primary : cs.onSurfaceVariant)
+          : Icon(v.icon != null ? iconFor(v.icon) : noteTypeIcon(v.type), size: 24, color: accent),
+    );
+
+    return Semantics(
+      button: true,
+      selected: selected || open,
+      label: '$title. $preview',
+      child: Material(
+        color: bg,
+        shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.45))),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => selecting ? state.toggleSelect(v.id) : state.openNote(v.id),
+          onLongPress: () => state.toggleSelect(v.id),
+          onSecondaryTap: () => state.noteMenu(v),
+          child: Container(
+            decoration: pinned ? BoxDecoration(border: Border(left: BorderSide(color: accent, width: 4))) : null,
+            padding: EdgeInsets.fromLTRB(pinned ? 12 : 14, 14, 4, 14),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              tile,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  if (hidden) ...[
+                    const SizedBox(height: 4),
+                    Text(tr(context, 'Hidden from previews', 'Oculta en vistas previas'), maxLines: 1, style: theme.textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic, color: cs.onSurfaceVariant)),
+                  ] else if (preview.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                  ],
+                  if (p.showMeta) ...[const SizedBox(height: 10), meta],
+                ]),
+              ),
+              const SizedBox(width: 4),
+              Column(mainAxisSize: MainAxisSize.min, children: [
+                if (pinned)
+                  _PlainIconButton(icon: PhosphorIcons.pushPin(PhosphorIconsStyle.fill), color: accent, tooltip: tr(context, 'Note actions', 'Acciones de la nota'), onTap: () => state.noteMenu(v))
+                else if (!selecting)
+                  _PlainIconButton(icon: PhosphorIcons.dotsThreeVertical(PhosphorIconsStyle.bold), color: cs.onSurfaceVariant, tooltip: tr(context, 'Note actions', 'Acciones de la nota'), onTap: () => state.noteMenu(v)),
+                const SizedBox(height: 8),
+                _PlainIconButton(
+                  icon: v.favorite ? PhosphorIcons.star(PhosphorIconsStyle.fill) : PhosphorIcons.star(),
+                  color: v.favorite ? accent : cs.onSurfaceVariant,
+                  tooltip: v.favorite ? tr(context, 'Remove from favorites', 'Quitar de favoritas') : tr(context, 'Add to favorites', 'Añadir a favoritas'),
+                  onTap: () => ref.read(noteActionsProvider).setMeta(v.id, {NoteField.favorite: v.favorite ? null : true}),
+                ),
+              ]),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A bare icon with a round tap area, for the edge of a note row.
+class _PlainIconButton extends StatelessWidget {
+  const _PlainIconButton({required this.icon, required this.color, required this.tooltip, required this.onTap});
+  final IconData icon;
+  final Color color;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Semantics(
+      button: true,
+      label: tooltip,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 22,
+        child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 20, color: color)),
+      ),
+    ),
+  );
+}

@@ -116,7 +116,6 @@ Future<void> showLayoutSheet(BuildContext context, WidgetRef ref, String place) 
           PrismSwitchRow(title: tr(ctx, 'Checklists', 'Listas'), subtitle: tr(ctx, 'Tick items right on the card', 'Marca elementos en la tarjeta'), value: p.showChecklist, onChanged: (v) => setCards(p.copyWith(showChecklist: v))),
           PrismSwitchRow(title: tr(ctx, 'Images, audio, links and files', 'Imágenes, audio, enlaces y archivos'), value: p.showAttachments, onChanged: (v) => setCards(p.copyWith(showAttachments: v))),
           PrismSwitchRow(title: tr(ctx, 'Background illustrations', 'Ilustraciones de fondo'), subtitle: tr(ctx, 'Turn off to keep the same layout with plain cards', 'Desactívalo para tarjetas lisas con el mismo diseño'), value: s.decorations, onChanged: (v) => studio.updateSettings({'decorations': v})),
-          PrismSwitchRow(title: tr(ctx, 'Moon and clouds by the heading', 'Luna y nubes junto al título'), value: s.headerArt && s.decorations, onChanged: (v) => studio.updateSettings({'headerArt': v, if (v) 'decorations': true})),
         ]),
       ),
     ]);

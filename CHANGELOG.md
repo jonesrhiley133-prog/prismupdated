@@ -2,6 +2,39 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.71.0] - 2026-12-12
+
+### Added
+
+- **Formatting in every chat.** Prism Social messages now show formatting the same way the main chat does. Strikethrough (`~~like this~~`) and bulleted or numbered lists now work too. Formatting is typed straight into the message box; nothing extra sits on top of it.
+- **A formatting guide in chat settings.** Under Settings, Chat, Messages & data, "Formatting guide" lists every format, what to type and how the message will look.
+
+### Changed
+
+- **A calmer Notes page.**
+  - The header shows the page name and how many notes you have, next to buttons for notebooks, sort, layout and options, and a round + button for a new note. Press and hold the + to choose another kind of note. It replaces the floating button.
+  - The search bar is rounded, with a filter button beside it.
+  - The pills are now All, Pinned, Folders and Tags by default. You can still add more from "Customize categories".
+  - Pinned notes are listed as full-width cards with an accent stripe. Tap "2 notes" to fold the section away or open it again.
+  - Every note is a card showing:
+    - an icon, the title and one line of preview;
+    - the date, the first tag, checklist progress, attachments and the author;
+    - a ⋮ menu and a star you can tap to favourite it.
+
+    On tablets and computers, cards sit side by side.
+  - The moon and clouds by the heading are gone, along with their setting.
+  - New installs start with this list layout. If you'd picked a layout before, you keep it.
+- **A cleaner note editor on phones.**
+  - The top of a note now shows only the back button, the save status and the ⋮ menu. Reading view, distraction-free mode, "Writing as", page appearance and the outline are in that menu.
+  - The rows of type, notebook, author and tag chips under the title are gone. Change these from the ⋮ menu instead.
+  - The title and text are no longer boxed in outlines. They sit right on the page, lined up with each other.
+  - Drag handles only show next to the line you're editing.
+  - The formatting bar appears once you start writing.
+- **Notes and Nourish animate.**
+  - Notes fade in one after another when the page opens, and again when you switch category, sort or layout. Scrolling back to a note doesn't replay it.
+  - Nourish's Today cards fade in one after another, and other Nourish tabs fade in when you open them.
+  - These animations stay off with reduced motion.
+
 ## [0.70.0] - 2026-12-12
 
 ### Added

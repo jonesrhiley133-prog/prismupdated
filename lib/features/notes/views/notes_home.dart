@@ -68,6 +68,30 @@ class _NotesLibraryState extends ConsumerState<NotesLibrary> {
     return card;
   }
 
+  Widget _row(String id, NoteCardConfig cfg, {bool pinned = false}) {
+    final w = widget;
+    final key = (pinned, cfg, w.selected.contains(id), w.selecting, w.openId == id);
+    final k = 'row$pinned$id';
+    final hit = _rows[k];
+    if (hit != null && hit.$1 == key) return hit.$2;
+    final card = NoteRowCard(key: ValueKey(k), id: id, state: w.state, cfg: cfg, pinned: pinned, selected: w.selected.contains(id), selecting: w.selecting, open: w.openId == id);
+    _rows[k] = (key, card);
+    return card;
+  }
+
+  final _rows = <String, (Object, Widget)>{};
+
+  // Notes fade in once when the list first shows or when the category,
+  // sort or layout changes; scrolling back to a note doesn't replay it.
+  final _seen = <String>{};
+  Object? _seenFor;
+  int _round = 0;
+
+  Widget _enter(String id, int i, Widget child) {
+    final first = _seen.add(id);
+    return EntranceFade(key: ValueKey('in$_round$id'), index: i, animate: first && i < 14, child: child);
+  }
+
   @override
   Widget build(BuildContext context) {
     final w = widget;
@@ -111,6 +135,12 @@ class _NotesLibraryState extends ConsumerState<NotesLibrary> {
     notes = [for (final id in ids) byId[id]!];
 
     final layout = settings.layoutFor(place);
+    final seenFor = (place, w.category, sort, layout, q.isEmpty);
+    if (seenFor != _seenFor) {
+      _seenFor = seenFor;
+      _seen.clear();
+      _round++;
+    }
     final cfg = (
       prefs: settings.cards,
       decorations: settings.decorations,
@@ -119,14 +149,13 @@ class _NotesLibraryState extends ConsumerState<NotesLibrary> {
       privatePreviews: settings.privatePreviews,
       detail: GraphicsScope.of(context).animationDetail,
     );
-    final prefs = cfg.prefs;
     final width = MediaQuery.sizeOf(context).width;
     final hPad = width < 380 ? 14.0 : 16.0;
     final navInset = NavBarInset.of(context);
-    final bottomPad = navInset + 104;
+    final bottomPad = navInset + 32;
 
     final slivers = <Widget>[
-      SliverToBoxAdapter(child: _NotesHeader(state: w.state, place: place, total: live.length, pinned: pinnedAll.length, art: settings.decorations && settings.headerArt, openId: w.openId)),
+      SliverToBoxAdapter(child: _NotesHeader(state: w.state, place: place, category: w.category, total: live.length, sort: sort, openId: w.openId, hPad: hPad)),
       SliverToBoxAdapter(child: _SearchRow(state: w.state, filter: w.filter, active: rest.activeCount, hPad: hPad)),
       SliverToBoxAdapter(child: _CategoryPills(state: w.state, current: w.category, categories: settings.categories, hPad: hPad)),
       if (!browsing && NoteCategory.ofPlace(place) != place && !_isCategoryPlace(place)) SliverToBoxAdapter(child: _PlaceChip(state: w.state, place: place, count: notes.length, hPad: hPad)),
@@ -164,14 +193,14 @@ class _NotesLibraryState extends ConsumerState<NotesLibrary> {
       slivers.add(SliverToBoxAdapter(child: _TemplatesPane(state: w.state)));
     } else {
       if (showPinnedRow) {
-        slivers.add(SliverToBoxAdapter(child: _PinnedSection(state: w.state, notes: pinned, collapsed: settings.pinnedCollapsed, hPad: hPad, gap: prefs.gap, builder: (id, h) => _card(id, NoteCardKind.pinned, cfg, height: h))));
+        slivers.add(SliverToBoxAdapter(child: _PinnedSection(notes: pinned, collapsed: settings.pinnedCollapsed, hPad: hPad, builder: (id, i) => _enter(id, i, _row(id, cfg, pinned: true)))));
       }
-      slivers.add(SliverToBoxAdapter(child: _RecentHeader(place: place, category: w.category, sort: sort, count: notes.length, hPad: hPad, searching: q.isNotEmpty)));
+      slivers.add(SliverToBoxAdapter(child: _RecentHeader(place: place, category: w.category, count: notes.length, hPad: hPad, searching: q.isNotEmpty, afterPinned: showPinnedRow)));
       if (notes.isEmpty) {
         slivers.add(SliverToBoxAdapter(child: _EmptyLibrary(place: place, searching: q.isNotEmpty || rest.activeCount > 0, onNew: w.state.newNote)));
       } else {
         slivers.add(SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: layout == StudioLayout.board ? 0 : hPad - (layout == StudioLayout.list || layout == StudioLayout.minimal || layout == StudioLayout.timeline || layout == StudioLayout.notebook ? 6 : 0)),
+          padding: EdgeInsets.symmetric(horizontal: layout == StudioLayout.board ? 0 : hPad - (layout == StudioLayout.minimal || layout == StudioLayout.timeline || layout == StudioLayout.notebook ? 6 : 0)),
           sliver: SliverLayoutBuilder(builder: (context, c) => _notesSliver(context, notes, layout, cfg, sort == StudioSort.manual && q.isEmpty, c.crossAxisExtent)),
         ));
       }
@@ -184,15 +213,7 @@ class _NotesLibraryState extends ConsumerState<NotesLibrary> {
       slivers: slivers,
     );
 
-    final fab = w.selecting ? null : _NotesFab(state: w.state, place: place);
-
-    return ColoredBox(
-      color: Colors.transparent,
-      child: Stack(children: [
-        Positioned.fill(child: scroll),
-        if (fab != null) Positioned(right: hPad, bottom: navInset + (navInset == 0 ? MediaQuery.paddingOf(context).bottom : 0) + 16, child: fab),
-      ]),
-    );
+    return scroll;
   }
 
   bool _isCategoryPlace(String place) => NoteCategory.values.any((c) => !NoteCategory.browsers.contains(c) && NoteCategory.placeOf(c) == place);
@@ -258,14 +279,14 @@ class _NotesLibraryState extends ConsumerState<NotesLibrary> {
           mainAxisSpacing: compact ? gap * 0.7 : gap,
           crossAxisSpacing: compact ? gap * 0.7 : gap,
           childCount: notes.length,
-          itemBuilder: (context, i) => _card(notes[i].id, kind, cfg),
+          itemBuilder: (context, i) => _enter(notes[i].id, i, _card(notes[i].id, kind, cfg)),
         );
       case StudioLayout.grid:
         final cols = _columns(width, p, minW: 150);
         final h = 150 + p.previewLines * 6.0 * p.densityScale;
         return SliverGrid(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisExtent: h, mainAxisSpacing: gap, crossAxisSpacing: gap),
-          delegate: SliverChildBuilderDelegate((context, i) => _card(notes[i].id, NoteCardKind.grid, cfg, height: h), childCount: notes.length),
+          delegate: SliverChildBuilderDelegate((context, i) => _enter(notes[i].id, i, _card(notes[i].id, NoteCardKind.grid, cfg, height: h)), childCount: notes.length),
         );
       case StudioLayout.board:
         return SliverToBoxAdapter(child: SizedBox(height: math.max(360, MediaQuery.sizeOf(context).height * 0.62), child: _Board(notes: notes, builder: (v) => tile(v, _TileStyle.board))));
@@ -315,6 +336,31 @@ class _NotesLibraryState extends ConsumerState<NotesLibrary> {
             return tile(r as NoteView, _TileStyle.list);
           },
         );
+      case StudioLayout.list:
+        if (manual) {
+          return SliverReorderableList(
+            itemCount: notes.length,
+            onReorderItem: (o, n) {
+              final list = [...notes];
+              final v = list.removeAt(o);
+              list.insert(n, v);
+              unawaited(ref.read(studioActionsProvider).setManualOrder(list));
+            },
+            itemBuilder: (context, i) => ReorderableDelayedDragStartListener(
+              key: ValueKey(notes[i].id),
+              index: i,
+              child: Padding(padding: const EdgeInsets.only(bottom: 12), child: _row(notes[i].id, cfg)),
+            ),
+          );
+        }
+        // One column on phones; more side by side when there's room.
+        return SliverMasonryGrid.count(
+          crossAxisCount: ((width + 12) / 352).floor().clamp(1, 3),
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childCount: notes.length,
+          itemBuilder: (context, i) => _enter(notes[i].id, i, _row(notes[i].id, cfg)),
+        );
       default:
         final style = layout == StudioLayout.minimal ? _TileStyle.minimal : _TileStyle.list;
         if (manual) {
@@ -349,93 +395,106 @@ class _NotesLibraryState extends ConsumerState<NotesLibrary> {
 // ─────────────────────────────── Header ───────────────────────────────
 
 class _NotesHeader extends ConsumerWidget {
-  const _NotesHeader({required this.state, required this.place, required this.total, required this.pinned, required this.art, required this.openId});
+  const _NotesHeader({required this.state, required this.place, required this.category, required this.total, required this.sort, required this.openId, required this.hPad});
   final NotesWorkspaceState state;
   final String place;
+  final String category;
   final int total;
-  final int pinned;
-  final bool art;
+  final String sort;
   final String? openId;
+  final double hPad;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final settings = ref.watch(studioSettingsProvider);
-    final notesLabel = tr(context, total == 1 ? '1 note' : '$total notes', total == 1 ? '1 nota' : '$total notas');
-    final pinLabel = tr(context, '$pinned pinned', '$pinned fijadas');
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 84),
-      child: Stack(children: [
-        if (art)
-          Positioned(
-            right: 92,
-            top: 4,
-            width: 120,
-            height: 64,
-            child: IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: NoteArtPainter(motifs: const ['moon', 'clouds', 'sparkles'], ink: cs.primary.withValues(alpha: 0.55), seed: 3)))),
-          ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 10, 6),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(PhosphorIcons.sparkle(PhosphorIconsStyle.fill), size: 20, color: cs.primary),
-                  const SizedBox(width: 8),
-                  Flexible(child: Text(tr(context, 'Notes', 'Notas'), maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5))),
-                ]),
-                const SizedBox(height: 2),
-                Text('$notesLabel · $pinLabel', style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-              ]),
-            ),
-            _RoundButton(icon: PhosphorIcons.squaresFour(), tooltip: tr(context, 'Layout', 'Diseño'), onTap: () => showLayoutSheet(context, ref, place)),
-            const SizedBox(width: 8),
-            BlurPopupAnchor(
-              width: 260,
-              maxHeight: 460,
-              itemCount: _menu(context, settings).length,
-              semanticLabel: tr(context, 'More', 'Más'),
-              itemBuilder: (ctx, i, close) {
-                final (icon, label, run) = _menu(context, settings)[i];
-                return PrismListRow(
-                  dense: true,
-                  leading: Icon(icon, size: 20),
-                  title: Text(label),
-                  onTap: () {
-                    close();
-                    run();
-                  },
-                );
-              },
-              child: _RoundButton(icon: PhosphorIcons.dotsThreeVertical(), tooltip: tr(context, 'More', 'Más')),
-            ),
+    final studio = ref.read(studioActionsProvider);
+    final title = notesPageTitle(context, ref, place, category);
+    final menu = _menu(context, ref, settings);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(hPad, 14, hPad, 16),
+      child: Row(children: [
+        _RoundButton(icon: PhosphorIcons.sidebar(), tooltip: tr(context, 'Notebooks and collections', 'Cuadernos y colecciones'), size: 52, tinted: true, onTap: state.showSidebar),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            Text(tr(context, total == 1 ? '1 note' : '$total notes', total == 1 ? '1 nota' : '$total notas'), maxLines: 1, style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
           ]),
         ),
+        const SizedBox(width: 8),
+        BlurPopupAnchor(
+          width: 240,
+          maxHeight: 420,
+          itemCount: StudioSort.values.length,
+          semanticLabel: tr(context, 'Sort notes', 'Ordenar notas'),
+          itemBuilder: (ctx, i, close) {
+            final s = StudioSort.values[i];
+            return PrismListRow(
+              dense: true,
+              leading: Icon(s == sort ? PhosphorIcons.check() : PhosphorIcons.circle(), size: 18, color: s == sort ? cs.primary : null),
+              title: Text(sortName(context, s)),
+              onTap: () {
+                close();
+                unawaited(studio.setSort(place, s));
+              },
+            );
+          },
+          child: _RoundButton(icon: PhosphorIcons.sortAscending(), tooltip: tr(context, 'Sort: ${sortName(context, sort)}', 'Orden: ${sortName(context, sort)}')),
+        ),
+        const SizedBox(width: 8),
+        BlurPopupAnchor(
+          width: 270,
+          maxHeight: 480,
+          itemCount: menu.length,
+          semanticLabel: tr(context, 'Layout and options', 'Diseño y opciones'),
+          itemBuilder: (ctx, i, close) {
+            final (icon, label, run) = menu[i];
+            return PrismListRow(
+              dense: true,
+              leading: Icon(icon, size: 20),
+              title: Text(label),
+              onTap: () {
+                close();
+                run();
+              },
+            );
+          },
+          child: _RoundButton(icon: PhosphorIcons.squaresFour(), tooltip: tr(context, 'Layout and options', 'Diseño y opciones')),
+        ),
+        const SizedBox(width: 8),
+        _NotesAddButton(state: state),
       ]),
     );
   }
 
-  List<(IconData, String, VoidCallback)> _menu(BuildContext context, StudioSettings s) {
-    final ref = state.ref;
-    return [
-      (PhosphorIcons.sidebar(), tr(context, 'Notebooks and collections', 'Cuadernos y colecciones'), state.showSidebar),
-      (state._selecting ? PhosphorIcons.xSquare() : PhosphorIcons.checkSquareOffset(), state._selecting ? tr(context, 'Stop selecting', 'Dejar de seleccionar') : tr(context, 'Select notes', 'Seleccionar notas'), () => state.setSelecting(!state._selecting)),
-      (PhosphorIcons.lightning(), tr(context, 'Quick capture', 'Captura rápida'), () => unawaited(showQuickCapture(context, ref, onOpen: state.openNote))),
-      (PhosphorIcons.squaresFour(PhosphorIconsStyle.duotone), tr(context, 'New from a template', 'Nueva desde plantilla'), () => unawaited(state.newFromTemplate())),
-      (PhosphorIcons.tag(), tr(context, 'Manage tags', 'Gestionar etiquetas'), () => unawaited(showTagManager(context, ref))),
-      (PhosphorIcons.listChecks(), tr(context, 'Customize categories', 'Personalizar categorías'), () => unawaited(showCategoriesEditor(context, ref))),
-      (PhosphorIcons.trash(), tr(context, 'Recently Deleted', 'Eliminadas'), () => state.goPlace(NoteCollection.deleted)),
-      (PhosphorIcons.archive(), tr(context, 'Archived', 'Archivadas'), () => state.goPlace(NoteCollection.archived)),
-      if (state.wide && openId != null) (PhosphorIcons.arrowLineLeft(), tr(context, 'Hide note list', 'Ocultar lista'), state.toggleLibrary),
-      (PhosphorIcons.gearSix(), tr(context, 'Notes settings', 'Ajustes de notas'), () => unawaited(showNotesSettings(context, ref, state: state))),
-    ];
-  }
+  List<(IconData, String, VoidCallback)> _menu(BuildContext context, WidgetRef ref, StudioSettings s) => [
+    (PhosphorIcons.squaresFour(), tr(context, 'Layout and cards', 'Diseño y tarjetas'), () => unawaited(showLayoutSheet(context, ref, place))),
+    (state._selecting ? PhosphorIcons.xSquare() : PhosphorIcons.checkSquareOffset(), state._selecting ? tr(context, 'Stop selecting', 'Dejar de seleccionar') : tr(context, 'Select notes', 'Seleccionar notas'), () => state.setSelecting(!state._selecting)),
+    (PhosphorIcons.lightning(), tr(context, 'Quick capture', 'Captura rápida'), () => unawaited(showQuickCapture(context, ref, onOpen: state.openNote))),
+    (PhosphorIcons.copy(), tr(context, 'New from a template', 'Nueva desde plantilla'), () => unawaited(state.newFromTemplate())),
+    (PhosphorIcons.tag(), tr(context, 'Manage tags', 'Gestionar etiquetas'), () => unawaited(showTagManager(context, ref))),
+    (PhosphorIcons.listChecks(), tr(context, 'Customize categories', 'Personalizar categorías'), () => unawaited(showCategoriesEditor(context, ref))),
+    (PhosphorIcons.trash(), tr(context, 'Recently Deleted', 'Eliminadas'), () => state.goPlace(NoteCollection.deleted)),
+    (PhosphorIcons.archive(), tr(context, 'Archived', 'Archivadas'), () => state.goPlace(NoteCollection.archived)),
+    if (state.wide && openId != null) (PhosphorIcons.arrowLineLeft(), tr(context, 'Hide note list', 'Ocultar lista'), state.toggleLibrary),
+    (PhosphorIcons.gearSix(), tr(context, 'Notes settings', 'Ajustes de notas'), () => unawaited(showNotesSettings(context, ref, state: state))),
+  ];
 }
 
-/// Prism's rounded header button.
+/// The page title: "All Notes", the open category, or the open notebook,
+/// folder, tag or headmate.
+String notesPageTitle(BuildContext context, WidgetRef ref, String place, String category) {
+  if (place == NoteCollection.all) return tr(context, 'All Notes', 'Todas las notas');
+  if (NoteCategory.placeOf(category) == place) return NoteCategory.label(category, es: isEs(context));
+  return placeTitle(context, ref, place);
+}
+
+/// Prism's round header button.
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, required this.tooltip, this.onTap, this.active = false, this.badge = 0, this.size = 44});
+  const _RoundButton({required this.icon, required this.tooltip, this.onTap, this.active = false, this.badge = 0, this.size = 46, this.tinted = false});
   final IconData icon;
   final String tooltip;
   final VoidCallback? onTap;
@@ -443,19 +502,28 @@ class _RoundButton extends StatelessWidget {
   final int badge;
   final double size;
 
+  /// A rounded square tinted with the accent (the sidebar button), instead of a circle.
+  final bool tinted;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final button = Semantics(
-      button: true,
-      label: tooltip,
-      child: Material(
-        color: active ? cs.primary.withValues(alpha: 0.16) : cs.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size * 0.34), side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6))),
-        child: InkWell(
-          customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size * 0.34)),
-          onTap: onTap,
-          child: SizedBox(width: size, height: size, child: Icon(icon, size: 20, color: active ? cs.primary : cs.onSurface)),
+    final ShapeBorder shape = tinted
+        ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(size * 0.3))
+        : CircleBorder(side: BorderSide(color: active ? cs.primary : cs.outlineVariant.withValues(alpha: 0.5)));
+    final button = Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: Material(
+          color: tinted || active ? cs.primary.withValues(alpha: 0.18) : cs.surfaceContainerHigh,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(width: size, height: size, child: Icon(icon, size: 22, color: tinted || active ? cs.primary : cs.onSurface)),
+          ),
         ),
       ),
     );
@@ -463,8 +531,8 @@ class _RoundButton extends StatelessWidget {
     return Stack(clipBehavior: Clip.none, children: [
       button,
       Positioned(
-        right: -3,
-        top: -3,
+        right: -2,
+        top: -2,
         child: Container(
           constraints: const BoxConstraints(minWidth: 18),
           height: 18,
@@ -475,6 +543,37 @@ class _RoundButton extends StatelessWidget {
         ),
       ),
     ]);
+  }
+}
+
+/// The filled + button. Tap makes a note (or whatever the setting says);
+/// press and hold to choose another kind.
+class _NotesAddButton extends ConsumerWidget {
+  const _NotesAddButton({required this.state});
+  final NotesWorkspaceState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
+    final action = ref.watch(studioSettingsProvider.select((s) => s.fabAction));
+    final label = tr(context, 'New note. Press and hold for more kinds.', 'Nota nueva. Mantén pulsado para más tipos.');
+    return Tooltip(
+      message: tr(context, 'New note', 'Nota nueva'),
+      child: Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: cs.primary,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => action == 'menu' ? showCreateMenu(context, ref, state) : state.createKind(action),
+            onLongPress: () => showCreateMenu(context, ref, state),
+            child: SizedBox(width: 46, height: 46, child: Icon(PhosphorIcons.plus(PhosphorIconsStyle.bold), color: cs.onPrimary, size: 22)),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -514,13 +613,13 @@ class _SearchRowState extends State<_SearchRow> {
   Widget build(BuildContext context) {
     final s = widget.state;
     final cs = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(26);
     return Padding(
-      padding: EdgeInsets.fromLTRB(widget.hPad, 4, widget.hPad, 12),
+      padding: EdgeInsets.fromLTRB(widget.hPad, 0, widget.hPad, 14),
       child: Row(children: [
         Expanded(
           child: SizedBox(
-            height: 48,
+            height: 52,
             child: TextField(
               controller: s._search,
               focusNode: s._searchFocus,
@@ -530,7 +629,7 @@ class _SearchRowState extends State<_SearchRow> {
               decoration: InputDecoration(
                 isDense: true,
                 hintText: tr(context, 'Search notes', 'Buscar notas'),
-                prefixIcon: Icon(PhosphorIcons.magnifyingGlass(), size: 20, color: cs.onSurfaceVariant),
+                prefixIcon: Padding(padding: const EdgeInsets.only(left: 8), child: Icon(PhosphorIcons.magnifyingGlass(), size: 22, color: cs.onSurfaceVariant)),
                 suffixIcon: s._search.text.isEmpty
                     ? null
                     : PrismIconButton(icon: PhosphorIcons.x(), size: 30, iconSize: 14, tooltip: tr(context, 'Clear search', 'Borrar búsqueda'), onPressed: () {
@@ -540,7 +639,7 @@ class _SearchRowState extends State<_SearchRow> {
                 filled: true,
                 fillColor: cs.surfaceContainerHigh,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6))),
+                enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5))),
                 focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: cs.primary, width: 1.4)),
                 border: OutlineInputBorder(borderRadius: radius),
               ),
@@ -550,9 +649,9 @@ class _SearchRowState extends State<_SearchRow> {
         const SizedBox(width: 10),
         Consumer(
           builder: (context, ref, _) => _RoundButton(
-            icon: PhosphorIcons.funnelSimple(),
+            icon: PhosphorIcons.funnel(),
             tooltip: tr(context, 'Filters', 'Filtros'),
-            size: 48,
+            size: 52,
             active: widget.active > 0,
             badge: widget.active,
             onTap: () async {
@@ -584,18 +683,13 @@ class _CategoryPills extends StatelessWidget {
     final list = [...categories];
     if (!list.contains(current)) list.add(current);
     return SizedBox(
-      height: 40,
+      height: 46,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: hPad),
-        itemCount: list.length + 1,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemCount: list.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, i) {
-          if (i == list.length) {
-            return Consumer(
-              builder: (context, ref, _) => _RoundButton(icon: PhosphorIcons.slidersHorizontal(), tooltip: tr(context, 'Customize categories', 'Personalizar categorías'), size: 40, onTap: () => showCategoriesEditor(context, ref)),
-            );
-          }
           final c = list[i];
           final on = c == current;
           return Semantics(
@@ -605,21 +699,21 @@ class _CategoryPills extends StatelessWidget {
               duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
               decoration: BoxDecoration(
-                color: on ? cs.primary : cs.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: on ? cs.primary : cs.outlineVariant.withValues(alpha: 0.5)),
+                color: on ? cs.primary.withValues(alpha: 0.22) : cs.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(23),
+                border: Border.all(color: on ? cs.primary.withValues(alpha: 0.75) : cs.outlineVariant.withValues(alpha: 0.5)),
               ),
               child: Material(
                 type: MaterialType.transparency,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(23),
                   onTap: () => state.setCategory(c),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(categoryIcon(c), size: 16, color: on ? cs.onPrimary : cs.onSurfaceVariant),
-                      const SizedBox(width: 6),
-                      Text(NoteCategory.label(c, es: es), style: theme.textTheme.labelLarge?.copyWith(color: on ? cs.onPrimary : cs.onSurface, fontWeight: on ? FontWeight.w700 : FontWeight.w500)),
+                      Icon(categoryIcon(c), size: 18, color: on ? cs.primary : cs.onSurfaceVariant),
+                      const SizedBox(width: 8),
+                      Text(NoteCategory.label(c, es: es), style: theme.textTheme.labelLarge?.copyWith(color: cs.onSurface, fontWeight: on ? FontWeight.w700 : FontWeight.w500)),
                     ]),
                   ),
                 ),
@@ -679,13 +773,11 @@ class _PlaceChip extends ConsumerWidget {
 // ─────────────────────────────── Pinned ───────────────────────────────
 
 class _PinnedSection extends ConsumerWidget {
-  const _PinnedSection({required this.state, required this.notes, required this.collapsed, required this.hPad, required this.gap, required this.builder});
-  final NotesWorkspaceState state;
+  const _PinnedSection({required this.notes, required this.collapsed, required this.hPad, required this.builder});
   final List<NoteView> notes;
   final bool collapsed;
   final double hPad;
-  final double gap;
-  final Widget Function(String id, double height) builder;
+  final Widget Function(String id, int index) builder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -693,147 +785,90 @@ class _PinnedSection extends ConsumerWidget {
     final cs = theme.colorScheme;
     final studio = ref.read(studioActionsProvider);
     final reduce = MediaQuery.disableAnimationsOf(context);
+    final count = tr(context, notes.length == 1 ? '1 note' : '${notes.length} notes', notes.length == 1 ? '1 nota' : '${notes.length} notas');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-        padding: EdgeInsets.fromLTRB(hPad, 18, hPad - 6, 8),
-        child: LayoutBuilder(builder: (context, c) => Row(children: [
-          Icon(PhosphorIcons.pushPin(PhosphorIconsStyle.fill), size: 18, color: cs.primary),
-          const SizedBox(width: 8),
-          Flexible(child: Text(tr(context, 'Pinned', 'Fijadas'), maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(color: cs.primary.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
-            child: Text('${notes.length}', style: theme.textTheme.labelSmall?.copyWith(color: cs.primary, fontWeight: FontWeight.w700)),
+        padding: EdgeInsets.fromLTRB(hPad, 22, hPad - 8, 10),
+        child: Row(children: [
+          Icon(PhosphorIcons.pushPin(), size: 22, color: cs.primary),
+          const SizedBox(width: 10),
+          Expanded(child: Text(tr(context, 'Pinned', 'Fijadas'), maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
+          Semantics(
+            button: true,
+            expanded: !collapsed,
+            label: collapsed ? tr(context, 'Show pinned notes', 'Mostrar fijadas') : tr(context, 'Hide pinned notes', 'Ocultar fijadas'),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => studio.updateSettings({'pinnedCollapsed': !collapsed}),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(count, style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                  const SizedBox(width: 6),
+                  AnimatedRotation(
+                    turns: collapsed ? -0.25 : 0,
+                    duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
+                    child: Icon(PhosphorIcons.caretDown(), size: 16, color: cs.onSurfaceVariant),
+                  ),
+                ]),
+              ),
+            ),
           ),
-          const Spacer(),
-          if (c.maxWidth >= 360)
-            PrismButton(label: tr(context, 'View all', 'Ver todas'), tone: PrismButtonTone.subtle, density: PrismControlDensity.compact, onPressed: () => state.setCategory(NoteCategory.pinned))
-          else
-            PrismIconButton(icon: PhosphorIcons.caretRight(), size: 32, iconSize: 16, tooltip: tr(context, 'View all', 'Ver todas'), onPressed: () => state.setCategory(NoteCategory.pinned)),
-          PrismIconButton(icon: PhosphorIcons.arrowsDownUp(), size: 32, iconSize: 16, tooltip: tr(context, 'Reorder pinned notes', 'Reordenar fijadas'), onPressed: () => showPinnedReorder(context, ref, notes)),
-          PrismIconButton(
-            icon: collapsed ? PhosphorIcons.caretDown() : PhosphorIcons.caretUp(),
-            size: 32,
-            iconSize: 16,
-            tooltip: collapsed ? tr(context, 'Show pinned notes', 'Mostrar fijadas') : tr(context, 'Collapse pinned notes', 'Contraer fijadas'),
-            onPressed: () => studio.updateSettings({'pinnedCollapsed': !collapsed}),
-          ),
-        ])),
+        ]),
       ),
       AnimatedSize(
-        duration: reduce ? Duration.zero : const Duration(milliseconds: 240),
+        duration: reduce ? Duration.zero : const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
         alignment: Alignment.topCenter,
         child: collapsed
             ? const SizedBox(width: double.infinity)
-            : LayoutBuilder(builder: (context, c) {
-                final cardW = ((c.maxWidth - hPad * 2 - gap) / 2).clamp(150.0, 300.0);
-                const h = 158.0;
-                return SizedBox(
-                  height: h,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.symmetric(horizontal: hPad),
-                    itemCount: notes.length,
-                    separatorBuilder: (_, _) => SizedBox(width: gap),
-                    itemBuilder: (context, i) => SizedBox(width: cardW, child: builder(notes[i].id, h)),
-                  ),
-                );
-              }),
+            : Padding(
+                padding: EdgeInsets.symmetric(horizontal: hPad),
+                child: LayoutBuilder(builder: (context, c) {
+                  final cols = ((c.maxWidth + 12) / 352).floor().clamp(1, 3);
+                  final rows = <Widget>[];
+                  for (var i = 0; i < notes.length; i += cols) {
+                    if (rows.isNotEmpty) rows.add(const SizedBox(height: 12));
+                    rows.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      for (var j = 0; j < cols; j++) ...[
+                        if (j > 0) const SizedBox(width: 12),
+                        Expanded(child: i + j < notes.length ? builder(notes[i + j].id, i + j) : const SizedBox.shrink()),
+                      ],
+                    ]));
+                  }
+                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+                }),
+              ),
       ),
     ]);
   }
 }
 
-// ─────────────────────────────── Recent header ───────────────────────────────
+// ─────────────────────────────── Section header ───────────────────────────────
 
 class _RecentHeader extends ConsumerWidget {
-  const _RecentHeader({required this.place, required this.category, required this.sort, required this.count, required this.hPad, required this.searching});
+  const _RecentHeader({required this.place, required this.category, required this.count, required this.hPad, required this.searching, required this.afterPinned});
   final String place;
   final String category;
-  final String sort;
   final int count;
   final double hPad;
   final bool searching;
+  final bool afterPinned;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final title = searching
-        ? tr(context, 'Results ($count)', 'Resultados ($count)')
-        : place == NoteCollection.all
-        ? tr(context, 'Recent Notes', 'Notas recientes')
-        : placeTitle(context, ref, place);
-    final studio = ref.read(studioActionsProvider);
+    final title = searching ? tr(context, 'Results', 'Resultados') : notesPageTitle(context, ref, place, category);
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 18, hPad, 10),
+      padding: EdgeInsets.fromLTRB(hPad, afterPinned ? 26 : 8, hPad, 12),
       child: Row(children: [
-        Icon(searching ? PhosphorIcons.magnifyingGlass() : PhosphorIcons.clock(), size: 18, color: cs.primary),
+        Icon(searching ? PhosphorIcons.magnifyingGlass() : PhosphorIcons.listBullets(), size: 22, color: cs.onSurface),
+        const SizedBox(width: 10),
+        Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
         const SizedBox(width: 8),
-        Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-        if (!searching)
-          BlurPopupAnchor(
-            width: 230,
-            maxHeight: 400,
-            itemCount: StudioSort.values.length,
-            semanticLabel: tr(context, 'Sort notes', 'Ordenar notas'),
-            itemBuilder: (ctx, i, close) {
-              final s = StudioSort.values[i];
-              return PrismListRow(
-                dense: true,
-                leading: Icon(s == sort ? PhosphorIcons.check() : PhosphorIcons.circle(), size: 18, color: s == sort ? cs.primary : null),
-                title: Text(sortName(context, s)),
-                onTap: () {
-                  close();
-                  unawaited(studio.setSort(place, s));
-                },
-              );
-            },
-            child: Container(
-              height: 34,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(color: cs.surfaceContainerHigh, borderRadius: BorderRadius.circular(17), border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6))),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(sortName(context, sort), style: theme.textTheme.labelMedium),
-                const SizedBox(width: 4),
-                Icon(PhosphorIcons.caretDown(), size: 14, color: cs.onSurfaceVariant),
-              ]),
-            ),
-          ),
+        Text(tr(context, count == 1 ? '1 note' : '$count notes', count == 1 ? '1 nota' : '$count notas'), style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
       ]),
-    );
-  }
-}
-
-// ─────────────────────────────── New note button ───────────────────────────────
-
-class _NotesFab extends ConsumerWidget {
-  const _NotesFab({required this.state, required this.place});
-  final NotesWorkspaceState state;
-  final String place;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cs = Theme.of(context).colorScheme;
-    final action = ref.watch(studioSettingsProvider.select((s) => s.fabAction));
-    final q = GraphicsScope.of(context);
-    return Semantics(
-      button: true,
-      label: tr(context, 'New note. Long-press for more kinds.', 'Nota nueva. Mantén pulsado para más tipos.'),
-      child: Material(
-        color: cs.primary,
-        elevation: q.shadowLevel >= 2 ? 6 : (q.shadowLevel == 1 ? 2 : 0),
-        shadowColor: cs.primary.withValues(alpha: 0.5),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: InkWell(
-          customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          onTap: () => action == 'menu' ? showCreateMenu(context, ref, state) : state.createKind(action),
-          onLongPress: () => showCreateMenu(context, ref, state),
-          child: SizedBox(width: 60, height: 60, child: Icon(PhosphorIcons.plus(PhosphorIconsStyle.bold), color: cs.onPrimary, size: 26)),
-        ),
-      ),
     );
   }
 }

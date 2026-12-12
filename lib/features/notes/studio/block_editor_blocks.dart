@@ -26,6 +26,23 @@ TextAlign _align(String? a) => switch (a) {
 };
 
 /// Title, note details and the "writing as" line above the blocks.
+/// A text field with no box, fill or outline: the page itself is the
+/// writing surface. (The app's input theme would otherwise draw an outline
+/// around every block.)
+InputDecoration _bareInput({String? hintText, TextStyle? hintStyle}) => InputDecoration(
+  hintText: hintText,
+  hintStyle: hintStyle,
+  isCollapsed: true,
+  filled: false,
+  border: InputBorder.none,
+  enabledBorder: InputBorder.none,
+  focusedBorder: InputBorder.none,
+  disabledBorder: InputBorder.none,
+  errorBorder: InputBorder.none,
+  focusedErrorBorder: InputBorder.none,
+  contentPadding: EdgeInsets.zero,
+);
+
 class _Header extends ConsumerWidget {
   const _Header({required this.state, required this.view, required this.look});
   final NoteEditorPaneState state;
@@ -34,37 +51,12 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final members = look.members;
-    final books = ref.watch(noteNotebooksProvider);
-    final book = books.where((b) => b.id == view.notebook).firstOrNull;
-    final authors = view.authors;
     final ink = look.colors.ink;
-    final muted = ink.withValues(alpha: 0.6);
-    final small = theme.textTheme.labelMedium?.copyWith(color: muted);
-    Widget chip(IconData icon, String label, VoidCallback onTap, {String? tooltip}) => Semantics(
-      button: true,
-      label: tooltip ?? label,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 15, color: muted),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(label, style: small, overflow: TextOverflow.ellipsis),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
     final titleStyle = look.heading(1).copyWith(fontSize: (look.base.fontSize ?? 16) * 2.1);
-    return Column(
+    // Line the title up with the text below (past the block handle gutter).
+    return Padding(
+      padding: EdgeInsets.only(left: 18.0 + (look.showAuthors ? 10 : 0)),
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
@@ -88,7 +80,7 @@ class _Header extends ConsumerWidget {
                         final first = state._blocks.firstWhere((b) => b.isTextual, orElse: () => state._blocks.first);
                         state._focusBlock(first.id, offset: 0);
                       },
-                      decoration: InputDecoration.collapsed(
+                      decoration: _bareInput(
                         hintText: tr(context, 'Untitled', 'Sin título'),
                         hintStyle: titleStyle.copyWith(color: ink.withValues(alpha: 0.3)),
                       ),
@@ -96,83 +88,9 @@ class _Header extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 2,
-          runSpacing: 0,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            chip(noteTypeIcon(view.type), noteTypeName(context, view.type), () => changeNoteType(context, ref, view), tooltip: tr(context, 'Note type', 'Tipo de nota')),
-            chip(PhosphorIcons.notebook(), book?.name ?? tr(context, 'No notebook', 'Sin cuaderno'), () => moveNoteToNotebook(context, ref, [view])),
-            InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => editNoteAuthorsSheet(context, ref, view),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (authors.isEmpty) Icon(PhosphorIcons.userCircleDashed(), size: 15, color: muted) else MemberStack([for (final a in authors) members[a]], size: 18),
-                    const SizedBox(width: 4),
-                    Text(authors.isEmpty ? tr(context, 'Unassigned', 'Sin asignar') : authors.map((a) => members[a]?.name ?? '?').take(3).join(', '), style: small),
-                  ],
-                ),
-              ),
-            ),
-            if (view.isPrivate)
-              chip(
-                PhosphorIcons.eyeSlash(),
-                tr(context, 'Hidden', 'Oculta'),
-                () => editNoteAuthorsSheet(context, ref, view),
-                tooltip: tr(context, 'Hidden from previews, widgets and notifications', 'Oculta en vistas previas, widgets y notificaciones'),
-              ),
-            for (final t in view.tags) chip(PhosphorIcons.hash(), t, () => editNoteTagsSheet(context, ref, view)),
-            chip(PhosphorIcons.tag(), view.tags.isEmpty ? tr(context, 'Add tag', 'Añadir etiqueta') : '+', () => editNoteTagsSheet(context, ref, view), tooltip: tr(context, 'Tags', 'Etiquetas')),
-            if (view.reminder != null) chip(PhosphorIcons.bell(), DateFormat.MMMd(context.dateLocale).add_jm().format(view.reminder!), () => editNoteReminderSheet(context, ref, view)),
-          ],
-        ),
-        if (!state._reading)
-          Padding(
-            padding: const EdgeInsets.only(top: 2, bottom: 8),
-            child: Row(
-              children: [
-                Text(tr(context, 'Writing as', 'Escribiendo como'), style: small),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () async {
-                      final id = await pickMember(context, ref, title: tr(context, 'Writing as', 'Escribiendo como'), allowNone: true, current: state._writingAs);
-                      if (id == null) return;
-                      // ignore: invalid_use_of_protected_member
-                      state.setState(() => state._writingAs = id.isEmpty ? null : id);
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          MemberDot(members[state._writingAs], size: 18),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              members[state._writingAs]?.name ?? tr(context, 'nobody in particular', 'nadie en concreto'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: small?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                          Icon(PhosphorIcons.caretDown(), size: 12, color: muted),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        Divider(color: look.colors.line, height: 12),
+        const SizedBox(height: 18),
       ],
+    ),
     );
   }
 }
@@ -199,7 +117,7 @@ class EditBlock extends StatelessWidget {
           cursor: SystemMouseCursors.grab,
           child: Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Icon(PhosphorIcons.dotsSixVertical(), size: 16, color: look.colors.ink.withValues(alpha: active ? 0.5 : 0.18)),
+            child: Icon(PhosphorIcons.dotsSixVertical(), size: 16, color: look.colors.ink.withValues(alpha: active ? 0.45 : 0.0)),
           ),
         ),
       ),
@@ -256,7 +174,7 @@ class EditBlock extends StatelessWidget {
         cursorColor: look.colors.accent,
         spellCheckConfiguration: state._spellCheck,
         onChanged: (v) => state._onBlockText(b, v),
-        decoration: InputDecoration.collapsed(
+        decoration: _bareInput(
           hintText: hint ?? (state._activeId == b.id && b.text.isEmpty ? tr(context, 'Type / for blocks, or just write', 'Escribe / para bloques, o simplemente escribe') : null),
           hintStyle: style.copyWith(color: look.colors.ink.withValues(alpha: 0.3)),
         ),
@@ -466,7 +384,7 @@ class _CalloutEdit extends StatelessWidget {
                     b.title = v;
                     state._changed();
                   },
-                  decoration: InputDecoration.collapsed(
+                  decoration: _bareInput(
                     hintText: tr(context, 'Title (optional)', 'Título (opcional)'),
                     hintStyle: look.base.copyWith(color: look.colors.ink.withValues(alpha: 0.3)),
                   ),
@@ -481,7 +399,7 @@ class _CalloutEdit extends StatelessWidget {
                     b.text = v;
                     state._changed();
                   },
-                  decoration: InputDecoration.collapsed(
+                  decoration: _bareInput(
                     hintText: tr(context, 'Write something', 'Escribe algo'),
                     hintStyle: look.base.copyWith(color: look.colors.ink.withValues(alpha: 0.3)),
                   ),
@@ -581,7 +499,7 @@ class _CodeEdit extends StatelessWidget {
               b.text = v;
               state._changed();
             },
-            decoration: InputDecoration.collapsed(
+            decoration: _bareInput(
               hintText: tr(context, 'Code', 'Código'),
               hintStyle: style.copyWith(color: look.colors.ink.withValues(alpha: 0.3)),
             ),
@@ -633,7 +551,7 @@ class _MathEditState extends State<_MathEdit> {
               setState(() {});
               widget.state._changed();
             },
-            decoration: InputDecoration.collapsed(
+            decoration: _bareInput(
               hintText: r'TeX, e.g. \frac{a}{b} + x^{2}',
               hintStyle: look.base.copyWith(color: look.colors.ink.withValues(alpha: 0.3), fontSize: 13),
             ),
@@ -701,7 +619,7 @@ class _TableEdit extends StatelessWidget {
                               r[ci] = v.replaceAll('\n', ' ');
                               state._changed();
                             },
-                            decoration: const InputDecoration.collapsed(hintText: ''),
+                            decoration: _bareInput(hintText: ''),
                           ),
                         ),
                       ),
@@ -801,7 +719,7 @@ class _ToggleEdit extends StatelessWidget {
                   b.title = v;
                   state._changed();
                 },
-                decoration: InputDecoration.collapsed(
+                decoration: _bareInput(
                   hintText: tr(context, 'Section title', 'Título de la sección'),
                   hintStyle: look.base.copyWith(color: look.colors.ink.withValues(alpha: 0.3)),
                 ),
@@ -822,7 +740,7 @@ class _ToggleEdit extends StatelessWidget {
                 b.text = v;
                 state._changed();
               },
-              decoration: InputDecoration.collapsed(
+              decoration: _bareInput(
                 hintText: tr(context, 'Hidden until opened', 'Oculto hasta abrirlo'),
                 hintStyle: look.base.copyWith(color: look.colors.ink.withValues(alpha: 0.3)),
               ),
@@ -893,7 +811,7 @@ class _MediaEdit extends StatelessWidget {
                     b.text = v.replaceAll(RegExp(r'[\[\]\n]'), '');
                     state._changed();
                   },
-                  decoration: InputDecoration.collapsed(
+                  decoration: _bareInput(
                     hintText: tr(context, 'Add a caption', 'Añade un pie de foto'),
                     hintStyle: look.base.copyWith(fontSize: 13, color: look.colors.ink.withValues(alpha: 0.3)),
                   ),

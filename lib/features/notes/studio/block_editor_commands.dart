@@ -698,6 +698,9 @@ class _TopBar extends ConsumerWidget {
             onPressed: () => notes.setMeta(v.id, {NoteField.favorite: v.favorite ? null : true}),
           ),
         ],
+        // On phones the view, appearance and outline buttons live in the
+        // ⋮ menu so the top of the note stays clear.
+        if (!narrow) ...[
         PrismPopupMenu<String>(
           icon: switch (mode) {
             NoteViewMode.reading => PhosphorIcons.bookOpen(),
@@ -725,6 +728,7 @@ class _TopBar extends ConsumerWidget {
           color: s._panel ? cs.primary : null,
           onPressed: s.togglePanel,
         ),
+        ],
         PrismIconButton(icon: PhosphorIcons.dotsThreeVertical(), tooltip: tr(context, 'More', 'Más'), onPressed: () => noteActionsMenu(context, ref, v, editor: s)),
       ]),
     );
@@ -751,7 +755,25 @@ Future<void> noteActionsMenu(BuildContext context, WidgetRef ref, NoteView v, {N
       }),
     ]);
   }
+  final phoneEditor = editor != null && MediaQuery.sizeOf(context).width < 600;
   return showHubActions(context, title: v.title.isEmpty ? tr(context, 'Untitled', 'Sin título') : v.title, actions: [
+    if (phoneEditor) ...[
+      HubAction(
+        editor._reading ? PhosphorIcons.pencilSimple() : PhosphorIcons.bookOpen(),
+        editor._reading ? tr(context, 'Back to editing', 'Volver a editar') : tr(context, 'Reading view', 'Vista de lectura'),
+        () => editor.setMode(editor._reading ? NoteViewMode.standard : NoteViewMode.reading),
+      ),
+      HubAction(PhosphorIcons.target(), tr(context, 'Distraction-free', 'Sin distracciones'), () => editor.setMode(NoteViewMode.focus)),
+      if (!editor._reading)
+        HubAction(PhosphorIcons.userSwitch(), tr(context, 'Writing as…', 'Escribiendo como…'), () async {
+          final id = await pickMember(context, ref, title: tr(context, 'Writing as', 'Escribiendo como'), allowNone: true, current: editor._writingAs);
+          if (id == null) return;
+          // ignore: invalid_use_of_protected_member
+          editor.setState(() => editor._writingAs = id.isEmpty ? null : id);
+        }),
+      HubAction(PhosphorIcons.paintBrush(), tr(context, 'Page appearance', 'Aspecto de la página'), () => editNoteAppearance(context, ref, v)),
+      HubAction(PhosphorIcons.sidebarSimple(), tr(context, 'Outline, links and history', 'Índice, enlaces e historial'), editor.togglePanel),
+    ],
     if (editor == null && onOpen != null) HubAction(PhosphorIcons.arrowSquareOut(), tr(context, 'Open', 'Abrir'), () => onOpen(v.id)),
     if (editor == null && onOpen != null) HubAction(PhosphorIcons.pencilSimple(), tr(context, 'Edit', 'Editar'), () => onOpen(v.id)),
     HubAction(v.pinned ? PhosphorIcons.pushPinSlash() : PhosphorIcons.pushPin(), v.pinned ? tr(context, 'Unpin', 'Desfijar') : tr(context, 'Pin', 'Fijar'), () => notes.setMeta(v.id, {NoteField.pinned: v.pinned ? null : true})),

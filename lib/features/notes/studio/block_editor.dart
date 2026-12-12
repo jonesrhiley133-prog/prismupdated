@@ -818,7 +818,8 @@ class NoteEditorPaneState extends ConsumerState<NoteEditorPane> {
             text: tr(context, 'Couldn\'t save. Your text is safe on this device; we\'ll keep trying.', 'No se pudo guardar. Tu texto está a salvo en este dispositivo; seguiremos intentándolo.'),
             actions: [PrismButton(label: tr(context, 'Try again', 'Reintentar'), density: PrismControlDensity.compact, onPressed: _saveNow)],
           ),
-        if (!focusMode && !_reading) _Toolbar(state: this),
+        // On phones the formatting bar appears once you start writing.
+        if (!focusMode && !_reading && (MediaQuery.sizeOf(context).width >= 600 || _activeId != null)) _Toolbar(state: this),
         Expanded(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(child: body),

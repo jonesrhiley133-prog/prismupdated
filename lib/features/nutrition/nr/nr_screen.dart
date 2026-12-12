@@ -222,7 +222,9 @@ class _NourishScreenState extends ConsumerState<NourishScreen> {
                 tabs,
                 if (filter != null) Padding(padding: const EdgeInsets.only(top: 6), child: filter),
                 const SizedBox(height: 4),
-                SectionSwitcher(id: _tab, child: body),
+                // Today staggers its own cards in; other tabs fade in as a
+                // whole when Nourish opens on them.
+                EntranceFade(animate: _tab != 'today', child: SectionSwitcher(id: _tab, child: body)),
               ],
             );
           },
