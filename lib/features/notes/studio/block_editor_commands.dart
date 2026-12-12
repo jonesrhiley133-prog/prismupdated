@@ -719,7 +719,7 @@ class _TopBar extends ConsumerWidget {
 }
 
 /// Actions for a note (editor overflow menu and library long-press).
-Future<void> noteActionsMenu(BuildContext context, WidgetRef ref, NoteView v, {NoteEditorPaneState? editor, ValueChanged<String>? onOpen}) {
+Future<void> noteActionsMenu(BuildContext context, WidgetRef ref, NoteView v, {NoteEditorPaneState? editor, ValueChanged<String>? onOpen, VoidCallback? onAppearance}) {
   final notes = ref.read(noteActionsProvider);
   final studio = ref.read(studioActionsProvider);
   if (v.inTrash) {
@@ -739,12 +739,15 @@ Future<void> noteActionsMenu(BuildContext context, WidgetRef ref, NoteView v, {N
     ]);
   }
   return showHubActions(context, title: v.title.isEmpty ? tr(context, 'Untitled', 'Sin título') : v.title, actions: [
+    if (editor == null && onOpen != null) HubAction(PhosphorIcons.arrowSquareOut(), tr(context, 'Open', 'Abrir'), () => onOpen(v.id)),
+    if (editor == null && onOpen != null) HubAction(PhosphorIcons.pencilSimple(), tr(context, 'Edit', 'Editar'), () => onOpen(v.id)),
     HubAction(v.pinned ? PhosphorIcons.pushPinSlash() : PhosphorIcons.pushPin(), v.pinned ? tr(context, 'Unpin', 'Desfijar') : tr(context, 'Pin', 'Fijar'), () => notes.setMeta(v.id, {NoteField.pinned: v.pinned ? null : true})),
     HubAction(PhosphorIcons.star(), v.favorite ? tr(context, 'Remove from favourites', 'Quitar de favoritos') : tr(context, 'Add to favourites', 'Añadir a favoritos'), () => notes.setMeta(v.id, {NoteField.favorite: v.favorite ? null : true})),
+    if (onAppearance != null) HubAction(PhosphorIcons.palette(), tr(context, 'Customize appearance', 'Personalizar apariencia'), onAppearance),
     HubAction(PhosphorIcons.bell(), v.reminder == null ? tr(context, 'Remind me…', 'Recordármelo…') : tr(context, 'Change reminder', 'Cambiar recordatorio'), () => editNoteReminderSheet(context, ref, v)),
-    HubAction(PhosphorIcons.usersThree(), tr(context, 'Authors & visibility', 'Autoría y visibilidad'), () => editNoteAuthorsSheet(context, ref, v)),
+    HubAction(PhosphorIcons.usersThree(), tr(context, 'Author, headmates & visibility', 'Autor, headmates y visibilidad'), () => editNoteAuthorsSheet(context, ref, v)),
     HubAction(PhosphorIcons.tag(), tr(context, 'Tags', 'Etiquetas'), () => editNoteTagsSheet(context, ref, v)),
-    HubAction(PhosphorIcons.notebook(), tr(context, 'Move to notebook', 'Mover a cuaderno'), () => moveNoteToNotebook(context, ref, [v])),
+    HubAction(PhosphorIcons.folderSimple(), tr(context, 'Move to notebook or folder', 'Mover a cuaderno o carpeta'), () => moveNoteToNotebook(context, ref, [v])),
     HubAction(PhosphorIcons.swap(), tr(context, 'Convert type', 'Convertir tipo'), () => changeNoteType(context, ref, v)),
     HubAction(PhosphorIcons.copy(), tr(context, 'Duplicate', 'Duplicar'), () async {
       final id = await studio.duplicate(v, notebook: v.notebook);
@@ -753,7 +756,7 @@ Future<void> noteActionsMenu(BuildContext context, WidgetRef ref, NoteView v, {N
     if (editor != null) HubAction(PhosphorIcons.squaresFour(), tr(context, 'Insert a template', 'Insertar plantilla'), () => editor._insertTemplate(editor._target)),
     HubAction(PhosphorIcons.bookmarkSimple(), tr(context, 'Save as template', 'Guardar como plantilla'), () => saveNoteAsTemplate(context, ref, v)),
     HubAction(PhosphorIcons.export(), tr(context, 'Export…', 'Exportar…'), () => showExportMenu(context, ref, v)),
-    HubAction(PhosphorIcons.chatCircle(), tr(context, 'Share in Chat', 'Compartir en Chat'), () => shareNoteToChat(context, ref, v)),
+    HubAction(PhosphorIcons.chatCircle(), tr(context, 'Share internally (Chat)', 'Compartir internamente (Chat)'), () => shareNoteToChat(context, ref, v)),
     HubAction(PhosphorIcons.linkSimple(), tr(context, 'Copy note link', 'Copiar enlace de la nota'), () async {
       await Clipboard.setData(ClipboardData(text: '[[${v.title}]]'));
       if (context.mounted) PrismToast.success(context, message: tr(context, 'Copied. Paste it in another note to link them.', 'Copiado. Pégalo en otra nota para enlazarlas.'));

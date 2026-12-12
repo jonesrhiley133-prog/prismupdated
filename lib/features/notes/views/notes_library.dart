@@ -13,12 +13,14 @@ String placeTitle(BuildContext context, WidgetRef ref, String place) {
 
 String layoutName(BuildContext context, String l) => switch (l) {
   StudioLayout.notebook => tr(context, 'Notebook', 'Cuaderno'),
-  StudioLayout.grid => tr(context, 'Grid', 'Cuadrícula'),
+  StudioLayout.grid => tr(context, 'Uniform grid', 'Cuadrícula uniforme'),
   StudioLayout.masonry => tr(context, 'Masonry', 'Mosaico'),
   StudioLayout.timeline => tr(context, 'Timeline', 'Cronología'),
   StudioLayout.board => tr(context, 'Board', 'Tablero'),
-  StudioLayout.minimal => tr(context, 'Minimal', 'Mínima'),
-  _ => tr(context, 'List', 'Lista'),
+  StudioLayout.minimal => tr(context, 'Compact list', 'Lista compacta'),
+  StudioLayout.compactMasonry => tr(context, 'Compact masonry', 'Mosaico compacto'),
+  StudioLayout.sticky => tr(context, 'Sticky note board', 'Tablero de notas adhesivas'),
+  _ => tr(context, 'Detailed list', 'Lista detallada'),
 };
 
 IconData layoutIcon(String l) => switch (l) {
@@ -28,177 +30,21 @@ IconData layoutIcon(String l) => switch (l) {
   StudioLayout.timeline => PhosphorIcons.clockCounterClockwise(),
   StudioLayout.board => PhosphorIcons.kanban(),
   StudioLayout.minimal => PhosphorIcons.list(),
+  StudioLayout.compactMasonry => PhosphorIcons.squaresFour(),
+  StudioLayout.sticky => PhosphorIcons.note(),
   _ => PhosphorIcons.rows(),
 };
 
 String sortName(BuildContext context, String s) => switch (s) {
-  StudioSort.created => tr(context, 'Date created', 'Fecha de creación'),
-  StudioSort.title => tr(context, 'Title', 'Título'),
+  StudioSort.created => tr(context, 'Recently created', 'Creadas recientemente'),
+  StudioSort.oldest => tr(context, 'Oldest first', 'Más antiguas primero'),
+  StudioSort.title => tr(context, 'Alphabetical', 'Alfabético'),
+  StudioSort.titleDesc => tr(context, 'Reverse alphabetical', 'Alfabético inverso'),
   StudioSort.author => tr(context, 'Author', 'Autor'),
-  StudioSort.manual => tr(context, 'Manual (drag)', 'Manual (arrastrar)'),
+  StudioSort.manual => tr(context, 'Manual order', 'Orden manual'),
   StudioSort.type => tr(context, 'Note type', 'Tipo de nota'),
-  _ => tr(context, 'Last edited', 'Última edición'),
+  _ => tr(context, 'Recently edited', 'Editadas recientemente'),
 };
-
-class NotesLibrary extends ConsumerWidget {
-  const NotesLibrary({super.key, required this.state, required this.place, required this.filter, required this.selected, required this.selecting, required this.openId, required this.compactHeader});
-  final NotesWorkspaceState state;
-  final String place;
-  final NoteFilter filter;
-  final Set<String> selected;
-  final bool selecting;
-  final String? openId;
-  final bool compactHeader;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final settings = ref.watch(studioSettingsProvider);
-    final all = ref.watch(noteViewsProvider);
-    final now = DateTime.now();
-    final books = ref.watch(noteNotebooksProvider);
-    final bookNames = {for (final b in books) b.id: b.name};
-    final names = ref.watch(memberNameMapProvider);
-    final base = notesForPlace(place, all, now: now, me: ref.watch(primaryFronterIdProvider), folders: ref.watch(noteFoldersProvider), smart: ref.watch(smartCollectionsProvider), notebookNames: bookNames);
-    final q = filter.query.trim();
-    final rest = filter.copyWith(query: '');
-    var notes = rest.isEmpty ? base : base.where((v) => rest.matches(v, now: now, notebookNames: bookNames)).toList();
-    final sort = settings.sortFor(place);
-    if (q.isNotEmpty) {
-      final scored = [for (final v in notes) (v, searchScore(v, q, notebookNames: bookNames))].where((x) => x.$2 > 0).toList()..sort((a, b) => b.$2.compareTo(a.$2));
-      notes = [for (final x in scored) x.$1];
-    } else {
-      notes = sortNotes(notes, sort, names: names);
-    }
-    final layout = settings.layoutFor(place);
-    final title = placeTitle(context, ref, place);
-    final studio = ref.read(studioActionsProvider);
-
-    final header = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(6, 8, 4, 2),
-        child: Row(children: [
-          if (!state.wide || ref.watch(studioSettingsProvider).sidebarCollapsed || MediaQuery.sizeOf(context).width < 1080)
-            PrismIconButton(icon: PhosphorIcons.sidebar(), tooltip: tr(context, 'Notebooks and collections', 'Cuadernos y colecciones'), onPressed: state.showSidebar)
-          else
-            PrismIconButton(icon: PhosphorIcons.sidebar(), tooltip: tr(context, 'Hide sidebar (Ctrl+\\)', 'Ocultar barra lateral (Ctrl+\\)'), onPressed: state.showSidebar),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-              Text(tr(context, '${notes.length} notes', '${notes.length} notas'), style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
-            ]),
-          ),
-          PrismPopupMenu<String>(
-            icon: layoutIcon(layout),
-            tooltip: tr(context, 'Layout: ${layoutName(context, layout)}', 'Diseño: ${layoutName(context, layout)}'),
-            items: [for (final l in StudioLayout.values) PrismMenuItem(value: l, label: layoutName(context, l), icon: layoutIcon(l))],
-            onSelected: (l) => ref.read(noteActionsProvider).rememberLayout(place, l),
-          ),
-          PrismPopupMenu<String>(
-            icon: PhosphorIcons.sortAscending(),
-            tooltip: tr(context, 'Sort: ${sortName(context, sort)}', 'Orden: ${sortName(context, sort)}'),
-            items: [for (final s in StudioSort.values) PrismMenuItem(value: s, label: sortName(context, s), icon: s == sort ? PhosphorIcons.check() : PhosphorIcons.circle())],
-            onSelected: (s) => studio.setSort(place, s),
-          ),
-          PrismIconButton(
-            icon: selecting ? PhosphorIcons.xSquare() : PhosphorIcons.checkSquareOffset(),
-            tooltip: selecting ? tr(context, 'Stop selecting', 'Dejar de seleccionar') : tr(context, 'Select notes', 'Seleccionar notas'),
-            onPressed: () => state.setSelecting(!selecting),
-          ),
-          if (compactHeader) PrismIconButton(icon: PhosphorIcons.plus(), tooltip: tr(context, 'New note', 'Nota nueva'), onPressed: state.newNote),
-          if (state.wide && openId != null)
-            PrismIconButton(icon: PhosphorIcons.arrowLineLeft(), tooltip: tr(context, 'Hide note list', 'Ocultar lista'), onPressed: state.toggleLibrary),
-          if (place.startsWith('notebook:') || place.startsWith('folder:'))
-            PrismIconButton(icon: PhosphorIcons.dotsThreeVertical(), tooltip: tr(context, 'Notebook options', 'Opciones del cuaderno'), onPressed: () {
-              if (place.startsWith('notebook:')) {
-                final b = books.where((x) => x.id == place.substring(9)).firstOrNull;
-                if (b != null) unawaited(notebookMenu(context, ref, b, state));
-              } else {
-                final f = ref.read(noteFoldersProvider).where((x) => x.id == place.substring(7)).firstOrNull;
-                if (f != null) unawaited(folderMenu(context, ref, f, state));
-              }
-            }),
-        ]),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(10, 4, 10, 6),
-        child: Row(children: [
-          Expanded(
-            child: TextField(
-              controller: state._search,
-              focusNode: state._searchFocus,
-              onChanged: state.setQuery,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: tr(context, 'Search notes', 'Buscar notas'),
-                prefixIcon: Icon(PhosphorIcons.magnifyingGlass(), size: 18),
-                suffixIcon: state._search.text.isEmpty
-                    ? null
-                    : PrismIconButton(icon: PhosphorIcons.x(), size: 30, iconSize: 14, tooltip: tr(context, 'Clear search', 'Borrar búsqueda'), onPressed: () {
-                        state._search.clear();
-                        state.setFilter(filter.copyWith(query: ''));
-                      }),
-                filled: true,
-                fillColor: cs.surfaceContainerHigh,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          Badge(
-            isLabelVisible: rest.activeCount > 0,
-            label: Text('${rest.activeCount}'),
-            child: PrismIconButton(
-              icon: PhosphorIcons.funnel(),
-              tooltip: tr(context, 'Filters', 'Filtros'),
-              color: rest.activeCount > 0 ? cs.primary : null,
-              onPressed: () async {
-                final f = await showFilterSheet(context, ref, filter);
-                if (f != null) state.setFilter(f);
-              },
-            ),
-          ),
-        ]),
-      ),
-      if (q.isNotEmpty && place != NoteCollection.all)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
-          child: Align(alignment: Alignment.centerLeft, child: PrismChip(label: tr(context, 'Search all notes instead', 'Buscar en todas las notas'), selected: false, onTap: () => state.goPlace(NoteCollection.all))),
-        ),
-      if (rest.activeCount > 0)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
-          child: Wrap(spacing: 6, runSpacing: 6, children: [
-            PrismChip(label: tr(context, '${rest.activeCount} filters on · Clear', '${rest.activeCount} filtros · Borrar'), selected: true, onTap: () => state.setFilter(NoteFilter(query: filter.query))),
-            PrismChip(label: tr(context, 'Save as smart collection', 'Guardar como colección'), selected: false, onTap: () => editSmartSheet(context, ref, initial: rest, onSaved: (id) => state.goPlace(NoteCollection.smart(id)))),
-          ]),
-        ),
-      if (selecting) _BulkBar(state: state, place: place, notes: notes, selected: selected),
-      if (place == NoteCollection.deleted) _TrashBanner(count: notes.length),
-      if (place == NoteCollection.quick && notes.isNotEmpty && !selecting)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
-          child: Text(tr(context, 'Your inbox. Quick captures land here until you move them to a notebook.', 'Tu bandeja. Las capturas rápidas quedan aquí hasta que las muevas a un cuaderno.'), style: theme.textTheme.bodySmall),
-        ),
-    ]);
-
-    Widget body;
-    if (place == NoteCollection.templates) {
-      body = _TemplatesPane(state: state);
-    } else if (notes.isEmpty) {
-      body = _EmptyLibrary(place: place, searching: q.isNotEmpty || rest.activeCount > 0, onNew: state.newNote);
-    } else {
-      body = _LibraryBody(state: state, place: place, notes: notes, layout: layout, manual: sort == StudioSort.manual && q.isEmpty, selected: selected, selecting: selecting, openId: openId);
-    }
-    return ColoredBox(
-      color: cs.surface,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, Expanded(child: body)]),
-    );
-  }
-}
 
 class _BulkBar extends ConsumerWidget {
   const _BulkBar({required this.state, required this.place, required this.notes, required this.selected});
@@ -220,7 +66,7 @@ class _BulkBar extends ConsumerWidget {
     });
     final trash = place == NoteCollection.deleted;
     return Container(
-      margin: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+      margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(color: cs.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
       child: Row(children: [
@@ -258,7 +104,8 @@ class _BulkBar extends ConsumerWidget {
                         await studio.bulkAddTag(picked, t);
                       }
                     }),
-                    btn(PhosphorIcons.notebook(), tr(context, 'Move to notebook', 'Mover a cuaderno'), () => moveNoteToNotebook(context, ref, picked)),
+                    btn(PhosphorIcons.notebook(), tr(context, 'Move to notebook or folder', 'Mover a cuaderno o carpeta'), () => moveNoteToNotebook(context, ref, picked)),
+                    btn(PhosphorIcons.palette(), tr(context, 'Change appearance', 'Cambiar apariencia'), () => showAppearanceEditor(context, ref, picked)),
                     btn(PhosphorIcons.userCircle(), tr(context, 'Set author', 'Elegir autor'), () async {
                       final id = await pickMember(context, ref, title: tr(context, 'Author for ${ids.length} notes', 'Autor de ${ids.length} notas'), allowNone: true);
                       if (id == null) return;
@@ -353,114 +200,6 @@ class _EmptyLibrary extends StatelessWidget {
 
 // ─────────────────────────────── Layouts ───────────────────────────────
 
-class _LibraryBody extends ConsumerWidget {
-  const _LibraryBody({required this.state, required this.place, required this.notes, required this.layout, required this.manual, required this.selected, required this.selecting, required this.openId});
-  final NotesWorkspaceState state;
-  final String place;
-  final List<NoteView> notes;
-  final String layout;
-  final bool manual;
-  final Set<String> selected;
-  final bool selecting;
-  final String? openId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final members = watchMembers(ref);
-    Widget tile(NoteView v, _TileStyle s) => _NoteTile(
-      view: v,
-      style: s,
-      members: members,
-      selected: selected.contains(v.id),
-      open: openId == v.id,
-      selecting: selecting,
-      onTap: () => selecting ? state.toggleSelect(v.id) : state.openNote(v.id),
-      onSelect: () => state.toggleSelect(v.id),
-      onMenu: () => noteActionsMenu(context, ref, v, onOpen: state.openNote),
-    );
-    const pad = EdgeInsets.fromLTRB(8, 0, 8, 96);
-    if (manual && (layout == StudioLayout.list || layout == StudioLayout.minimal)) {
-      return ReorderableListView.builder(
-        padding: pad,
-        buildDefaultDragHandles: true,
-        itemCount: notes.length,
-        onReorderItem: (o, n) {
-          final list = [...notes];
-          final v = list.removeAt(o);
-          list.insert(n, v);
-          unawaited(ref.read(studioActionsProvider).setManualOrder(list));
-        },
-        itemBuilder: (context, i) => KeyedSubtree(key: ValueKey(notes[i].id), child: tile(notes[i], layout == StudioLayout.minimal ? _TileStyle.minimal : _TileStyle.list)),
-      );
-    }
-    switch (layout) {
-      case StudioLayout.grid:
-        return GridView.builder(
-          padding: pad,
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 240, mainAxisExtent: 180, mainAxisSpacing: 8, crossAxisSpacing: 8),
-          itemCount: notes.length,
-          itemBuilder: (context, i) => tile(notes[i], _TileStyle.card),
-        );
-      case StudioLayout.masonry:
-        return _Masonry(notes: notes, builder: (v) => tile(v, _TileStyle.masonry));
-      case StudioLayout.timeline:
-        final rows = <Object>[];
-        DateTime? day;
-        for (final v in notes) {
-          final d = DateTime(v.updated.year, v.updated.month, v.updated.day);
-          if (day != d) {
-            rows.add(d);
-            day = d;
-          }
-          rows.add(v);
-        }
-        return ListView.builder(
-          padding: pad,
-          itemCount: rows.length,
-          itemBuilder: (context, i) {
-            final r = rows[i];
-            if (r is DateTime) return _DayHeader(day: r);
-            return _TimelineRow(child: tile(r as NoteView, _TileStyle.list));
-          },
-        );
-      case StudioLayout.notebook:
-        final books = {for (final b in ref.watch(noteNotebooksProvider)) b.id: b};
-        final groups = <String?, List<NoteView>>{};
-        for (final v in notes) {
-          (groups[books.containsKey(v.notebook) ? v.notebook : null] ??= []).add(v);
-        }
-        final keys = groups.keys.toList()..sort((a, b) => a == null ? 1 : b == null ? -1 : books[a]!.name.toLowerCase().compareTo(books[b]!.name.toLowerCase()));
-        final rows = <Object>[for (final k in keys) ...[(k ?? '', books[k]?.name ?? tr(context, 'No notebook', 'Sin cuaderno'), groups[k]!.length), ...groups[k]!]];
-        return ListView.builder(
-          padding: pad,
-          itemCount: rows.length,
-          itemBuilder: (context, i) {
-            final r = rows[i];
-            if (r is (String, String, int)) {
-              final b = books[r.$1];
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(8, 14, 8, 4),
-                child: Row(children: [
-                  Icon(b?.icon != null ? iconFor(b!.icon) : PhosphorIcons.notebook(), size: 16, color: b?.color == null ? null : Color(b!.color!)),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(r.$2, style: Theme.of(context).textTheme.titleSmall)),
-                  Text('${r.$3}', style: Theme.of(context).textTheme.labelSmall),
-                ]),
-              );
-            }
-            return tile(r as NoteView, _TileStyle.list);
-          },
-        );
-      case StudioLayout.board:
-        return _Board(notes: notes, builder: (v) => tile(v, _TileStyle.board));
-      case StudioLayout.minimal:
-        return ListView.builder(padding: pad, itemCount: notes.length, itemBuilder: (context, i) => tile(notes[i], _TileStyle.minimal));
-      default:
-        return ListView.builder(padding: pad, itemCount: notes.length, itemBuilder: (context, i) => tile(notes[i], _TileStyle.list));
-    }
-  }
-}
-
 class _DayHeader extends StatelessWidget {
   const _DayHeader({required this.day});
   final DateTime day;
@@ -501,48 +240,6 @@ class _TimelineRow extends StatelessWidget {
       ]),
     );
   }
-}
-
-class _Masonry extends StatefulWidget {
-  const _Masonry({required this.notes, required this.builder});
-  final List<NoteView> notes;
-  final Widget Function(NoteView) builder;
-
-  @override
-  State<_Masonry> createState() => _MasonryState();
-}
-
-class _MasonryState extends State<_Masonry> {
-  int _limit = 120;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-    final cols = (c.maxWidth / 220).floor().clamp(1, 6);
-    final shown = widget.notes.take(_limit).toList();
-    final columns = List.generate(cols, (_) => <NoteView>[]);
-    final heights = List.filled(cols, 0.0);
-    for (final v in shown) {
-      var k = 0;
-      for (var i = 1; i < cols; i++) {
-        if (heights[i] < heights[k]) k = i;
-      }
-      columns[k].add(v);
-      heights[k] += 80 + (v.isPrivate ? 20 : (notePreview(v.note.body, max: 260).length / 3)) + (v.cover != null ? 90 : 0);
-    }
-    return ListView(padding: const EdgeInsets.fromLTRB(8, 0, 8, 96), children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final col in columns)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Column(children: [for (final v in col) Padding(padding: const EdgeInsets.only(bottom: 8), child: widget.builder(v))]),
-            ),
-          ),
-      ]),
-      if (widget.notes.length > _limit)
-        Center(child: PrismButton(label: tr(context, 'Show more', 'Mostrar más'), onPressed: () => setState(() => _limit += 120))),
-    ]);
-  });
 }
 
 /// Columns by notebook; drag a card to another column to move it.
@@ -730,7 +427,7 @@ class _TemplatesPane extends ConsumerWidget {
     final custom = ref.watch(customNoteTemplatesProvider);
     final es = isEs(context);
     final byCat = <String, int>{for (final c in NoteTemplateCategory.all) c: noteTemplates.where((t) => t.category == c).length};
-    return ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 96), children: [
+    return Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(tr(context, '${noteTemplates.length} ready-made templates, plus your own. Preview and edit one before it becomes a note.', '${noteTemplates.length} plantillas listas, más las tuyas. Revísalas y edítalas antes de crear la nota.'), style: theme.textTheme.bodyMedium),
       const SizedBox(height: 12),
       PrismButton(label: tr(context, 'Browse templates', 'Explorar plantillas'), icon: PhosphorIcons.squaresFour(), tone: PrismButtonTone.filled, onPressed: state.newFromTemplate),
@@ -756,6 +453,6 @@ class _TemplatesPane extends ConsumerWidget {
             },
           ),
         ),
-    ]);
+    ]));
   }
 }

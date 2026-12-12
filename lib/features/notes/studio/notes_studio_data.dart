@@ -279,6 +279,9 @@ class StudioSettings {
   /// The moon and clouds beside the Notes heading.
   bool get headerArt => _f['headerArt'] != false;
 
+  /// Shared notes' text in reminder notifications.
+  bool get notifyText => _f['notifyText'] != false;
+
   double get sidebarWidth => (_f['sidebarW'] as num?)?.toDouble().clamp(200, 420) ?? 260;
   double get libraryWidth => (_f['libraryW'] as num?)?.toDouble().clamp(260, 560) ?? 340;
   bool get sidebarCollapsed => _f['sidebarHidden'] == true;
@@ -451,7 +454,7 @@ class NoteCardPrefs {
   );
 
   @override
-  bool operator ==(Object o) => o is NoteCardPrefs && o.toJson().toString() == toJson().toString();
+  bool operator ==(Object other) => other is NoteCardPrefs && other.toJson().toString() == toJson().toString();
 
   @override
   int get hashCode => toJson().toString().hashCode;
@@ -644,7 +647,7 @@ extension NoteViewStudio on NoteView {
 
   String? get conflictOf => _mf[NoteX.conflictOf] as String?;
   bool get hasAttachments => attachmentNames(note.body).isNotEmpty || note.body.contains('](media:') || note.body.contains('![');
-  NoteLook get look => NoteLook.fromJson(_mf[NoteLook.key]);
+  CardLook get look => CardLook.fromJson(_mf[CardLook.key]);
   bool get isChecklisty => type == 'checklist' || type == 'shopping' || type == 'reminder' || checklist.any;
 }
 

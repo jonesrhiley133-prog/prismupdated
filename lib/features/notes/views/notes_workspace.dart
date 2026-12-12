@@ -6,13 +6,20 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/core/graphics/graphics_engine.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
+import 'package:prism_plurality/domain/models/note.dart';
+import 'package:prism_plurality/features/media_hub/media_data.dart' show mediaHubActionsProvider, mediaEntryProvider;
+import 'package:prism_plurality/features/media_hub/views/media_picker.dart' show showMediaPicker;
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/features/fronting_roles/roles_data.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
@@ -21,6 +28,7 @@ import 'package:prism_plurality/features/notes/hub/notes_data.dart';
 import 'package:prism_plurality/features/notes/hub/notes_templates.dart';
 import 'package:prism_plurality/features/notes/providers/pending_note_selection_provider.dart';
 import 'package:prism_plurality/features/notes/studio/block_editor.dart';
+import 'package:prism_plurality/features/notes/studio/note_card_art.dart';
 import 'package:prism_plurality/features/notes/studio/note_blocks.dart';
 import 'package:prism_plurality/features/notes/studio/notes_io.dart';
 import 'package:prism_plurality/features/notes/studio/notes_share.dart';
@@ -29,7 +37,12 @@ import 'package:prism_plurality/features/notes/studio/sketch_editor.dart';
 import 'package:prism_plurality/features/notes/studio/studio_sheets.dart';
 import 'package:prism_plurality/features/notes/studio/studio_widgets.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
+import 'package:prism_plurality/shared/fonts/font_browser.dart';
+import 'package:prism_plurality/shared/fonts/prism_fonts.dart';
 import 'package:prism_plurality/shared/media/prism_media.dart';
+import 'package:prism_plurality/shared/theme/app_colors.dart';
+import 'package:prism_plurality/shared/widgets/blur_popup.dart';
+import 'package:prism_plurality/shared/widgets/prism_color_picker_dialog.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
 import 'package:prism_plurality/shared/widgets/prism_hub_kit.dart';
@@ -37,6 +50,9 @@ import 'package:prism_plurality/shared/widgets/prism_hub_kit.dart';
 part 'notes_sidebar.dart';
 part 'notes_library.dart';
 part 'notes_manage.dart';
+part 'notes_home.dart';
+part 'notes_cards.dart';
+part 'notes_customize.dart';
 
 /// One note on its own page (`/notes/:id`).
 class NotePage extends ConsumerWidget {
@@ -75,6 +91,8 @@ enum _Stage { sidebar, library, editor }
 class NotesWorkspaceState extends ConsumerState<NotesWorkspaceScreen> {
   late String _place = widget.initialPlace ?? NoteCollection.all;
   late String? _open = widget.initialNote;
+  late String _category = widget.initialPlace == null ? ref.read(studioSettingsProvider).defaultCategory : NoteCategory.ofPlace(widget.initialPlace!);
+  DateTime? _holdUntil;
   bool _focusNew = false;
   NoteFilter _filter = const NoteFilter();
   final _search = TextEditingController();
@@ -91,6 +109,7 @@ class NotesWorkspaceState extends ConsumerState<NotesWorkspaceScreen> {
   void initState() {
     super.initState();
     if (_open != null) _stage = _Stage.editor;
+    if (widget.initialPlace == null && !NoteCategory.browsers.contains(_category)) _place = NoteCategory.placeOf(_category);
   }
 
   @override
@@ -103,14 +122,78 @@ class NotesWorkspaceState extends ConsumerState<NotesWorkspaceScreen> {
 
   // ── Navigation ──
 
-  void goPlace(String place) {
+  /// Opens a collection. Its category pill lights up unless [keepCategory]
+  /// (used when browsing tags, folders or headmates).
+  void goPlace(String place, {bool keepCategory = false}) {
     setState(() {
       _place = place;
+      if (!keepCategory) _category = NoteCategory.ofPlace(place);
       _selected.clear();
       _selecting = false;
       _overlaySidebar = false;
       if (_stage == _Stage.sidebar) _stage = _Stage.library;
     });
+  }
+
+  /// Switches the category pill. Browsing categories (tags, folders…) show
+  /// their browser until something in them is opened.
+  void setCategory(String c) => setState(() {
+    _category = c;
+    _place = NoteCategory.placeOf(c);
+    _selected.clear();
+    _selecting = false;
+    if (_stage == _Stage.sidebar) _stage = _Stage.library;
+  });
+
+  /// Keeps the library's order still for a moment (after a checklist tick
+  /// on a card), so cards don't jump around under "recently edited".
+  void holdOrder() => _holdUntil = DateTime.now().add(const Duration(seconds: 4));
+  bool get orderHeld => _holdUntil != null && DateTime.now().isBefore(_holdUntil!);
+
+  /// A note's ⋮ menu.
+  void noteMenu(NoteView v) => unawaited(noteActionsMenu(context, ref, v, onOpen: openNote, onAppearance: () => showAppearanceEditor(context, ref, [v])));
+
+  /// Makes a note of one of the + button's kinds.
+  Future<void> createKind(String kind) async {
+    switch (kind) {
+      case 'quick':
+        await showQuickCapture(context, ref, onOpen: openNote);
+      case 'photo':
+        await showQuickCapture(context, ref, onOpen: openNote, kind: 'image');
+      case 'audio':
+        await showQuickCapture(context, ref, onOpen: openNote, kind: 'audio');
+      case 'drawing':
+        await showQuickCapture(context, ref, onOpen: openNote, kind: 'handwriting');
+      case 'template':
+        await newFromTemplate();
+      case 'document':
+        await _newDocumentNote();
+      case 'shared':
+        await newNote(shared: true);
+      case 'standard':
+        await newNote(type: ref.read(studioSettingsProvider).defaultType);
+      default:
+        await newNote(type: kind);
+    }
+  }
+
+  Future<void> _newDocumentNote() async {
+    String? src, name;
+    if (kIsWeb) {
+      final srcs = await showMediaPicker(context, ref, title: tr(context, 'Choose a document', 'Elige un documento'));
+      if (srcs == null || srcs.isEmpty || !mounted) return;
+      src = srcs.first;
+      name = ref.read(mediaEntryProvider(srcs.first))?.name ?? tr(context, 'Document', 'Documento');
+    } else {
+      final res = await FilePicker.pickFiles();
+      final f = res?.files.firstOrNull;
+      if (f?.path == null || !mounted) return;
+      src = await ref.read(mediaHubActionsProvider).importFile(f!.path!, originalName: f.name);
+      name = f.name;
+    }
+    if (src == null || !mounted) return;
+    final dot = name.lastIndexOf('.');
+    await newNote(type: 'reference', title: dot > 0 ? name.substring(0, dot) : name, body: blocksToMarkdown([NoteBlock(type: BlockType.file, src: src, text: name), NoteBlock(type: BlockType.paragraph)]));
   }
 
   void openNote(String id, {bool fresh = false}) {
@@ -153,7 +236,8 @@ class NotesWorkspaceState extends ConsumerState<NotesWorkspaceScreen> {
   // ── Creating ──
 
   /// Makes a note in the current place and opens it.
-  Future<void> newNote({String type = 'standard', TemplatePick? template, bool inbox = false, String? body}) async {
+  Future<void> newNote({String type = 'standard', TemplatePick? template, bool inbox = false, String? body, String? title, bool shared = false}) async {
+    final defaults = ref.read(studioSettingsProvider);
     final studio = ref.read(studioActionsProvider);
     final p = _place;
     final books = ref.read(noteNotebooksProvider);
@@ -167,21 +251,27 @@ class NotesWorkspaceState extends ConsumerState<NotesWorkspaceScreen> {
     }
     if (p.startsWith('member:') && p != NoteCollection.unassigned) member = p.substring(7);
     if (p.startsWith('tag:')) tags.add(p.substring(4));
+    // New notes in the main view go to the default notebook, if one is set.
+    if (notebook == null && folder == null && defaults.defaultNotebook != null && books.any((b) => b.id == defaults.defaultNotebook && !b.archived) && (p == NoteCollection.all || p == NoteCollection.recent)) {
+      notebook = defaults.defaultNotebook;
+    }
     final book = books.where((b) => b.id == notebook).firstOrNull;
-    var title = template?.title ?? '';
+    var heading = template?.title ?? title ?? '';
     var text = template?.body ?? body ?? noteTypeOf(type).starter;
     var t = template?.type ?? type;
     // A notebook's default template fills plain new notes.
-    if (template == null && body == null && type == 'standard' && book?.defaultTemplate != null) {
-      final tpl = findTemplate(ref, book!.defaultTemplate!);
+    final tplId = book?.defaultTemplate ?? defaults.defaultTemplate;
+    if (template == null && body == null && type == 'standard' && tplId != null) {
+      final tpl = findTemplate(ref, tplId);
       if (tpl != null) {
-        title = '';
+        heading = '';
         text = tpl.body;
         t = tpl.type;
       }
     }
+    final style = defaults.defaultFont == null ? null : NoteStyle(font: defaults.defaultFont).toJson();
     final id = await studio.create(
-      title: title,
+      title: heading,
       body: text,
       type: t,
       memberId: member,
@@ -192,7 +282,11 @@ class NotesWorkspaceState extends ConsumerState<NotesWorkspaceScreen> {
         if (inbox || p == NoteCollection.quick || t == 'quick') NoteX.inbox: true,
         if (p == NoteCollection.pinned) NoteField.pinned: true,
         if (p == NoteCollection.favorites) NoteField.favorite: true,
-        if (book?.collaborative ?? false) NoteX.blockAuthors: true,
+        if (book?.collaborative ?? false || shared) NoteX.blockAuthors: true,
+        if (shared) NoteField.shared: true,
+        if (defaults.defaultLook != null && noteArtPreset(defaults.defaultLook) != null) CardLook.key: CardLook(preset: defaults.defaultLook).toJson(),
+        if (defaults.defaultPaper != null) NoteField.paper: defaults.defaultPaper,
+        if (style != null && style.isNotEmpty) NoteX.style: style,
       },
     );
     if (id != null && mounted) {
@@ -241,7 +335,7 @@ class NotesWorkspaceState extends ConsumerState<NotesWorkspaceScreen> {
     };
 
     Widget sidebar() => NotesSidebar(state: this, place: _place);
-    Widget library() => NotesLibrary(state: this, place: _place, filter: _filter, selected: _selected, selecting: _selecting, openId: _open, compactHeader: !three && !two);
+    Widget library() => NotesLibrary(state: this, place: _place, category: _category, filter: _filter, selected: _selected, selecting: _selecting, openId: _open, compactHeader: !three && !two);
     Widget editor() => _open == null
         ? _EmptyEditor(onNew: () => unawaited(newNote()), onTemplate: () => unawaited(newFromTemplate()))
         : NoteEditorPane(

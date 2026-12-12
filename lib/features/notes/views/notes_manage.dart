@@ -4,11 +4,11 @@ part of 'notes_workspace.dart';
 
 /// Capture a thought, checklist, image, audio, link or handwriting into the
 /// inbox (Quick Notes) without choosing where it goes.
-Future<void> showQuickCapture(BuildContext context, WidgetRef ref, {ValueChanged<String>? onOpen}) async {
+Future<void> showQuickCapture(BuildContext context, WidgetRef ref, {ValueChanged<String>? onOpen, String kind = 'thought'}) async {
   final id = await PrismSheet.show<String>(
     context: context,
     title: tr(context, 'Quick capture', 'Captura rápida'),
-    builder: (ctx) => const _QuickCapture(),
+    builder: (ctx) => _QuickCapture(kind: kind),
   );
   if (id == null || !context.mounted) return;
   PrismToast.success(context, message: tr(context, 'Saved to Quick Notes', 'Guardado en Notas rápidas'));
@@ -16,14 +16,15 @@ Future<void> showQuickCapture(BuildContext context, WidgetRef ref, {ValueChanged
 }
 
 class _QuickCapture extends ConsumerStatefulWidget {
-  const _QuickCapture();
+  const _QuickCapture({this.kind = 'thought'});
+  final String kind;
 
   @override
   ConsumerState<_QuickCapture> createState() => _QuickCaptureState();
 }
 
 class _QuickCaptureState extends ConsumerState<_QuickCapture> {
-  String _kind = 'thought';
+  late String _kind = widget.kind;
   final _text = TextEditingController();
   final _link = TextEditingController();
   String? _media;
@@ -814,15 +815,21 @@ Future<void> showStorageSheet(BuildContext context, WidgetRef ref) => PrismSheet
 
 // ─────────────────────────────── Settings ───────────────────────────────
 
-Future<void> showNotesSettings(BuildContext context, WidgetRef ref) => PrismSheet.showFullScreen<void>(
+Future<void> showNotesSettings(BuildContext context, WidgetRef ref, {NotesWorkspaceState? state}) => PrismSheet.showFullScreen<void>(
   context: context,
   builder: (ctx, scroll) => Consumer(builder: (ctx, ref, _) {
     final s = ref.watch(studioSettingsProvider);
     final studio = ref.read(studioActionsProvider);
     final theme = Theme.of(ctx);
+    final es = isEs(ctx);
+    void set(Map<String, Object?> m) => unawaited(studio.updateSettings(m));
     Widget choices<T>(List<(T, String)> items, T value, void Function(T) on) => Wrap(spacing: 6, runSpacing: 6, children: [
       for (final (v, l) in items) PrismChip(label: l, selected: v == value, onTap: () => on(v)),
     ]);
+    final books = ref.watch(orderedNotebooksProvider).where((b) => !b.archived).toList();
+    final defBook = books.where((b) => b.id == s.defaultNotebook).firstOrNull;
+    final defLook = noteArtPreset(s.defaultLook);
+    Widget section(String t) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 2), child: Text(t, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700)));
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
@@ -833,42 +840,107 @@ Future<void> showNotesSettings(BuildContext context, WidgetRef ref) => PrismShee
       ),
       Expanded(
         child: ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-          StudioLabel(tr(ctx, 'Writing', 'Escritura')),
+          // ── Appearance ──
+          section(tr(ctx, 'Appearance', 'Apariencia')),
+          StudioRow(dense: true, title: tr(ctx, 'Default layout', 'Diseño predeterminado'), subtitle: layoutName(ctx, s.defaultLayout), leading: Icon(layoutIcon(s.defaultLayout)), onTap: () async {
+            final l = await chooseOne<String>(ctx, title: tr(ctx, 'Default layout', 'Diseño predeterminado'), options: [for (final l in StudioLayout.values) (l, layoutName(ctx, l), layoutIcon(l))], current: s.defaultLayout);
+            if (l != null) set({'defaultLayout': l});
+          }),
+          StudioRow(dense: true, title: tr(ctx, 'Cards and layout options', 'Tarjetas y diseño'), subtitle: tr(ctx, 'Columns, spacing, density, what cards show', 'Columnas, espaciado, densidad, qué muestran'), leading: Icon(PhosphorIcons.squaresFour()), onTap: () => showLayoutSheet(ctx, ref, NoteCollection.all)),
+          StudioLabel(tr(ctx, 'Card density', 'Densidad de tarjetas')),
+          choices<String>([('compact', tr(ctx, 'Compact', 'Compacta')), ('comfortable', tr(ctx, 'Comfortable', 'Cómoda')), ('cozy', tr(ctx, 'Roomy', 'Amplia'))], s.cards.density, (v) => set({'cards': s.cards.copyWith(density: v).toJson()})),
+          PrismSwitchRow(title: tr(ctx, 'Background illustrations', 'Ilustraciones de fondo'), subtitle: tr(ctx, 'Off keeps the same layout with plain, theme-coloured cards', 'Desactivado: mismo diseño con tarjetas lisas del tema'), value: s.decorations, onChanged: (v) => set({'decorations': v})),
+          StudioRow(dense: true, title: tr(ctx, 'Background for new notes', 'Fondo para notas nuevas'), subtitle: defLook?.name(es: es) ?? tr(ctx, 'None (plain card)', 'Ninguno (tarjeta lisa)'), leading: Icon(PhosphorIcons.palette()), onTap: () async {
+            final id = await pickArtPreset(ctx, current: s.defaultLook);
+            if (id != null) set({'defaultLook': id.isEmpty ? null : id});
+          }),
+          StudioRow(
+            dense: true,
+            title: tr(ctx, 'Font for new notes', 'Fuente para notas nuevas'),
+            subtitle: s.defaultFont == null ? tr(ctx, 'App font', 'Fuente de la app') : PrismFonts.isCatalog(s.defaultFont) ? PrismFonts.familyOf(s.defaultFont!) : tr(ctx, 'Imported font', 'Fuente importada'),
+            leading: Icon(PhosphorIcons.textAa()),
+            trailing: s.defaultFont == null ? null : PrismIconButton(icon: PhosphorIcons.x(), size: 32, tooltip: tr(ctx, 'Use app font', 'Usar fuente de la app'), onPressed: () => set({'defaultFont': null})),
+            onTap: () async {
+              final f = await showPrismFontBrowser(ctx, current: s.defaultFont);
+              if (f != null) set({'defaultFont': f.key});
+            },
+          ),
+          StudioLabel(tr(ctx, 'Paper for new notes', 'Papel para notas nuevas')),
+          choices<String?>([(null, tr(ctx, 'Theme', 'Tema')), (NotePaper.plain, tr(ctx, 'Blank', 'En blanco')), (NotePaper.lined, tr(ctx, 'Lined', 'Rayado')), (NotePaper.dots, tr(ctx, 'Dotted', 'Punteado')), (NotePaper.grid, tr(ctx, 'Grid', 'Cuadrícula')), (NotePaper.graph, tr(ctx, 'Graph', 'Milimetrado'))], s.defaultPaper, (v) => set({'defaultPaper': v})),
+          PrismSwitchRow(title: tr(ctx, 'Cards take their author\'s colour', 'Las tarjetas usan el color de su autor'), subtitle: tr(ctx, 'For notes without their own accent', 'Para notas sin acento propio'), value: s.inheritAccent, onChanged: (v) => set({'inheritAccent': v})),
+          // ── Organization ──
+          section(tr(ctx, 'Organization', 'Organización')),
+          StudioRow(dense: true, title: tr(ctx, 'Default notebook', 'Cuaderno predeterminado'), subtitle: defBook?.name ?? tr(ctx, 'None', 'Ninguno'), leading: Icon(PhosphorIcons.notebook()), onTap: () async {
+            final id = await chooseOne<String>(ctx, title: tr(ctx, 'Default notebook', 'Cuaderno predeterminado'), options: [('', tr(ctx, 'None', 'Ninguno'), PhosphorIcons.tray()), for (final b in books) (b.id, b.name, iconFor(b.icon, fallback: PhosphorIcons.notebook()))], current: s.defaultNotebook ?? '');
+            if (id != null) set({'defaultNotebook': id.isEmpty ? null : id});
+          }),
+          StudioLabel(tr(ctx, 'Default sorting', 'Orden predeterminado')),
+          choices<String>([for (final x in StudioSort.values) (x, sortName(ctx, x))], s.defaultSort, (v) => set({'defaultSort': v})),
+          StudioLabel(tr(ctx, 'Opens on', 'Se abre en')),
+          choices<String>([for (final c in s.categories) (c, NoteCategory.label(c, es: es))], s.defaultCategory, (v) => set({'defaultCategory': v})),
+          PrismSwitchRow(title: tr(ctx, 'Pinned section', 'Sección de fijadas'), subtitle: tr(ctx, 'Pinned notes in a row above Recent Notes', 'Notas fijadas en una fila sobre las recientes'), value: s.showPinned, onChanged: (v) => set({'showPinned': v})),
+          StudioRow(dense: true, title: tr(ctx, 'Category pills', 'Categorías'), subtitle: [for (final c in s.categories) NoteCategory.label(c, es: es)].join(', '), leading: Icon(PhosphorIcons.listChecks()), onTap: () => showCategoriesEditor(ctx, ref)),
+          StudioLabel(tr(ctx, 'Dates on cards', 'Fechas en tarjetas')),
+          choices<String>([('relative', tr(ctx, '2 h ago', 'hace 2 h')), ('short', tr(ctx, 'Mar 4', '4 mar')), ('long', tr(ctx, 'Mar 4, 2026, 9:30', '4 mar 2026, 9:30'))], s.dateStyle, (v) => set({'dateStyle': v})),
+          StudioLabel(tr(ctx, 'The + button makes', 'El botón + crea')),
+          choices<String>([('menu', tr(ctx, 'Ask each time', 'Preguntar')), for (final (id, _, en, esL) in createKinds()) (id, es ? esL : en)], s.fabAction, (v) => set({'fabAction': v})),
+          // ── Editing ──
+          section(tr(ctx, 'Editing', 'Edición')),
+          StudioLabel(tr(ctx, 'Default note type', 'Tipo de nota predeterminado')),
+          choices<String>([for (final t in noteTypes.take(8)) (t.id, es ? t.es : t.en)], s.defaultType, (v) => set({'defaultType': v})),
+          StudioRow(
+            dense: true,
+            title: tr(ctx, 'Default template', 'Plantilla predeterminada'),
+            subtitle: s.defaultTemplate == null ? tr(ctx, 'None (blank note)', 'Ninguna (nota en blanco)') : _templateName(ref, s.defaultTemplate!),
+            leading: Icon(PhosphorIcons.squaresFour()),
+            trailing: s.defaultTemplate == null ? null : PrismIconButton(icon: PhosphorIcons.x(), size: 32, tooltip: tr(ctx, 'No template', 'Sin plantilla'), onPressed: () => set({'defaultTemplate': null})),
+            onTap: () async {
+              final id = await _pickTemplateId(ctx, ref);
+              if (id != null) set({'defaultTemplate': id});
+            },
+          ),
+          PrismSwitchRow(title: tr(ctx, 'Spellcheck', 'Corrector ortográfico'), subtitle: tr(ctx, 'Where your device offers it', 'Donde tu dispositivo lo ofrezca'), value: s.spellcheck, onChanged: (v) => set({'spellcheck': v})),
+          PrismSwitchRow(title: tr(ctx, 'Word count while writing', 'Contador de palabras al escribir'), value: s.wordCount, onChanged: (v) => set({'wordCount': v})),
           PrismSwitchRow(
             title: tr(ctx, 'Suggest who\'s fronting as the author', 'Sugerir a quien está al frente como autor'),
             subtitle: tr(ctx, 'Only a suggestion for new notes. You can always change it, and Prism never changes it later.', 'Solo una sugerencia para notas nuevas. Siempre puedes cambiarlo y Prism nunca lo cambia después.'),
             value: s.suggestFronter,
-            onChanged: (v) => studio.updateSettings({'suggestFronter': v}),
+            onChanged: (v) => set({'suggestFronter': v}),
           ),
-          PrismSwitchRow(
-            title: tr(ctx, 'Show who wrote each block', 'Mostrar quién escribió cada bloque'),
-            subtitle: tr(ctx, 'Default for notes that haven\'t chosen.', 'Predeterminado para notas que no lo han elegido.'),
-            value: s.blockAuthorsDefault,
-            onChanged: (v) => studio.updateSettings({'blockAuthors': v}),
-          ),
-          PrismSwitchRow(
-            title: tr(ctx, 'Relationship map', 'Mapa de relaciones'),
-            subtitle: tr(ctx, 'A small map of linked notes in the side panel.', 'Un pequeño mapa de notas enlazadas en el panel lateral.'),
-            value: s.relationshipMap,
-            onChanged: (v) => studio.updateSettings({'showMap': v}),
-          ),
+          PrismSwitchRow(title: tr(ctx, 'Show who wrote each block', 'Mostrar quién escribió cada bloque'), subtitle: tr(ctx, 'Default for notes that haven\'t chosen.', 'Predeterminado para notas que no lo han elegido.'), value: s.blockAuthorsDefault, onChanged: (v) => set({'blockAuthors': v})),
+          PrismSwitchRow(title: tr(ctx, 'Relationship map', 'Mapa de relaciones'), subtitle: tr(ctx, 'A small map of linked notes in the side panel.', 'Un pequeño mapa de notas enlazadas en el panel lateral.'), value: s.relationshipMap, onChanged: (v) => set({'showMap': v})),
           StudioLabel(tr(ctx, 'Autosave delay', 'Retraso del autoguardado')),
-          choices<double>([(0.5, '0.5 s'), (1.2, '1.2 s'), (3, '3 s'), (5, '5 s')], s.autosaveSeconds, (v) => studio.updateSettings({'autosave': v})),
+          choices<double>([(0.5, '0.5 s'), (1.2, '1.2 s'), (3, '3 s'), (5, '5 s')], s.autosaveSeconds, (v) => set({'autosave': v})),
           Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr(ctx, 'Text is also kept as a draft on this device while you type, so nothing is lost if the app closes.', 'El texto también se guarda como borrador en este dispositivo mientras escribes.'), style: theme.textTheme.bodySmall)),
-          StudioLabel(tr(ctx, 'Recently Deleted keeps notes for', 'Eliminadas guarda las notas'))
-          ,
-          choices<int>([(7, tr(ctx, '7 days', '7 días')), (30, tr(ctx, '30 days', '30 días')), (90, tr(ctx, '90 days', '90 días')), (365, tr(ctx, '1 year', '1 año')), (0, tr(ctx, 'Until I empty it', 'Hasta que la vacíe'))], s.trashDays, (v) => studio.updateSettings({'trashDays': v})),
-          StudioLabel(tr(ctx, 'Versions kept per note', 'Versiones por nota')),
-          choices<int>([(10, '10'), (30, '30'), (100, '100')], s.keepVersions, (v) => studio.updateSettings({'keepVersions': v})),
-          StudioLabel(tr(ctx, 'Privacy', 'Privacidad')),
-          Text(
-            tr(
-              ctx,
-              '"Hide from previews" keeps a note\'s text out of previews, Home widgets and notifications. It organises where notes appear; it is not encryption. To protect your data, use Prism\'s app lock and encrypted backups.',
-              '"Ocultar en vistas previas" mantiene el texto fuera de vistas previas, widgets de Inicio y notificaciones. Organiza dónde aparecen las notas; no es cifrado. Para proteger tus datos usa el bloqueo de la app y las copias cifradas.',
+          // ── Privacy ──
+          section(tr(ctx, 'Privacy', 'Privacidad')),
+          PrismSwitchRow(title: tr(ctx, 'Show text of private notes on cards', 'Mostrar el texto de notas privadas en tarjetas'), subtitle: tr(ctx, 'Off: private notes show only their title', 'Desactivado: solo se ve el título'), value: s.privatePreviews, onChanged: (v) => set({'privatePreviews': v})),
+          PrismSwitchRow(title: tr(ctx, 'Note text in reminder notifications', 'Texto de la nota en recordatorios'), subtitle: tr(ctx, 'Private notes never show their text', 'Las notas privadas nunca muestran su texto'), value: s.notifyText, onChanged: (v) => set({'notifyText': v})),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              tr(
+                ctx,
+                '"Hide from previews" keeps a note\'s text out of previews, Home widgets and notifications. It organises where notes appear; it is not encryption. To protect your notes, use Prism\'s app lock and encrypted backups.',
+                '"Ocultar en vistas previas" mantiene el texto fuera de vistas previas, widgets de Inicio y notificaciones. Organiza dónde aparecen las notas; no es cifrado. Para proteger tus notas usa el bloqueo de la app y las copias cifradas.',
+              ),
+              style: theme.textTheme.bodySmall,
             ),
-            style: theme.textTheme.bodySmall,
           ),
+          // ── Data ──
+          section(tr(ctx, 'Data management', 'Gestión de datos')),
+          StudioRow(dense: true, title: tr(ctx, 'Import notes', 'Importar notas'), leading: Icon(PhosphorIcons.downloadSimple()), onTap: () => importNotesFlow(ctx, ref)),
+          StudioRow(dense: true, title: tr(ctx, 'Export all notes (Prism backup)', 'Exportar todas (copia de Prism)'), leading: Icon(PhosphorIcons.export()), onTap: () => exportNotesBackup(ctx, ref, [for (final v in ref.read(noteViewsProvider)) if (!v.inTrash) v])),
+          StudioRow(dense: true, title: tr(ctx, 'Storage, versions and duplicates', 'Almacenamiento, versiones y duplicados'), leading: Icon(PhosphorIcons.hardDrives()), onTap: () => showStorageSheet(ctx, ref)),
+          if (state != null)
+            StudioRow(dense: true, title: tr(ctx, 'Recently Deleted', 'Eliminadas'), leading: Icon(PhosphorIcons.trash()), onTap: () {
+              Navigator.pop(ctx);
+              state.goPlace(NoteCollection.deleted);
+            }),
+          StudioLabel(tr(ctx, 'Recently Deleted keeps notes for', 'Eliminadas guarda las notas')),
+          choices<int>([(7, tr(ctx, '7 days', '7 días')), (30, tr(ctx, '30 days', '30 días')), (90, tr(ctx, '90 days', '90 días')), (365, tr(ctx, '1 year', '1 año')), (0, tr(ctx, 'Until I empty it', 'Hasta que la vacíe'))], s.trashDays, (v) => set({'trashDays': v})),
+          StudioLabel(tr(ctx, 'Versions kept per note', 'Versiones por nota')),
+          choices<int>([(10, '10'), (30, '30'), (100, '100')], s.keepVersions, (v) => set({'keepVersions': v})),
         ]),
       ),
     ]);

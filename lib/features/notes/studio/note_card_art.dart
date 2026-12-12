@@ -1,7 +1,7 @@
 /// Note card appearances: a library of painted backgrounds (no image
 /// assets, so they cost almost no memory) plus each note's own look.
 ///
-/// A look is stored in the note's meta record under [NoteLook.key]; notes
+/// A look is stored in the note's meta record under [CardLook.key]; notes
 /// without one use the plain theme surface, so nothing changes for
 /// existing notes until someone picks an appearance.
 library;
@@ -233,8 +233,8 @@ NoteArtPreset? noteArtPreset(String? id) => id == null ? null : _byId[id];
 
 /// How one note's card looks. Every field is optional; an empty look is
 /// the plain theme surface.
-class NoteLook {
-  const NoteLook({
+class CardLook {
+  const CardLook({
     this.preset,
     this.adaptive = false,
     this.color,
@@ -278,11 +278,11 @@ class NoteLook {
 
   bool get isEmpty => toJson().isEmpty;
 
-  factory NoteLook.fromJson(Object? j) {
-    if (j is! Map) return const NoteLook();
+  factory CardLook.fromJson(Object? j) {
+    if (j is! Map) return const CardLook();
     double d(String k, double def) => (j[k] as num?)?.toDouble() ?? def;
     int? i(String k) => (j[k] as num?)?.toInt();
-    return NoteLook(
+    return CardLook(
       preset: j['p'] as String?,
       adaptive: j['ad'] == true,
       color: i('c'),
@@ -321,7 +321,7 @@ class NoteLook {
     if (!decorations) 'd': false,
   };
 
-  NoteLook copyWith({
+  CardLook copyWith({
     Object? preset = _keep,
     bool? adaptive,
     Object? color = _keep,
@@ -338,7 +338,7 @@ class NoteLook {
     Object? radius = _keep,
     Object? accent = _keep,
     bool? decorations,
-  }) => NoteLook(
+  }) => CardLook(
     preset: preset == _keep ? this.preset : preset as String?,
     adaptive: adaptive ?? this.adaptive,
     color: color == _keep ? this.color : color as int?,
@@ -358,7 +358,7 @@ class NoteLook {
   );
 
   @override
-  bool operator ==(Object other) => other is NoteLook && _mapEq(toJson(), other.toJson());
+  bool operator ==(Object other) => other is CardLook && _mapEq(toJson(), other.toJson());
 
   @override
   int get hashCode => Object.hashAllUnordered(toJson().entries.map((e) => Object.hash(e.key, e.value)));
@@ -393,14 +393,14 @@ class ResolvedLook {
   final Color? border;
   final List<String> motifs;
   final String? image;
-  final NoteLook look;
+  final CardLook look;
 
   /// Nothing but the theme surface.
   final bool plain;
 
   /// [authorAccent] is used when the note has no accent of its own and
   /// accent inheritance is on. [decorations] is the global switch.
-  factory ResolvedLook.of(ThemeData theme, NoteLook look, {Color? authorAccent, bool decorations = true, Color? surface}) {
+  factory ResolvedLook.of(ThemeData theme, CardLook look, {Color? authorAccent, bool decorations = true, Color? surface}) {
     final cs = theme.colorScheme;
     final base = surface ?? cs.surfaceContainerHigh;
     final preset = noteArtPreset(look.preset);
@@ -1222,7 +1222,7 @@ class NoteArtSwatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = ResolvedLook.of(Theme.of(context), NoteLook(preset: preset.id, adaptive: adaptive));
+    final look = ResolvedLook.of(Theme.of(context), CardLook(preset: preset.id, adaptive: adaptive));
     return SizedBox.fromSize(size: size, child: NoteCardSurface(look: look, radius: 12, seed: preset.id.hashCode, child: const SizedBox.expand()));
   }
 }

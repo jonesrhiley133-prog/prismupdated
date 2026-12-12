@@ -19,14 +19,14 @@ class NoteReminderPlan {
 
 /// Future reminders on live notes (not trashed, not done), soonest first.
 /// Personal notes don't show their text in the notification.
-List<NoteReminderPlan> planNoteReminders(List<NoteView> views, DateTime now, {int max = 500}) {
+List<NoteReminderPlan> planNoteReminders(List<NoteView> views, DateTime now, {int max = 500, bool showText = true}) {
   final out = <NoteReminderPlan>[
     for (final v in views)
       if (!v.inTrash && !v.reminderDone && v.reminder != null && v.reminder!.isAfter(now))
         NoteReminderPlan(
           at: v.reminder!,
           title: v.shared && !v.isPrivate ? (v.title.isEmpty ? 'Note reminder' : v.title) : 'Note reminder',
-          body: v.shared && !v.isPrivate ? notePreview(v.note.body, max: 120) : 'A private note has a reminder.',
+          body: v.shared && !v.isPrivate ? (showText ? notePreview(v.note.body, max: 120) : 'Open Prism to see it.') : 'A private note has a reminder.',
         ),
   ]..sort((a, b) => a.at.compareTo(b.at));
   return out.take(max).toList();
@@ -66,7 +66,7 @@ class NotesNotificationScheduler {
         await ref.read(noteActionsProvider).purgeTrash(now: now);
       }
       if (kIsWeb) return;
-      final plan = isFeatureOn(ref, 'notes') ? planNoteReminders(ref.read(noteViewsProvider), now) : const <NoteReminderPlan>[];
+      final plan = isFeatureOn(ref, 'notes') ? planNoteReminders(ref.read(noteViewsProvider), now, showText: ref.read(notesSettingsProvider).record?.fields['notifyText'] != false) : const <NoteReminderPlan>[];
       final sig = plan.map((p) => '${p.at.millisecondsSinceEpoch}${p.title}${p.body}').join('|');
       if (sig == _sig) return;
       _sig = sig;
