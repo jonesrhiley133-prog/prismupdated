@@ -6,6 +6,15 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.78.0',
+    date: DateTime(2026, 12, 12),
+    features: const [
+      LocalizedText('Sleep session pages show everything logged about the night. The page now shows each detail from the sleep details sheet:\n• time asleep and minutes to fall asleep\n• interruptions and their reasons\n• how rested you felt on waking, and comfort\n• where you slept, lighting, sound, room temperature and who you slept with\n• what happened before bed\n• dreams\n• who woke up\n• the night\'s notes\nAn "Add sleep details" or "Edit sleep details" button opens the sheet from here.'),
+      LocalizedText('How the night compares. The night is compared with the 30 nights before it: time asleep, bedtime, wake time, quality, how long it took to fall asleep, and interruptions, each next to its usual value. It also shows progress towards your sleep goal, how much bedtimes vary from night to night, and sleep debt.'),
+      LocalizedText('The day after. Mood check-ins in the 18 hours after waking: average mood, energy, stress and feelings.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.77.0',
     date: DateTime(2026, 12, 12),
     features: const [

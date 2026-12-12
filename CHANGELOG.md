@@ -2,6 +2,24 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.78.0] - 2026-12-12
+
+### Added
+
+- **Sleep session pages show everything logged about the night.** The page now shows each detail from the sleep details sheet:
+  - time asleep and minutes to fall asleep
+  - interruptions and their reasons
+  - how rested you felt on waking, and comfort
+  - where you slept, lighting, sound, room temperature and who you slept with
+  - what happened before bed
+  - dreams
+  - who woke up
+  - the night's notes
+
+  An "Add sleep details" or "Edit sleep details" button opens the sheet from here.
+- **How the night compares.** The night is compared with the 30 nights before it: time asleep, bedtime, wake time, quality, how long it took to fall asleep, and interruptions, each next to its usual value. It also shows progress towards your sleep goal, how much bedtimes vary from night to night, and sleep debt.
+- **The day after.** Mood check-ins in the 18 hours after waking: average mood, energy, stress and feelings.
+
 ## [0.77.0] - 2026-12-12
 
 ### Added

@@ -38,6 +38,7 @@ import 'package:prism_plurality/shared/widgets/prism_top_bar.dart';
 import 'package:prism_plurality/shared/widgets/prism_loading_state.dart';
 import 'package:prism_plurality/shared/widgets/prism_top_bar_action.dart';
 import 'package:prism_plurality/features/fronting/widgets/session_comments_section.dart';
+import 'package:prism_plurality/features/sleep_log/views/sleep_night_sections.dart';
 import 'package:prism_plurality/features/members/navigation/member_navigation_branch.dart';
 import 'package:prism_plurality/features/members/views/member_detail_screen.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
@@ -290,6 +291,8 @@ class _SleepSessionBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        // Logged details, comparison with recent nights, and the day after.
+        SleepNightSections(session: session),
         SessionCommentsSection(session: session),
       ],
     );
