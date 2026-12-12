@@ -11,7 +11,7 @@ import 'package:prism_plurality/core/app_icon/icon_art.dart';
 import 'package:prism_plurality/core/app_icon/icon_catalog.dart';
 import 'package:prism_plurality/features/appearance/appearance_library.dart';
 import 'package:prism_plurality/features/seasonal/seasonal_catalog.dart';
-import 'package:prism_plurality/features/settings/views/app_icon_maker.dart';
+import 'package:prism_plurality/features/settings/views/prism_icon_creator.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 
 /// Launcher mask shapes for previews.
@@ -270,6 +270,19 @@ class _AppIconGalleryScreenState extends ConsumerState<AppIconGalleryScreen> {
                 ],
               ),
               const SizedBox(height: 12),
+              if (p.art != null) ...[
+                PrismButton(
+                  label: tr(ctx, 'Customise in Icon Creator', 'Personalizar en el creador'),
+                  icon: Icons.brush_outlined,
+                  tone: PrismButtonTone.outlined,
+                  expanded: true,
+                  onPressed: () {
+                    Navigator.of(ctx).pop();
+                    showPrismIconCreator(context, start: p.art, startId: p.id);
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
               PrismButton(
                 label: p.id == current
                     ? tr(ctx, 'In use', 'En uso')
@@ -396,6 +409,17 @@ class _AppIconGalleryScreenState extends ConsumerState<AppIconGalleryScreen> {
           ),
           const SizedBox(height: 8),
           PrismButton(
+            label: tr(ctx, 'Customise in Icon Creator', 'Personalizar en el creador'),
+            icon: Icons.brush_outlined,
+            tone: PrismButtonTone.outlined,
+            expanded: true,
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              showPrismIconCreator(context, start: d.art, startId: d.id);
+            },
+          ),
+          const SizedBox(height: 8),
+          PrismButton(
             label: tr(ctx, 'Export', 'Exportar'),
             icon: Icons.ios_share,
             tone: PrismButtonTone.outlined,
@@ -503,8 +527,8 @@ class _AppIconGalleryScreenState extends ConsumerState<AppIconGalleryScreen> {
         actions: [
           PrismTopBarAction(
             icon: Icons.brush_outlined,
-            tooltip: tr(context, 'Icon Studio', 'Estudio de iconos'),
-            onPressed: () => showAppIconMaker(context),
+            tooltip: tr(context, 'Icon Creator', 'Creador de iconos'),
+            onPressed: () => showPrismIconCreator(context),
           ),
         ],
       ),

@@ -15,7 +15,7 @@ import 'package:prism_plurality/features/games/engines/ambience_synth.dart';
 import 'package:prism_plurality/features/seasonal/decor_models.dart';
 import 'package:prism_plurality/features/seasonal/seasonal_catalog.dart';
 import 'package:prism_plurality/features/seasonal/seasonal_providers.dart';
-import 'package:prism_plurality/features/settings/views/app_icon_maker.dart';
+import 'package:prism_plurality/features/settings/views/prism_icon_creator.dart';
 import 'package:prism_plurality/shared/theme/collection_backgrounds.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 
@@ -114,11 +114,11 @@ final _sections = <_HubSection>[
   ),
   _HubSection(
     'iconStudio',
-    'Icon Studio',
-    'Estudio de iconos',
+    'Icon Creator',
+    'Creador de iconos',
     Icons.brush_outlined,
-    'custom icon design diseñar icono',
-    (c, r) => showAppIconMaker(c),
+    'custom icon design creator studio diseñar crear icono',
+    (c, r) => showPrismIconCreator(c),
   ),
   _HubSection(
     'environment',

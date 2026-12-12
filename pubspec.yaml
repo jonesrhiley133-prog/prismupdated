@@ -1,7 +1,7 @@
 name: prism_plurality
 description: "Prism — plural system management app"
 publish_to: 'none'
-version: 0.74.0+74000
+version: 0.75.0+75000
 
 environment:
   sdk: ^3.11.1

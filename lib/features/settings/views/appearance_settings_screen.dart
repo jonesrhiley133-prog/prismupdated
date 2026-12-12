@@ -10,6 +10,7 @@ import 'package:prism_plurality/shared/theme/look_theme.dart'
     show lookBrightness;
 import 'package:prism_plurality/shared/widgets/prism_surface.dart';
 import 'package:prism_plurality/features/settings/views/app_icon_gallery.dart';
+import 'package:prism_plurality/features/settings/views/prism_icon_creator.dart';
 import 'package:prism_plurality/features/settings/views/app_icon_maker.dart';
 import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/shared/widgets/prism_button.dart';
@@ -557,11 +558,11 @@ class _AppIconSection extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           PrismButton(
-            label: tr(context, 'Icon Studio', 'Estudio de iconos'),
+            label: tr(context, 'Icon Creator', 'Creador de iconos'),
             icon: Icons.brush_outlined,
             tone: PrismButtonTone.outlined,
             expanded: true,
-            onPressed: () => showAppIconMaker(context),
+            onPressed: () => showPrismIconCreator(context),
           ),
         ],
       ),

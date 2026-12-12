@@ -2,6 +2,18 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.75.0] - 2026-12-12
+
+### Added
+
+- **Icon Creator.** It's a new way to design your own Prism icons in the same style as the built-in ones. Open it from the App icons screen (brush button), from Appearance, or with "Customise in Icon Creator" on any icon.
+  - **Easy mode:** start from any built-in icon (gallery, plurality, flags or seasonal), then choose a drawn scene and one of its five versions. Add decorations such as hats, crowns, stars, lights, rings and orbiting moons, pick the glass colour and glow, and lay any pride, disability or plurality flag over the Prism. "Surprise me" makes a random design.
+  - **Advanced mode:** all 100+ decorations, split into "behind the Prism" and "on the Prism", with search. A layer list lets you reorder or remove them. You can also change the Prism's style (natural, clear glass, tinted, outline, solid black, pixel) and its size and position, and use patterned backgrounds with your own three colours. Other controls: hue, saturation and brightness for the whole background, "Shuffle details", a frame ring with colour and thickness, and a light beam in the flag's colours.
+  - **Preview:** a live preview in every launcher shape on a pretend home screen, a guide showing the area every launcher keeps, and undo and redo.
+  - **Saving and sharing:** save designs to My creations (up to 60) and export them as 1024 px PNGs. "Copy design code" and "Open a design code" let you share a design as text.
+  - **Using a design:** a design you started from a built-in icon can be used as the real app icon until you change it. On the web, any design can become the tab icon. Android only lets apps use icons built into them as the launcher icon, so other custom designs are saved and exported instead.
+  - The old Icon Studio is still available as "Photo and emoji studio".
+
 ## [0.74.0] - 2026-12-12
 
 ### Added

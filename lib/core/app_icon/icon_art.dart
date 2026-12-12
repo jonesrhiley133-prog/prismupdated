@@ -26,7 +26,160 @@ class IconArt {
     this.trims = const [],
     this.tint,
     this.glow,
+    this.pScale = 0.56,
+    this.pX = 0.5,
+    this.pY = 0.535,
+    this.flag,
+    this.hue = 0,
+    this.sat = 1,
+    this.bright = 0,
+    this.seed,
+    this.frame,
+    this.frameWidth = 0.02,
   });
+
+  /// The Prism's size (share of the full icon) and centre.
+  final double pScale;
+  final double pX;
+  final double pY;
+
+  /// A pride flag (see [prideFlags]) laid over the Prism.
+  final String? flag;
+
+  /// Background colour adjustments: hue turn in degrees, saturation
+  /// (0–2, 1 = unchanged) and brightness (-1–1).
+  final double hue;
+  final double sat;
+  final double bright;
+
+  /// Varies the scattered details (stars, confetti...).
+  final int? seed;
+
+  /// A ring around the visible area, in this colour.
+  final int? frame;
+  final double frameWidth;
+
+  IconArt copyWith({
+    String? bg,
+    String? fg,
+    int? c1,
+    int? c2,
+    int? c3,
+    String? logo,
+    String? deco,
+    Object? scene = _keep,
+    int? v,
+    List<String>? trims,
+    Object? tint = _keep,
+    Object? glow = _keep,
+    double? pScale,
+    double? pX,
+    double? pY,
+    Object? flag = _keep,
+    double? hue,
+    double? sat,
+    double? bright,
+    Object? seed = _keep,
+    Object? frame = _keep,
+    double? frameWidth,
+  }) => IconArt(
+    bg: bg ?? this.bg,
+    fg: fg ?? this.fg,
+    c1: c1 ?? this.c1,
+    c2: c2 ?? this.c2,
+    c3: c3 ?? this.c3,
+    logo: logo ?? this.logo,
+    deco: deco ?? this.deco,
+    glyph: glyph,
+    scene: identical(scene, _keep) ? this.scene : scene as String?,
+    v: v ?? this.v,
+    trims: trims ?? this.trims,
+    tint: identical(tint, _keep) ? this.tint : tint as int?,
+    glow: identical(glow, _keep) ? this.glow : glow as int?,
+    pScale: pScale ?? this.pScale,
+    pX: pX ?? this.pX,
+    pY: pY ?? this.pY,
+    flag: identical(flag, _keep) ? this.flag : flag as String?,
+    hue: hue ?? this.hue,
+    sat: sat ?? this.sat,
+    bright: bright ?? this.bright,
+    seed: identical(seed, _keep) ? this.seed : seed as int?,
+    frame: identical(frame, _keep) ? this.frame : frame as int?,
+    frameWidth: frameWidth ?? this.frameWidth,
+  );
+
+  Map<String, Object?> toJson() => {
+    'bg': bg,
+    'fg': fg,
+    'c1': c1,
+    'c2': c2,
+    'c3': c3,
+    'logo': logo,
+    'deco': deco,
+    if (glyph != null) 'glyph': glyph,
+    if (scene != null) 'scene': scene,
+    'v': v,
+    'trims': trims,
+    if (tint != null) 'tint': tint,
+    if (glow != null) 'glow': glow,
+    'pScale': pScale,
+    'pX': pX,
+    'pY': pY,
+    if (flag != null) 'flag': flag,
+    'hue': hue,
+    'sat': sat,
+    'bright': bright,
+    if (seed != null) 'seed': seed,
+    if (frame != null) 'frame': frame,
+    'frameWidth': frameWidth,
+  };
+
+  /// Reads a saved design, keeping every value in range.
+  static IconArt fromJson(Map<String, Object?> j) {
+    int i(String k, int d) => (j[k] as num?)?.toInt() ?? d;
+    int? io(String k) => (j[k] as num?)?.toInt();
+    double d(String k, double def, double lo, double hi) =>
+        ((j[k] as num?)?.toDouble() ?? def).clamp(lo, hi);
+    String str(String k, String def, Iterable<String> ok) {
+      final v = j[k];
+      return v is String && ok.contains(v) ? v : def;
+    }
+
+    final scene = j['scene'];
+    final flag = j['flag'];
+    return IconArt(
+      bg: str('bg', 'linear', iconBackgrounds),
+      fg: str('fg', 'prism', iconFigures),
+      c1: i('c1', 0xFF2B1B5A),
+      c2: i('c2', 0xFF0B0716),
+      c3: i('c3', 0xFFB98CFF),
+      logo: str('logo', 'color', iconPrismStyles),
+      deco: str('deco', 'none', iconDecos),
+      glyph: j['glyph'] is String ? j['glyph'] as String : null,
+      scene: scene is String &&
+              (iconScenes.contains(scene) ||
+                  (scene.startsWith('flag.') && prideFlagById(scene.substring(5)) != null))
+          ? scene
+          : null,
+      v: i('v', 0).clamp(0, 4),
+      trims: [
+        for (final t in (j['trims'] as List? ?? const []))
+          if (t is String && iconTrims.contains(t)) t,
+      ].take(24).toList(),
+      tint: io('tint'),
+      glow: io('glow'),
+      pScale: d('pScale', 0.56, 0.3, 0.8),
+      pX: d('pX', 0.5, 0.3, 0.7),
+      pY: d('pY', 0.535, 0.35, 0.7),
+      flag: flag is String && prideFlagById(flag) != null ? flag : null,
+      hue: d('hue', 0, -180, 180),
+      sat: d('sat', 1, 0, 2),
+      bright: d('bright', 0, -1, 1),
+      seed: io('seed'),
+      frame: io('frame'),
+      frameWidth: d('frameWidth', 0.02, 0.005, 0.06),
+    );
+  }
 
   /// A hand-drawn themed backdrop (see [iconScenes]); replaces [bg].
   final String? scene;
@@ -62,6 +215,47 @@ class IconArt {
   Color get a => Color(c1);
   Color get b => Color(c2);
   Color get c => Color(c3);
+}
+
+const _keep = Object();
+
+/// How the Prism itself can be drawn.
+const iconPrismStyles = ['color', 'glass', 'tint', 'outline', 'black', 'pixel', 'white', 'badge', 'none'];
+
+/// Extra layers over a patterned background.
+const iconDecos = ['none', 'stars', 'sparkles', 'rings', 'dots'];
+
+/// A colour matrix for hue (degrees), saturation and brightness.
+List<double> iconColorMatrix(double hue, double sat, double bright) {
+  final a = hue * math.pi / 180;
+  final cs = math.cos(a), sn = math.sin(a);
+  const lr = 0.213, lg = 0.715, lb = 0.072;
+  // Hue rotation.
+  final h = [
+    lr + cs * (1 - lr) + sn * -lr, lg + cs * -lg + sn * -lg, lb + cs * -lb + sn * (1 - lb),
+    lr + cs * -lr + sn * 0.143, lg + cs * (1 - lg) + sn * 0.140, lb + cs * -lb + sn * -0.283,
+    lr + cs * -lr + sn * -(1 - lr), lg + cs * -lg + sn * lg, lb + cs * (1 - lb) + sn * lb,
+  ];
+  // Saturation.
+  final sr = (1 - sat) * lr, sg = (1 - sat) * lg, sb = (1 - sat) * lb;
+  final st = [sr + sat, sg, sb, sr, sg + sat, sb, sr, sg, sb + sat];
+  final m = List<double>.filled(9, 0);
+  for (var r = 0; r < 3; r++) {
+    for (var c = 0; c < 3; c++) {
+      var v = 0.0;
+      for (var k = 0; k < 3; k++) {
+        v += st[r * 3 + k] * h[k * 3 + c];
+      }
+      m[r * 3 + c] = v;
+    }
+  }
+  final off = bright * 255 * 0.6;
+  return [
+    m[0], m[1], m[2], 0, off,
+    m[3], m[4], m[5], 0, off,
+    m[6], m[7], m[8], 0, off,
+    0, 0, 0, 1, 0,
+  ];
 }
 
 const iconBackgrounds = [
@@ -150,19 +344,26 @@ void paintIconArt(
   int seed = 7,
 }) {
   final rect = Rect.fromLTWH(0, 0, s, s);
+  seed = art.seed ?? seed;
   c.save();
   c.clipRect(rect);
+  final adjust = art.hue != 0 || art.sat != 1 || art.bright != 0;
+  if (adjust) {
+    c.saveLayer(rect, Paint()..colorFilter = ColorFilter.matrix(iconColorMatrix(art.hue, art.sat, art.bright)));
+  }
   if (art.scene != null) {
     paintIconScene(c, s, art.scene!, art.v, seed);
   } else {
     _background(c, s, art, seed);
   }
   _deco(c, s, art, seed);
+  if (adjust) c.restore();
   if (art.fg == 'prism') {
     // Every design keeps the Prism itself, decorated for its theme.
-    final g = PrismGeo(s);
+    final g = PrismGeo(s, scale: art.pScale, cx: art.pX, cy: art.pY);
     paintTrimsBehind(c, g, art.trims, logo, seed);
-    final flag = art.scene != null && art.scene!.startsWith('flag.') ? art.scene!.substring(5) : null;
+    final flag = art.flag ??
+        (art.scene != null && art.scene!.startsWith('flag.') ? art.scene!.substring(5) : null);
     if (flag != null && art.trims.contains('flagBeam')) paintFlagBeam(c, g, flag);
     final mode = art.logo;
     drawScenePrism(
@@ -186,6 +387,16 @@ void paintIconArt(
     paintTrimsFront(c, g, art.trims, logo, seed);
   } else {
     _figure(c, s, art, logo);
+  }
+  if (art.frame != null) {
+    c.drawCircle(
+      Offset(s / 2, s / 2),
+      s * (0.33 - art.frameWidth / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * art.frameWidth
+        ..color = Color(art.frame!),
+    );
   }
   c.restore();
 }
