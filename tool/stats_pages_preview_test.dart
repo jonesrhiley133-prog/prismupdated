@@ -104,7 +104,9 @@ void main() {
     );
     await shoot('session', SessionDetailScreen(sessionId: group.first.id));
     await shoot('insights', const DailyInsightsScreen(showBackButton: true), height: 4300);
-    page.value = const SizedBox();
-    await tester.pump(const Duration(seconds: 1));
+    // Unmount everything so providers and their timers are disposed
+    // before the test checks for pending timers.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 }
