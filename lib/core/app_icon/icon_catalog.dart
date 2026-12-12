@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:prism_plurality/core/app_icon/icon_art.dart';
+import 'package:prism_plurality/core/app_icon/icon_scenes.dart';
 import 'package:prism_plurality/features/seasonal/seasonal_catalog.dart';
 import 'package:prism_plurality/features/seasonal/seasonal_models.dart';
 
@@ -215,8 +216,32 @@ List<IconDesign> get pluralIconDesigns => _plural ??= [
       }(),
 ];
 
+List<IconDesign>? _flags;
+
+/// One icon per pride flag (and plurality flag): the flag laid over the
+/// Prism, in a drawn scene decorated with the flag's colours.
+List<IconDesign> get prideFlagIconDesigns => _flags ??= [
+  for (final (i, f) in prideFlags.indexed)
+    IconDesign(
+      'flag${f.id[0].toUpperCase()}${f.id.substring(1)}',
+      f.en,
+      f.es,
+      'flags',
+      IconArt(
+        bg: 'linear',
+        fg: 'prism',
+        scene: 'flag.${f.id}',
+        v: i,
+        trims: [if (i % 5 == 2 || i % 5 == 4) 'flagBeam'],
+        c1: f.stripes.first,
+        c2: f.stripes.last,
+        c3: f.stripes[f.stripes.length ~/ 2],
+      ),
+    ),
+];
+
 IconDesign? iconDesignById(String id) {
-  for (final d in [...permanentIconDesigns, ...pluralIconDesigns]) {
+  for (final d in [...permanentIconDesigns, ...pluralIconDesigns, ...prideFlagIconDesigns]) {
     if (d.id == id) return d;
   }
   final m = RegExp(r'^seas[._]([a-z]+)[._](\d+)$').firstMatch(id);
@@ -282,7 +307,7 @@ const _seasonalTable = <String, List<(String, int, String)>>{
   'mardigras': [('carnival', 0, 'beads,mask'), ('carnival', 1, 'beads'), ('carnival', 2, 'maskGold'), ('carnival', 3, 'mask,confetti'), ('carnival', 4, 'beads,goldEdges')],
   'carnival': [('carnival', 2, 'maskGold,confetti'), ('carnival', 4, 'streamers,beads'), ('carnival', 1, 'mask'), ('carnival', 0, 'confetti,partyHat'), ('carnival', 3, 'beads,streamers')],
   'stpatricks': [('clover', 0, 'topHat'), ('clover', 1, 'clovers'), ('clover', 2, 'coins,rainbowEdges'), ('clover', 3, 'topHat,coins'), ('clover', 4, 'clovers,goldEdges')],
-  'pride': [('pride', 0, 'refraction'), ('pride', 1, 'rainbowEdges'), ('pride', 2, 'heart'), ('pride', 3, 'refraction,confetti'), ('pride', 4, 'rainbowEdges,hearts')],
+  'pride': [('flag.rainbow', 0, 'flagBeam'), ('flag.progress', 1, ''), ('flag.trans', 3, ''), ('flag.intersexProgress', 4, 'flagBeam'), ('flag.nonbinary', 2, '')],
   'childrensday': [('koinobori', 0, 'kite'), ('koinobori', 1, 'partyHat'), ('koinobori', 2, 'kite,confetti'), ('koinobori', 3, 'flowerCrown'), ('koinobori', 4, 'streamers')],
   'earthday': [('earth', 0, 'vines'), ('earth', 1, 'vines,flowers'), ('earth', 2, 'leavesGreen'), ('earth', 3, 'vines'), ('earth', 4, 'flowers,leavesGreen')],
   'cherryblossom': [('blossom', 0, 'blossoms'), ('blossom', 1, 'blossoms,flowerCrown'), ('blossom', 2, 'blossoms,lantern'), ('blossom', 3, 'blossoms,bow'), ('blossom', 4, 'blossoms')],
@@ -323,7 +348,7 @@ List<IconDesign> seasonalIconDesigns(String collectionId) =>
               fg: 'prism',
               scene: scene,
               v: v,
-              trims: trims.split(','),
+              trims: [for (final t in trims.split(',')) if (t.isNotEmpty) t],
               tint: _sceneLook[scene]?.$1,
               glow: _sceneLook[scene]?.$2,
               c1: pal.primary,

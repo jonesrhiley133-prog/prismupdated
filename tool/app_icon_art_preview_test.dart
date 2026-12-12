@@ -7,7 +7,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_plurality/core/app_icon/icon_art.dart';
 import 'package:prism_plurality/core/app_icon/icon_catalog.dart';
@@ -31,6 +30,7 @@ void main() {
       final all = [
         ...permanentIconDesigns,
         ...pluralIconDesigns,
+        ...prideFlagIconDesigns,
         ...allSeasonalIconDesigns,
       ];
       for (final d in all) {

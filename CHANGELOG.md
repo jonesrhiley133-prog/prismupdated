@@ -2,6 +2,23 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.74.0] - 2026-12-12
+
+### Added
+
+- **A Pride flags group of 34 app icons.** Each icon lays a flag over the Prism, so every stripe and symbol stays inside the visible part of the icon. Each one has a drawn scene behind it, decorated in the flag's colours: a parade street with bunting and confetti, fireworks over the city, a sunrise with little flags planted on the hills, a pastel sky with hearts, or a night sky with a ring of the flag's colours. Some show a beam of light going into the Prism and leaving as the flag's colours. The flags are:
+  - **Rainbow and Pride variants:** Rainbow, Progress Pride, Intersex-Inclusive Progress, Philadelphia Pride.
+  - **Gender:** Transgender, Non-binary, Genderqueer, Genderfluid, Agender, Bigender, Demigirl, Demiboy, Intersex.
+  - **Sexuality and romance:** Lesbian, Gay Men, Bisexual, Pansexual, Polysexual, Omnisexual, Asexual, Graysexual, Demisexual, Aromantic, Demiromantic, Aroace, Abrosexual.
+  - **Disability and neurodiversity:** Disability Pride, Neurodiversity, Autistic Pride.
+  - **Plurality:** five community plural and system flags.
+
+  Every one is a real app icon.
+
+### Changed
+
+- **The Pride Month seasonal icons are drawn scenes now.** They used to be flat stripes that the icon's rounded shape cut off at the edges. They now use the Rainbow, Progress Pride, Transgender, Intersex-Inclusive Progress and Non-binary flags on the Prism, with no colours cut off.
+
 ## [0.73.2] - 2026-12-12
 
 ### Changed

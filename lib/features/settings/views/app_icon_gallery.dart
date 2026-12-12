@@ -427,6 +427,7 @@ class _AppIconGalleryScreenState extends ConsumerState<AppIconGalleryScreen> {
       for (final g in iconArtGroups) (g.$1, es ? g.$3 : g.$2),
       ('classic', tr(context, 'Original set', 'Serie original')),
       ('plural', tr(context, 'Plurality', 'Pluralidad')),
+      ('flags', tr(context, 'Pride flags', 'Banderas del orgullo')),
       ('seasonal', tr(context, 'Seasonal library', 'Biblioteca de temporada')),
     ];
 

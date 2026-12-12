@@ -2135,6 +2135,10 @@ void _garden(Canvas c, PrismGeo g, List<Color> cols) {
 
 /// A themed backdrop. [v] picks one of its variants (palette and layout).
 void paintIconScene(Canvas c, double s, String scene, int v, int seed) {
+  if (scene.startsWith('flag.')) {
+    paintFlagScene(c, s, scene.substring(5), v, seed);
+    return;
+  }
   final k = v % 5;
   switch (scene) {
     case 'christmas':
@@ -3036,7 +3040,7 @@ const iconTrims = {
   'clovers', 'coins', 'topHat', 'rainbowEdges', 'vines', 'blossoms', 'sunglasses', 'lei', 'shells', 'drops',
   'waterline', 'crystals', 'mushrooms', 'notes', 'bolt', 'sketch', 'pixels', 'candy', 'clouds', 'ringFront',
   'orbitFront', 'doorway', 'patchwork', 'halo', 'anchor', 'keys', 'nested', 'dayNight', 'fog', 'tapestry', 'pages',
-  'garden', 'lightBands', 'flock', 'mooncakes', 'saekdong', 'pouch',
+  'garden', 'lightBands', 'flock', 'mooncakes', 'saekdong', 'pouch', 'flagBeam',
 };
 
 /// Every themed scene id.
@@ -3056,5 +3060,287 @@ abstract final class Matrix4Lite {
       0, 0, 1, 0, //
       o.dx, o.dy, 0, 1,
     ]);
+  }
+}
+
+// ── Pride flags ────────────────────────────────────────────────────────
+
+/// One flag: horizontal stripes (top to bottom, with optional relative
+/// [weights]) plus an optional [overlay] drawn on top.
+class PrideFlag {
+  const PrideFlag(this.id, this.en, this.es, this.stripes, {this.weights, this.overlay, this.plural = false});
+  final String id;
+  final String en;
+  final String es;
+  final List<int> stripes;
+  final List<double>? weights;
+
+  /// 'progress', 'intersexProgress', 'intersexRing', 'triangle:<argb>',
+  /// 'disability', 'infinity', 'infinityGold' or null.
+  final String? overlay;
+
+  /// A plurality / system flag.
+  final bool plural;
+
+  List<Color> get colors => [for (final c in stripes) Color(c)];
+}
+
+const _rainbow6 = [0xFFE40303, 0xFFFF8C00, 0xFFFFED00, 0xFF008026, 0xFF24408E, 0xFF732982];
+
+/// Every flag Prism can draw.
+const prideFlags = [
+  PrideFlag('rainbow', 'Rainbow', 'Arcoíris', _rainbow6),
+  PrideFlag('progress', 'Progress Pride', 'Orgullo Progreso', _rainbow6, overlay: 'progress'),
+  PrideFlag('intersexProgress', 'Intersex-Inclusive Progress', 'Progreso inclusivo intersex', _rainbow6, overlay: 'intersexProgress'),
+  PrideFlag('philly', 'Philadelphia Pride', 'Orgullo de Filadelfia', [0xFF000000, 0xFF784F17, ..._rainbow6]),
+  PrideFlag('trans', 'Transgender', 'Transgénero', [0xFF5BCEFA, 0xFFF5A9B8, 0xFFFFFFFF, 0xFFF5A9B8, 0xFF5BCEFA]),
+  PrideFlag('lesbian', 'Lesbian', 'Lésbica', [0xFFD52D00, 0xFFFF9A56, 0xFFFFFFFF, 0xFFD362A4, 0xFFA30262]),
+  PrideFlag('gay', 'Gay Men', 'Hombres gay', [0xFF078D70, 0xFF26CEAA, 0xFF98E8C1, 0xFFFFFFFF, 0xFF7BADE2, 0xFF5049CC, 0xFF3D1A78]),
+  PrideFlag('bisexual', 'Bisexual', 'Bisexual', [0xFFD60270, 0xFF9B4F96, 0xFF0038A8], weights: [2, 1, 2]),
+  PrideFlag('pansexual', 'Pansexual', 'Pansexual', [0xFFFF218C, 0xFFFFD800, 0xFF21B1FF]),
+  PrideFlag('polysexual', 'Polysexual', 'Polisexual', [0xFFF714BA, 0xFF01D66A, 0xFF1594F6]),
+  PrideFlag('omnisexual', 'Omnisexual', 'Omnisexual', [0xFFFE9ACE, 0xFFFF53BF, 0xFF200044, 0xFF6760FE, 0xFF8EA6FF]),
+  PrideFlag('asexual', 'Asexual', 'Asexual', [0xFF000000, 0xFFA3A3A3, 0xFFFFFFFF, 0xFF800080]),
+  PrideFlag('graysexual', 'Graysexual', 'Grisexual', [0xFF740194, 0xFFAEB1AA, 0xFFFFFFFF, 0xFFAEB1AA, 0xFF740194]),
+  PrideFlag('demisexual', 'Demisexual', 'Demisexual', [0xFFFFFFFF, 0xFF6E0070, 0xFFD2D2D2], weights: [4, 1, 4], overlay: 'triangle:0xFF000000'),
+  PrideFlag('aromantic', 'Aromantic', 'Arromántico', [0xFF3DA542, 0xFFA7D379, 0xFFFFFFFF, 0xFFA9A9A9, 0xFF000000]),
+  PrideFlag('demiromantic', 'Demiromantic', 'Demirromántico', [0xFFFFFFFF, 0xFF3DA542, 0xFFD2D2D2], weights: [4, 1, 4], overlay: 'triangle:0xFF000000'),
+  PrideFlag('aroace', 'Aroace', 'Aroace', [0xFFE28C00, 0xFFECCD00, 0xFFFFFFFF, 0xFF62AEDC, 0xFF203856]),
+  PrideFlag('abrosexual', 'Abrosexual', 'Abrosexual', [0xFF46D294, 0xFFA3E9CA, 0xFFFFFFFF, 0xFFF78BB3, 0xFFEE1766]),
+  PrideFlag('nonbinary', 'Non-binary', 'No binario', [0xFFFCF434, 0xFFFFFFFF, 0xFF9C59D1, 0xFF2C2C2C]),
+  PrideFlag('genderqueer', 'Genderqueer', 'Genderqueer', [0xFFB57EDC, 0xFFFFFFFF, 0xFF4A8123]),
+  PrideFlag('genderfluid', 'Genderfluid', 'Género fluido', [0xFFFF76A4, 0xFFFFFFFF, 0xFFC011D7, 0xFF000000, 0xFF2F3CBE]),
+  PrideFlag('agender', 'Agender', 'Agénero', [0xFF000000, 0xFFBCC4C7, 0xFFFFFFFF, 0xFFB7F684, 0xFFFFFFFF, 0xFFBCC4C7, 0xFF000000]),
+  PrideFlag('bigender', 'Bigender', 'Bigénero', [0xFFC479A2, 0xFFEDA5CD, 0xFFD6C7E8, 0xFFFFFFFF, 0xFFD6C7E8, 0xFF9AC7E8, 0xFF6D82D1]),
+  PrideFlag('demigirl', 'Demigirl', 'Demichica', [0xFF7F7F7F, 0xFFC4C4C4, 0xFFFFAEC9, 0xFFFFFFFF, 0xFFFFAEC9, 0xFFC4C4C4, 0xFF7F7F7F]),
+  PrideFlag('demiboy', 'Demiboy', 'Demichico', [0xFF7F7F7F, 0xFFC4C4C4, 0xFF9AD9EB, 0xFFFFFFFF, 0xFF9AD9EB, 0xFFC4C4C4, 0xFF7F7F7F]),
+  PrideFlag('intersex', 'Intersex', 'Intersexual', [0xFFFFD800], overlay: 'intersexRing'),
+  PrideFlag('disability', 'Disability Pride', 'Orgullo de discapacidad', [0xFF595959], overlay: 'disability'),
+  PrideFlag('neurodiversity', 'Neurodiversity', 'Neurodiversidad', [0xFFF4F1FA], overlay: 'infinity'),
+  PrideFlag('autistic', 'Autistic Pride', 'Orgullo autista', [0xFFB9D7F2], overlay: 'infinityGold'),
+  // Plurality flags. There is no single official one; these follow the
+  // colours of widely shared community designs.
+  PrideFlag('pluralPride', 'Plural Pride', 'Orgullo plural', [0xFFB3A9C9, 0xFF4F8FE0, 0xFFF5D547, 0xFF3FB97A, 0xFF7A4FC4], plural: true),
+  PrideFlag('pluralSpectrum', 'Plural Spectrum', 'Espectro plural', [0xFF7A4A2A, 0xFFF59AC0, 0xFFF59A3A, 0xFFF5D547, 0xFF8FD3F5, 0xFF3A6FD8, 0xFF7A4FC4], plural: true),
+  PrideFlag('systemPride', 'System Pride', 'Orgullo de sistema', [0xFF2E8B57, 0xFF8FD18A, 0xFFF2D04A, 0xFF9A9AA6, 0xFF4A8FE0], plural: true),
+  PrideFlag('pluralUnity', 'Plural Unity', 'Unidad plural', [0xFF3E1F6E, 0xFFA48BDB, 0xFF6C6FE0, 0xFF3CC8C0, 0xFFF7EE9A], plural: true),
+  PrideFlag('polyplex', 'Polyplex', 'Polyplex', [0xFF3A6FD8, 0xFF8FC8F5, 0xFFC0A8F0, 0xFFF5A3C7], plural: true),
+];
+
+PrideFlag? prideFlagById(String id) {
+  for (final f in prideFlags) {
+    if (f.id == id) return f;
+  }
+  return null;
+}
+
+/// Draws [f] filling [r].
+void paintPrideFlag(Canvas c, Rect r, PrideFlag f) {
+  final cols = f.colors;
+  final w = f.weights ?? [for (final _ in cols) 1.0];
+  final total = w.fold<double>(0, (a, b) => a + b);
+  var y = r.top;
+  for (var i = 0; i < cols.length; i++) {
+    final h = r.height * w[i] / total;
+    c.drawRect(Rect.fromLTWH(r.left, y, r.width, h + 0.6), _fill(cols[i]));
+    y += h;
+  }
+  final o = f.overlay;
+  if (o == null) return;
+  final hgt = r.height;
+  Path chevron(double depth, double inset) => Path()
+    ..moveTo(r.left, r.top + inset)
+    ..lineTo(r.left + depth, r.top + hgt / 2)
+    ..lineTo(r.left, r.bottom - inset)
+    ..close();
+  if (o == 'progress' || o == 'intersexProgress') {
+    final step = r.width * 0.07;
+    final arrows = [
+      const Color(0xFF000000),
+      const Color(0xFF784F17),
+      const Color(0xFF5BCEFA),
+      const Color(0xFFF5A9B8),
+      const Color(0xFFFFFFFF),
+      if (o == 'intersexProgress') const Color(0xFFFFD800),
+    ];
+    final n = arrows.length;
+    // Nested chevrons pointing right, widest (black) first.
+    final slope = hgt * 0.5 * 0.75;
+    for (var i = 0; i < n; i++) {
+      final tip = r.left + step * (n - i) + r.width * 0.06;
+      c.drawPath(
+        Path()
+          ..moveTo(r.left, r.top)
+          ..lineTo(tip - slope, r.top)
+          ..lineTo(tip, r.top + hgt / 2)
+          ..lineTo(tip - slope, r.bottom)
+          ..lineTo(r.left, r.bottom)
+          ..close(),
+        _fill(arrows[i]),
+      );
+    }
+    if (o == 'intersexProgress') {
+      final cc = Offset(r.left + r.width * 0.1, r.top + hgt / 2);
+      c.drawCircle(cc, hgt * 0.1, _line(const Color(0xFF7902AA), hgt * 0.035));
+    }
+  } else if (o == 'intersexRing') {
+    c.drawCircle(r.center, hgt * 0.24, _line(const Color(0xFF7902AA), hgt * 0.08));
+  } else if (o.startsWith('triangle:')) {
+    c.drawPath(chevron(r.width * 0.36, 0), _fill(Color(int.parse(o.substring(9)))));
+  } else if (o == 'disability') {
+    const bands = [Color(0xFFCF7280), Color(0xFFEEDE77), Color(0xFFE8E8E8), Color(0xFF7BC2E0), Color(0xFF3AAD7D)];
+    c.save();
+    c.clipRect(r);
+    final bw = hgt * 0.11;
+    final d = Offset(r.width, r.height);
+    final len = d.distance;
+    final n = Offset(-d.dy, d.dx) / len;
+    for (var i = 0; i < 5; i++) {
+      final off = n * ((i - 2) * bw);
+      c.drawLine(r.topLeft + off - d * 0.1, r.bottomRight + off + d * 0.1, Paint()
+        ..color = bands[i]
+        ..strokeWidth = bw * 1.02);
+    }
+    c.restore();
+  } else if (o == 'infinity' || o == 'infinityGold') {
+    final cc = r.center;
+    final a = r.width * 0.3;
+    final p = Path();
+    for (var i = 0; i <= 80; i++) {
+      final t = i / 80 * 2 * math.pi;
+      final den = 1 + math.sin(t) * math.sin(t);
+      final pt = cc + Offset(a * math.cos(t) / den, a * math.sin(t) * math.cos(t) / den);
+      if (i == 0) {
+        p.moveTo(pt.dx, pt.dy);
+      } else {
+        p.lineTo(pt.dx, pt.dy);
+      }
+    }
+    final paint = _line(const Color(0xFFE8B21F), hgt * 0.1);
+    if (o == 'infinity') {
+      paint.shader = const SweepGradient(colors: [
+        Color(0xFFE40303), Color(0xFFFF8C00), Color(0xFFFFED00), Color(0xFF008026), Color(0xFF24408E), Color(0xFF732982), Color(0xFFE40303),
+      ]).createShader(Rect.fromCircle(center: cc, radius: a));
+    }
+    c.drawPath(p, paint);
+  }
+}
+
+/// The flag laid over the Prism's faces (the glass stays visible), with
+/// the edges redrawn on top.
+void paintFlagOnPrism(Canvas c, PrismGeo g, String id) {
+  final f = prideFlagById(id);
+  if (f == null) return;
+  final b = g.outline.getBounds();
+  c.save();
+  c.clipPath(g.outline);
+  c.saveLayer(b, Paint()..color = const Color(0xD9FFFFFF));
+  paintPrideFlag(c, Rect.fromLTRB(b.left, b.top + b.height * 0.06, b.right, b.bottom), f);
+  // Darken the left face slightly so the Prism still reads as 3D.
+  c.drawPath(g.leftFace, _fill(const Color(0x33000000)));
+  c.restore();
+  // A glassy sheen down the right face.
+  c.drawPath(
+    g.rightFace,
+    Paint()
+      ..shader = LinearGradient(
+        colors: const [Color(0x55FFFFFF), Color(0x00FFFFFF)],
+      ).createShader(b),
+  );
+  c.restore();
+  final edge = _line(const Color(0xEEFFFFFF), g.u * 0.9)..strokeJoin = StrokeJoin.round;
+  c.drawPath(g.outline, edge);
+  c.drawLine(g.apex, g.front, edge);
+}
+
+/// A light beam going into the Prism and leaving as the flag's colours.
+void paintFlagBeam(Canvas c, PrismGeo g, String id) {
+  final f = prideFlagById(id);
+  if (f == null) return;
+  final cols = f.colors;
+  final s = g.size;
+  final from = _lerp(g.apex, g.right, 0.55);
+  final spread = 0.42 / cols.length;
+  for (var i = 0; i < cols.length; i++) {
+    final a = -0.18 + i * spread;
+    final end = from + Offset(math.cos(a) * s * 0.42, math.sin(a) * s * 0.42);
+    final end2 = from + Offset(math.cos(a + spread) * s * 0.42, math.sin(a + spread) * s * 0.42);
+    c.drawPath(
+      Path()
+        ..moveTo(from.dx, from.dy)
+        ..lineTo(end.dx, end.dy)
+        ..lineTo(end2.dx, end2.dy)
+        ..close(),
+      _fill(cols[i].withValues(alpha: 0.9)),
+    );
+  }
+  final into = _lerp(g.apex, g.left, 0.5);
+  c.drawLine(Offset(s * 0.12, into.dy + s * 0.05), into, _line(const Color(0xF2FFFFFF), s * 0.014));
+}
+
+/// Backdrops for flag icons: [v] picks the setting, decorated in the
+/// flag's colours. Everything sits inside the launcher's visible circle.
+void paintFlagScene(Canvas c, double s, String id, int v, int seed) {
+  final f = prideFlagById(id);
+  final cols = f?.colors ?? const [Color(0xFFFFFFFF)];
+  // Bright accents only (white and black stripes make poor confetti).
+  final acc = [
+    for (final x in cols)
+      if (x.computeLuminance() > 0.08 && x.computeLuminance() < 0.9) x,
+  ];
+  final pal = acc.isEmpty ? cols : acc;
+  final k = v % 5;
+  switch (k) {
+    case 0:
+      // Parade street by day.
+      _sky(c, s, [_c(0xFF7EC8F0), _c(0xFFE8F6FF)]);
+      _cloud(c, Offset(s * 0.3, s * 0.3), s * 0.16, const Color(0xEEFFFFFF));
+      _skyline(c, s, 0.8, _c(0xFF6A7FA8), seed: seed);
+      _bunting(c, Offset(s * 0.12, s * 0.2), Offset(s * 0.88, s * 0.2), s * 0.08, cols);
+      _confetti(c, s, pal, seed, 22);
+    case 1:
+      // Fireworks over the city at night.
+      _sky(c, s, [_c(0xFF0A0E2A), _c(0xFF2A1A5E)]);
+      _stars(c, s, 24, _c(0xFFFFFFFF), seed);
+      for (var i = 0; i < 3; i++) {
+        _firework(c, Offset(s * (0.26 + i * 0.24), s * (0.24 + (i == 1 ? -0.02 : 0.06))), s * 0.1, pal[i % pal.length], seed + i);
+      }
+      _skyline(c, s, 0.82, _c(0xFF05050F), seed: seed);
+    case 2:
+      // Sunrise over hills with little flags planted on them.
+      _sky(c, s, [_c(0xFFFFB38A), _c(0xFFFFF0D6)]);
+      c.drawCircle(Offset(s * 0.5, s * 0.62), s * 0.3, _glow(const Color(0x66FFFFFF), s * 0.08));
+      _hills(c, s, 0.72, _c(0xFF9AD17A), seed: seed);
+      _hills(c, s, 0.8, _c(0xFF6FB35A), seed: seed + 2);
+      if (f != null) {
+        for (final (x, y, w) in [(0.24, 0.66, 0.11), (0.74, 0.68, 0.1)]) {
+          c.drawLine(Offset(s * x, s * (y + 0.12)), Offset(s * x, s * y), _line(_c(0xFF6B4A2A), s * 0.008));
+          final r = Rect.fromLTWH(s * x, s * y, s * w, s * w * 0.62);
+          c.save();
+          c.clipRRect(RRect.fromRectAndRadius(r, Radius.circular(s * 0.006)));
+          paintPrideFlag(c, r, f);
+          c.restore();
+        }
+      }
+    case 3:
+      // Pastel sky with floating hearts.
+      _sky(c, s, [_mix(pal.first, const Color(0xFFFFFFFF), 0.7), _mix(pal.last, const Color(0xFFFFFFFF), 0.75)]);
+      for (var i = 0; i < 9; i++) {
+        final o = Offset(s * (0.2 + _rnd(seed, i) * 0.6), s * (0.2 + _rnd(seed, i + 3) * 0.6));
+        c.drawPath(_heart(o, s * (0.025 + _rnd(seed, i + 6) * 0.02)), _fill(pal[i % pal.length].withValues(alpha: 0.8)));
+      }
+      _cloud(c, Offset(s * 0.3, s * 0.8), s * 0.24, const Color(0xCCFFFFFF));
+      _cloud(c, Offset(s * 0.74, s * 0.82), s * 0.2, const Color(0xCCFFFFFF));
+    default:
+      // Night sky with sparkles and a ring of the flag's colours.
+      _sky(c, s, [_c(0xFF14062E), _c(0xFF3A1A6E)]);
+      _stars(c, s, 30, _c(0xFFFFF1C1), seed);
+      final o = Offset(s * 0.5, s * 0.55);
+      for (var i = 0; i < cols.length; i++) {
+        c.drawArc(Rect.fromCircle(center: o, radius: s * (0.29 - i * 0.012)), math.pi * 1.05, math.pi * 0.9, false, _line(cols[i].withValues(alpha: 0.9), s * 0.012));
+      }
+      for (var i = 0; i < 4; i++) {
+        _sparkle(c, Offset(s * (0.22 + i * 0.19), s * (0.22 + _rnd(seed, i) * 0.1)), s * 0.022, pal[i % pal.length]);
+      }
   }
 }

@@ -94,6 +94,8 @@ List<AppIconPreset> get allAppIconPresets => _all ??= [
     AppIconPreset(d.id, d.en, d.es, art: d.art, group: d.group),
   for (final d in pluralIconDesigns)
     AppIconPreset(d.id, d.en, d.es, art: d.art, group: 'plural', plural: true),
+  for (final d in prideFlagIconDesigns)
+    AppIconPreset(d.id, d.en, d.es, art: d.art, group: 'flags'),
 ];
 
 /// Any launcher icon by id, seasonal ones included.

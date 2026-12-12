@@ -1744,6 +1744,414 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
+            android:name=".LauncherFlagRainbow"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_rainbow"
+            android:roundIcon="@mipmap/ic_launcher_flag_rainbow"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagProgress"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_progress"
+            android:roundIcon="@mipmap/ic_launcher_flag_progress"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagIntersexProgress"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_intersex_progress"
+            android:roundIcon="@mipmap/ic_launcher_flag_intersex_progress"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagPhilly"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_philly"
+            android:roundIcon="@mipmap/ic_launcher_flag_philly"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagTrans"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_trans"
+            android:roundIcon="@mipmap/ic_launcher_flag_trans"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagLesbian"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_lesbian"
+            android:roundIcon="@mipmap/ic_launcher_flag_lesbian"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagGay"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_gay"
+            android:roundIcon="@mipmap/ic_launcher_flag_gay"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagBisexual"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_bisexual"
+            android:roundIcon="@mipmap/ic_launcher_flag_bisexual"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagPansexual"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_pansexual"
+            android:roundIcon="@mipmap/ic_launcher_flag_pansexual"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagPolysexual"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_polysexual"
+            android:roundIcon="@mipmap/ic_launcher_flag_polysexual"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagOmnisexual"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_omnisexual"
+            android:roundIcon="@mipmap/ic_launcher_flag_omnisexual"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagAsexual"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_asexual"
+            android:roundIcon="@mipmap/ic_launcher_flag_asexual"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagGraysexual"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_graysexual"
+            android:roundIcon="@mipmap/ic_launcher_flag_graysexual"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagDemisexual"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_demisexual"
+            android:roundIcon="@mipmap/ic_launcher_flag_demisexual"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagAromantic"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_aromantic"
+            android:roundIcon="@mipmap/ic_launcher_flag_aromantic"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagDemiromantic"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_demiromantic"
+            android:roundIcon="@mipmap/ic_launcher_flag_demiromantic"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagAroace"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_aroace"
+            android:roundIcon="@mipmap/ic_launcher_flag_aroace"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagAbrosexual"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_abrosexual"
+            android:roundIcon="@mipmap/ic_launcher_flag_abrosexual"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagNonbinary"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_nonbinary"
+            android:roundIcon="@mipmap/ic_launcher_flag_nonbinary"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagGenderqueer"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_genderqueer"
+            android:roundIcon="@mipmap/ic_launcher_flag_genderqueer"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagGenderfluid"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_genderfluid"
+            android:roundIcon="@mipmap/ic_launcher_flag_genderfluid"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagAgender"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_agender"
+            android:roundIcon="@mipmap/ic_launcher_flag_agender"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagBigender"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_bigender"
+            android:roundIcon="@mipmap/ic_launcher_flag_bigender"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagDemigirl"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_demigirl"
+            android:roundIcon="@mipmap/ic_launcher_flag_demigirl"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagDemiboy"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_demiboy"
+            android:roundIcon="@mipmap/ic_launcher_flag_demiboy"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagIntersex"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_intersex"
+            android:roundIcon="@mipmap/ic_launcher_flag_intersex"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagDisability"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_disability"
+            android:roundIcon="@mipmap/ic_launcher_flag_disability"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagNeurodiversity"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_neurodiversity"
+            android:roundIcon="@mipmap/ic_launcher_flag_neurodiversity"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagAutistic"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_autistic"
+            android:roundIcon="@mipmap/ic_launcher_flag_autistic"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagPluralPride"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_plural_pride"
+            android:roundIcon="@mipmap/ic_launcher_flag_plural_pride"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagPluralSpectrum"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_plural_spectrum"
+            android:roundIcon="@mipmap/ic_launcher_flag_plural_spectrum"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagSystemPride"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_system_pride"
+            android:roundIcon="@mipmap/ic_launcher_flag_system_pride"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagPluralUnity"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_plural_unity"
+            android:roundIcon="@mipmap/ic_launcher_flag_plural_unity"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFlagPolyplex"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_flag_polyplex"
+            android:roundIcon="@mipmap/ic_launcher_flag_polyplex"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
             android:name=".LauncherSeas_christmas_0"
             android:exported="true"
             android:enabled="false"

@@ -89,6 +89,24 @@ void main() {
     }
   });
 
+  test('pride flags, plurality flags included, each a launcher icon', () {
+    final d = prideFlagIconDesigns;
+    expect(d, hasLength(prideFlags.length));
+    expect(d.length, greaterThanOrEqualTo(34));
+    expect(d.map((x) => x.id).toSet(), hasLength(d.length));
+    for (final id in ['rainbow', 'progress', 'trans', 'disability', 'intersex', 'nonbinary']) {
+      expect(prideFlagById(id), isNotNull, reason: id);
+    }
+    expect(prideFlags.where((f) => f.plural).length, greaterThanOrEqualTo(5));
+    for (final x in d) {
+      expect(x.group, 'flags');
+      expect(x.art.fg, 'prism');
+      expect(prideFlagById(x.art.scene!.substring(5)), isNotNull);
+      expect(appIconPresetById(x.id)?.group, 'flags');
+      _paint(x.art);
+    }
+  });
+
   test('5 seasonal icons per holiday and season, drawn scenes on the Prism', () {
     for (final c in seasonalCollections) {
       final list = seasonalIconDesigns(c.id);
@@ -101,7 +119,9 @@ void main() {
       );
       for (final x in list) {
         expect(x.art.fg, 'prism');
-        expect(iconScenes, contains(x.art.scene), reason: x.id);
+        if (!x.art.scene!.startsWith('flag.')) {
+          expect(iconScenes, contains(x.art.scene), reason: x.id);
+        }
         for (final t in x.art.trims) {
           expect(iconTrims, contains(t), reason: '${x.id}: $t');
         }
@@ -123,7 +143,7 @@ void main() {
       for (final d in allSeasonalIconDesigns)
         AppIconPreset(d.id, d.en, d.es, art: d.art, group: 'seasonal'),
     ];
-    expect(allAppIconPresets, hasLength(112));
+    expect(allAppIconPresets, hasLength(112 + prideFlags.length));
     expect(all.map((p) => p.id).toSet(), hasLength(all.length));
     final manifest = File(
       'android/app/src/main/AndroidManifest.xml',

@@ -162,6 +162,8 @@ void paintIconArt(
     // Every design keeps the Prism itself, decorated for its theme.
     final g = PrismGeo(s);
     paintTrimsBehind(c, g, art.trims, logo, seed);
+    final flag = art.scene != null && art.scene!.startsWith('flag.') ? art.scene!.substring(5) : null;
+    if (flag != null && art.trims.contains('flagBeam')) paintFlagBeam(c, g, flag);
     final mode = art.logo;
     drawScenePrism(
       c,
@@ -180,6 +182,7 @@ void paintIconArt(
         _ => null,
       },
     );
+    if (flag != null) paintFlagOnPrism(c, g, flag);
     paintTrimsFront(c, g, art.trims, logo, seed);
   } else {
     _figure(c, s, art, logo);
