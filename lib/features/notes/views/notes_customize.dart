@@ -50,7 +50,7 @@ Future<void> showLayoutSheet(BuildContext context, WidgetRef ref, String place) 
     Widget chips<T>(List<(T, String)> items, T value, void Function(T) on) => Wrap(spacing: 6, runSpacing: 6, children: [for (final (v, l) in items) PrismChip(label: l, selected: v == value, onTap: () => on(v))]);
     return Column(children: [
       _sheetTop(ctx, tr(ctx, 'Layout', 'Diseño'), actions: [
-        TextButton(onPressed: () => studio.updateSettings({'cards': null}), child: Text(tr(ctx, 'Reset', 'Restablecer'))),
+        PrismButton(label: tr(ctx, 'Reset', 'Restablecer'), tone: PrismButtonTone.subtle, density: PrismControlDensity.compact, onPressed: () => studio.updateSettings({'cards': null})),
       ]),
       Expanded(
         child: ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
@@ -88,10 +88,12 @@ Future<void> showLayoutSheet(BuildContext context, WidgetRef ref, String place) 
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
+            child: PrismButton(
               onPressed: () => studio.updateSettings({'defaultLayout': current}),
-              icon: Icon(PhosphorIcons.pushPinSimple(), size: 16),
-              label: Text(tr(ctx, 'Use ${layoutName(ctx, current)} wherever I haven\'t chosen', 'Usar ${layoutName(ctx, current)} donde no haya elegido')),
+              icon: PhosphorIcons.pushPinSimple(),
+              tone: PrismButtonTone.subtle,
+              density: PrismControlDensity.compact,
+              label: tr(ctx, 'Use ${layoutName(ctx, current)} wherever I haven\'t chosen', 'Usar ${layoutName(ctx, current)} donde no haya elegido'),
             ),
           ),
           StudioLabel(tr(ctx, 'Columns', 'Columnas')),
@@ -185,9 +187,9 @@ class _AppearanceEditorState extends ConsumerState<_AppearanceEditor> {
     );
     return Column(children: [
       _sheetTop(context, widget.count == 1 ? tr(context, 'Card appearance', 'Apariencia de la tarjeta') : tr(context, 'Appearance of ${widget.count} notes', 'Apariencia de ${widget.count} notas'), actions: [
-        TextButton(onPressed: () => _set(const CardLook()), child: Text(tr(context, 'Plain', 'Lisa'))),
+        PrismButton(label: tr(context, 'Plain', 'Lisa'), tone: PrismButtonTone.subtle, density: PrismControlDensity.compact, onPressed: () => _set(const CardLook())),
         const SizedBox(width: 4),
-        FilledButton(onPressed: () => Navigator.pop(context, _look), child: Text(tr(context, 'Save', 'Guardar'))),
+        PrismButton(label: tr(context, 'Save', 'Guardar'), tone: PrismButtonTone.filled, density: PrismControlDensity.compact, onPressed: () => Navigator.pop(context, _look)),
         const SizedBox(width: 4),
       ]),
       // Live preview.
@@ -352,7 +354,7 @@ Future<void> showCategoriesEditor(BuildContext context, WidgetRef ref) => PrismS
     final studio = ref.read(studioActionsProvider);
     void save(List<String> list) => unawaited(studio.updateSettings({'categories': list}));
     return Column(children: [
-      _sheetTop(ctx, tr(ctx, 'Categories', 'Categorías'), actions: [TextButton(onPressed: () => studio.updateSettings({'categories': null}), child: Text(tr(ctx, 'Reset', 'Restablecer')))]),
+      _sheetTop(ctx, tr(ctx, 'Categories', 'Categorías'), actions: [PrismButton(label: tr(ctx, 'Reset', 'Restablecer'), tone: PrismButtonTone.subtle, density: PrismControlDensity.compact, onPressed: () => studio.updateSettings({'categories': null}))]),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Text(tr(ctx, 'Choose which pills show under the search bar, and drag to reorder them.', 'Elige qué categorías aparecen bajo la búsqueda y arrástralas para ordenarlas.'), style: Theme.of(ctx).textTheme.bodySmall),

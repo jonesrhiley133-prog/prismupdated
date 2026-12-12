@@ -707,13 +707,10 @@ class _PinnedSection extends ConsumerWidget {
             child: Text('${notes.length}', style: theme.textTheme.labelSmall?.copyWith(color: cs.primary, fontWeight: FontWeight.w700)),
           ),
           const Spacer(),
-          TextButton(
-            onPressed: () => state.setCategory(NoteCategory.pinned),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (c.maxWidth >= 360) ...[Text(tr(context, 'View all', 'Ver todas')), const SizedBox(width: 2)],
-              Icon(PhosphorIcons.caretRight(), size: 14),
-            ]),
-          ),
+          if (c.maxWidth >= 360)
+            PrismButton(label: tr(context, 'View all', 'Ver todas'), tone: PrismButtonTone.subtle, density: PrismControlDensity.compact, onPressed: () => state.setCategory(NoteCategory.pinned))
+          else
+            PrismIconButton(icon: PhosphorIcons.caretRight(), size: 32, iconSize: 16, tooltip: tr(context, 'View all', 'Ver todas'), onPressed: () => state.setCategory(NoteCategory.pinned)),
           PrismIconButton(icon: PhosphorIcons.arrowsDownUp(), size: 32, iconSize: 16, tooltip: tr(context, 'Reorder pinned notes', 'Reordenar fijadas'), onPressed: () => showPinnedReorder(context, ref, notes)),
           PrismIconButton(
             icon: collapsed ? PhosphorIcons.caretDown() : PhosphorIcons.caretUp(),
