@@ -234,8 +234,9 @@ class _Body extends ConsumerWidget {
         : const SizedBox.shrink();
     final pad = EdgeInsets.all(preview ? 12 : 0);
 
-    Widget card(Widget child) =>
-        _Card(cfg: cfg, accent: accent, flat: layout == 'full', child: child);
+    // Plain text under a title: no card, border or shadow, so long
+    // profiles stay cheap to build, paint and scroll.
+    Widget card(Widget child) => child;
 
     if (layout == 'sidebar' && wide) {
       return Padding(
@@ -261,7 +262,7 @@ class _Body extends ConsumerWidget {
                     children: [
                       for (final m in modules)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.only(bottom: 22),
                           child: card(m),
                         ),
                     ],
@@ -286,8 +287,8 @@ class _Body extends ConsumerWidget {
                 final cols = box.maxWidth >= 520 ? 2 : 1;
                 final w = (box.maxWidth - (cols - 1) * 12) / cols;
                 return Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
+                  spacing: 20,
+                  runSpacing: 22,
                   children: [
                     if (showIdentity) SizedBox(width: w, child: card(identity)),
                     for (final m in modules) SizedBox(width: w, child: card(m)),
@@ -307,13 +308,7 @@ class _Body extends ConsumerWidget {
           header,
           const SizedBox(height: 12),
           if (showIdentity) card(identity),
-          for (final m in modules) ...[
-            if (layout == 'full')
-              const Divider(height: 28)
-            else
-              const SizedBox(height: 12),
-            card(m),
-          ],
+          for (final m in modules) ...[const SizedBox(height: 22), card(m)],
         ],
       ),
     );
@@ -356,11 +351,10 @@ class _Body extends ConsumerWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [for (final v in items) _Tag(v, color: accent)],
+              const SizedBox(height: 2),
+              Text(
+                items.join(', '),
+                style: theme.textTheme.bodyLarge?.copyWith(height: 1.4),
               ),
             ],
           ),
@@ -460,19 +454,24 @@ class _Body extends ConsumerWidget {
         final ids = cfg.list('gallery');
         if (ids.isEmpty) return null;
         return titled(moduleLabel(context, id), [
-          GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 6,
-            crossAxisSpacing: 6,
-            children: [
-              for (final m in ids)
-                ClipRRect(
-                  borderRadius: prismCorners(context, 10),
-                  child: PrismMediaView(id: m),
-                ),
-            ],
+          LayoutBuilder(
+            builder: (context, box) {
+              // Tiles decode at their own size, not the screen's.
+              final side = (box.maxWidth - 12) / 3;
+              return Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final m in ids)
+                    RepaintBoundary(
+                      child: ClipRRect(
+                        borderRadius: prismCorners(context, 10),
+                        child: PrismMediaView(id: m, width: side, height: side),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ]);
       case 'relationships':
@@ -548,17 +547,11 @@ class _Body extends ConsumerWidget {
           if (co.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
+              child: Text(
+                '⇄ ${[
                   for (final c in co)
-                    if (index[c] case final m?)
-                      _Tag(
-                        '⇄ ${m.effectiveName(preferDisplayName: prefer)}',
-                        color: accent,
-                      ),
-                ],
+                    if (index[c] case final m?) m.effectiveName(preferDisplayName: prefer),
+                ].join(', ')}',
               ),
             ),
           if (subNames.isNotEmpty)
@@ -692,22 +685,25 @@ class _Body extends ConsumerWidget {
         final l = cfg.records('links');
         if (l.isEmpty) return null;
         return titled(moduleLabel(context, id), [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final x in l)
-                _Tag(
-                  '🔗 ${'${x['label'] ?? ''}'.isEmpty ? x['url'] : x['label']}',
-                  color: accent,
-                  onTap: () {
-                    final u = Uri.tryParse('${x['url'] ?? ''}');
-                    if (u != null && u.hasScheme)
-                      launchUrl(u, mode: LaunchMode.externalApplication);
-                  },
+          for (final x in l)
+            InkWell(
+              onTap: () {
+                final u = Uri.tryParse('${x['url'] ?? ''}');
+                if (u != null && u.hasScheme)
+                  launchUrl(u, mode: LaunchMode.externalApplication);
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  '${'${x['label'] ?? ''}'.isEmpty ? x['url'] : x['label']}',
+                  style: TextStyle(
+                    color: accent,
+                    decoration: TextDecoration.underline,
+                    decorationColor: accent.withValues(alpha: 0.5),
+                  ),
                 ),
-            ],
-          ),
+              ),
+            ),
         ]);
       case 'pinned':
         final p = cfg.str('pinned');
@@ -794,74 +790,6 @@ class _Body extends ConsumerWidget {
   }
 }
 
-class _Card extends StatelessWidget {
-  const _Card({
-    required this.cfg,
-    required this.accent,
-    required this.child,
-    this.flat = false,
-  });
-  final ProfileConfig cfg;
-  final Color accent;
-  final Widget child;
-  final bool flat;
-  @override
-  Widget build(BuildContext context) {
-    if (flat) return child;
-    final scheme = Theme.of(context).colorScheme;
-    final border = cfg.lookStr('border', 'thin');
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh.withValues(
-          alpha: cfg.lookStr('bgMode', 'none') == 'none' ? 1 : 0.55,
-        ),
-        borderRadius: prismCorners(context, 18),
-        border: switch (border) {
-          'none' => null,
-          'double' => Border.all(
-            color: accent.withValues(alpha: 0.6),
-            width: 2.5,
-          ),
-          'glow' => Border.all(color: accent.withValues(alpha: 0.55)),
-          _ => Border.all(color: scheme.outlineVariant),
-        },
-        boxShadow: border == 'glow'
-            ? [
-                BoxShadow(
-                  color: accent.withValues(alpha: 0.3),
-                  blurRadius: 18,
-                  spreadRadius: -4,
-                ),
-              ]
-            : null,
-      ),
-      child: child,
-    );
-  }
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag(this.label, {required this.color, this.onTap});
-  final String label;
-  final Color color;
-  final VoidCallback? onTap;
-  @override
-  Widget build(BuildContext context) => Material(
-    color: color.withValues(alpha: 0.12),
-    shape: const StadiumBorder(),
-    child: InkWell(
-      customBorder: const StadiumBorder(),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: Text(label, style: const TextStyle(fontSize: 13)),
-      ),
-    ),
-  );
-}
-
-/// Hides private fields behind a tap-to-reveal.
 class _Private extends StatelessWidget {
   const _Private({required this.cfg, required this.field, required this.child});
   final ProfileConfig cfg;
@@ -1286,21 +1214,81 @@ class _Identity extends ConsumerWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [for (final r in internal) _Tag(r, color: accent)],
-          ),
+          const SizedBox(height: 2),
+          Text(internal.join(', '), style: theme.textTheme.bodyLarge),
           const SizedBox(height: 10),
         ],
         if (tags.isNotEmpty)
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [for (final t in tags) _Tag('#$t', color: accent)],
+          Text(
+            tags.map((t) => '#$t').join('  '),
+            style: theme.textTheme.bodyMedium?.copyWith(color: accent),
           ),
       ],
+    );
+  }
+}
+
+/// Profile Studio content for a member's page as separate list items, so
+/// the page's lazy list builds each section only as it scrolls into view and
+/// each section rebuilds on its own. Plain text under titles, no cards.
+List<Widget> studioProfileItems(
+  BuildContext context,
+  Member member,
+  ProfileConfig? cfg,
+) {
+  if (cfg == null) return const [];
+  final accentInt = cfg.lookColor('accent');
+  final accent = accentInt == null
+      ? Theme.of(context).colorScheme.primary
+      : Color(accentInt);
+  return [
+    if (_hasIdentity(member, cfg, true))
+      Padding(
+        key: const ValueKey('studio-identity'),
+        padding: const EdgeInsets.only(top: 18),
+        child: _Identity(member: member, cfg: cfg, accent: accent, inline: true),
+      ),
+    for (final (id, visible) in cfg.modules)
+      if (visible)
+        _StudioModule(
+          key: ValueKey('studio-$id'),
+          member: member,
+          cfg: cfg,
+          id: id,
+          accent: accent,
+        ),
+  ];
+}
+
+class _StudioModule extends ConsumerWidget {
+  const _StudioModule({
+    super.key,
+    required this.member,
+    required this.cfg,
+    required this.id,
+    required this.accent,
+  });
+  final Member member;
+  final ProfileConfig cfg;
+  final String id;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final child = _Body(
+      member: member,
+      cfg: cfg,
+      layout: 'full',
+      wide: false,
+      accent: accent,
+      preview: false,
+      showHeader: false,
+      inline: true,
+    )._module(context, ref, id);
+    if (child == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: RepaintBoundary(child: child),
     );
   }
 }

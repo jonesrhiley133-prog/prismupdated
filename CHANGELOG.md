@@ -2,6 +2,21 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.72.0] - 2026-12-12
+
+### Changed
+
+- **Profile Studio sections are plain text now.** On an alter's profile, everything added in Profile Studio (identity details such as age and birthday, About, Interests, Relationships, Fronting, Astrology, custom cards and the rest) shows as plain text under a coloured title. The boxes, borders and glows are gone. Lists of likes, tags and roles read as plain lists instead of chips.
+
+### Performance
+
+- **Alter profiles open and scroll faster.** Each Profile Studio section is now built only when it scrolls into view and updates on its own, so a profile with many sections, custom cards or pictures no longer builds everything at once.
+- **Profile gallery pictures are loaded at thumbnail size** instead of full screen size, which saves memory and makes scrolling past them smoother.
+
+### Fixed
+
+- **Adding a tab in Navigation settings now works for every tab.** Tabs whose feature was switched off in Settings, Features still showed under "Available", but adding them did nothing. Adding one now turns its feature back on, so the tab appears in the bar or the More menu.
+
 ## [0.71.1] - 2026-12-12
 
 ### Changed

@@ -14,7 +14,6 @@ import 'package:prism_plurality/shared/theme/palette_moods.dart';
 import 'package:prism_plurality/shared/theme/theme_variants.dart';
 import 'package:prism_plurality/features/members/studio/profile_studio.dart';
 import 'package:prism_plurality/shared/l10n/tr.dart';
-import 'package:prism_plurality/shared/widgets/prism_surface.dart';
 import 'package:prism_plurality/features/members/studio/profile_view.dart';
 import 'package:prism_plurality/features/relationships/hub/member_relationships.dart';
 import 'package:prism_plurality/shared/theme/look_theme.dart';
@@ -195,6 +194,7 @@ class _MemberDetailBody extends ConsumerWidget {
                   isFronting,
                   bioMarkdownEnabled: bioMarkdownEnabled,
                   preferDisplayName: ref.watch(memberNamePreferDisplayProvider),
+                  studio: ref.watch(memberProfileProvider(member.id)),
                 ),
               ),
             ),
@@ -260,6 +260,7 @@ class _MemberDetailBody extends ConsumerWidget {
     bool isFronting, {
     required bool bioMarkdownEnabled,
     required bool preferDisplayName,
+    ProfileConfig? studio,
   }) {
     final theme = Theme.of(context);
     return [
@@ -293,7 +294,8 @@ class _MemberDetailBody extends ConsumerWidget {
           ),
         ),
       ],
-      StudioProfileSection(member: member),
+      // Each Profile Studio section is its own lazily built list item.
+      ...studioProfileItems(context, member, studio),
       const SizedBox(height: 24),
       _RetainedProfileSection(
         key: const ValueKey('customFields'),
@@ -626,12 +628,11 @@ class _AstroSection extends ConsumerWidget {
       icon: AppIcons.navAstro,
       title: tr(context, 'Astrology', 'Astrología'),
       theme: theme,
-      child: PrismSurface(
-        child: AstroProfileModule(
-          member: member,
-          accent: theme.colorScheme.primary,
-          showTitle: false,
-        ),
+      plain: true,
+      child: AstroProfileModule(
+        member: member,
+        accent: theme.colorScheme.primary,
+        showTitle: false,
       ),
     );
   }
@@ -652,7 +653,8 @@ class _YumeSection extends ConsumerWidget {
       icon: AppIcons.navYumeships,
       title: 'Yumeships',
       theme: theme,
-      child: PrismSurface(child: YumeProfileModule(memberId: member.id)),
+      plain: true,
+      child: YumeProfileModule(memberId: member.id),
     );
   }
 }
@@ -1144,8 +1146,11 @@ class _SectionCard extends StatelessWidget {
     required this.theme,
     required this.child,
     this.trailing,
+    this.plain = false,
   });
 
+  /// Plain text under the title, without the card (Profile Studio sections).
+  final bool plain;
   final IconData icon;
   final String title;
   final ThemeData theme;
@@ -1178,7 +1183,7 @@ class _SectionCard extends StatelessWidget {
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
-            child: PrismSectionCard(child: child),
+            child: plain ? child : PrismSectionCard(child: child),
           ),
         ],
       ),

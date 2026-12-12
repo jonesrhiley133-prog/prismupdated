@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:prism_plurality/core/features/feature_registry.dart';
+import 'package:prism_plurality/core/features/feature_state.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/domain/models/system_settings.dart';
 import 'package:prism_plurality/features/settings/providers/settings_providers.dart';
@@ -120,8 +122,8 @@ class NavigationSettingsScreen extends ConsumerWidget {
                     context.push(AppRoutePaths.settingsFeatures),
               );
             },
-            onLayoutChanged: (primary, overflow) {
-              ref
+            onLayoutChanged: (primary, overflow) async {
+              await ref
                   .read(settingsNotifierProvider.notifier)
                   .updateNavigationLayout(
                     navBarItems: primary.map((tab) => tab.id.name).toList(),
@@ -129,6 +131,19 @@ class NavigationSettingsScreen extends ConsumerWidget {
                         .map((tab) => tab.id.name)
                         .toList(),
                   );
+              // A tab whose feature is switched off in Settings › Features is
+              // hidden from the bar, so adding it here would look like it did
+              // nothing. Bringing it into the navigation turns it back on.
+              final states = ref.read(featureStatesProvider);
+              final off = <PrismFeature>{
+                for (final tab in [...primary, ...overflow])
+                  if (featureByTab[tab.id] case final f?)
+                    if (!(states[f.id] ?? true)) f,
+              };
+              for (final f in off) {
+                if (!context.mounted) return;
+                await toggleFeature(context, ref, f, true);
+              }
             },
           ),
         ],
