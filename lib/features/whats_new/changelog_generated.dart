@@ -6,6 +6,13 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.81.1',
+    date: DateTime(2026, 12, 13),
+    fixes: const [
+      LocalizedText('Journal tabs really open at the top now. Switching between Journal, Dreams, Prompts and Reflections, or opening a Journal page, no longer leaves the page scrolled part-way down. Journal now uses the same fix as Cycle and Fitness.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.81.0',
     date: DateTime(2026, 12, 13),
     improvements: const [

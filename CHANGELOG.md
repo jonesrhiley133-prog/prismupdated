@@ -2,6 +2,12 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.81.1] - 2026-12-13
+
+### Fixed
+
+- **Journal tabs really open at the top now.** Switching between Journal, Dreams, Prompts and Reflections, or opening a Journal page, no longer leaves the page scrolled part-way down. Journal now uses the same fix as Cycle and Fitness.
+
 ## [0.81.0] - 2026-12-13
 
 ### Fixed

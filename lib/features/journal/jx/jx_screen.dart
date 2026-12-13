@@ -76,18 +76,16 @@ class _JxScreenState extends ConsumerState<JxScreen> {
     _top();
   }
 
-  // Back to the very top: the page sits in a NestedScrollView (pinned top
-  // bar), so both the outer header scroll and the inner list are reset,
-  // now and again once the new tab has laid out.
+  // Back to the very top, like Cycle. Jumping the page's outer scroll to 0
+  // resets the inner list too; jumping the inner list to 0 would instead
+  // push the outer one to its end, leaving the page scrolled part-way down.
+  // Done now and again once the new tab has laid out.
   void _top() {
     void reset() {
       final ctx = _bodyContext;
       final ns = ctx != null && ctx.mounted ? ctx.findAncestorStateOfType<NestedScrollViewState>() : null;
-      if (ns != null) {
-        if (ns.innerController.hasClients) ns.innerController.jumpTo(0);
-        if (ns.outerController.hasClients) ns.outerController.jumpTo(0);
-      }
-      final c = _scroll;
+      // Embedded (no page scaffold): the list scrolls on its own.
+      final c = ns?.outerController ?? _scroll;
       if (c != null && c.hasClients) c.jumpTo(0);
     }
 
