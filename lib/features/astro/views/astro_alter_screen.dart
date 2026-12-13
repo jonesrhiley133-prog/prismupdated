@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:prism_plurality/features/settings/views/feature_data_screen.dart'
@@ -62,13 +63,16 @@ class _AstroAlterScreenState extends ConsumerState<AstroAlterScreen> {
     if (a == null) {
       return PrismPageScaffold(
         topBar: const PrismTopBar(title: 'Astro'),
-        body: EmptyState(
-          icon: Icon(PhosphorIcons.userCircleMinus()),
-          title: tr(context, 'Not found', 'No encontrado'),
-          subtitle: tr(
-            context,
-            'This alter isn\'t available.',
-            'Este alter no está disponible.',
+        body: TabScrollReset(
+          id: _section,
+          child: EmptyState(
+            icon: Icon(PhosphorIcons.userCircleMinus()),
+            title: tr(context, 'Not found', 'No encontrado'),
+            subtitle: tr(
+              context,
+              'This alter isn\'t available.',
+              'Este alter no está disponible.',
+            ),
           ),
         ),
       );
@@ -213,10 +217,18 @@ class _AstroAlterScreenState extends ConsumerState<AstroAlterScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: ClampedBody(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + NavBarInset.of(context)),
-          children: [body],
+      body: TabScrollReset(
+        id: _section,
+        child: ClampedBody(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              32 + NavBarInset.of(context),
+            ),
+            children: [body],
+          ),
         ),
       ),
     );

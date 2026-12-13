@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -83,7 +84,9 @@ class _RelationshipProfileScreenState
           title: tr(context, 'Relationship', 'Relación'),
           showBackButton: true,
         ),
-        body: Center(
+        body: TabScrollReset(
+        id: _tab,
+        child: Center(
           child: Text(
             tr(
               context,
@@ -92,6 +95,7 @@ class _RelationshipProfileScreenState
             ),
           ),
         ),
+      ),
       );
     }
     final alters = ref.watch(relAlterIndexProvider);
@@ -135,7 +139,9 @@ class _RelationshipProfileScreenState
         ],
       ),
       bodyPadding: EdgeInsets.zero,
-      body: ListView(
+      body: TabScrollReset(
+        id: _tab,
+        child: ListView(
         padding: EdgeInsets.fromLTRB(16, 8, 16, NavBarInset.of(context) + 32),
         children: [
           ClampedBody(
@@ -176,6 +182,7 @@ class _RelationshipProfileScreenState
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
 import 'package:prism_plurality/shared/widgets/prism_page_scaffold.dart';
 import 'package:go_router/go_router.dart';
@@ -324,12 +325,15 @@ class _ScrapBookScreenState extends ConsumerState<ScrapBookScreen> {
           title: tr(context, 'Scrapbook', 'Álbum'),
           showBackButton: true,
         ),
-        body: Center(
-          child: Text(
-            tr(
-              context,
-              'This scrapbook was deleted.',
-              'Este álbum fue eliminado.',
+        body: TabScrollReset(
+          id: _view,
+          child: Center(
+            child: Text(
+              tr(
+                context,
+                'This scrapbook was deleted.',
+                'Este álbum fue eliminado.',
+              ),
             ),
           ),
         ),
@@ -367,100 +371,107 @@ class _ScrapBookScreenState extends ConsumerState<ScrapBookScreen> {
         ],
       ),
       bodyPadding: EdgeInsets.zero,
-      body: book.isPrivate && !_revealed
-          ? Center(
-              child: PrismButton(
-                label: tr(
-                  context,
-                  'This scrapbook is private — tap to open',
-                  'Este álbum es privado: toca para abrir',
+      body: TabScrollReset(
+        id: _view,
+        child: book.isPrivate && !_revealed
+            ? Center(
+                child: PrismButton(
+                  label: tr(
+                    context,
+                    'This scrapbook is private — tap to open',
+                    'Este álbum es privado: toca para abrir',
+                  ),
+                  icon: AppIcons.lockOpen,
+                  onPressed: () => setState(() => _revealed = true),
                 ),
-                icon: AppIcons.lockOpen,
-                onPressed: () => setState(() => _revealed = true),
-              ),
-            )
-          : Column(
-              children: [
-                if (!canEdit)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: Text(
-                      tr(
-                        context,
-                        'Only the chosen contributors can add to this scrapbook. You can still look through it.',
-                        'Solo los colaboradores elegidos pueden añadir a este álbum. Puedes verlo igualmente.',
+              )
+            : Column(
+                children: [
+                  if (!canEdit)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: Text(
+                        tr(
+                          context,
+                          'Only the chosen contributors can add to this scrapbook. You can still look through it.',
+                          'Solo los colaboradores elegidos pueden añadir a este álbum. Puedes verlo igualmente.',
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: PrismSegmentedControl<_BookView>(
+                      segments: [
+                        PrismSegment(
+                          value: _BookView.pages,
+                          label: tr(context, 'Pages', 'Páginas'),
+                        ),
+                        PrismSegment(
+                          value: _BookView.grid,
+                          label: tr(context, 'Arrange', 'Ordenar'),
+                        ),
+                        PrismSegment(
+                          value: _BookView.timeline,
+                          label: tr(context, 'Timeline', 'Cronología'),
+                        ),
+                        PrismSegment(
+                          value: _BookView.gallery,
+                          label: tr(context, 'Gallery', 'Galería'),
+                        ),
+                      ],
+                      selected: _view,
+                      onChanged: (v) => setState(() => _view = v),
                     ),
                   ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: PrismSegmentedControl<_BookView>(
-                    segments: [
-                      PrismSegment(
-                        value: _BookView.pages,
-                        label: tr(context, 'Pages', 'Páginas'),
-                      ),
-                      PrismSegment(
-                        value: _BookView.grid,
-                        label: tr(context, 'Arrange', 'Ordenar'),
-                      ),
-                      PrismSegment(
-                        value: _BookView.timeline,
-                        label: tr(context, 'Timeline', 'Cronología'),
-                      ),
-                      PrismSegment(
-                        value: _BookView.gallery,
-                        label: tr(context, 'Gallery', 'Galería'),
-                      ),
-                    ],
-                    selected: _view,
-                    onChanged: (v) => setState(() => _view = v),
+                  Expanded(
+                    child: pages.isEmpty
+                        ? EmptyState(
+                            icon: Icon(PhosphorIcons.notebook()),
+                            title: tr(
+                              context,
+                              'No pages yet',
+                              'Aún no hay páginas',
+                            ),
+                            subtitle: tr(
+                              context,
+                              'Add a page and start decorating.',
+                              'Añade una página y empieza a decorar.',
+                            ),
+                            actionLabel: canEdit
+                                ? tr(context, 'Add page', 'Añadir página')
+                                : null,
+                            onAction: canEdit
+                                ? () => _addPage(book, pages)
+                                : null,
+                          )
+                        : SectionSwitcher(
+                            id: _view,
+                            child: switch (_view) {
+                              _BookView.pages => _pagesView(
+                                book,
+                                pages,
+                                theme,
+                                canEdit,
+                              ),
+                              _BookView.grid => _grid(
+                                book,
+                                pages,
+                                theme,
+                                canEdit,
+                              ),
+                              _BookView.timeline => _timeline(
+                                book,
+                                pages,
+                                theme,
+                              ),
+                              _BookView.gallery => _gallery(pages),
+                            },
+                          ),
                   ),
-                ),
-                Expanded(
-                  child: pages.isEmpty
-                      ? EmptyState(
-                          icon: Icon(PhosphorIcons.notebook()),
-                          title: tr(
-                            context,
-                            'No pages yet',
-                            'Aún no hay páginas',
-                          ),
-                          subtitle: tr(
-                            context,
-                            'Add a page and start decorating.',
-                            'Añade una página y empieza a decorar.',
-                          ),
-                          actionLabel: canEdit
-                              ? tr(context, 'Add page', 'Añadir página')
-                              : null,
-                          onAction: canEdit
-                              ? () => _addPage(book, pages)
-                              : null,
-                        )
-                      : SectionSwitcher(
-                          id: _view,
-                          child: switch (_view) {
-                            _BookView.pages => _pagesView(
-                              book,
-                              pages,
-                              theme,
-                              canEdit,
-                            ),
-                            _BookView.grid => _grid(
-                              book,
-                              pages,
-                              theme,
-                              canEdit,
-                            ),
-                            _BookView.timeline => _timeline(book, pages, theme),
-                            _BookView.gallery => _gallery(pages),
-                          },
-                        ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:intl/intl.dart';
 
@@ -125,40 +126,43 @@ class _AutomationsScreenState extends ConsumerState<AutomationsScreen> {
         ],
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 8),
-            child: PrismSegmentedControl<_Tab>(
-              segments: [
-                PrismSegment(
-                  value: _Tab.rules,
-                  label: tr(context, 'Rules', 'Reglas'),
-                ),
-                PrismSegment(
-                  value: _Tab.history,
-                  label: tr(context, 'History', 'Historial'),
-                ),
-                PrismSegment(
-                  value: _Tab.counters,
-                  label: tr(context, 'Counters', 'Contadores'),
-                ),
-              ],
-              selected: _tab,
-              onChanged: (t) => setState(() => _tab = t),
+      body: TabScrollReset(
+        id: _tab,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 8),
+              child: PrismSegmentedControl<_Tab>(
+                segments: [
+                  PrismSegment(
+                    value: _Tab.rules,
+                    label: tr(context, 'Rules', 'Reglas'),
+                  ),
+                  PrismSegment(
+                    value: _Tab.history,
+                    label: tr(context, 'History', 'Historial'),
+                  ),
+                  PrismSegment(
+                    value: _Tab.counters,
+                    label: tr(context, 'Counters', 'Contadores'),
+                  ),
+                ],
+                selected: _tab,
+                onChanged: (t) => setState(() => _tab = t),
+              ),
             ),
-          ),
-          Expanded(
-            child: SectionSwitcher(
-              id: _tab,
-              child: switch (_tab) {
-                _Tab.rules => const _RulesList(),
-                _Tab.history => const _History(),
-                _Tab.counters => const _Counters(),
-              },
+            Expanded(
+              child: SectionSwitcher(
+                id: _tab,
+                child: switch (_tab) {
+                  _Tab.rules => const _RulesList(),
+                  _Tab.history => const _History(),
+                  _Tab.counters => const _Counters(),
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

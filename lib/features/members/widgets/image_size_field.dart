@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -96,24 +97,20 @@ class _ImageSizeFieldState extends State<ImageSizeField> {
             PrismSegment(value: ImageSizeMode.em, label: l10n.mediaSizeModeEm),
           ],
         ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: showValue
-              ? Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: PrismTextField(
-                    controller: _valueController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: const [_DecimalTextInputFormatter()],
-                    hintText: l10n.mediaSizeValueHint,
-                    onChanged: (_) => _emit(),
-                  ),
-                )
-              : const SizedBox.shrink(),
+        PrismReveal(
+          open: showValue,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: PrismTextField(
+              controller: _valueController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: const [_DecimalTextInputFormatter()],
+              hintText: l10n.mediaSizeValueHint,
+              onChanged: (_) => _emit(),
+            ),
+          ),
         ),
       ],
     );

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'dart:math' as math;
 
 import 'package:go_router/go_router.dart';
@@ -49,87 +50,95 @@ class _GamesHubScreenState extends ConsumerState<GamesHubScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: ClampedBody(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + NavBarInset.of(context)),
-          children: [
-            PrismSegmentedControl<GamesTab>(
-              segments: [
-                PrismSegment(
-                  value: GamesTab.play,
-                  label: tr(context, 'Play', 'Jugar'),
-                ),
-                PrismSegment(
-                  value: GamesTab.challenges,
-                  label: waiting == 0
-                      ? tr(context, 'Challenges', 'Retos')
-                      : '${tr(context, 'Challenges', 'Retos')} · $waiting',
-                ),
-                PrismSegment(
-                  value: GamesTab.nights,
-                  label: tr(context, 'Game Night', 'Noche de juegos'),
-                ),
-                PrismSegment(
-                  value: GamesTab.create,
-                  label: tr(context, 'Create', 'Crear'),
-                ),
-                PrismSegment(
-                  value: GamesTab.me,
-                  label: tr(context, 'Profiles', 'Perfiles'),
-                ),
-              ],
-              selected: _tab,
-              onChanged: (t) => setState(() => _tab = t),
+      body: TabScrollReset(
+        id: _tab,
+        child: ClampedBody(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              32 + NavBarInset.of(context),
             ),
-            const SizedBox(height: 14),
-            if (_tab == GamesTab.play) ...[
-              PrismSurface(
-                onTap: () => context.push(AppRoutePaths.onlineGames),
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    const Text('🌐', style: TextStyle(fontSize: 28)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tr(
-                              context,
-                              'Play online with friends',
-                              'Juega en línea con amigos',
-                            ),
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                          Text(
-                            tr(
-                              context,
-                              'Tic-tac-toe, Four in a Row, Rock Paper Scissors and Word Chain — share a room code.',
-                              'Tres en raya, Cuatro en línea, Piedra papel tijera y Cadena de palabras — comparte un código.',
-                            ),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
+            children: [
+              PrismSegmentedControl<GamesTab>(
+                segments: [
+                  PrismSegment(
+                    value: GamesTab.play,
+                    label: tr(context, 'Play', 'Jugar'),
+                  ),
+                  PrismSegment(
+                    value: GamesTab.challenges,
+                    label: waiting == 0
+                        ? tr(context, 'Challenges', 'Retos')
+                        : '${tr(context, 'Challenges', 'Retos')} · $waiting',
+                  ),
+                  PrismSegment(
+                    value: GamesTab.nights,
+                    label: tr(context, 'Game Night', 'Noche de juegos'),
+                  ),
+                  PrismSegment(
+                    value: GamesTab.create,
+                    label: tr(context, 'Create', 'Crear'),
+                  ),
+                  PrismSegment(
+                    value: GamesTab.me,
+                    label: tr(context, 'Profiles', 'Perfiles'),
+                  ),
+                ],
+                selected: _tab,
+                onChanged: (t) => setState(() => _tab = t),
               ),
               const SizedBox(height: 14),
+              if (_tab == GamesTab.play) ...[
+                PrismSurface(
+                  onTap: () => context.push(AppRoutePaths.onlineGames),
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      const Text('🌐', style: TextStyle(fontSize: 28)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr(
+                                context,
+                                'Play online with friends',
+                                'Juega en línea con amigos',
+                              ),
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            Text(
+                              tr(
+                                context,
+                                'Tic-tac-toe, Four in a Row, Rock Paper Scissors and Word Chain — share a room code.',
+                                'Tres en raya, Cuatro en línea, Piedra papel tijera y Cadena de palabras — comparte un código.',
+                              ),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
+              SectionSwitcher(
+                id: _tab,
+                child: switch (_tab) {
+                  GamesTab.play => const _PlayTab(),
+                  GamesTab.challenges => const _ChallengesTab(),
+                  GamesTab.nights => const GameNightsView(),
+                  GamesTab.create => const CustomGamesView(),
+                  GamesTab.me => const GamesProfilesView(),
+                },
+              ),
             ],
-            SectionSwitcher(
-              id: _tab,
-              child: switch (_tab) {
-                GamesTab.play => const _PlayTab(),
-                GamesTab.challenges => const _ChallengesTab(),
-                GamesTab.nights => const GameNightsView(),
-                GamesTab.create => const CustomGamesView(),
-                GamesTab.me => const GamesProfilesView(),
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );

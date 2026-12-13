@@ -1,6 +1,7 @@
 // Fronting Statistics: a fronting history explorer built from recorded
 // fronting logs. Tabs: Overview, Headmates, Switches, Patterns, Co-fronting,
 // Compare, History.
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/features/fronting_roles/roles_data.dart';
 import 'package:prism_plurality/features/fronting_stats/fs_data.dart';
@@ -753,12 +754,10 @@ class _FsHeadmateEntryState extends ConsumerState<FsHeadmateEntry> {
               ],
             ),
           ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: _open ? FsHeadmateReport(stats: m, report: widget.report, color: widget.color) : const SizedBox(width: double.infinity),
-          ),
+          PrismReveal(
+  open: _open,
+  child: FsHeadmateReport(stats: m, report: widget.report, color: widget.color),
+),
         ],
       ),
     );

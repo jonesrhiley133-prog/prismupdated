@@ -6,6 +6,17 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.82.0',
+    date: DateTime(2026, 12, 13),
+    improvements: const [
+      LocalizedText('Drop-downs animate both ways, every time. On the statistics page, alter entries now slide closed as smoothly as they open. Before, they vanished at once when closed. The same now applies to drop-downs in Journal, Health, Contacts, Notes, Nutrition, Relationships, custom fields and Appearance.'),
+      LocalizedText('No more snapping. A drop-down whose content fills in after it opens, like an alter\'s stats report, keeps sliding to its full size.'),
+    ],
+    fixes: const [
+      LocalizedText('Tabbed pages open at the top. Switching tabs or views no longer leaves the page scrolled part-way down. This uses the same fix as Cycle, Fitness and Journal, and covers Cozy, Relationships, School, Bulletin, Locations, Mood, Statuses, Dissociation, Music, Work, Health, Achievements, Astrology, Polls, Prism Social, Games, Subsystems, Availability, Calendar, Automations, Media, Scrapbook and Chat.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.81.1',
     date: DateTime(2026, 12, 13),
     fixes: const [

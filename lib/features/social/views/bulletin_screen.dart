@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,76 +96,79 @@ class _BulletinScreenState extends ConsumerState<BulletinScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: !loaded
-          ? const PrismLoadingState()
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: PrismTokens.contentMaxWidth,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Align(
-                            alignment: Alignment.centerLeft,
-                            child: ActorChip(),
-                          ),
-                          const SizedBox(height: 8),
-                          PrismSegmentedControl<_Tab>(
-                            segments: [
-                              PrismSegment(
-                                value: _Tab.feed,
-                                label: l10n.socFeed,
-                              ),
-                              PrismSegment(
-                                value: _Tab.explore,
-                                label: l10n.socExplore,
-                              ),
-                              PrismSegment(
-                                value: _Tab.activity,
-                                label: unread == 0
-                                    ? l10n.socActivity
-                                    : l10n.socActivityN(unread),
-                              ),
-                            ],
-                            selected: _tab,
-                            onChanged: (v) {
-                              setState(() => _tab = v);
-                              if (v == _Tab.activity) {
-                                final actor = ref.read(socialActorProvider);
-                                // Mark read when leaving the tab, so the list
-                                // still shows what was new on arrival.
-                                if (actor != null)
-                                  Future<void>.delayed(
-                                    const Duration(seconds: 2),
-                                    () => ref
-                                        .read(socialActionsProvider)
-                                        .markSeen(actor),
-                                  );
-                              }
-                            },
-                          ),
-                        ],
+      body: TabScrollReset(
+        id: _tab,
+        child: !loaded
+            ? const PrismLoadingState()
+            : Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: PrismTokens.contentMaxWidth,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Align(
+                              alignment: Alignment.centerLeft,
+                              child: ActorChip(),
+                            ),
+                            const SizedBox(height: 8),
+                            PrismSegmentedControl<_Tab>(
+                              segments: [
+                                PrismSegment(
+                                  value: _Tab.feed,
+                                  label: l10n.socFeed,
+                                ),
+                                PrismSegment(
+                                  value: _Tab.explore,
+                                  label: l10n.socExplore,
+                                ),
+                                PrismSegment(
+                                  value: _Tab.activity,
+                                  label: unread == 0
+                                      ? l10n.socActivity
+                                      : l10n.socActivityN(unread),
+                                ),
+                              ],
+                              selected: _tab,
+                              onChanged: (v) {
+                                setState(() => _tab = v);
+                                if (v == _Tab.activity) {
+                                  final actor = ref.read(socialActorProvider);
+                                  // Mark read when leaving the tab, so the list
+                                  // still shows what was new on arrival.
+                                  if (actor != null)
+                                    Future<void>.delayed(
+                                      const Duration(seconds: 2),
+                                      () => ref
+                                          .read(socialActionsProvider)
+                                          .markSeen(actor),
+                                    );
+                                }
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: SectionSwitcher(
-                    id: _tab,
-                    child: switch (_tab) {
-                      _Tab.feed => _feed(context, cb),
-                      _Tab.explore => _explore(context, cb),
-                      _Tab.activity => _wrap([const ActivityList()]),
-                    },
+                  Expanded(
+                    child: SectionSwitcher(
+                      id: _tab,
+                      child: switch (_tab) {
+                        _Tab.feed => _feed(context, cb),
+                        _Tab.explore => _explore(context, cb),
+                        _Tab.activity => _wrap([const ActivityList()]),
+                      },
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 

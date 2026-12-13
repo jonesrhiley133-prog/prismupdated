@@ -32,7 +32,14 @@ class PrismReveal extends StatelessWidget {
             ? Duration.zero
             : Anim.md + const Duration(milliseconds: 40),
         curve: Curves.easeOutCubic,
-        child: child,
+        // Content that grows after opening (a report that loads, a list
+        // that fills in) keeps sliding instead of snapping to its new size.
+        child: AnimatedSize(
+          duration: still ? Duration.zero : Anim.md,
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: child,
+        ),
         builder: (context, value, child) {
           if (value == 0) return const SizedBox.shrink();
           // One shape throughout, so the child keeps its state when the

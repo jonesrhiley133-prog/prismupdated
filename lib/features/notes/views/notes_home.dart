@@ -793,13 +793,9 @@ class _PinnedSection extends ConsumerWidget {
           ),
         ]),
       ),
-      AnimatedSize(
-        duration: reduce ? Duration.zero : const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-        alignment: Alignment.topCenter,
-        child: collapsed
-            ? const SizedBox(width: double.infinity)
-            : Padding(
+      PrismReveal(
+  open: !collapsed,
+  child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: hPad),
                 child: LayoutBuilder(builder: (context, c) {
                   final cols = ((c.maxWidth + 12) / 352).floor().clamp(1, 3);
@@ -816,7 +812,7 @@ class _PinnedSection extends ConsumerWidget {
                   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
                 }),
               ),
-      ),
+),
     ]);
   }
 }

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
@@ -126,7 +127,9 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: async.when(
+      body: TabScrollReset(
+        id: _view,
+        child: async.when(
         loading: () => const PrismLoadingState(),
         error: (e, _) => Center(child: Text(l10n.errorWithDetail(e))),
         data: (progress) {
@@ -307,6 +310,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
             ],
           );
         },
+      ),
       ),
     );
   }

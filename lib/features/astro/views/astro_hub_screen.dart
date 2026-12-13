@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:math' as math;
 
@@ -51,7 +52,9 @@ class _AstroHubScreenState extends ConsumerState<AstroHubScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: ClampedBody(
+      body: TabScrollReset(
+        id: _tab,
+        child: ClampedBody(
         child: ListView(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + NavBarInset.of(context)),
           children: [
@@ -86,6 +89,7 @@ class _AstroHubScreenState extends ConsumerState<AstroHubScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

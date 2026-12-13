@@ -116,16 +116,13 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
                 ),
               ),
             ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              alignment: Alignment.topCenter,
-              child: open
-                  ? Padding(
+            PrismReveal(
+  open: open,
+  child: Padding(
                       padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-                    )
-                  : const SizedBox(width: double.infinity),
-            ),
+                    ),
+),
           ],
         ),
       ),

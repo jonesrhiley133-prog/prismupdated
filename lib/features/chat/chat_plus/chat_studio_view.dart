@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -68,34 +69,37 @@ class _ConversationStudioScreenState
         title: tr(context, 'Conversation Studio', 'Estudio de conversación'),
         showBackButton: true,
       ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + NavBarInset.of(context)),
-        children: [
-          PrismSegmentedControl<String>(
-            segments: [
-              PrismSegment(
-                value: 'general',
-                label: tr(context, 'General', 'General'),
-              ),
-              PrismSegment(
-                value: 'tools',
-                label: tr(context, 'Tools', 'Herramientas'),
-              ),
-              PrismSegment(
-                value: 'look',
-                label: tr(context, 'Look', 'Aspecto'),
-              ),
-              PrismSegment(
-                value: 'templates',
-                label: tr(context, 'Templates', 'Plantillas'),
-              ),
-            ],
-            selected: _tab,
-            onChanged: (v) => setState(() => _tab = v),
-          ),
-          const SizedBox(height: 12),
-          SectionSwitcher(id: _tab, child: body),
-        ],
+      body: TabScrollReset(
+        id: _tab,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + NavBarInset.of(context)),
+          children: [
+            PrismSegmentedControl<String>(
+              segments: [
+                PrismSegment(
+                  value: 'general',
+                  label: tr(context, 'General', 'General'),
+                ),
+                PrismSegment(
+                  value: 'tools',
+                  label: tr(context, 'Tools', 'Herramientas'),
+                ),
+                PrismSegment(
+                  value: 'look',
+                  label: tr(context, 'Look', 'Aspecto'),
+                ),
+                PrismSegment(
+                  value: 'templates',
+                  label: tr(context, 'Templates', 'Plantillas'),
+                ),
+              ],
+              selected: _tab,
+              onChanged: (v) => setState(() => _tab = v),
+            ),
+            const SizedBox(height: 12),
+            SectionSwitcher(id: _tab, child: body),
+          ],
+        ),
       ),
     );
   }

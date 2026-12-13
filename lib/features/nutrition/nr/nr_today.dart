@@ -2,6 +2,7 @@
 // sections (quick actions, hydration, the food diary in one of five
 // layouts, plans, recents, favourites, orders, spending, reminders, journal)
 // can be reordered and hidden.
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:prism_plurality/features/nutrition/nr/nr_dash.dart';
 import 'package:prism_plurality/features/nutrition/nr/nr_data.dart';
 import 'package:prism_plurality/features/nutrition/nr/nr_drinks.dart';
@@ -450,11 +451,9 @@ class _DiarySection extends StatelessWidget {
             ),
           ),
         ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 200),
-          alignment: Alignment.topCenter,
-          child: open
-              ? Column(
+        PrismReveal(
+  open: open,
+  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (meals.isEmpty)
@@ -464,9 +463,8 @@ class _DiarySection extends StatelessWidget {
                       ),
                     for (final m in meals) NrMealTile(meal: m),
                   ],
-                )
-              : const SizedBox(width: double.infinity),
-        ),
+                ),
+),
         Divider(height: 1, color: t.colorScheme.outlineVariant.withValues(alpha: 0.5)),
       ],
     );
@@ -505,13 +503,10 @@ class _DrinksSection extends StatelessWidget {
             ),
           ),
         ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 200),
-          alignment: Alignment.topCenter,
-          child: open
-              ? Column(children: [for (final d in drinks) NrDrinkRow(drink: d)])
-              : const SizedBox(width: double.infinity),
-        ),
+        PrismReveal(
+  open: open,
+  child: Column(children: [for (final d in drinks) NrDrinkRow(drink: d)]),
+),
       ],
     );
   }

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:intl/intl.dart';
 
 import 'package:prism_plurality/core/database/database_providers.dart';
@@ -155,7 +156,9 @@ class _ConversationIndexScreenState
         title: tr(context, 'Conversation index', 'Índice de la conversación'),
         showBackButton: true,
       ),
-      body: async.when(
+      body: TabScrollReset(
+        id: _tab,
+        child: async.when(
         loading: () => const PrismLoadingState(),
         error: (e, _) => Center(child: Text('$e')),
         data: (ix) {
@@ -288,6 +291,7 @@ class _ConversationIndexScreenState
             ],
           );
         },
+      ),
       ),
     );
   }

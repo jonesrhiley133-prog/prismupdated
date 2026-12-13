@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:go_router/go_router.dart';
 
@@ -86,44 +87,52 @@ class _SocialHubScreenState extends ConsumerState<SocialHubScreen> {
         ],
       ),
       bodyPadding: EdgeInsets.zero,
-      body: Column(
-        children: [
-          SizedBox(
-            height: 48,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              children: [
-                for (final s in SocialSection.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: PrismChip(
-                      label: label(s),
-                      selected: _section == s,
-                      onTap: () => setState(() => _section = s),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: SectionSwitcher(
-              id: _section,
-              child: switch (_section) {
-                SocialSection.feed => SocialFeedSection(me: acting),
-                SocialSection.friends => FriendsSection(me: acting),
-                SocialSection.requests => RequestsSection(me: acting),
-                SocialSection.messages => MessagesSection(me: acting),
-                SocialSection.discover => DiscoverSection(me: acting),
-                SocialSection.profile => SocialProfileView(
-                  profileId: me,
-                  embedded: true,
+      body: TabScrollReset(
+        id: _section,
+        child: Column(
+          children: [
+            SizedBox(
+              height: 48,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
                 ),
-                SocialSection.notifications => NotificationsSection(me: acting),
-              },
+                children: [
+                  for (final s in SocialSection.values)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: PrismChip(
+                        label: label(s),
+                        selected: _section == s,
+                        onTap: () => setState(() => _section = s),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+            Expanded(
+              child: SectionSwitcher(
+                id: _section,
+                child: switch (_section) {
+                  SocialSection.feed => SocialFeedSection(me: acting),
+                  SocialSection.friends => FriendsSection(me: acting),
+                  SocialSection.requests => RequestsSection(me: acting),
+                  SocialSection.messages => MessagesSection(me: acting),
+                  SocialSection.discover => DiscoverSection(me: acting),
+                  SocialSection.profile => SocialProfileView(
+                    profileId: me,
+                    embedded: true,
+                  ),
+                  SocialSection.notifications => NotificationsSection(
+                    me: acting,
+                  ),
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

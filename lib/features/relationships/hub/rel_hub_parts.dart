@@ -414,12 +414,9 @@ class _RelOverviewPanelState extends ConsumerState<RelOverviewPanel> {
               ),
             ),
           ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 180),
-            alignment: Alignment.topCenter,
-            child: !_open
-                ? const SizedBox(width: double.infinity)
-                : Padding(
+          PrismReveal(
+  open: _open,
+  child: Padding(
                     padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -514,7 +511,7 @@ class _RelOverviewPanelState extends ConsumerState<RelOverviewPanel> {
                       ],
                     ),
                   ),
-          ),
+),
         ],
       ),
     );

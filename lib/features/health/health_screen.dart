@@ -1,3 +1,5 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:intl/intl.dart';
 
 import 'package:prism_plurality/domain/models/member.dart';
@@ -200,10 +202,13 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
     if (settings.lock && !_unlocked) {
       return PrismPageScaffold(
         bodyPadding: EdgeInsets.zero,
-        body: HealthLockGate(
+        body: TabScrollReset(
+        id: _tab,
+        child: HealthLockGate(
           showBack: widget.showBackButton || Navigator.of(context).canPop(),
           onUnlocked: () => setState(() => _unlocked = true),
         ),
+      ),
       );
     }
 
@@ -232,7 +237,9 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: !async.hasValue
+      body: TabScrollReset(
+        id: _tab,
+        child: !async.hasValue
           ? const PrismLoadingState()
           : ClampedBody(
               child: ListView(
@@ -353,6 +360,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                 ],
               ),
             ),
+      ),
     );
   }
 
@@ -1511,16 +1519,10 @@ class _TimelineRow extends ConsumerWidget {
                             ),
                         ],
                       ),
-                      AnimatedSize(
-                        duration: MediaQuery.of(context).disableAnimations
-                            ? Duration.zero
-                            : Anim.md,
-                        curve: Curves.easeOutCubic,
-                        alignment: Alignment.topCenter,
-                        child: expanded
-                            ? _details(context, ref, c, fu, sp)
-                            : const SizedBox(width: double.infinity),
-                      ),
+                      PrismReveal(
+  open: expanded,
+  child: _details(context, ref, c, fu, sp),
+),
                     ],
                   ),
                 ),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:collection/collection.dart';
 import 'package:go_router/go_router.dart';
 
@@ -64,7 +65,9 @@ class _LocationsScreenState extends ConsumerState<LocationsScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: error != null
+      body: TabScrollReset(
+        id: _tab,
+        child: error != null
           ? Center(child: Text('$error'))
           : !ready
           ? const PrismLoadingState()
@@ -119,6 +122,7 @@ class _LocationsScreenState extends ConsumerState<LocationsScreen> {
                 ],
               ),
             ),
+      ),
     );
   }
 }

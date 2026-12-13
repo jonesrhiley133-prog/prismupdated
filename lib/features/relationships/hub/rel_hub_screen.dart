@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:prism_plurality/features/settings/views/feature_data_screen.dart';
@@ -95,7 +96,9 @@ class _RelationshipsHubScreenState
         ],
       ),
       bodyPadding: EdgeInsets.zero,
-      body: ListView(
+      body: TabScrollReset(
+        id: '$_tab/$_view',
+        child: ListView(
         padding: EdgeInsets.fromLTRB(16, 4, 16, NavBarInset.of(context) + 32),
         children: [
           ClampedBody(
@@ -182,6 +185,7 @@ class _RelationshipsHubScreenState
             ),
           ),
         ],
+      ),
       ),
     );
   }

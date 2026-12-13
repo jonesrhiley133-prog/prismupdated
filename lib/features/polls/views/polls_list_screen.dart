@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -114,7 +115,9 @@ class _PollsListScreenState extends ConsumerState<PollsListScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: ClampedBody(
+      body: TabScrollReset(
+        id: _tab,
+        child: ClampedBody(
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
@@ -159,6 +162,7 @@ class _PollsListScreenState extends ConsumerState<PollsListScreen> {
             SliverToBoxAdapter(child: SizedBox(height: NavBarInset.of(context) + 32)),
           ],
         ),
+      ),
       ),
     );
   }

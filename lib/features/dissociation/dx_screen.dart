@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/features/dissociation/dx_builder.dart';
 import 'package:prism_plurality/features/dissociation/dx_data.dart';
 import 'package:prism_plurality/features/dissociation/dx_grounding.dart';
@@ -69,7 +70,10 @@ class _DissociationScreenState extends ConsumerState<DissociationScreen> {
     if (s.lock && !_unlocked) {
       return PrismPageScaffold(
         bodyPadding: EdgeInsets.zero,
-        body: HealthLockGate(showBack: canBack, onUnlocked: () => setState(() => _unlocked = true)),
+        body: TabScrollReset(
+        id: _page,
+        child: HealthLockGate(showBack: canBack, onUnlocked: () => setState(() => _unlocked = true)),
+      ),
       );
     }
 
@@ -154,7 +158,10 @@ class _DissociationScreenState extends ConsumerState<DissociationScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: body,
+      body: TabScrollReset(
+        id: _page,
+        child: body,
+      ),
     );
   }
 

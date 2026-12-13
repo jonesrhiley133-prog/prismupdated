@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:intl/intl.dart';
 
@@ -46,50 +47,53 @@ class _StatusesScreenState extends ConsumerState<StatusesScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: ClampedBody(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: PrismSegmentedControl<_Tab>(
-                segments: [
-                  PrismSegment(
-                    value: _Tab.now,
-                    label: tr(context, 'Now', 'Ahora'),
-                  ),
-                  PrismSegment(
-                    value: _Tab.history,
-                    label: tr(context, 'History', 'Historial'),
-                  ),
-                  PrismSegment(
-                    value: _Tab.custom,
-                    label: tr(context, 'Custom', 'Propios'),
-                  ),
-                  PrismSegment(
-                    value: _Tab.visibility,
-                    label: tr(context, 'Shown', 'Visibles'),
-                  ),
-                ],
-                selected: _tab,
-                onChanged: (t) => setState(() => _tab = t),
+      body: TabScrollReset(
+        id: _tab,
+        child: ClampedBody(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: PrismSegmentedControl<_Tab>(
+                  segments: [
+                    PrismSegment(
+                      value: _Tab.now,
+                      label: tr(context, 'Now', 'Ahora'),
+                    ),
+                    PrismSegment(
+                      value: _Tab.history,
+                      label: tr(context, 'History', 'Historial'),
+                    ),
+                    PrismSegment(
+                      value: _Tab.custom,
+                      label: tr(context, 'Custom', 'Propios'),
+                    ),
+                    PrismSegment(
+                      value: _Tab.visibility,
+                      label: tr(context, 'Shown', 'Visibles'),
+                    ),
+                  ],
+                  selected: _tab,
+                  onChanged: (t) => setState(() => _tab = t),
+                ),
               ),
-            ),
-            Expanded(
-              child: SectionSwitcher(
-                id: _tab,
-                child: switch (_tab) {
-                  _Tab.now => _NowList(lang: lang),
-                  _Tab.history => _History(
-                    lang: lang,
-                    member: _member,
-                    onMember: (m) => setState(() => _member = m),
-                  ),
-                  _Tab.custom => _CustomList(lang: lang),
-                  _Tab.visibility => _Visibility(lang: lang),
-                },
+              Expanded(
+                child: SectionSwitcher(
+                  id: _tab,
+                  child: switch (_tab) {
+                    _Tab.now => _NowList(lang: lang),
+                    _Tab.history => _History(
+                      lang: lang,
+                      member: _member,
+                      onMember: (m) => setState(() => _member = m),
+                    ),
+                    _Tab.custom => _CustomList(lang: lang),
+                    _Tab.visibility => _Visibility(lang: lang),
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

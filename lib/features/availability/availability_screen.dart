@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:intl/intl.dart';
 
@@ -53,68 +54,71 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: members.isEmpty
-          ? EmptyState(
-              icon: Icon(PhosphorIcons.calendarCheck()),
-              title: tr(context, 'No alters yet', 'Aún no hay alters'),
-              subtitle: tr(
-                context,
-                'Add headmates to plan their availability.',
-                'Añade headmates para planear su disponibilidad.',
-              ),
-            )
-          : ClampedBody(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                    child: PrismSegmentedControl<_View>(
-                      segments: [
-                        PrismSegment(
-                          value: _View.overview,
-                          label: tr(context, 'Everyone', 'Todos'),
-                        ),
-                        PrismSegment(
-                          value: _View.schedule,
-                          label: tr(context, 'Schedule', 'Horario'),
-                        ),
-                        PrismSegment(
-                          value: _View.upcoming,
-                          label: tr(context, 'Upcoming', 'Próximo'),
-                        ),
-                        PrismSegment(
-                          value: _View.categories,
-                          label: tr(context, 'Types', 'Tipos'),
-                        ),
-                      ],
-                      selected: _view,
-                      onChanged: (v) => setState(() => _view = v),
+      body: TabScrollReset(
+        id: _view,
+        child: members.isEmpty
+            ? EmptyState(
+                icon: Icon(PhosphorIcons.calendarCheck()),
+                title: tr(context, 'No alters yet', 'Aún no hay alters'),
+                subtitle: tr(
+                  context,
+                  'Add headmates to plan their availability.',
+                  'Añade headmates para planear su disponibilidad.',
+                ),
+              )
+            : ClampedBody(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                      child: PrismSegmentedControl<_View>(
+                        segments: [
+                          PrismSegment(
+                            value: _View.overview,
+                            label: tr(context, 'Everyone', 'Todos'),
+                          ),
+                          PrismSegment(
+                            value: _View.schedule,
+                            label: tr(context, 'Schedule', 'Horario'),
+                          ),
+                          PrismSegment(
+                            value: _View.upcoming,
+                            label: tr(context, 'Upcoming', 'Próximo'),
+                          ),
+                          PrismSegment(
+                            value: _View.categories,
+                            label: tr(context, 'Types', 'Tipos'),
+                          ),
+                        ],
+                        selected: _view,
+                        onChanged: (v) => setState(() => _view = v),
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: SectionSwitcher(
-                      id: _view,
-                      child: switch (_view) {
-                        _View.overview => _Overview(
-                          members: members,
-                          day: _day,
-                          week: _week,
-                          onDay: (d) => setState(() => _day = d),
-                          onWeek: (w) => setState(() => _week = w),
-                        ),
-                        _View.schedule => _Schedule(
-                          members: members,
-                          memberId: _member!,
-                          onMember: (m) => setState(() => _member = m),
-                        ),
-                        _View.upcoming => _Upcoming(members: members),
-                        _View.categories => const _Categories(),
-                      },
+                    Expanded(
+                      child: SectionSwitcher(
+                        id: _view,
+                        child: switch (_view) {
+                          _View.overview => _Overview(
+                            members: members,
+                            day: _day,
+                            week: _week,
+                            onDay: (d) => setState(() => _day = d),
+                            onWeek: (w) => setState(() => _week = w),
+                          ),
+                          _View.schedule => _Schedule(
+                            members: members,
+                            memberId: _member!,
+                            onMember: (m) => setState(() => _member = m),
+                          ),
+                          _View.upcoming => _Upcoming(members: members),
+                          _View.categories => const _Categories(),
+                        },
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 }

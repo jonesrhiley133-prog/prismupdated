@@ -1,4 +1,5 @@
 
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 
@@ -141,7 +142,9 @@ class _MoodCenterScreenState extends ConsumerState<MoodCenterScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: async.when(
+      body: TabScrollReset(
+        id: _page,
+        child: async.when(
         loading: () => const PrismLoadingState(),
         error: (e, _) => Center(child: Text('$e')),
         data: (_) => ClampedBody(
@@ -189,6 +192,7 @@ class _MoodCenterScreenState extends ConsumerState<MoodCenterScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -170,20 +171,16 @@ class _InsertTableFormState extends State<_InsertTableForm> {
           value: _spec.showBorders,
           onChanged: (v) => _update(_spec.copyWith(showBorders: v)),
         ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: _spec.showBorders
-              ? _BorderColorRow(
-                  colorHex: _spec.borderColorHex,
-                  onPick: (hex) => _update(
-                    hex == null
-                        ? _spec.copyWith(clearColor: true)
-                        : _spec.copyWith(borderColorHex: hex),
-                  ),
-                )
-              : const SizedBox.shrink(),
+        PrismReveal(
+          open: _spec.showBorders,
+          child: _BorderColorRow(
+            colorHex: _spec.borderColorHex,
+            onPick: (hex) => _update(
+              hex == null
+                  ? _spec.copyWith(clearColor: true)
+                  : _spec.copyWith(borderColorHex: hex),
+            ),
+          ),
         ),
         const Divider(height: 24),
         PrismSwitchRow(

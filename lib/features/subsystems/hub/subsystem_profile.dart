@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -88,14 +89,17 @@ class _SubsystemProfileScreenState
             title: tr(context, 'Subsystem', 'Subsistema'),
             showBackButton: true,
           ),
-          body: Center(
-            child: Text(
-              tr(
-                context,
-                'This subsystem isn’t available.',
-                'Este subsistema no está disponible.',
+          body: TabScrollReset(
+            id: _tab,
+            child: Center(
+              child: Text(
+                tr(
+                  context,
+                  'This subsystem isn’t available.',
+                  'Este subsistema no está disponible.',
+                ),
+                style: TextStyle(color: context.sp.dim),
               ),
-              style: TextStyle(color: context.sp.dim),
             ),
           ),
         ),
@@ -136,78 +140,81 @@ class _SubsystemProfileScreenState
             ],
           ),
           bodyPadding: EdgeInsets.zero,
-          body: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(child: _Hero(c: ctx)),
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _TabBarDelegate(
-                  child: Container(
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                    height: 52,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      children: [
-                        for (final t in tabs)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: _TabPill(
-                              label: _label(context, t),
-                              selected: t == tab,
-                              color: color,
-                              onTap: () => setState(() => _tab = t),
+          body: TabScrollReset(
+            id: _tab,
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(child: _Hero(c: ctx)),
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _TabBarDelegate(
+                    child: Container(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      height: 52,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        children: [
+                          for (final t in tabs)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: _TabPill(
+                                label: _label(context, t),
+                                selected: t == tab,
+                                color: color,
+                                onTap: () => setState(() => _tab = t),
+                              ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  8,
-                  16,
-                  NavBarInset.of(context) + 32,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: ClampedBody(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: KeyedSubtree(
-                        key: ValueKey(tab),
-                        child: switch (tab) {
-                          SubTab.overview => _Overview(
-                            c: ctx,
-                            go: (t) => setState(() => _tab = t),
-                          ),
-                          SubTab.members => _Members(c: ctx),
-                          SubTab.relationships => _Relationships(c: ctx),
-                          SubTab.fronting => _Fronting(c: ctx),
-                          SubTab.journal => _Entries(
-                            c: ctx,
-                            kind: TrackerKind.subJournal,
-                          ),
-                          SubTab.notes => _Entries(
-                            c: ctx,
-                            kind: TrackerKind.subNote,
-                          ),
-                          SubTab.groups => _Groups(c: ctx),
-                          SubTab.rules => _Rules(c: ctx),
-                          SubTab.connections => _Connections(c: ctx),
-                          SubTab.chat => _Chat(c: ctx),
-                          SubTab.settings => _Settings(c: ctx),
-                        },
+                        ],
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    8,
+                    16,
+                    NavBarInset.of(context) + 32,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: ClampedBody(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        child: KeyedSubtree(
+                          key: ValueKey(tab),
+                          child: switch (tab) {
+                            SubTab.overview => _Overview(
+                              c: ctx,
+                              go: (t) => setState(() => _tab = t),
+                            ),
+                            SubTab.members => _Members(c: ctx),
+                            SubTab.relationships => _Relationships(c: ctx),
+                            SubTab.fronting => _Fronting(c: ctx),
+                            SubTab.journal => _Entries(
+                              c: ctx,
+                              kind: TrackerKind.subJournal,
+                            ),
+                            SubTab.notes => _Entries(
+                              c: ctx,
+                              kind: TrackerKind.subNote,
+                            ),
+                            SubTab.groups => _Groups(c: ctx),
+                            SubTab.rules => _Rules(c: ctx),
+                            SubTab.connections => _Connections(c: ctx),
+                            SubTab.chat => _Chat(c: ctx),
+                            SubTab.settings => _Settings(c: ctx),
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

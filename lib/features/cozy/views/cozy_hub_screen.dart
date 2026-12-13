@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:prism_plurality/core/router/app_routes.dart';
@@ -72,44 +73,52 @@ class _CozyHubScreenState extends ConsumerState<CozyHubScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: ClampedBody(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + NavBarInset.of(context)),
-          children: [
-            SizedBox(
-              height: 42,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final t in CozyTab.values)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: PrismChip(
-                        label:
-                            '${t.label.$1} ${tr(context, t.label.$2, t.label.$3)}${t == CozyTab.mailbox && unread > 0 ? ' · $unread' : ''}',
-                        selected: _tab == t,
-                        onTap: () => setState(() => _tab = t),
+      body: TabScrollReset(
+        id: _tab,
+        child: ClampedBody(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              32 + NavBarInset.of(context),
+            ),
+            children: [
+              SizedBox(
+                height: 42,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    for (final t in CozyTab.values)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: PrismChip(
+                          label:
+                              '${t.label.$1} ${tr(context, t.label.$2, t.label.$3)}${t == CozyTab.mailbox && unread > 0 ? ' · $unread' : ''}',
+                          selected: _tab == t,
+                          onTap: () => setState(() => _tab = t),
+                        ),
                       ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            SectionSwitcher(
-              id: _tab,
-              child: switch (_tab) {
-                CozyTab.corner => _Corner(
-                  onGo: (t) => setState(() => _tab = t),
+                  ],
                 ),
-                CozyTab.rooms => const _Rooms(),
-                CozyTab.mailbox => const MailboxView(),
-                CozyTab.together => const TogetherView(),
-                CozyTab.garden => const GardenView(),
-                CozyTab.comfort => const ComfortView(),
-                CozyTab.collections => const CollectionsView(),
-              },
-            ),
-          ],
+              ),
+              const SizedBox(height: 12),
+              SectionSwitcher(
+                id: _tab,
+                child: switch (_tab) {
+                  CozyTab.corner => _Corner(
+                    onGo: (t) => setState(() => _tab = t),
+                  ),
+                  CozyTab.rooms => const _Rooms(),
+                  CozyTab.mailbox => const MailboxView(),
+                  CozyTab.together => const TogetherView(),
+                  CozyTab.garden => const GardenView(),
+                  CozyTab.comfort => const ComfortView(),
+                  CozyTab.collections => const CollectionsView(),
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

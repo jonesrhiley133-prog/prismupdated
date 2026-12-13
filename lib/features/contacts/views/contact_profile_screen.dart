@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -857,16 +858,12 @@ class _SectionState extends State<_Section> {
                 ),
               ),
             ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              alignment: Alignment.topCenter,
-              child: _open
-                  ? Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Column(children: widget.children),
-                    )
-                  : const SizedBox(width: double.infinity),
+            PrismReveal(
+              open: _open,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(children: widget.children),
+              ),
             ),
           ],
         ),

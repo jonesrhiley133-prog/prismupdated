@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -102,7 +103,9 @@ class _SchoolScreenState extends ConsumerState<SchoolScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: ClampedBody(
+      body: TabScrollReset(
+        id: _tab,
+        child: ClampedBody(
         child: Column(
           children: [
             Padding(
@@ -141,6 +144,7 @@ class _SchoolScreenState extends ConsumerState<SchoolScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

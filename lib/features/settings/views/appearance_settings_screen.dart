@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:prism_plurality/core/web/render_mode.dart';
@@ -95,13 +96,9 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                             .updateThemeBrightness(value);
                       },
                     ),
-                    AnimatedSize(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.topCenter,
-                      child: selectedBrightness == ThemeBrightness.medium
-                          ? const _MediumSaturationSlider()
-                          : const SizedBox(width: double.infinity),
+                    PrismReveal(
+                      open: selectedBrightness == ThemeBrightness.medium,
+                      child: const _MediumSaturationSlider(),
                     ),
                   ],
                 ),

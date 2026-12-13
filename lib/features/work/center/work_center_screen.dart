@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/features/settings/views/feature_data_screen.dart';
 import 'package:prism_plurality/features/work/center/work_data.dart';
 import 'package:prism_plurality/features/work/center/work_earnings.dart';
@@ -189,7 +190,9 @@ class _WorkCenterScreenState extends ConsumerState<WorkCenterScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: (jobs.hasError || sessions.hasError)
+      body: TabScrollReset(
+        id: _page,
+        child: (jobs.hasError || sessions.hasError)
           ? Center(child: Text('${jobs.error ?? sessions.error}'))
           : (!jobs.hasValue || !sessions.hasValue)
           ? const PrismLoadingState()
@@ -242,6 +245,7 @@ class _WorkCenterScreenState extends ConsumerState<WorkCenterScreen> {
                 ],
               ),
             ),
+      ),
     );
   }
 }

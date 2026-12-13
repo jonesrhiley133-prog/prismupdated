@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:prism_plurality/features/onboarding/widgets/onboarding_data_ready_view.dart';
@@ -104,68 +105,65 @@ class _LiveCountCardState extends State<LiveCountCard> {
     final isDark = theme.brightness == Brightness.dark;
 
     return ExcludeSemantics(
-      child: AnimatedSize(
-        duration: animDuration,
-        curve: Curves.easeOut,
-        child: rows.isEmpty
-            ? const SizedBox.shrink()
-            : Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.warmWhite.withValues(alpha: 0.1)
-                      : AppColors.parchmentElevated,
-                  borderRadius: BorderRadius.circular(
-                    PrismShapes.of(context).radius(16),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: rows.map((entry) {
-                    final key = entry.key;
-                    final newVal = entry.value;
-                    final prevVal = _prev[key] ?? newVal;
-                    final delta = (newVal - prevVal).abs();
-                    final shouldTween = delta >= 50 && !disableAnim;
-                    final tweenDuration = disableAnim
-                        ? Duration.zero
-                        : const Duration(milliseconds: 400);
-                    final label = _labelForKey(key, context);
+      child: PrismReveal(
+        open: rows.isNotEmpty,
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: isDark
+                ? AppColors.warmWhite.withValues(alpha: 0.1)
+                : AppColors.parchmentElevated,
+            borderRadius: BorderRadius.circular(
+              PrismShapes.of(context).radius(16),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: rows.map((entry) {
+              final key = entry.key;
+              final newVal = entry.value;
+              final prevVal = _prev[key] ?? newVal;
+              final delta = (newVal - prevVal).abs();
+              final shouldTween = delta >= 50 && !disableAnim;
+              final tweenDuration = disableAnim
+                  ? Duration.zero
+                  : const Duration(milliseconds: 400);
+              final label = _labelForKey(key, context);
 
-                    final countWidget = shouldTween
-                        ? TweenAnimationBuilder<int>(
-                            duration: tweenDuration,
-                            tween: IntTween(begin: prevVal, end: newVal),
-                            builder: (ctx, v, _) => Text(
-                              '$v',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: isDark
-                                    ? AppColors.warmWhite
-                                    : AppColors.warmBlack,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          )
-                        : Text(
-                            '$newVal',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: isDark
-                                  ? AppColors.warmWhite
-                                  : AppColors.warmBlack,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          );
-
-                    return OnboardingCountRow(
-                      key: ValueKey(key),
-                      label: label,
-                      count: newVal,
-                      countWidget: countWidget,
+              final countWidget = shouldTween
+                  ? TweenAnimationBuilder<int>(
+                      duration: tweenDuration,
+                      tween: IntTween(begin: prevVal, end: newVal),
+                      builder: (ctx, v, _) => Text(
+                        '$v',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: isDark
+                              ? AppColors.warmWhite
+                              : AppColors.warmBlack,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    )
+                  : Text(
+                      '$newVal',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: isDark
+                            ? AppColors.warmWhite
+                            : AppColors.warmBlack,
+                        fontWeight: FontWeight.w700,
+                      ),
                     );
-                  }).toList(),
-                ),
-              ),
+
+              return OnboardingCountRow(
+                key: ValueKey(key),
+                label: label,
+                count: newVal,
+                countWidget: countWidget,
+              );
+            }).toList(),
+          ),
+        ),
       ),
     );
   }

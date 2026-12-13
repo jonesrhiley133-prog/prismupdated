@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:go_router/go_router.dart';
 
@@ -227,7 +228,9 @@ class _MediaLibraryScreenState extends ConsumerState<MediaLibraryScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: TabScrollReset(
+        id: _view,
+        child: Column(
         children: [
           PrismReveal(open: _searching, child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -285,6 +288,7 @@ class _MediaLibraryScreenState extends ConsumerState<MediaLibraryScreen> {
                 : const SizedBox.shrink(),
           ),
         ],
+      ),
       ),
     );
   }

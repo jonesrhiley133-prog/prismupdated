@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -145,168 +146,179 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: async.when(
-        loading: () => const PrismLoadingState(),
-        error: (e, _) => Center(child: Text(l10n.errorWithDetail(e))),
-        data: (lib) {
-          final c = ref.read(musicControllerProvider.notifier);
-          final List<Track> tracks = switch (_tab) {
-            _Tab.songs => filterTracks(lib.tracks, query: _query, sort: _sort),
-            _Tab.favorites => filterTracks(
-              lib.tracks.where((t) => t.favorite),
-              query: _query,
-              sort: _sort,
-            ),
-            _Tab.recent => lib.resolve(lib.recent),
-            _Tab.playlists => const [],
-          };
-          final queueName = switch (_tab) {
-            _Tab.favorites => l10n.musFavorites,
-            _Tab.recent => l10n.musRecent,
-            _ => l10n.musAllSongs,
-          };
-          final children = <Widget>[
-            PrismSegmentedControl<_Tab>(
-              segments: [
-                PrismSegment(value: _Tab.songs, label: l10n.musAllSongs),
-                PrismSegment(value: _Tab.playlists, label: l10n.musPlaylists),
-                PrismSegment(value: _Tab.favorites, label: l10n.musFavorites),
-                PrismSegment(value: _Tab.recent, label: l10n.musRecent),
+      body: TabScrollReset(
+        id: _tab,
+        child: async.when(
+          loading: () => const PrismLoadingState(),
+          error: (e, _) => Center(child: Text(l10n.errorWithDetail(e))),
+          data: (lib) {
+            final c = ref.read(musicControllerProvider.notifier);
+            final List<Track> tracks = switch (_tab) {
+              _Tab.songs => filterTracks(
+                lib.tracks,
+                query: _query,
+                sort: _sort,
+              ),
+              _Tab.favorites => filterTracks(
+                lib.tracks.where((t) => t.favorite),
+                query: _query,
+                sort: _sort,
+              ),
+              _Tab.recent => lib.resolve(lib.recent),
+              _Tab.playlists => const [],
+            };
+            final queueName = switch (_tab) {
+              _Tab.favorites => l10n.musFavorites,
+              _Tab.recent => l10n.musRecent,
+              _ => l10n.musAllSongs,
+            };
+            final children = <Widget>[
+              PrismSegmentedControl<_Tab>(
+                segments: [
+                  PrismSegment(value: _Tab.songs, label: l10n.musAllSongs),
+                  PrismSegment(value: _Tab.playlists, label: l10n.musPlaylists),
+                  PrismSegment(value: _Tab.favorites, label: l10n.musFavorites),
+                  PrismSegment(value: _Tab.recent, label: l10n.musRecent),
+                ],
+                selected: _tab,
+                onChanged: (v) => setState(() => _tab = v),
+              ),
+              const SizedBox(height: 10),
+              if (_tab == _Tab.playlists)
+                _Playlists(lib: lib)
+              else ...[
+                if (_tab != _Tab.recent && lib.tracks.isNotEmpty) ...[
+                  PrismTextField(
+                    hintText: l10n.musSearch,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    onChanged: (v) => setState(() => _query = v),
+                  ),
+                  const SizedBox(height: 8),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final s in TrackSort.values)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: PrismChip(
+                              label: _sortLabel(l10n, s),
+                              selected: _sort == s,
+                              onTap: () => setState(() => _sort = s),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                if (showOpen)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: PrismButton(
+                      label: l10n.musOpenPlayer,
+                      expanded: true,
+                      onPressed: () => openNowPlaying(ref),
+                    ),
+                  ),
+                if (tracks.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        PrismButton(
+                          label: l10n.musPlayAll,
+                          tone: PrismButtonTone.filled,
+                          onPressed: () => c.playTracks([
+                            for (final t in tracks) t.id,
+                          ], name: queueName),
+                        ),
+                        const SizedBox(width: 8),
+                        PrismButton(
+                          label: l10n.musShuffle,
+                          onPressed: () {
+                            if (!ref
+                                .read(musicControllerProvider)
+                                .queue
+                                .shuffle)
+                              c.toggleShuffle();
+                            final ids = [for (final t in tracks) t.id]
+                              ..shuffle();
+                            c.playTracks(ids, name: queueName);
+                          },
+                        ),
+                        const Spacer(),
+                        Text(
+                          l10n.musSongCount(tracks.length),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                if (lib.tracks.isEmpty)
+                  _Empty(
+                    title: l10n.musEmptyTitle,
+                    message: l10n.musEmptyMessage(
+                      supportedAudioExtensions
+                          .take(5)
+                          .map((e) => e.toUpperCase())
+                          .join(', '),
+                    ),
+                    action: PrismButton(
+                      label: l10n.musImport,
+                      tone: PrismButtonTone.filled,
+                      onPressed: () => importMusic(context, ref),
+                    ),
+                  )
+                else if (tracks.isEmpty)
+                  _Empty(
+                    title: switch (_tab) {
+                      _Tab.favorites => l10n.musNoFavorites,
+                      _Tab.recent => l10n.musNoRecent,
+                      _ => l10n.musNoResults,
+                    },
+                  ),
+                for (var i = 0; i < tracks.length; i++)
+                  TrackTile(
+                    track: tracks[i],
+                    onTap: () => c.playTracks(
+                      [for (final t in tracks) t.id],
+                      start: i,
+                      name: queueName,
+                    ),
+                  ),
               ],
-              selected: _tab,
-              onChanged: (v) => setState(() => _tab = v),
-            ),
-            const SizedBox(height: 10),
-            if (_tab == _Tab.playlists)
-              _Playlists(lib: lib)
-            else ...[
-              if (_tab != _Tab.recent && lib.tracks.isNotEmpty) ...[
-                PrismTextField(
-                  hintText: l10n.musSearch,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  onChanged: (v) => setState(() => _query = v),
-                ),
-                const SizedBox(height: 8),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final s in TrackSort.values)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: PrismChip(
-                            label: _sortLabel(l10n, s),
-                            selected: _sort == s,
-                            onTap: () => setState(() => _sort = s),
+              SizedBox(height: NavBarInset.of(context) + 96),
+            ];
+            // The segmented control and its gap stay; the rest fades in per tab.
+            const head = 2;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: PrismTokens.contentMaxWidth,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ...children.take(head),
+                        SectionSwitcher(
+                          id: (_tab, _sort),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: children.sublist(head),
                           ),
                         ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
               ],
-              if (showOpen)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: PrismButton(
-                    label: l10n.musOpenPlayer,
-                    expanded: true,
-                    onPressed: () => openNowPlaying(ref),
-                  ),
-                ),
-              if (tracks.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      PrismButton(
-                        label: l10n.musPlayAll,
-                        tone: PrismButtonTone.filled,
-                        onPressed: () => c.playTracks([
-                          for (final t in tracks) t.id,
-                        ], name: queueName),
-                      ),
-                      const SizedBox(width: 8),
-                      PrismButton(
-                        label: l10n.musShuffle,
-                        onPressed: () {
-                          if (!ref.read(musicControllerProvider).queue.shuffle)
-                            c.toggleShuffle();
-                          final ids = [for (final t in tracks) t.id]..shuffle();
-                          c.playTracks(ids, name: queueName);
-                        },
-                      ),
-                      const Spacer(),
-                      Text(
-                        l10n.musSongCount(tracks.length),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              if (lib.tracks.isEmpty)
-                _Empty(
-                  title: l10n.musEmptyTitle,
-                  message: l10n.musEmptyMessage(
-                    supportedAudioExtensions
-                        .take(5)
-                        .map((e) => e.toUpperCase())
-                        .join(', '),
-                  ),
-                  action: PrismButton(
-                    label: l10n.musImport,
-                    tone: PrismButtonTone.filled,
-                    onPressed: () => importMusic(context, ref),
-                  ),
-                )
-              else if (tracks.isEmpty)
-                _Empty(
-                  title: switch (_tab) {
-                    _Tab.favorites => l10n.musNoFavorites,
-                    _Tab.recent => l10n.musNoRecent,
-                    _ => l10n.musNoResults,
-                  },
-                ),
-              for (var i = 0; i < tracks.length; i++)
-                TrackTile(
-                  track: tracks[i],
-                  onTap: () => c.playTracks(
-                    [for (final t in tracks) t.id],
-                    start: i,
-                    name: queueName,
-                  ),
-                ),
-            ],
-            SizedBox(height: NavBarInset.of(context) + 96),
-          ];
-          // The segmented control and its gap stay; the rest fades in per tab.
-          const head = 2;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: PrismTokens.contentMaxWidth,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ...children.take(head),
-                      SectionSwitcher(
-                        id: (_tab, _sort),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: children.sublist(head),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

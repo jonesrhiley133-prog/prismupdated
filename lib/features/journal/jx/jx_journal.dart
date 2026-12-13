@@ -1,6 +1,7 @@
 // The Journal tab: home (banner, quick write, actions, entries), the ten
 // layouts, search and filters, calendar, collections, drafts, favorites,
 // archive, insights, templates and Recently Deleted.
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -483,11 +484,10 @@ class _JxCollapsibleState extends State<JxCollapsible> {
             ),
           ),
         ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 180),
-          alignment: Alignment.topCenter,
-          child: _open ? widget.child : const SizedBox(width: double.infinity),
-        ),
+        PrismReveal(
+  open: _open,
+  child: widget.child,
+),
       ],
     );
   }

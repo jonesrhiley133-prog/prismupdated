@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/features/work/center/work_schedule.dart'
     show CalendarWorkForDay;
 import 'package:prism_plurality/features/school/hub/school_customize.dart'
@@ -133,7 +134,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
-      body: eventsAsync.hasError
+      body: TabScrollReset(
+        id: _view,
+        child: eventsAsync.hasError
           ? Center(child: Text(l10n.errorWithDetail(eventsAsync.error!)))
           : data == null
           ? const PrismLoadingState()
@@ -243,6 +246,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 ],
               ),
             ),
+      ),
     );
   }
 

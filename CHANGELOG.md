@@ -2,6 +2,17 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.82.0] - 2026-12-13
+
+### Fixed
+
+- **Tabbed pages open at the top.** Switching tabs or views no longer leaves the page scrolled part-way down. This uses the same fix as Cycle, Fitness and Journal, and covers Cozy, Relationships, School, Bulletin, Locations, Mood, Statuses, Dissociation, Music, Work, Health, Achievements, Astrology, Polls, Prism Social, Games, Subsystems, Availability, Calendar, Automations, Media, Scrapbook and Chat.
+
+### Changed
+
+- **Drop-downs animate both ways, every time.** On the statistics page, alter entries now slide closed as smoothly as they open. Before, they vanished at once when closed. The same now applies to drop-downs in Journal, Health, Contacts, Notes, Nutrition, Relationships, custom fields and Appearance.
+- **No more snapping.** A drop-down whose content fills in after it opens, like an alter's stats report, keeps sliding to its full size.
+
 ## [0.81.1] - 2026-12-13
 
 ### Fixed
