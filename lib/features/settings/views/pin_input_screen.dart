@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:async';
 
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -305,12 +306,21 @@ class _PinInputScreenState extends ConsumerState<PinInputScreen>
     // bottom numpad row. Switch to a scrollable layout and tighten button
     // sizing so the keypad keeps fitting unscrolled where possible.
     final useScrollFallback = textScale > 1.3;
-    final sizeFloor = textScale > 1.5 ? 48.0 : 56.0;
-    final sizeCeil = useScrollFallback ? 64.0 : 72.0;
-    final clampedSize = ((MediaQuery.of(context).size.width - 80) / 3).clamp(
-      sizeFloor,
-      sizeCeil,
-    );
+    // Big, well-spaced keys so fingers don't miss: up to 84 across with a
+    // 20 gap. On short screens the gap tightens first, then the keys shrink.
+    final screen = MediaQuery.of(context).size;
+    final sizeFloor = textScale > 1.5 ? 52.0 : 60.0;
+    final sizeCeil = useScrollFallback ? 72.0 : 84.0;
+    final widthSize = (screen.width - 96) / 3;
+    // Height for one row (key + gap) once the header and dots have theirs.
+    final rowBudget = useScrollFallback
+        ? double.infinity
+        : (screen.height - (widget.embedded ? 200 : 300)) / 4;
+    final rowGap = rowBudget >= sizeCeil + 20 ? 20.0 : 12.0;
+    final clampedSize = math
+        .min(widthSize, rowBudget - rowGap)
+        .clamp(sizeFloor, sizeCeil)
+        .toDouble();
 
     final headerChildren = <Widget>[];
     if (!widget.embedded) {
@@ -395,7 +405,7 @@ class _PinInputScreenState extends ConsumerState<PinInputScreen>
     // Cap the numpad width so the buttons stay grouped on wide desktop
     // windows instead of spreading edge-to-edge under spaceEvenly. Tracks
     // the clamped button size with a comfortable gap.
-    final numpadMaxWidth = (clampedSize * 3) + 80;
+    final numpadMaxWidth = (clampedSize * 3) + 128;
     final numpad = Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: numpadMaxWidth),
@@ -406,7 +416,7 @@ class _PinInputScreenState extends ConsumerState<PinInputScreen>
             children: [
               for (var row = 0; row < 4; row++)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: row < 3 ? rowGap : 0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: _buildRow(row, showBiometric, theme, clampedSize),

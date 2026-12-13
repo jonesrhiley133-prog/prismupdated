@@ -6,6 +6,13 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.80.0',
+    date: DateTime(2026, 12, 13),
+    improvements: const [
+      LocalizedText('Bigger, more spaced-out Prism Lock Screen buttons. The number keys on the lock screen are larger (up to 84 instead of 72) with more room between them, so they\'re easier to hit. On short phones the gaps tighten first, so the keys never get smaller than before.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.79.0',
     date: DateTime(2026, 12, 13),
     features: const [
