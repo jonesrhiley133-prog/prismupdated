@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:math' as math;
 
 import 'package:go_router/go_router.dart';
@@ -936,8 +937,7 @@ class _AlterListState extends State<_AlterList> {
               ),
               onTap: () => setState(() => _showRest = !_showRest),
             ),
-          if (_showRest)
-            for (final a in rest.take(200)) _row(context, a),
+          PrismReveal(open: _showRest, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [for (final a in rest.take(200)) _row(context, a)])),
         ],
       ),
     );

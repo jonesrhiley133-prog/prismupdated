@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'dart:async';
 
 import 'package:prism_plurality/core/database/database_providers.dart';
@@ -734,9 +735,12 @@ class _MessageCollectionsScreenState
             ),
           ),
           Expanded(
-            child: _tab == 'collections'
-                ? const _CollectionsList()
-                : const _RemindersList(),
+            child: SectionSwitcher(
+              id: _tab,
+              child: _tab == 'collections'
+                  ? const _CollectionsList()
+                  : const _RemindersList(),
+            ),
           ),
         ],
       ),

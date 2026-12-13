@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -124,8 +125,7 @@ class ChatFeatureSettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          if (chatEnabled)
-            PrismSection(
+          PrismReveal(open: chatEnabled, child: PrismSection(
               title: context.l10n.featureChatOptions,
               child: PrismGroupedSectionCard(
                 child: Column(
@@ -219,9 +219,8 @@ class ChatFeatureSettingsScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-            ),
-          if (chatEnabled)
-            PrismSection(
+            )),
+          PrismReveal(open: chatEnabled, child: PrismSection(
               title: tr(context, 'Messages & data', 'Mensajes y datos'),
               child: PrismGroupedSectionCard(
                 child: Column(
@@ -422,7 +421,7 @@ class ChatFeatureSettingsScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-            ),
+            )),
           if (chatEnabled && speakingAs != null)
             PrismSection(
               title: context.l10n.notificationsChatSection,

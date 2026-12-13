@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -186,7 +187,7 @@ class FontSettingsSection extends ConsumerWidget {
                       ),
                     ),
                   ],
-                  if (!isDefault) ...[
+                  PrismReveal(open: !isDefault, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                     const SizedBox(height: 12),
                     Center(
                       child: PrismButton(
@@ -207,7 +208,7 @@ class FontSettingsSection extends ConsumerWidget {
                         },
                       ),
                     ),
-                  ],
+                  ])),
                   const SizedBox(height: 6),
                   PrismSwitchRow(
                     title: l10n.accessibilityUseDisplayFontTitle,

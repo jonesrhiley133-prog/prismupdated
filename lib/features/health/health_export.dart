@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -747,7 +748,7 @@ class _HealthExportState extends ConsumerState<_HealthExport> {
                       expanded: true,
                       onPressed: () => setState(() => _preview = !_preview),
                     ),
-                    if (_preview) ...[
+                    PrismReveal(open: _preview, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                       const SizedBox(height: 12),
                       PrismSurface(
                         child: SelectableText(
@@ -763,7 +764,7 @@ class _HealthExportState extends ConsumerState<_HealthExport> {
                           ),
                         ),
                       ),
-                    ],
+                    ])),
                     const SizedBox(height: 16),
                     Row(
                       children: [

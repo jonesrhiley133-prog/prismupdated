@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -1255,64 +1256,71 @@ class _SavedMessagesScreenState extends ConsumerState<SavedMessagesScreen> {
             ),
           ),
           Expanded(
-            child: FutureBuilder(
-              future: _load,
-              builder: (context, snap) {
-                if (!snap.hasData) return const PrismLoadingState();
-                final rows = [
-                  for (final r in snap.data!)
-                    if (switch (_tab) {
-                      'saved' => r.$1.saved,
-                      'pinned' => r.$1.pinned,
-                      'marks' => r.$1.bookmark != null,
-                      _ => r.$1.expiresAt != null,
-                    })
-                      r,
-                ];
-                if (rows.isEmpty) {
-                  return EmptyState(
-                    icon: const Icon(Icons.bookmark_outline),
-                    title: tr(context, 'Nothing here yet', 'Nada por aquí aún'),
-                    subtitle: tr(
-                      context,
-                      'Long-press a message and choose More… to save, pin, bookmark or time it.',
-                      'Mantén pulsado un mensaje y elige Más… para guardarlo, fijarlo, marcarlo o programarlo.',
-                    ),
-                  );
-                }
-                return ListView(
-                  padding: EdgeInsets.only(
-                    bottom: NavBarInset.of(context) + 16,
-                  ),
-                  children: [
-                    for (final (x, m, c) in rows)
-                      PrismListRow(
-                        title: Text(
-                          '${names[m.authorId] ?? '—'} · ${conversationLabel(c, names, es: es)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          [
-                            if (_tab == 'marks') x.bookmark!,
-                            if (_tab == 'expiring')
-                              '${tr(context, 'Deletes', 'Se elimina')} ${_fmt(x.expiresAt!)}',
-                            plainCustomEmoji(m.content),
-                          ].join(' · '),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        showChevron: true,
-                        onTap: () => openChatConversation(
-                          context,
-                          ref,
-                          conversationId: c.id,
-                          messageId: m.id,
-                        ),
+            child: SectionSwitcher(
+              id: _tab,
+              child: FutureBuilder(
+                future: _load,
+                builder: (context, snap) {
+                  if (!snap.hasData) return const PrismLoadingState();
+                  final rows = [
+                    for (final r in snap.data!)
+                      if (switch (_tab) {
+                        'saved' => r.$1.saved,
+                        'pinned' => r.$1.pinned,
+                        'marks' => r.$1.bookmark != null,
+                        _ => r.$1.expiresAt != null,
+                      })
+                        r,
+                  ];
+                  if (rows.isEmpty) {
+                    return EmptyState(
+                      icon: const Icon(Icons.bookmark_outline),
+                      title: tr(
+                        context,
+                        'Nothing here yet',
+                        'Nada por aquí aún',
                       ),
-                  ],
-                );
-              },
+                      subtitle: tr(
+                        context,
+                        'Long-press a message and choose More… to save, pin, bookmark or time it.',
+                        'Mantén pulsado un mensaje y elige Más… para guardarlo, fijarlo, marcarlo o programarlo.',
+                      ),
+                    );
+                  }
+                  return ListView(
+                    padding: EdgeInsets.only(
+                      bottom: NavBarInset.of(context) + 16,
+                    ),
+                    children: [
+                      for (final (x, m, c) in rows)
+                        PrismListRow(
+                          title: Text(
+                            '${names[m.authorId] ?? '—'} · ${conversationLabel(c, names, es: es)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            [
+                              if (_tab == 'marks') x.bookmark!,
+                              if (_tab == 'expiring')
+                                '${tr(context, 'Deletes', 'Se elimina')} ${_fmt(x.expiresAt!)}',
+                              plainCustomEmoji(m.content),
+                            ].join(' · '),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          showChevron: true,
+                          onTap: () => openChatConversation(
+                            context,
+                            ref,
+                            conversationId: c.id,
+                            messageId: m.id,
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ],

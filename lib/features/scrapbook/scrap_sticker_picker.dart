@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
@@ -365,7 +366,9 @@ class _PickerState extends ConsumerState<_Picker> {
             const SizedBox(height: 8),
           ],
           Flexible(
-            child: ids.isEmpty
+            child: SectionSwitcher(
+              id: '$_tab/$_coll',
+              child: ids.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.all(24),
                     child: Center(
@@ -433,6 +436,7 @@ class _PickerState extends ConsumerState<_Picker> {
                       );
                     },
                   ),
+            ),
           ),
         ],
       ),

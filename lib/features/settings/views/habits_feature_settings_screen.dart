@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,8 +61,7 @@ class HabitsFeatureSettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          if (habitsEnabled)
-            PrismSection(
+          PrismReveal(open: habitsEnabled, child: PrismSection(
               title: context.l10n.featureHabitsOptions,
               child: PrismSectionCard(
                 padding: EdgeInsets.zero,
@@ -76,7 +76,7 @@ class HabitsFeatureSettingsScreen extends ConsumerWidget {
                       .updateHabitsBadgeEnabled(value),
                 ),
               ),
-            ),
+            )),
         ],
       ),
     );

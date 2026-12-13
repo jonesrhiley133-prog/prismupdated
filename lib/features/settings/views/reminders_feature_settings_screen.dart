@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -56,8 +57,7 @@ class RemindersFeatureSettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          if (remindersEnabled)
-            PrismSection(
+          PrismReveal(open: remindersEnabled, child: PrismSection(
               title: context.l10n.featureRemindersOptions,
               child: PrismSectionCard(
                 padding: EdgeInsets.zero,
@@ -69,7 +69,7 @@ class RemindersFeatureSettingsScreen extends ConsumerWidget {
                   onTap: () => context.go('/settings/reminders'),
                 ),
               ),
-            ),
+            )),
         ],
       ),
     );

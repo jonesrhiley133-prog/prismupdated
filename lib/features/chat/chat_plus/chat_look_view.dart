@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -761,71 +762,73 @@ class _ChatAppearanceScreenState extends ConsumerState<ChatAppearanceScreen> {
             onChanged: (v) => setState(() => _tab = v),
           ),
           const SizedBox(height: 12),
-          if (_tab == 'all') ...[
-            Text(
-              tr(
-                context,
-                'Applies to every conversation. A conversation’s own look, set in its Studio, goes on top.',
-                'Se aplica a todas las conversaciones. El aspecto propio de cada conversación, en su Estudio, va encima.',
-              ),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            ChatAppearanceEditor(
-              look: s.appearance,
-              presetId: s.presetId,
-              onChanged: (look, preset) async {
-                await a.saveSettings({'look': look, 'preset': preset});
-              },
-            ),
-          ] else ...[
-            Text(
-              tr(
-                context,
-                'Give a sender their own message style. It applies to the messages they write, in every conversation.',
-                'Da a alguien su propio estilo de mensaje. Se aplica a lo que escribe, en todas las conversaciones.',
-              ),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 8),
-            if (members.isEmpty)
-              EmptyState(
-                icon: const Icon(Icons.people_outline),
-                title: tr(context, 'No members yet', 'Aún no hay miembros'),
-                subtitle: tr(
+          ...switchIn(_tab, [
+            if (_tab == 'all') ...[
+              Text(
+                tr(
                   context,
-                  'Add members to give them their own style.',
-                  'Añade miembros para darles su propio estilo.',
+                  'Applies to every conversation. A conversation’s own look, set in its Studio, goes on top.',
+                  'Se aplica a todas las conversaciones. El aspecto propio de cada conversación, en su Estudio, va encima.',
                 ),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
-            for (final m in members)
-              PrismListRow(
-                leading: MemberAvatar(
-                  emoji: m.emoji,
-                  memberName: m.name,
-                  avatarImageData: m.avatarImageData,
-                  customColorEnabled: m.customColorEnabled,
-                  customColorHex: m.customColorHex,
-                  size: 36,
+              const SizedBox(height: 12),
+              ChatAppearanceEditor(
+                look: s.appearance,
+                presetId: s.presetId,
+                onChanged: (look, preset) async {
+                  await a.saveSettings({'look': look, 'preset': preset});
+                },
+              ),
+            ] else ...[
+              Text(
+                tr(
+                  context,
+                  'Give a sender their own message style. It applies to the messages they write, in every conversation.',
+                  'Da a alguien su propio estilo de mensaje. Se aplica a lo que escribe, en todas las conversaciones.',
                 ),
-                title: Text(m.effectiveName(preferDisplayName: prefer)),
-                subtitle: Text(
-                  s.senderLook(m.id) == null
-                      ? tr(
-                          context,
-                          'Conversation look',
-                          'Aspecto de la conversación',
-                        )
-                      : tr(context, 'Own style', 'Estilo propio'),
-                ),
-                showChevron: true,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => _SenderLookScreen(member: m),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+              if (members.isEmpty)
+                EmptyState(
+                  icon: const Icon(Icons.people_outline),
+                  title: tr(context, 'No members yet', 'Aún no hay miembros'),
+                  subtitle: tr(
+                    context,
+                    'Add members to give them their own style.',
+                    'Añade miembros para darles su propio estilo.',
                   ),
                 ),
-              ),
-          ],
+              for (final m in members)
+                PrismListRow(
+                  leading: MemberAvatar(
+                    emoji: m.emoji,
+                    memberName: m.name,
+                    avatarImageData: m.avatarImageData,
+                    customColorEnabled: m.customColorEnabled,
+                    customColorHex: m.customColorHex,
+                    size: 36,
+                  ),
+                  title: Text(m.effectiveName(preferDisplayName: prefer)),
+                  subtitle: Text(
+                    s.senderLook(m.id) == null
+                        ? tr(
+                            context,
+                            'Conversation look',
+                            'Aspecto de la conversación',
+                          )
+                        : tr(context, 'Own style', 'Estilo propio'),
+                  ),
+                  showChevron: true,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => _SenderLookScreen(member: m),
+                    ),
+                  ),
+                ),
+            ],
+          ]),
         ],
       ),
     );

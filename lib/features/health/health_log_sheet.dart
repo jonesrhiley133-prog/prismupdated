@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/utils/animations.dart';
 import 'dart:async';
 
 import 'package:uuid/uuid.dart';
@@ -698,7 +699,11 @@ class _SymptomCard extends StatelessWidget {
                 ),
               ],
             ),
-            Padding(
+            AnimatedSize(
+              duration: MediaQuery.of(context).disableAnimations ? Duration.zero : Anim.md,
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: Padding(
               padding: const EdgeInsets.only(right: 6),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -890,7 +895,7 @@ class _SymptomCard extends StatelessWidget {
                   ],
                 ],
               ),
-            ),
+            )),
           ],
         ),
       ),

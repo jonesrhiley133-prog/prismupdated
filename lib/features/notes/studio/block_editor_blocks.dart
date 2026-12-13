@@ -727,8 +727,7 @@ class _ToggleEdit extends StatelessWidget {
             ),
           ],
         ),
-        if (open)
-          Padding(
+        PrismReveal(open: open, child: Padding(
             padding: const EdgeInsets.only(left: 26, top: 4),
             child: TextField(
               controller: body,
@@ -745,7 +744,7 @@ class _ToggleEdit extends StatelessWidget {
                 hintStyle: look.base.copyWith(color: look.colors.ink.withValues(alpha: 0.3)),
               ),
             ),
-          ),
+          )),
       ],
     );
   }
@@ -1119,7 +1118,7 @@ class _ReadToggleState extends State<_ReadToggle> {
           ),
         ),
       ),
-      if (_open) Padding(padding: const EdgeInsets.only(left: 22, top: 4), child: widget.inline(widget.block.text, widget.look.base)),
+      PrismReveal(open: _open, child: Padding(padding: const EdgeInsets.only(left: 22, top: 4), child: widget.inline(widget.block.text, widget.look.base))),
     ],
   );
 }

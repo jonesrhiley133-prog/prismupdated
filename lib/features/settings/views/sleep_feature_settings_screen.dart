@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -248,8 +249,7 @@ class _SleepFeatureSettingsScreenState
                 ),
               ),
             ),
-          if (sleepEnabled)
-            PrismSection(
+          PrismReveal(open: sleepEnabled, child: PrismSection(
               title: context.l10n.featureSleepOptions,
               child: PrismSectionCard(
                 padding: EdgeInsets.zero,
@@ -262,9 +262,8 @@ class _SleepFeatureSettingsScreenState
                       _showDefaultQualityPicker(context, defaultQuality),
                 ),
               ),
-            ),
-          if (sleepEnabled)
-            PrismSection(
+            )),
+          PrismReveal(open: sleepEnabled, child: PrismSection(
               title: context.l10n.featureSleepSuggestions,
               child: PrismSectionCard(
                 padding: EdgeInsets.zero,
@@ -306,7 +305,7 @@ class _SleepFeatureSettingsScreenState
                   ],
                 ),
               ),
-            ),
+            )),
           // Recovery surface for the sleep-data-loss bug. Shown independent of
           // the feature toggle and only when soft-deleted sleep tombstones
           // exist, so it never clutters the screen for unaffected users.

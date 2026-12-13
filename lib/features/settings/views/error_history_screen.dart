@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/services.dart';
@@ -143,8 +144,7 @@ class _ErrorTileState extends State<_ErrorTile> {
               ? () => setState(() => _expanded = !_expanded)
               : null,
         ),
-        if (_expanded && widget.error.stackTrace != null)
-          Container(
+        PrismReveal(open: _expanded && widget.error.stackTrace != null, child: Container(
             width: double.infinity,
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.all(12),
@@ -161,7 +161,7 @@ class _ErrorTileState extends State<_ErrorTile> {
                 fontSize: 11,
               ),
             ),
-          ),
+          )),
         const Divider(height: 1, indent: 16, endIndent: 16),
       ],
     );

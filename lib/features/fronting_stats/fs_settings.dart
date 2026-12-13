@@ -1,4 +1,5 @@
 // Statistics settings, cross-feature picker and export.
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -300,7 +301,7 @@ class _FsSettingsSheet extends ConsumerWidget {
           caption: tr(context, 'Descriptive observations from recorded fronting only', 'Observaciones descriptivas solo de registros'),
         ),
         PrismSwitchRow(title: tr(context, 'Show insights', 'Mostrar observaciones'), value: s.insightsOn, onChanged: (v) => fsSave(ref, {'insights': v})),
-        if (s.insightsOn) ...[
+        PrismReveal(open: s.insightsOn, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Wrap(
@@ -328,7 +329,7 @@ class _FsSettingsSheet extends ConsumerWidget {
             onChanged: (v) => fsSave(ref, {'insightMin': int.parse(v)}),
             options: [for (final n in const [1, 3, 5, 10, 20]) ('$n', '$n')],
           ),
-        ],
+        ])),
         // ── Across Prism
         _Heading(
           tr(context, 'Across Prism', 'En todo Prism'),

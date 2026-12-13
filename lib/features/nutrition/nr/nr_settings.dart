@@ -1,6 +1,7 @@
 // Nourish settings: every option in one place — tabs, Today layout, logging
 // forms and fields, hydration, nutrition display (and gentle mode),
 // body-wide needs, Finances behaviour, pantry, privacy.
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:prism_plurality/core/services/local_notification_service.dart';
@@ -317,7 +318,7 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
             s.remindersOn,
             'reminders',
           ),
-          if (s.remindersOn) ...[
+          PrismReveal(open: s.remindersOn, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -346,7 +347,7 @@ class _NrSettingsSheetState extends ConsumerState<_NrSettingsSheet> {
                   ),
               ],
             ),
-          ],
+          ])),
         ]),
         _group('nutrition', Icons.science_outlined, nrL(context, 'Nutrition display', 'Nutrición'), [
           PrismButton(

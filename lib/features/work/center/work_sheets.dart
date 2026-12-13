@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
@@ -2242,7 +2243,7 @@ class _WorkShiftHistoryState extends ConsumerState<WorkShiftHistory> {
               ],
             ),
           ),
-        if (_search) ...[
+        PrismReveal(open: _search, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           const SizedBox(height: 10),
           PrismTextField(
             controller: _q,
@@ -2251,7 +2252,7 @@ class _WorkShiftHistoryState extends ConsumerState<WorkShiftHistory> {
             prefixIcon: const Icon(Icons.search),
             onChanged: (_) => setState(() {}),
           ),
-        ],
+        ])),
         if (_member != null || _tag != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),

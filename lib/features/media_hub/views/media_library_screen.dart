@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:prism_plurality/core/router/app_routes.dart';
@@ -228,8 +229,7 @@ class _MediaLibraryScreenState extends ConsumerState<MediaLibraryScreen> {
       ),
       body: Column(
         children: [
-          if (_searching)
-            Padding(
+          PrismReveal(open: _searching, child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: PrismTextField(
                 controller: _search,
@@ -242,7 +242,7 @@ class _MediaLibraryScreenState extends ConsumerState<MediaLibraryScreen> {
                 prefixIcon: const Icon(Icons.search),
                 onChanged: (_) => setState(() {}),
               ),
-            ),
+            )),
           Expanded(
             child: CustomScrollView(
               slivers: [

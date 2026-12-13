@@ -1,6 +1,7 @@
 // Cycle History: every cycle, newest first, expandable to its days and
 // logs. Cycles can be compared, their bleeding dates corrected, and the
 // records exported. Long histories load a page at a time.
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:prism_plurality/features/cycle/cx/cx_catalog.dart';
 import 'package:prism_plurality/features/cycle/cx/cx_data.dart';
 import 'package:prism_plurality/features/cycle/cx/cx_log.dart';
@@ -305,8 +306,7 @@ class _CycleTile extends ConsumerWidget {
                 ),
               ),
             ),
-            if (open)
-              Padding(
+            PrismReveal(open: open, child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -376,7 +376,7 @@ class _CycleTile extends ConsumerWidget {
                     ],
                   ],
                 ),
-              ),
+              )),
           ],
         ),
       ),

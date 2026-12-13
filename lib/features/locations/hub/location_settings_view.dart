@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -475,7 +476,7 @@ class _LocationSettingsViewState extends ConsumerState<LocationSettingsView> {
               ),
             ),
         ]),
-        if (tp.enabled) ...[
+        PrismReveal(open: tp.enabled, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           card([
             if (tp.pausedAt(now))
               PrismListRow(
@@ -573,7 +574,7 @@ class _LocationSettingsViewState extends ConsumerState<LocationSettingsView> {
               value: tp.scheduleOn,
               onChanged: (v) => _prefs.update({'scheduleOn': v}),
             ),
-            if (tp.scheduleOn) ...[
+            PrismReveal(open: tp.scheduleOn, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
               PrismListRow(
                 dense: true,
                 title: Text(tr(context, 'From', 'Desde')),
@@ -606,7 +607,7 @@ class _LocationSettingsViewState extends ConsumerState<LocationSettingsView> {
                   ],
                 ),
               ),
-            ],
+            ])),
           ]),
           card([
             PrismSwitchRow(
@@ -635,7 +636,7 @@ class _LocationSettingsViewState extends ConsumerState<LocationSettingsView> {
               onChanged: (v) => _prefs.update({'hideAddress': v}),
             ),
           ]),
-        ],
+        ])),
         LocSectionHeader(tr(context, 'Privacy', 'Privacidad')),
         card([
           PrismSwitchRow(

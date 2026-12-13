@@ -1,6 +1,7 @@
 // Cycle logging: the full log sheet (bleeding, symptoms, feelings and other
 // observations, attributed to headmates) and the daily record sheet that
 // gathers everything recorded on one day across Prism.
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:intl/intl.dart';
 
 import 'package:prism_plurality/domain/models/member.dart';
@@ -824,11 +825,10 @@ class _SymptomGroup extends StatelessWidget {
           ),
           onTap: onToggle,
         ),
-        if (open)
-          Padding(
+        PrismReveal(open: open, child: Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
-          ),
+          )),
       ],
     );
   }

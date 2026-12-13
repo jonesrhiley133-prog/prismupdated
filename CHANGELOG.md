@@ -2,6 +2,23 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.81.0] - 2026-12-13
+
+### Fixed
+
+- **Journal tabs no longer jump down the page.** Switching between Journal, Dreams, Prompts and Reflections, or opening a Journal page, now starts at the top every time.
+- **Journal tabs animate again.** Each tab and page fades in when you switch, including to and from Dreams and on wide screens.
+
+### Changed
+
+- **Smoother motion across the app.** Sections that used to pop in now slide open and fade in, using the same motion as the rest of Prism:
+  - **Drop-downs and expandable sections:** relationship cards and the map legend, cycle log and history days, the notes folder tree and toggle blocks, nutrition price and extras, health symptom details, astrology and habit "show more" lists, and error history details.
+  - **Tabs inside pages:** chat collections, saved messages and looks, Yumeships editors, the notes side panel, background, sticker and pattern pickers, and the mood check-in emotion groups.
+  - **Settings pages:** extra options now slide in when you turn a switch on, for example in Chat, Habits, Reminders, Sleep, Notifications, Terminology, Locations, Fronting stats, Voice, Mood, Dissociation, Smart notifications, Cycle and Nutrition settings, and the Icon Creator's advanced options.
+  - **Search bars** in Polls, Work and Media now slide open.
+
+Reduced motion still turns all of these off.
+
 ## [0.80.0] - 2026-12-13
 
 ### Changed

@@ -2,6 +2,8 @@
 // cost, who paid, which account, and whether Finances gets an expense. Shows
 // the account balance before and after, and offers existing Finances
 // transactions to link instead of creating a duplicate.
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
+import 'package:prism_plurality/shared/utils/animations.dart';
 import 'package:prism_plurality/features/finance/providers/finance_providers.dart';
 import 'package:prism_plurality/features/finance/utils/finance.dart';
 import 'package:prism_plurality/features/finance/views/finance_labels.dart';
@@ -302,8 +304,16 @@ class _NrPurchaseSectionState extends ConsumerState<NrPurchaseSection> {
     },
   );
 
+  // Opening "Add price & payment" grows into the full form smoothly.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AnimatedSize(
+    duration: MediaQuery.of(context).disableAnimations ? Duration.zero : Anim.md,
+    curve: Curves.easeOutCubic,
+    alignment: Alignment.topCenter,
+    child: _body(context),
+  );
+
+  Widget _body(BuildContext context) {
     final t = Theme.of(context);
     final cs = t.colorScheme;
     final s = ref.watch(nrSettingsProvider);
@@ -413,8 +423,7 @@ class _NrPurchaseSectionState extends ConsumerState<NrPurchaseSection> {
             alignment: Alignment.centerLeft,
             child: PrismButton(label: nrL(context, 'Tax, tip, fees and discounts', 'Impuestos, propina, cargos y descuentos'), onPressed: () => setState(() => _extras = !_extras), icon: _extras ? Icons.expand_less : Icons.expand_more, density: PrismControlDensity.compact),
           ),
-          if (_extras)
-            LayoutBuilder(
+          PrismReveal(open: _extras, child: LayoutBuilder(
               builder: (context, c) {
                 final w = c.maxWidth >= 420 ? (c.maxWidth - 16) / 3 : (c.maxWidth - 8) / 2;
                 return Wrap(
@@ -430,7 +439,7 @@ class _NrPurchaseSectionState extends ConsumerState<NrPurchaseSection> {
                   ],
                 );
               },
-            ),
+            )),
           if (p != null && p.total != null && p.total != p.paid)
             Text(
               nrL(

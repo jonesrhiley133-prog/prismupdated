@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -289,7 +290,7 @@ class _IntroStep extends StatelessWidget {
               ),
             ),
           ),
-          if (showRelayField) ...[
+          PrismReveal(open: showRelayField, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             const SizedBox(height: 12),
             PrismTextField(
               controller: relayUrlController,
@@ -322,7 +323,7 @@ class _IntroStep extends StatelessWidget {
                 ),
               ),
             ],
-          ],
+          ])),
           const SizedBox(height: 32),
           if (setupError != null) ...[
             Text(

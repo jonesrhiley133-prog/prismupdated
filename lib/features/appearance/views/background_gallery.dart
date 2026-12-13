@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -100,7 +101,9 @@ class _GalleryState extends ConsumerState<_Gallery> {
         const SizedBox(height: 8),
         SizedBox(
           height: 460,
-          child: shown.isEmpty
+          child: SectionSwitcher(
+            id: _tab,
+            child: shown.isEmpty
               ? Center(
                   child: Text(
                     _tab == '★'
@@ -186,7 +189,8 @@ class _GalleryState extends ConsumerState<_Gallery> {
                       ),
                     );
                   },
-                ),
+                )
+          ),
         ),
       ],
     );

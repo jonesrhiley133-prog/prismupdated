@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -340,7 +341,7 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                       if (v && s.reminderTimes.isEmpty) 'times': ['20:00'],
                     }),
                   ),
-                  if (s.remindersOn) ...[
+                  PrismReveal(open: s.remindersOn, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                     for (final (i, t) in s.reminderTimes.indexed)
                       PrismListRow(
                         dense: true,
@@ -388,7 +389,7 @@ class _MoodSettingsScreenState extends ConsumerState<MoodSettingsScreen> {
                               onPressed: () => _set({'quietStart': null, 'quietEnd': null}),
                             ),
                     ),
-                  ],
+                  ])),
                   PrismSwitchRow(
                     icon: Icons.visibility_off_outlined,
                     title: tr(context, 'Private notification previews', 'Vistas previas privadas'),

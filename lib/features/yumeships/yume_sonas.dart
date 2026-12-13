@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:prism_plurality/core/router/app_routes.dart';
@@ -693,7 +694,7 @@ class _SonaEditorState extends ConsumerState<_SonaEditor> {
           selected: _tab,
           onSelected: (t) => setState(() => _tab = t),
         ),
-        ...switch (_tab) {
+        ...switchIn(_tab, switch (_tab) {
           'look' => [
             YumeImageField(
               label: tr(context, 'Reference sheet', 'Hoja de referencia'),
@@ -853,7 +854,7 @@ class _SonaEditorState extends ConsumerState<_SonaEditor> {
               onChanged: (v) => _set({'favorite': v}),
             ),
           ],
-        },
+        }),
       ],
     );
   }

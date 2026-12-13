@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:prism_plurality/features/experiences/color_sheet.dart';
 import 'package:prism_plurality/features/intro_cards/intro_patterns.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
@@ -256,7 +257,9 @@ class _IntroPatternEditorState extends State<IntroPatternEditor> {
         const SizedBox(height: 6),
         SizedBox(
           height: 170,
-          child: GridView.extent(
+          child: SectionSwitcher(
+            id: _tab,
+            child: GridView.extent(
             maxCrossAxisExtent: 82,
             mainAxisSpacing: 6,
             crossAxisSpacing: 6,
@@ -307,6 +310,7 @@ class _IntroPatternEditorState extends State<IntroPatternEditor> {
                   ),
                 ),
             ],
+          ),
           ),
         ),
         if (editing.kind != 'none') ...[

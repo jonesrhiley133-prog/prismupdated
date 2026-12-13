@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -120,7 +121,7 @@ class _PollsListScreenState extends ConsumerState<PollsListScreen> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (_searching) ...[_searchBar(s), const SizedBox(height: 10)],
+                  PrismReveal(open: _searching, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [_searchBar(s), const SizedBox(height: 10)])),
                   _TabStrip(
                     tabs: tabs,
                     selected: tab,

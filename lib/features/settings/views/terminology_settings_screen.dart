@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:async';
 
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -710,7 +711,7 @@ class _FrontingTerminologyPickerState
           ],
           onSelected: _selectFrontingChoice,
         ),
-        if (_useCustom) ...[
+        PrismReveal(open: _useCustom, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           const SizedBox(height: 16),
           if (_simpleAvailable)
             PrismSegmentedControl<_FrontingEditorMode>(
@@ -821,7 +822,7 @@ class _FrontingTerminologyPickerState
               ),
             ),
           ],
-        ],
+        ])),
         const SizedBox(height: 16),
         Container(
           width: double.infinity,
@@ -1142,7 +1143,7 @@ class _SystemTerminologyPickerState
           ],
           onSelected: _selectSystemChoice,
         ),
-        if (_useCustom) ...[
+        PrismReveal(open: _useCustom, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           const SizedBox(height: 12),
           PrismTextField(
             controller: _singularController,
@@ -1168,7 +1169,7 @@ class _SystemTerminologyPickerState
             onChanged: (_) => _markDirty(),
             onSubmitted: (_) => _submitCustomSave(),
           ),
-        ],
+        ])),
         const SizedBox(height: 16),
         Container(
           width: double.infinity,

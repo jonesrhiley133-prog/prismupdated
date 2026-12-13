@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -89,7 +90,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
                           .updateFrontingReminders(enabled: value);
                     },
                   ),
-                  if (frontingRemindersEnabled) ...[
+                  PrismReveal(open: frontingRemindersEnabled, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     PrismListRow(
                       title: Text(
@@ -126,7 +127,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     const _FrontingReminderSuppressRow(),
-                  ],
+                  ])),
                 ],
               ),
             ),

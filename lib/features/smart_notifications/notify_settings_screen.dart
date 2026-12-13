@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import 'package:prism_plurality/core/services/local_notification_service.dart';
@@ -64,7 +65,7 @@ class NotifySettingsScreen extends ConsumerWidget {
                     value: s.birthdaysOn,
                     onChanged: (v) => save(s.copyWith(birthdaysOn: v)),
                   ),
-                  if (s.birthdaysOn) ...[
+                  PrismReveal(open: s.birthdaysOn, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                       child: Align(
@@ -181,7 +182,7 @@ class NotifySettingsScreen extends ConsumerWidget {
                         );
                       },
                     ),
-                  ],
+                  ])),
                 ],
               ),
             ),
@@ -199,7 +200,7 @@ class NotifySettingsScreen extends ConsumerWidget {
                     value: s.holidaysOn,
                     onChanged: (v) => save(s.copyWith(holidaysOn: v)),
                   ),
-                  if (s.holidaysOn) ...[
+                  PrismReveal(open: s.holidaysOn, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                       child: PrismSelect<String>(
@@ -240,7 +241,7 @@ class NotifySettingsScreen extends ConsumerWidget {
                             ),
                           ),
                     ),
-                  ],
+                  ])),
                 ],
               ),
             ),
@@ -292,7 +293,7 @@ class NotifySettingsScreen extends ConsumerWidget {
                     value: s.quietOn,
                     onChanged: (v) => save(s.copyWith(quietOn: v)),
                   ),
-                  if (s.quietOn) ...[
+                  PrismReveal(open: s.quietOn, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                     timeRow(
                       'From',
                       s.quietStart,
@@ -303,7 +304,7 @@ class NotifySettingsScreen extends ConsumerWidget {
                       s.quietEnd,
                       (m) => save(s.copyWith(quietEnd: m)),
                     ),
-                  ],
+                  ])),
                 ],
               ),
             ),

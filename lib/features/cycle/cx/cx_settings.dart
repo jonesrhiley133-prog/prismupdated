@@ -1,6 +1,7 @@
 // Cycle Settings: terminology, phases, calendar, logging categories,
 // symptoms, predictions, Overview sections, headmates, reminders, privacy
 // and data. Every change is saved straight away.
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:prism_plurality/core/router/app_routes.dart';
@@ -804,7 +805,7 @@ class _ReminderEditorState extends ConsumerState<_ReminderEditor> {
             onChanged: (v) => setState(() => _before = v ?? 2),
           ),
         ],
-        if (_repeating) ...[
+        PrismReveal(open: _repeating, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           _Label(tr(context, 'Days (none = every day)', 'Días (ninguno = todos)')),
           Wrap(
             spacing: 6,
@@ -817,7 +818,7 @@ class _ReminderEditorState extends ConsumerState<_ReminderEditor> {
                 ),
             ],
           ),
-        ],
+        ])),
         const SizedBox(height: 10),
         PrismTextField(
           controller: _title,

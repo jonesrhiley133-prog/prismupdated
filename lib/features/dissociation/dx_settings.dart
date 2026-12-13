@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:convert';
 
 import 'package:prism_plurality/domain/models/contact.dart';
@@ -251,7 +252,7 @@ class DxSettingsPage extends ConsumerWidget {
             value: s.lowStim,
             onChanged: (v) => set('lowStim', v),
           ),
-          if (s.lowStim) ...[
+          PrismReveal(open: s.lowStim, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             PrismSwitchRow(
               title: tr(context, '— Hide charts', '— Ocultar gráficos'),
               value: s.lowStimHideCharts,
@@ -272,7 +273,7 @@ class DxSettingsPage extends ConsumerWidget {
               value: s.lowStimMuteNotifications,
               onChanged: (v) => set('lsMute', v),
             ),
-          ],
+          ])),
           PrismSwitchRow(
             icon: Icons.motion_photos_off_outlined,
             title: tr(context, 'Reduce motion', 'Reducir movimiento'),
@@ -338,7 +339,7 @@ class DxSettingsPage extends ConsumerWidget {
             value: s.remindCheckIn,
             onChanged: (v) => set('nCheck', v),
           ),
-          if (s.remindCheckIn) ...[
+          PrismReveal(open: s.remindCheckIn, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: Wrap(
@@ -381,7 +382,7 @@ class DxSettingsPage extends ConsumerWidget {
                 ],
               ),
             ),
-          ],
+          ])),
           PrismSwitchRow(
             icon: Icons.drafts_outlined,
             title: tr(context, 'Remind me about drafts', 'Recordar borradores'),
@@ -399,8 +400,7 @@ class DxSettingsPage extends ConsumerWidget {
             value: s.remindGrounding,
             onChanged: (v) => set('nGround', v),
           ),
-          if (s.remindGrounding)
-            PrismListRow(
+          PrismReveal(open: s.remindGrounding, child: PrismListRow(
               leading: const SizedBox(width: 24),
               title: Text(tr(context, 'Time', 'Hora')),
               trailing: Text(s.groundingTime ?? '12:00'),
@@ -408,7 +408,7 @@ class DxSettingsPage extends ConsumerWidget {
                 final t = await pickTime(s.groundingTime ?? '12:00');
                 if (t != null) set('nGroundTime', t);
               },
-            ),
+            )),
           PrismListRow(
             leading: const Icon(Icons.bedtime_outlined),
             title: Text(tr(context, 'Quiet hours', 'Horas de silencio')),

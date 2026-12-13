@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:collection/collection.dart';
 import 'package:go_router/go_router.dart';
 
@@ -636,6 +637,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
           ),
         ),
         const SizedBox(height: 12),
+        ...switchIn(_tab, [
         if (keys.isEmpty)
           Text(tr(context, 'Nothing here yet.', 'Nada todavía.'), style: theme.textTheme.bodySmall)
         else
@@ -653,6 +655,7 @@ class _MoodCheckInSheetState extends ConsumerState<MoodCheckInSheet> {
                 ),
             ],
           ),
+        ]),
         const SizedBox(height: 8),
         Align(
           alignment: Alignment.centerLeft,

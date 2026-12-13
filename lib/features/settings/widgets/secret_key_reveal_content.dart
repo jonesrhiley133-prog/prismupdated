@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -146,7 +147,7 @@ class _SecretKeyRevealContentState extends State<SecretKeyRevealContent> {
                 : l10n.secretKeyShowQrButton,
             tone: PrismButtonTone.subtle,
           ),
-          if (_showQr) ...[
+          PrismReveal(open: _showQr, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             const SizedBox(height: 16),
             Center(
               child: Container(
@@ -170,7 +171,7 @@ class _SecretKeyRevealContentState extends State<SecretKeyRevealContent> {
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),
-          ],
+          ])),
           if (widget.showSaveConfirmation) ...[
             const SizedBox(height: 32),
             PrismCheckboxRow(

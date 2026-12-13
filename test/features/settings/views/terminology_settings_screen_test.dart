@@ -979,6 +979,8 @@ void main() {
 
         expect(find.text('Activity name'), findsOneWidget);
         await tester.pump(const Duration(seconds: 16));
+        // The custom section now slides closed; let that finish.
+        await tester.pump(const Duration(milliseconds: 400));
 
         expect(find.text('Activity name'), findsNothing);
         expect(

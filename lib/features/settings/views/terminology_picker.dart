@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -297,7 +298,7 @@ class _TerminologyPickerState extends ConsumerState<TerminologyPicker> {
           ],
           onSelected: _onChanged,
         ),
-        if (!isEnglish) ...[
+        PrismReveal(open: !isEnglish, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           const SizedBox(height: 12),
           Text(
             context.l10n.terminologyEnglishOptionsLabel,
@@ -325,7 +326,7 @@ class _TerminologyPickerState extends ConsumerState<TerminologyPicker> {
             ],
             onSelected: _onChanged,
           ),
-        ],
+        ])),
         if (_selected == SystemTerminology.custom) ...[
           const SizedBox(height: 12),
           PrismTextField(

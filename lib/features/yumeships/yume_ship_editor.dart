@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:prism_plurality/core/router/app_routes.dart';
@@ -185,14 +186,14 @@ class _ShipEditorState extends ConsumerState<_ShipEditor> {
           selected: _tab,
           onSelected: (t) => setState(() => _tab = t),
         ),
-        ...switch (_tab) {
+        ...switchIn(_tab, switch (_tab) {
           'characters' => _characters(),
           'relationship' => _relationship(),
           'story' => _story(),
           'look' => _look(),
           'privacy' => _privacy(),
           _ => _basics(),
-        },
+        }),
       ],
     );
   }

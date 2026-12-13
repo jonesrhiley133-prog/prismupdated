@@ -353,7 +353,10 @@ class _NotebookTree extends ConsumerWidget {
                 ),
         ),
       ),
-      if (expanded) for (final f in roots) ...branch(f, 0),
+      PrismReveal(
+        open: expanded,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final f in roots) ...branch(f, 0)]),
+      ),
     ]);
   }
 }

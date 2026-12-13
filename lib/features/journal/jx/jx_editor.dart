@@ -1,4 +1,5 @@
 // Journal editor, quick write and entry page.
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -1584,13 +1585,12 @@ class _JxQuickWriteState extends ConsumerState<JxQuickWrite> {
               Expanded(
                 child: Column(
                   children: [
-                    if (_showTitle)
-                      TextField(
+                    PrismReveal(open: _showTitle, child: TextField(
                         controller: _title,
                         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                         decoration: InputDecoration.collapsed(hintText: tr(context, 'Title', 'Título')),
-                      ),
-                    if (_showTitle) const SizedBox(height: 6),
+                      )),
+                    PrismReveal(open: _showTitle, child: const SizedBox(height: 6)),
                     TextField(
                       controller: _text,
                       minLines: 2,
@@ -1610,10 +1610,10 @@ class _JxQuickWriteState extends ConsumerState<JxQuickWrite> {
             const SizedBox(height: 8),
             MediaAttachRow(ids: _media, onChanged: (v) => setState(() => _media = v)),
           ],
-          if (_showMood) ...[
+          PrismReveal(open: _showMood, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             const SizedBox(height: 8),
             JxMoodPicker(value: _mood, onChanged: (v) => setState(() => _mood = v)),
-          ],
+          ])),
           const SizedBox(height: 6),
           Row(
             children: [

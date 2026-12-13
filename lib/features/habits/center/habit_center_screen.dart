@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
@@ -302,13 +303,12 @@ class _HabitCenterScreenState extends ConsumerState<HabitCenterScreen> {
                                   ),
                                 ),
                               ),
-                              if (_showOther)
-                                for (final v in notToday)
+                              PrismReveal(open: _showOther, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [for (final v in notToday)
                                   _HabitRow(
                                     view: v,
                                     onOpen: () =>
                                         context.push(_path(v.habit.id)),
-                                  ),
+                                  )])),
                             ],
                             const SizedBox(height: 12),
                             Wrap(

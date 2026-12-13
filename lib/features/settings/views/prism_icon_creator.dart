@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -653,14 +654,13 @@ class _CreatorState extends ConsumerState<_Creator> {
           selected: {_advanced},
           onSelectionChanged: (v) => setState(() => _advanced = v.first),
         ),
-        if (_guide)
-          Padding(
+        PrismReveal(open: _guide, child: Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               tr(context, 'Inside the circle shows on every launcher shape.', 'Lo que está dentro del círculo se ve en cualquier forma.'),
               style: theme.textTheme.bodySmall,
             ),
-          ),
+          )),
       ],
     );
   }
@@ -870,7 +870,7 @@ class _CreatorState extends ConsumerState<_Creator> {
           Text(tr(context, 'Glow behind', 'Brillo detrás'), style: theme.textTheme.labelMedium),
           const SizedBox(height: 4),
           _swatchRow(_art.glow, (c) => _set(_art.copyWith(glow: c)), tr(context, 'Glow', 'Brillo')),
-          if (_advanced) ...[
+          PrismReveal(open: _advanced, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             const SizedBox(height: 10),
             Text(tr(context, 'Style', 'Estilo'), style: theme.textTheme.labelMedium),
             const SizedBox(height: 4),
@@ -900,7 +900,7 @@ class _CreatorState extends ConsumerState<_Creator> {
               onPressed: () => _set(_art.copyWith(pScale: 0.56, pX: 0.5, pY: 0.535)),
               child: Text(tr(context, 'Centre the Prism', 'Centrar el Prism')),
             ),
-          ],
+          ])),
         ],
       ),
     );
@@ -998,7 +998,7 @@ class _CreatorState extends ConsumerState<_Creator> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (pattern) ...[
+          PrismReveal(open: pattern, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             Text(tr(context, 'Pattern', 'Patrón'), style: theme.textTheme.labelMedium),
             const SizedBox(height: 4),
             _strip(
@@ -1035,7 +1035,7 @@ class _CreatorState extends ConsumerState<_Creator> {
               ],
             ),
             const SizedBox(height: 8),
-          ],
+          ])),
           _artSlider(tr(context, 'Hue', 'Tono'), _art.hue, -180, 180, (a, v) => a.copyWith(hue: v)),
           _artSlider(tr(context, 'Saturation', 'Saturación'), _art.sat, 0, 2, (a, v) => a.copyWith(sat: v)),
           _artSlider(tr(context, 'Brightness', 'Brillo'), _art.bright, -0.6, 0.6, (a, v) => a.copyWith(bright: v)),
@@ -1195,10 +1195,10 @@ class _CreatorState extends ConsumerState<_Creator> {
         _decorSection(),
         _prismSection(),
         _flagSection(),
-        if (_advanced) ...[
+        PrismReveal(open: _advanced, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           _backgroundSection(),
           _frameSection(),
-        ],
+        ])),
         _savedSection(),
         const SizedBox(height: 8),
         _actions(),

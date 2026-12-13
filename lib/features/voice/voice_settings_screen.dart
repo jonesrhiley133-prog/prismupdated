@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:prism_plurality/features/companions/companion_screens.dart'
     show memberNamesProvider;
 import 'package:prism_plurality/features/voice/voice_engine.dart';
@@ -566,13 +567,13 @@ class _VoiceSettingsScreenState extends ConsumerState<VoiceSettingsScreen> {
               onChanged: (v) =>
                   set(() => member = v == null || v.isEmpty ? null : v),
             ),
-            if (ctx.sensitive) ...[
+            PrismReveal(open: ctx.sensitive, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
               const SizedBox(height: 8),
               Text(
                 'This is a sensitive moment — please keep it gentle.',
                 style: Theme.of(c).textTheme.bodySmall,
               ),
-            ],
+            ])),
             const SizedBox(height: 12),
             PrismButton(
               label: 'Save line',

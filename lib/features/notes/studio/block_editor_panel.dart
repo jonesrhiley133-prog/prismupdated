@@ -47,12 +47,12 @@ class _NoteSidePanelState extends ConsumerState<NoteSidePanel> {
           child: ListView(
             controller: widget.scroll,
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 32),
-            children: switch (_tab) {
+            children: switchIn(_tab, switch (_tab) {
               'links' => _links(context, v),
               'info' => _info(context, v),
               'history' => _history(context, v),
               _ => _outline(context),
-            },
+            }),
           ),
         ),
       ]),

@@ -4,6 +4,8 @@
 /// conflict detection and undo/redo.
 library;
 
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;

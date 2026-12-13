@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -683,8 +684,7 @@ class _RelMapLegendState extends State<RelMapLegend> {
               ),
             ),
           ),
-          if (_open)
-            Padding(
+          PrismReveal(open: _open, child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -792,7 +792,7 @@ class _RelMapLegendState extends State<RelMapLegend> {
                   ),
                 ],
               ),
-            ),
+            )),
         ],
       ),
     );
@@ -1038,10 +1038,10 @@ class _RelCardState extends ConsumerState<RelCard> {
                           ),
                       ],
                     ),
-                    if (_open) ...[
+                    PrismReveal(open: _open, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                       const Divider(height: 16),
                       RelInlineProfile(rel: rel),
-                    ],
+                    ])),
                   ],
                 ),
               ),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/services.dart';
 
 import 'package:prism_plurality/features/members/groups_hub/group_sheets.dart';
@@ -556,7 +557,7 @@ class _TemplatePreviewState extends ConsumerState<_TemplatePreview> {
                 ],
               ),
               const SizedBox(height: 10),
-              if (_customising) ...[
+              PrismReveal(open: _customising, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                 PrismTextField(
                   initialValue: _t.name,
                   labelText: tr(context, 'Group name', 'Nombre del grupo'),
@@ -570,7 +571,7 @@ class _TemplatePreviewState extends ConsumerState<_TemplatePreview> {
                   onChanged: (c) => setState(() => _t = _t.copyWith(accent: c)),
                 ),
                 const SizedBox(height: 10),
-              ],
+              ])),
               Row(
                 children: [
                   Text(_t.emoji, style: const TextStyle(fontSize: 18)),
@@ -585,8 +586,7 @@ class _TemplatePreviewState extends ConsumerState<_TemplatePreview> {
               ),
               const SizedBox(height: 6),
               ..._tree(_t.subgroups, const [], 1),
-              if (_customising)
-                Align(
+              PrismReveal(open: _customising, child: Align(
                   alignment: Alignment.centerLeft,
                   child: PrismButton(
                     label: tr(context, 'Add subgroup', 'Añadir subgrupo'),
@@ -605,7 +605,7 @@ class _TemplatePreviewState extends ConsumerState<_TemplatePreview> {
                       );
                     },
                   ),
-                ),
+                )),
               if (_t.rule != null) ...[
                 const SizedBox(height: 14),
                 PrismSwitchRow(

@@ -76,10 +76,33 @@ class _JxScreenState extends ConsumerState<JxScreen> {
     _top();
   }
 
+  // Back to the very top: the page sits in a NestedScrollView (pinned top
+  // bar), so both the outer header scroll and the inner list are reset,
+  // now and again once the new tab has laid out.
   void _top() {
-    final c = _scroll;
-    if (c != null && c.hasClients) c.jumpTo(0);
+    void reset() {
+      final ctx = _bodyContext;
+      final ns = ctx != null && ctx.mounted ? ctx.findAncestorStateOfType<NestedScrollViewState>() : null;
+      if (ns != null) {
+        if (ns.innerController.hasClients) ns.innerController.jumpTo(0);
+        if (ns.outerController.hasClients) ns.outerController.jumpTo(0);
+      }
+      final c = _scroll;
+      if (c != null && c.hasClients) c.jumpTo(0);
+    }
+
+    reset();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) reset();
+    });
   }
+
+  // A context inside the body, to find the page's NestedScrollView.
+  BuildContext? _bodyContext;
+
+  // Keeps the tab/page fade-in alive when the layout around it changes
+  // (Dreams' low-light layer, the wide sidebar), so every switch animates.
+  final _switcherKey = GlobalKey();
 
   List<JxAction> get _pages => _tab == 'dreams'
       ? [
@@ -182,32 +205,42 @@ class _JxScreenState extends ConsumerState<JxScreen> {
     Widget content = Builder(
       builder: (context) {
         _scroll = PrimaryScrollController.maybeOf(context);
+        _bodyContext = context;
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
           children: [
             _tabs(context),
             const SizedBox(height: 12),
-            if (sub)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
+            // Fades in when the tab or page changes, like other pages.
+            SectionSwitcher(
+              key: _switcherKey,
+              id: '$_tab/$_current',
+              child: KeyedSubtree(
+                key: ValueKey('$_tab/$_current'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    PrismButton(
-                      label: _tab == 'dreams' ? tr(context, 'Dreams', 'Sueños') : tr(context, 'Journal', 'Diario'),
-                      icon: Icons.arrow_back,
-                      density: PrismControlDensity.compact,
-                      onPressed: () => _goPage('home'),
-                    ),
-                    const SizedBox(width: 10),
-                    if (pageLabel != null)
-                      Expanded(child: Text(pageLabel, style: Theme.of(context).textTheme.titleMedium)),
+                    if (sub)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          children: [
+                            PrismButton(
+                              label: _tab == 'dreams' ? tr(context, 'Dreams', 'Sueños') : tr(context, 'Journal', 'Diario'),
+                              icon: Icons.arrow_back,
+                              density: PrismControlDensity.compact,
+                              onPressed: () => _goPage('home'),
+                            ),
+                            const SizedBox(width: 10),
+                            if (pageLabel != null)
+                              Expanded(child: Text(pageLabel, style: Theme.of(context).textTheme.titleMedium)),
+                          ],
+                        ),
+                      ),
+                    _content(context),
                   ],
                 ),
               ),
-            // Fades in when the tab or page changes, like other pages.
-            SectionSwitcher(
-              id: '$_tab/$_current',
-              child: KeyedSubtree(key: ValueKey('$_tab/$_current'), child: _content(context)),
             ),
           ],
         );
