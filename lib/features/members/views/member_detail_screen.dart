@@ -12,6 +12,7 @@ import 'package:prism_plurality/features/appearance/services/appearance_store.da
 import 'package:prism_plurality/features/members/studio/profile_config.dart';
 import 'package:prism_plurality/shared/theme/palette_moods.dart';
 import 'package:prism_plurality/shared/theme/theme_variants.dart';
+import 'package:prism_plurality/shared/theme/prism_theme_flavor.dart';
 import 'package:prism_plurality/features/members/studio/profile_studio.dart';
 import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/features/members/studio/profile_view.dart';
@@ -30,6 +31,7 @@ import 'package:prism_plurality/features/polls/hub/poll_integrations.dart'
 import 'package:intl/intl.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prism_plurality/shared/theme/medium_saturation_provider.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:prism_plurality/core/constants/fronting_namespaces.dart';
@@ -252,6 +254,15 @@ class _MemberDetailBody extends ConsumerWidget {
           ).select((p) => p?.lookStr('pageMode', 'app')),
         ),
       ),
+      // Medium pages: how much of the alter's colour the surfaces keep.
+      mediumSaturation:
+          ref.watch(
+            memberProfileProvider(
+              member.id,
+            ).select((p) => p?.lookNum('mediumSaturation', -1)),
+          ) ??
+          -1,
+      appMediumSaturation: ref.watch(mediumSaturationProvider),
       child: AlterAccentScope(accent: memberAccent, child: screen),
     );
   }
@@ -518,8 +529,14 @@ class _MemberProfileTheme extends StatelessWidget {
     required this.paletteContrast,
     required this.paletteCustom,
     required this.tone,
+    required this.mediumSaturation,
+    required this.appMediumSaturation,
     required this.child,
   });
+
+  /// The alter's own medium saturation, or negative to follow the app.
+  final double mediumSaturation;
+  final double appMediumSaturation;
 
   final CustomPaletteAccents paletteCustom;
 
@@ -537,7 +554,15 @@ class _MemberProfileTheme extends StatelessWidget {
   // computed once per base theme + colour, not on every rebuild. Base themes
   // are matched by identity (ThemeData's own hashCode is a deep walk).
   static final Map<
-    (int, int, bool, PaletteMood, PaletteContrast, CustomPaletteAccents),
+    (
+      int,
+      int,
+      bool,
+      PaletteMood,
+      PaletteContrast,
+      CustomPaletteAccents,
+      double,
+    ),
     (ThemeData, ThemeData)
   >
   _cache = {};
@@ -549,6 +574,7 @@ class _MemberProfileTheme extends StatelessWidget {
     PaletteMood mood,
     PaletteContrast contrast,
     CustomPaletteAccents custom,
+    double saturation,
   ) {
     final key = (
       identityHashCode(base),
@@ -557,11 +583,19 @@ class _MemberProfileTheme extends StatelessWidget {
       mood,
       contrast,
       custom,
+      saturation,
     );
     final hit = _cache.remove(key);
+    final original = base;
     if (hit != null && identical(hit.$1, base)) {
       _cache[key] = hit;
       return hit.$2;
+    }
+    // Medium tone: the lifted surfaces carry the alter's colour (the
+    // palette path already seeds them from it).
+    if (!usePalette &&
+        (base.extension<PrismThemeFlavor>()?.isMedium ?? false)) {
+      base = AppTheme.retintMedium(base, accent, saturation);
     }
     final theme = withAccent(
       base,
@@ -577,7 +611,7 @@ class _MemberProfileTheme extends StatelessWidget {
           : null,
     );
     if (_cache.length >= 12) _cache.remove(_cache.keys.first);
-    _cache[key] = (base, theme);
+    _cache[key] = (original, theme);
     return theme;
   }
 
@@ -612,6 +646,7 @@ class _MemberProfileTheme extends StatelessWidget {
         paletteMood,
         paletteContrast,
         paletteCustom,
+        mediumSaturation >= 0 ? mediumSaturation : appMediumSaturation,
       ),
       child: child,
     );

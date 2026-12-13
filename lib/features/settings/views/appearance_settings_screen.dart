@@ -13,6 +13,7 @@ import 'package:prism_plurality/features/settings/views/app_icon_gallery.dart';
 import 'package:prism_plurality/features/settings/views/prism_icon_creator.dart';
 import 'package:prism_plurality/features/settings/views/app_icon_maker.dart';
 import 'package:prism_plurality/shared/l10n/tr.dart';
+import 'package:prism_plurality/shared/theme/medium_saturation_provider.dart';
 import 'package:prism_plurality/shared/widgets/prism_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -78,16 +79,31 @@ class AppearanceSettingsScreen extends ConsumerWidget {
               const AppearanceHub(),
               PrismSection(
                 title: context.l10n.appearanceBrightness,
-                child: PrismSegmentedControl<ThemeBrightness>(
-                  segments: ThemeBrightness.displayOrder
-                      .map((b) => PrismSegment(value: b, label: b.displayName))
-                      .toList(),
-                  selected: selectedBrightness,
-                  onChanged: (value) {
-                    ref
-                        .read(settingsNotifierProvider.notifier)
-                        .updateThemeBrightness(value);
-                  },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PrismSegmentedControl<ThemeBrightness>(
+                      segments: ThemeBrightness.displayOrder
+                          .map(
+                            (b) => PrismSegment(value: b, label: b.displayName),
+                          )
+                          .toList(),
+                      selected: selectedBrightness,
+                      onChanged: (value) {
+                        ref
+                            .read(settingsNotifierProvider.notifier)
+                            .updateThemeBrightness(value);
+                      },
+                    ),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topCenter,
+                      child: selectedBrightness == ThemeBrightness.medium
+                          ? const _MediumSaturationSlider()
+                          : const SizedBox(width: double.infinity),
+                    ),
+                  ],
                 ),
               ),
               const _ThemeModeNotice(),
@@ -723,6 +739,50 @@ class _ThemeModeNotice extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Medium only: how much of the accent colour the grey-ish surfaces keep.
+class _MediumSaturationSlider extends ConsumerWidget {
+  const _MediumSaturationSlider();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final value = ref.watch(mediumSaturationProvider);
+    final pct = (value * 100).round();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${tr(context, 'Colour saturation', 'Saturación del color')}: $pct%',
+            style: theme.textTheme.bodyMedium,
+          ),
+          Slider(
+            value: value,
+            divisions: 20,
+            label: '$pct%',
+            onChanged: (v) =>
+                ref.read(mediumSaturationProvider.notifier).set(v),
+          ),
+          Row(
+            children: [
+              Text(
+                tr(context, 'Greyer', 'Más gris'),
+                style: theme.textTheme.bodySmall,
+              ),
+              const Spacer(),
+              Text(
+                tr(context, 'More colour', 'Más color'),
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

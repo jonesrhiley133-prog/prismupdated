@@ -51,6 +51,7 @@ import 'package:prism_plurality/features/habits/center/habit_center_services.dar
     show habitCenterBootProvider;
 import 'package:prism_plurality/features/school/hub/school_notifications.dart' show schoolBootProvider;
 import 'package:prism_plurality/features/polls/hub/poll_integrations.dart' show pollBootProvider;
+import 'package:prism_plurality/shared/theme/medium_saturation_provider.dart';
 import 'package:prism_plurality/features/finance/hub/finance_notifications.dart' show financeBootProvider;
 import 'package:prism_plurality/features/work/center/work_notifications.dart' show workBootProvider;
 import 'package:prism_plurality/features/dissociation/dx_notifications.dart' show dxBootProvider;
@@ -718,6 +719,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     }
     final accentColor = accentHex != null ? AppColors.fromHex(accentHex) : AppColors.prismPurple;
 
+    AppTheme.mediumSaturation = ref.watch(mediumSaturationProvider);
     final fontFamily = ref.watch(fontFamilySettingProvider);
     final fontPrefs = ref.watch(fontPrefsProvider);
     ref.watch(activeFontsLoadedProvider);

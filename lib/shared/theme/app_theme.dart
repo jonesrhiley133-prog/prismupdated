@@ -368,10 +368,40 @@ class AppTheme {
 
   /// The medium tone: a dark scheme whose surfaces are lifted part of the
   /// way toward the light scheme's, keeping light text and dark-mode accents.
-  static ColorScheme mediumScheme(ColorScheme dark, ColorScheme light) {
+  /// How much colour the medium tone keeps, 0 (grey, the original look)
+  /// to 1 (rich). Set from Appearance before the themes are built.
+  static double mediumSaturation = defaultMediumSaturation;
+  static const defaultMediumSaturation = 0.5;
+
+  /// Gives a lifted (greyed) medium surface back some of [accent]'s colour,
+  /// keeping its lightness so contrast stays the same.
+  static Color saturateMedium(Color c, Color accent, double s) {
+    if (s <= 0) return c;
+    final a = HSLColor.fromColor(accent);
+    final tinted = HSLColor.fromColor(
+      Color.alphaBlend(accent.withValues(alpha: 0.12 * s), c),
+    );
+    final base = HSLColor.fromColor(c);
+    final sat = (tinted.saturation + 0.32 * s * a.saturation).clamp(0.0, 1.0);
+    return tinted
+        .withSaturation(sat)
+        .withLightness(base.lightness)
+        .toColor()
+        .withValues(alpha: c.a);
+  }
+
+  static ColorScheme mediumScheme(
+    ColorScheme dark,
+    ColorScheme light, {
+    double? saturation,
+    Color? accent,
+  }) {
     const lift = 0.24;
     final target = light.surface;
-    Color up(Color c, [double f = lift]) => Color.lerp(c, target, f)!;
+    final s = (saturation ?? mediumSaturation).clamp(0.0, 1.0);
+    final tint = accent ?? dark.primary;
+    Color up(Color c, [double f = lift]) =>
+        saturateMedium(Color.lerp(c, target, f)!, tint, s);
     return dark.copyWith(
       surface: up(dark.surface),
       surfaceDim: up(dark.surfaceDim),
@@ -386,6 +416,52 @@ class AppTheme {
       tertiaryContainer: up(dark.tertiaryContainer, 0.14),
       outline: up(dark.outline, 0.12),
       outlineVariant: up(dark.outlineVariant, 0.18),
+    );
+  }
+
+  /// Re-colours a medium [theme]'s surfaces for [accent] at saturation [s]
+  /// (alter profile pages in their own colour).
+  static ThemeData retintMedium(ThemeData theme, Color accent, double s) {
+    final scheme = mediumScheme(
+      dark(accentColor: accent).colorScheme,
+      light(accentColor: accent).colorScheme,
+      saturation: s,
+      accent: accent,
+    );
+    final c = theme.colorScheme.copyWith(
+      surface: scheme.surface,
+      surfaceDim: scheme.surfaceDim,
+      surfaceBright: scheme.surfaceBright,
+      surfaceContainerLowest: scheme.surfaceContainerLowest,
+      surfaceContainerLow: scheme.surfaceContainerLow,
+      surfaceContainer: scheme.surfaceContainer,
+      surfaceContainerHigh: scheme.surfaceContainerHigh,
+      surfaceContainerHighest: scheme.surfaceContainerHighest,
+    );
+    final old = theme.colorScheme;
+    Color? swap(Color? v) {
+      if (v == null) return null;
+      if (v == old.surface) return c.surface;
+      if (v == old.surfaceContainer) return c.surfaceContainer;
+      if (v == old.surfaceContainerHigh) return c.surfaceContainerHigh;
+      if (v == old.surfaceContainerHighest) return c.surfaceContainerHighest;
+      return v;
+    }
+
+    return theme.copyWith(
+      colorScheme: c,
+      scaffoldBackgroundColor: swap(theme.scaffoldBackgroundColor),
+      canvasColor: swap(theme.canvasColor),
+      bottomSheetTheme: theme.bottomSheetTheme.copyWith(
+        backgroundColor: swap(theme.bottomSheetTheme.backgroundColor),
+        modalBackgroundColor: swap(theme.bottomSheetTheme.modalBackgroundColor),
+      ),
+      dialogTheme: theme.dialogTheme.copyWith(
+        backgroundColor: swap(theme.dialogTheme.backgroundColor),
+      ),
+      popupMenuTheme: theme.popupMenuTheme.copyWith(
+        color: swap(theme.popupMenuTheme.color),
+      ),
     );
   }
 

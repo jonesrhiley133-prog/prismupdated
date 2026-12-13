@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
+import 'package:prism_plurality/shared/theme/app_theme.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart';
@@ -1228,6 +1229,30 @@ class _ProfileStudioScreenState extends ConsumerState<ProfileStudioScreen> {
           ),
         ),
       ),
+      if (look.lookStr('pageMode', 'app') == 'medium') ...[
+        _slider(
+          '${tr(context, 'Colour saturation', 'Saturación del color')}: '
+          '${(look.lookNum('mediumSaturation', AppTheme.mediumSaturation) * 100).round()}%',
+          look.lookNum('mediumSaturation', AppTheme.mediumSaturation),
+          0,
+          1,
+          (v) => _cfg = _cfg.withLook('mediumSaturation', v),
+          divisions: 20,
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(
+            tr(
+              context,
+              'How much of this alter\'s colour the medium page keeps. Left is greyer, right is more colourful.',
+              'Cuánto del color de este alter conserva la página media. A la izquierda más gris, a la derecha más color.',
+            ),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
       TrackerLabel(tr(context, 'Accent colour', 'Color de acento')),
       ColorChoiceRow(
         value: look.lookColor('accent') ?? _b.color,

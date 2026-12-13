@@ -2,6 +2,18 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.79.0] - 2026-12-13
+
+### Changed
+
+- **Medium brightness keeps more colour.** Medium pages used to fade toward plain grey. Their surfaces now carry a soft tint of your accent colour, at the same brightness as before, so text stays just as readable.
+- **Alter profile pages in Medium use the alter's own colour**, so each page's tint matches its alter.
+
+### Added
+
+- **Colour saturation slider for Medium.** In Settings → Appearance, choose Medium under Brightness to set how colourful it is, from greyer to more colour.
+- **Per-alter saturation.** In the Profile Studio, set the page brightness to Medium to get the same slider for that alter's page. Until it is moved, the page follows the app's setting.
+
 ## [0.78.0] - 2026-12-12
 
 ### Added
