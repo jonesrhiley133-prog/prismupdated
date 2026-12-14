@@ -9,6 +9,9 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:prism_plurality/features/members/field_studio/views/custom_field_studio_screen.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
+import 'package:prism_plurality/shared/widgets/prism_top_bar_action.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/core/database/database_provider.dart';
 import 'package:prism_plurality/core/database/database_providers.dart';
@@ -279,6 +282,15 @@ class MediaSettingsScreen extends ConsumerWidget {
         title: l10n.mediaScreenTitle,
         showBackButton: branch == MediaNavigationBranch.settings,
         actions: [
+          PrismTopBarAction(
+            icon: AppIcons.gridView,
+            tooltip: tr(
+              context,
+              'Add images to custom fields',
+              'Añadir imágenes a campos',
+            ),
+            onPressed: () => openCustomFieldStudio(context),
+          ),
           PrismPopupMenu<_AddSource>(
             icon: AppIcons.add,
             tooltip: l10n.mediaAddImageTooltip,
