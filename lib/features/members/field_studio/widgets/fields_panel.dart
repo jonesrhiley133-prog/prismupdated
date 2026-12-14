@@ -844,73 +844,87 @@ class _CardHeader extends ConsumerWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
             const SizedBox(width: 6),
-            Flexible(
-              child: CustomFieldHeaderLabel(
-                field: entry.field,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall,
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: CustomFieldHeaderLabel(
+                      field: entry.field,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  if (entry.supportsImages)
+                    Tooltip(
+                      message: tr(
+                        context,
+                        '$imageCount image(s)',
+                        '$imageCount imagen(es)',
+                      ),
+                      child: StudioCountBadge(count: imageCount),
+                    ),
+                  if (pinned) ...[
+                    const SizedBox(width: 4),
+                    Icon(
+                      AppIcons.pin,
+                      size: 14,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ],
+                  if (hidden) ...[
+                    const SizedBox(width: 4),
+                    Tooltip(
+                      message: tr(
+                        context,
+                        'Title hidden on profile',
+                        'Título oculto',
+                      ),
+                      child: Icon(
+                        AppIcons.visibilityOffOutlined,
+                        size: 14,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  if (gallery.isGallery) ...[
+                    const SizedBox(width: 4),
+                    Tooltip(
+                      message: galleryStyleLabel(context, gallery.style),
+                      child: Icon(
+                        AppIcons.gridView,
+                        size: 14,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  if (entry.isPending || dirty) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.14,
+                        ),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        entry.isPending
+                            ? tr(context, 'New', 'Nuevo')
+                            : tr(context, 'Edited', 'Editado'),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            const SizedBox(width: 6),
-            if (entry.supportsImages)
-              Tooltip(
-                message: tr(
-                  context,
-                  '$imageCount image(s)',
-                  '$imageCount imagen(es)',
-                ),
-                child: StudioCountBadge(count: imageCount),
-              ),
-            if (pinned) ...[
-              const SizedBox(width: 4),
-              Icon(AppIcons.pin, size: 14, color: theme.colorScheme.primary),
-            ],
-            if (hidden) ...[
-              const SizedBox(width: 4),
-              Tooltip(
-                message: tr(
-                  context,
-                  'Title hidden on profile',
-                  'Título oculto',
-                ),
-                child: Icon(
-                  AppIcons.visibilityOffOutlined,
-                  size: 14,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            if (gallery.isGallery) ...[
-              const SizedBox(width: 4),
-              Tooltip(
-                message: galleryStyleLabel(context, gallery.style),
-                child: Icon(
-                  AppIcons.gridView,
-                  size: 14,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            if (entry.isPending || dirty) ...[
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  entry.isPending
-                      ? tr(context, 'New', 'Nuevo')
-                      : tr(context, 'Edited', 'Editado'),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ),
-            ],
-            const Spacer(),
             PrismPopupMenu<_CardAction>(
               icon: AppIcons.moreVert,
               tooltip: tr(context, 'Field options', 'Opciones del campo'),

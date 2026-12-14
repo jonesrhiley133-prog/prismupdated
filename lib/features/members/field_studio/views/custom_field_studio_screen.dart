@@ -189,7 +189,10 @@ class _CustomFieldStudioScreenState
             bodyPadding: EdgeInsets.zero,
             safeAreaBottom: false,
             topBar: PrismTopBar(
-              title: tr(context, 'Custom Field Studio', 'Estudio de campos'),
+              // The full name collides with the close button on phones.
+              title: MediaQuery.sizeOf(context).width < 600
+                  ? tr(context, 'Field Studio', 'Estudio')
+                  : tr(context, 'Custom Field Studio', 'Estudio de campos'),
               leading: PrismTopBarAction(
                 icon: AppIcons.close,
                 tooltip: tr(context, 'Close', 'Cerrar'),
