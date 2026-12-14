@@ -1,10 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:prism_plurality/domain/custom_fields/custom_field_type_registry.dart';
+import 'package:prism_plurality/domain/custom_fields/field_gallery_config.dart';
 import 'package:prism_plurality/domain/models/custom_field.dart';
 import 'package:prism_plurality/domain/models/custom_field_value.dart';
 import 'package:prism_plurality/features/members/widgets/choice_field_widgets.dart';
+import 'package:prism_plurality/features/members/field_studio/services/field_image_refs.dart';
 import 'package:prism_plurality/features/members/widgets/custom_field_display_widgets.dart';
+import 'package:prism_plurality/features/members/widgets/field_gallery_view.dart';
 import 'package:prism_plurality/features/members/widgets/field_input_widget.dart';
 import 'package:prism_plurality/features/members/widgets/group_field_widgets.dart';
 import 'package:prism_plurality/features/members/widgets/member_field_widgets.dart';
@@ -162,7 +165,7 @@ Widget buildLongTextDisplay(
   CustomField field,
   CustomFieldValue value,
 ) {
-  return FieldLongTextPreview(data: value.value);
+  return buildLongTextWithGallery(field, value.value);
 }
 
 Widget buildLongTextCompact(
@@ -170,7 +173,47 @@ Widget buildLongTextCompact(
   CustomField field,
   CustomFieldValue value,
 ) {
-  return FieldLongTextPreview(data: value.value);
+  return buildLongTextWithGallery(field, value.value);
+}
+
+/// Long text with its images arranged by the field's gallery layout (set in
+/// Custom Field Studio). Fields without a layout — every field by default —
+/// render exactly as before, with images inline in the markdown.
+Widget buildLongTextWithGallery(
+  CustomField field,
+  String data, {
+  GalleryBytesOverride? bytesOverride,
+}) {
+  final gallery = galleryConfigOf(field);
+  final refs = gallery.isGallery
+      ? parseImageRefs(data)
+      : const <FieldImageRef>[];
+  if (refs.isEmpty) return FieldLongTextPreview(data: data);
+  final text = stripImageRefs(data);
+  final textWidget = text.trim().isEmpty
+      ? null
+      : FieldLongTextPreview(data: text);
+  final galleryWidget = FieldGalleryView(
+    refs: refs,
+    config: gallery,
+    bytesOverride: bytesOverride,
+  );
+  final textAbove = gallery.textPosition == FieldGalleryTextPosition.above;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (textWidget != null && textAbove) ...[
+        textWidget,
+        const SizedBox(height: 8),
+      ],
+      galleryWidget,
+      if (textWidget != null && !textAbove) ...[
+        const SizedBox(height: 8),
+        textWidget,
+      ],
+    ],
+  );
 }
 
 // ─── color ────────────────────────────────────────────────────────────────
