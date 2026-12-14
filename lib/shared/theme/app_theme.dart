@@ -403,19 +403,22 @@ class AppTheme {
     Color up(Color c, [double f = lift]) =>
         saturateMedium(Color.lerp(c, target, f)!, tint, s);
     return dark.copyWith(
+      // Tiers are spread further apart than the dark theme's so cards,
+      // fields and sheets stand out from the page instead of blending in.
       surface: up(dark.surface),
-      surfaceDim: up(dark.surfaceDim),
-      surfaceBright: up(dark.surfaceBright),
-      surfaceContainerLowest: up(dark.surfaceContainerLowest),
-      surfaceContainerLow: up(dark.surfaceContainerLow),
-      surfaceContainer: up(dark.surfaceContainer),
-      surfaceContainerHigh: up(dark.surfaceContainerHigh),
-      surfaceContainerHighest: up(dark.surfaceContainerHighest),
+      surfaceDim: up(dark.surfaceDim, lift - 0.02),
+      surfaceBright: up(dark.surfaceBright, lift + 0.12),
+      surfaceContainerLowest: up(dark.surfaceContainerLowest, lift - 0.02),
+      surfaceContainerLow: up(dark.surfaceContainerLow, lift + 0.04),
+      surfaceContainer: up(dark.surfaceContainer, lift + 0.08),
+      surfaceContainerHigh: up(dark.surfaceContainerHigh, lift + 0.12),
+      surfaceContainerHighest: up(dark.surfaceContainerHighest, lift + 0.16),
       primaryContainer: up(dark.primaryContainer, 0.14),
       secondaryContainer: up(dark.secondaryContainer, 0.14),
       tertiaryContainer: up(dark.tertiaryContainer, 0.14),
-      outline: up(dark.outline, 0.12),
-      outlineVariant: up(dark.outlineVariant, 0.18),
+      onSurfaceVariant: Color.lerp(dark.onSurfaceVariant, dark.onSurface, 0.4),
+      outline: Color.lerp(dark.outline, dark.onSurface, 0.25),
+      outlineVariant: Color.lerp(dark.outlineVariant, dark.onSurface, 0.3),
     );
   }
 
@@ -1215,21 +1218,21 @@ class AppTheme {
     );
     final colors = _ThemeColors(
       scaffold: scheme.surface,
-      cardColor: AppColors.warmWhite.withValues(alpha: 0.08),
-      fillColor: AppColors.warmWhite.withValues(alpha: 0.08),
-      borderColor: AppColors.warmWhite.withValues(alpha: 0.14),
+      cardColor: AppColors.warmWhite.withValues(alpha: 0.11),
+      fillColor: AppColors.warmWhite.withValues(alpha: 0.11),
+      borderColor: AppColors.warmWhite.withValues(alpha: 0.24),
       focusBorderColor: accent.withValues(alpha: 0.75),
-      dividerColor: AppColors.warmWhite.withValues(alpha: 0.09),
+      dividerColor: AppColors.warmWhite.withValues(alpha: 0.16),
       sheetBg: scheme.surfaceContainer,
       dialogBg: scheme.surfaceContainer,
       popupBg: scheme.surfaceContainer,
       snackBarBg: scheme.surfaceContainerHighest,
-      dragHandleColor: AppColors.warmWhite.withValues(alpha: 0.35),
-      filledButtonBg: AppColors.warmWhite.withValues(alpha: 0.13),
+      dragHandleColor: AppColors.warmWhite.withValues(alpha: 0.5),
+      filledButtonBg: AppColors.warmWhite.withValues(alpha: 0.18),
       filledButtonFg: AppColors.warmWhite,
-      iconButtonBg: AppColors.warmWhite.withValues(alpha: 0.13),
+      iconButtonBg: AppColors.warmWhite.withValues(alpha: 0.17),
       iconButtonFg: AppColors.warmWhite,
-      textButtonFg: AppColors.warmWhite.withValues(alpha: 0.85),
+      textButtonFg: AppColors.warmWhite.withValues(alpha: 0.92),
       isDark: true,
     );
     return _buildTheme(

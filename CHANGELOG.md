@@ -2,6 +2,22 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.83.0] - 2026-12-14
+
+### Added
+
+- **Custom Field Studio.** Add images to custom fields for one alter or many at once, without changing how custom fields work. Pick alters, pick a field, drop images from a tray, and review a summary before anything is saved.
+  - **Single, Multiple and Bulk modes.** Edit one alter, give several alters the same images, or match many images to many alters in one go.
+  - **Image tray.** Import several images at once, crop them with Prism's usual cropper, and keep them handy while you switch between alters and fields.
+  - **Gallery styles.** Show a field's images inline or as a grid, masonry, row, carousel, collage, stack, polaroids or thumbnails, with size, shape and alignment options.
+  - **Shared images.** An image used by several alters is stored once.
+  - **Templates, undo and redo.** Start from a template and step back through any change before saving.
+  - **Open it from** the Headmates menu, a profile's menu (Quick edit custom fields), Custom Fields settings and Media settings.
+
+### Changed
+
+- **Medium mode is easier to see.** Cards, fields, buttons, borders and dividers now stand out more clearly against the page, and secondary text is brighter.
+
 ## [0.82.0] - 2026-12-13
 
 ### Fixed

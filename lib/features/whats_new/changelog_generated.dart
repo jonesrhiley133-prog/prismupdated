@@ -6,6 +6,16 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.83.0',
+    date: DateTime(2026, 12, 14),
+    features: const [
+      LocalizedText('Custom Field Studio. Add images to custom fields for one alter or many at once, without changing how custom fields work. Pick alters, pick a field, drop images from a tray, and review a summary before anything is saved.\n• Single, Multiple and Bulk modes. Edit one alter, give several alters the same images, or match many images to many alters in one go.\n• Image tray. Import several images at once, crop them with Prism\'s usual cropper, and keep them handy while you switch between alters and fields.\n• Gallery styles. Show a field\'s images inline or as a grid, masonry, row, carousel, collage, stack, polaroids or thumbnails, with size, shape and alignment options.\n• Shared images. An image used by several alters is stored once.\n• Templates, undo and redo. Start from a template and step back through any change before saving.\n• Open it from the Headmates menu, a profile\'s menu (Quick edit custom fields), Custom Fields settings and Media settings.'),
+    ],
+    improvements: const [
+      LocalizedText('Medium mode is easier to see. Cards, fields, buttons, borders and dividers now stand out more clearly against the page, and secondary text is brighter.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.82.0',
     date: DateTime(2026, 12, 13),
     improvements: const [

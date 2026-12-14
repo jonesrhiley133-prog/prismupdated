@@ -13,6 +13,7 @@ import 'package:prism_plurality/features/members/studio/profile_config.dart';
 import 'package:prism_plurality/shared/theme/palette_moods.dart';
 import 'package:prism_plurality/shared/theme/theme_variants.dart';
 import 'package:prism_plurality/shared/theme/prism_theme_flavor.dart';
+import 'package:prism_plurality/features/members/field_studio/views/custom_field_studio_screen.dart';
 import 'package:prism_plurality/features/members/studio/profile_studio.dart';
 import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/features/members/studio/profile_view.dart';
@@ -410,6 +411,9 @@ class _MemberDetailBody extends ConsumerWidget {
     switch (action) {
       case _MenuAction.studio:
         await openProfileStudio(context, memberId: member.id);
+      case _MenuAction.fieldStudio:
+        // Quick Edit: this alter is preselected in the Single editor.
+        await openCustomFieldStudio(context, memberIds: [member.id]);
       case _MenuAction.setFronter:
         try {
           await ref.read(frontingNotifierProvider.notifier).startFronting([
@@ -1177,7 +1181,7 @@ class _MemberConversationsList extends ConsumerWidget {
 
 // ── Shared helpers ──────────────────────────────────────────────────────────
 
-enum _MenuAction { setFronter, studio, toggleActive, delete }
+enum _MenuAction { setFronter, studio, fieldStudio, toggleActive, delete }
 
 class _SectionCard extends StatelessWidget {
   const _SectionCard({
@@ -1283,6 +1287,16 @@ class _MoreMenuButton extends ConsumerWidget {
         action: _MenuAction.studio,
         label: tr(context, 'Profile Studio', 'Profile Studio'),
         icon: PhosphorIcons.paintBrushBroad(),
+        destructive: false,
+      ),
+      (
+        action: _MenuAction.fieldStudio,
+        label: tr(
+          context,
+          'Quick edit custom fields',
+          'Edición rápida de campos',
+        ),
+        icon: PhosphorIcons.imagesSquare(),
         destructive: false,
       ),
       (

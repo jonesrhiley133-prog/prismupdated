@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:prism_plurality/features/members/field_studio/views/custom_field_studio_screen.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/domain/models/custom_field.dart';
 import 'package:prism_plurality/features/members/providers/custom_fields_providers.dart';
@@ -48,6 +50,11 @@ class CustomFieldsScreen extends ConsumerWidget {
         title: context.l10n.settingsCustomFieldsTitle,
         showBackButton: true,
         actions: [
+          PrismTopBarAction(
+            icon: AppIcons.navMedia,
+            tooltip: tr(context, 'Custom Field Studio', 'Estudio de campos'),
+            onPressed: () => openCustomFieldStudio(context),
+          ),
           PrismTopBarAction(
             icon: AppIcons.download,
             tooltip: context.l10n.fieldTemplateImportTitle,
