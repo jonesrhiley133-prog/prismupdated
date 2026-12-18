@@ -2,6 +2,13 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.84.0] - 2026-12-18
+
+### Added
+
+- **Make your own flags in the Icon Creator.** Under "Flag on the Prism", tap **Make a flag** to build one stripe by stripe: pick any colours, reorder or remove stripes, and add a triangle on the left if you like. Your flags are saved for next time. You can edit or delete them later, and they also work with the Pride parade scene. A shared design code carries its flag with it.
+- **Use your own picture as the icon.** The new "Your own picture" section lets you pick a photo or image, crop it, and use it as the whole icon. Turn on "Show the Prism on top" to keep the Prism, its flag and its decorations over your picture.
+
 ## [0.83.0] - 2026-12-14
 
 ### Added

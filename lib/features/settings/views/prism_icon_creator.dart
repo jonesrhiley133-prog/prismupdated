@@ -2,8 +2,9 @@ import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart' show compute, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,6 +18,7 @@ import 'package:prism_plurality/features/settings/views/app_icon_gallery.dart'
     show IconArtView, iconChangedMessage, iconMasks;
 import 'package:prism_plurality/features/settings/views/app_icon_maker.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
+import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
 import 'package:prism_plurality/shared/widgets/prism_section.dart';
 
 /// Opens the Prism Icon Creator, optionally starting from [start]
@@ -154,6 +156,33 @@ class _Saved {
 
 const _savedKey = 'prism.iconCreator.designs';
 
+/// A flag someone made; its colours are all in [id] (see [customFlagId]).
+class _CustomFlag {
+  const _CustomFlag(this.name, this.id);
+  final String name;
+  final String id;
+  Map<String, Object?> toJson() => {'name': name, 'id': id};
+}
+
+const _flagsKey = 'prism.iconCreator.flags';
+
+/// Shrinks a picked picture to a small square JPEG so saved designs and
+/// design codes stay light.
+Uint8List? _shrinkPhoto(Uint8List bytes) {
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) return null;
+  final side = math.min(decoded.width, decoded.height);
+  var square = img.copyCrop(
+    decoded,
+    x: (decoded.width - side) ~/ 2,
+    y: (decoded.height - side) ~/ 2,
+    width: side,
+    height: side,
+  );
+  if (side > 384) square = img.copyResize(square, width: 384, height: 384, interpolation: img.Interpolation.average);
+  return Uint8List.fromList(img.encodeJpg(square, quality: 86));
+}
+
 /// The design code people can copy and share ("prism-icon:" + base64 JSON).
 String iconDesignCode(IconArt a) =>
     'prism-icon:${base64Url.encode(utf8.encode(jsonEncode(a.toJson())))}';
@@ -219,6 +248,7 @@ class _CreatorState extends ConsumerState<_Creator> {
   String _templates = 'gallery';
   String _trimQuery = '';
   List<_Saved> _saved = const [];
+  List<_CustomFlag> _flags = const [];
   final _rng = math.Random();
 
   /// The built-in icon this started from, while it's unchanged.
@@ -243,6 +273,19 @@ class _CreatorState extends ConsumerState<_Creator> {
 
   Future<void> _load() async {
     try {
+      final raw = (await SharedPreferences.getInstance()).getString(_flagsKey);
+      final list = raw == null ? null : jsonDecode(raw);
+      if (list is List && mounted) {
+        setState(
+          () => _flags = [
+            for (final j in list)
+              if (j is Map && j['id'] is String && prideFlagById(j['id'] as String) != null)
+                _CustomFlag('${j['name'] ?? ''}', j['id'] as String),
+          ],
+        );
+      }
+    } catch (_) {}
+    try {
       final raw = (await SharedPreferences.getInstance()).getString(_savedKey);
       if (raw == null || !mounted) return;
       final list = jsonDecode(raw);
@@ -265,6 +308,15 @@ class _CreatorState extends ConsumerState<_Creator> {
       await (await SharedPreferences.getInstance()).setString(
         _savedKey,
         jsonEncode([for (final d in _saved) d.toJson()]),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _storeFlags() async {
+    try {
+      await (await SharedPreferences.getInstance()).setString(
+        _flagsKey,
+        jsonEncode([for (final f in _flags) f.toJson()]),
       );
     } catch (_) {}
   }
@@ -906,38 +958,89 @@ class _CreatorState extends ConsumerState<_Creator> {
     );
   }
 
+  void _pickFlag(String? id) {
+    var a = _art.copyWith(flag: id);
+    // A parade scene follows the flag on the Prism.
+    if (id != null && _sceneKey == 'flag') a = a.copyWith(scene: 'flag.$id');
+    _set(a);
+  }
+
+  /// Opens the flag maker for a new flag, or to change [edit].
+  Future<void> _makeFlag([_CustomFlag? edit]) async {
+    final result = await PrismSheet.show<_FlagEdit>(
+      context: context,
+      title: edit == null
+          ? tr(context, 'Make a flag', 'Crear una bandera')
+          : tr(context, 'Edit flag', 'Editar bandera'),
+      builder: (ctx) => _FlagMaker(
+        start: edit,
+        pickColor: (c) => _pickColor(c, tr(ctx, 'Stripe colour', 'Color de la franja')),
+      ),
+    );
+    if (result == null || !mounted) return;
+    final list = [..._flags];
+    final at = edit == null ? -1 : list.indexWhere((f) => f.id == edit.id && f.name == edit.name);
+    if (result.delete) {
+      if (at >= 0) list.removeAt(at);
+      setState(() => _flags = list);
+      await _storeFlags();
+      if (_art.flag == edit?.id) _pickFlag(null);
+      return;
+    }
+    final made = result.flag!;
+    if (at >= 0) {
+      list[at] = made;
+    } else {
+      list.insert(0, made);
+    }
+    setState(() => _flags = list.take(40).toList());
+    await _storeFlags();
+    _pickFlag(made.id);
+  }
+
   Widget _flagSection() {
     final es = Localizations.localeOf(context).languageCode == 'es';
     final current = _art.flag;
-    Widget chip(PrideFlag? f) => Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: PrismChip(
-        label: f == null ? tr(context, 'None', 'Ninguna') : (es ? f.es : f.en),
-        selected: current == f?.id,
-        avatar: f == null
-            ? null
-            : SizedBox(
-                width: 22,
-                height: 14,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(2),
-                  child: CustomPaint(painter: _FlagPainter(f)),
-                ),
-              ),
-        onTap: () {
-          var a = _art.copyWith(flag: f?.id);
-          // A parade scene follows the flag on the Prism.
-          if (f != null && _sceneKey == 'flag') a = a.copyWith(scene: 'flag.${f.id}');
-          _set(a);
-        },
+    final customs = [
+      ..._flags,
+      // A custom flag from a pasted design code that isn't saved yet.
+      if (current != null &&
+          current.startsWith(customFlagPrefix) &&
+          !_flags.any((f) => f.id == current))
+        _CustomFlag(tr(context, 'This design\'s flag', 'Bandera de este diseño'), current),
+    ];
+    _CustomFlag? currentCustom;
+    for (final f in customs) {
+      if (f.id == current) currentCustom ??= f;
+    }
+    Widget swatch(PrideFlag f) => SizedBox(
+      width: 22,
+      height: 14,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(2),
+        child: CustomPaint(painter: _FlagPainter(f)),
       ),
     );
+    Widget chip(String? id, String label) {
+      final f = id == null ? null : prideFlagById(id);
+      return Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: PrismChip(
+          label: label,
+          selected: current == id,
+          avatar: f == null ? null : swatch(f),
+          onTap: () => _pickFlag(id),
+        ),
+      );
+    }
+
+    final saved = currentCustom != null && _flags.any((f) => f.id == currentCustom!.id);
     return PrismSection(
       title: tr(context, 'Flag on the Prism', 'Bandera en el Prism'),
       description: tr(
         context,
-        'Lay a pride, disability or plurality flag over the Prism. Every stripe stays visible.',
-        'Pon una bandera del orgullo, de discapacidad o plural sobre el Prism.',
+        'Lay a pride, disability or plurality flag over the Prism, or make your own. Every stripe stays visible.',
+        'Pon una bandera del orgullo, de discapacidad o plural sobre el Prism, o crea la tuya.',
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -946,7 +1049,39 @@ class _CreatorState extends ConsumerState<_Creator> {
             height: 44,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              children: [chip(null), for (final f in prideFlags) chip(f)],
+              children: [
+                chip(null, tr(context, 'None', 'Ninguna')),
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: PrismChip(
+                    label: tr(context, 'Make a flag', 'Crear bandera'),
+                    selected: false,
+                    avatar: const Icon(Icons.add, size: 16),
+                    onTap: () => _makeFlag(),
+                  ),
+                ),
+                for (final f in customs) chip(f.id, f.name.isEmpty ? tr(context, 'My flag', 'Mi bandera') : f.name),
+                for (final f in prideFlags) chip(f.id, es ? f.es : f.en),
+              ],
+            ),
+          ),
+          PrismReveal(
+            open: currentCustom != null,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  PrismButton(
+                    label: saved
+                        ? tr(context, 'Edit this flag', 'Editar esta bandera')
+                        : tr(context, 'Save this flag', 'Guardar esta bandera'),
+                    icon: saved ? Icons.edit_outlined : Icons.bookmark_add_outlined,
+                    tone: PrismButtonTone.outlined,
+                    onPressed: () => _makeFlag(currentCustom),
+                  ),
+                ],
+              ),
             ),
           ),
           if (current != null || _sceneKey == 'flag')
@@ -956,6 +1091,73 @@ class _CreatorState extends ConsumerState<_Creator> {
               onChanged: (_) => _toggleTrim('flagBeam'),
               padding: EdgeInsets.zero,
             ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickPhoto() async {
+    final picked = await PrismImageCrop.pickBytes(context, spec: PrismCropSpec.square);
+    if (picked == null || !mounted) return;
+    final small = await compute(_shrinkPhoto, picked);
+    if (!mounted) return;
+    if (small == null) {
+      PrismToast.show(context, message: tr(context, 'Couldn\'t open that picture.', 'No se pudo abrir esa imagen.'));
+      return;
+    }
+    await loadIconPhoto(small);
+    if (!mounted) return;
+    _set(_art.copyWith(photo: small));
+  }
+
+  Widget _photoSection() {
+    final has = _art.photo != null;
+    return PrismSection(
+      title: tr(context, 'Your own picture', 'Tu propia imagen'),
+      description: tr(
+        context,
+        'Use any picture as the whole icon. Turn on the Prism to keep it on top.',
+        'Usa cualquier imagen como icono completo. Activa el Prism para mantenerlo encima.',
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: PrismButton(
+                  label: has
+                      ? tr(context, 'Change picture', 'Cambiar imagen')
+                      : tr(context, 'Choose a picture', 'Elegir una imagen'),
+                  icon: Icons.add_photo_alternate_outlined,
+                  tone: has ? PrismButtonTone.outlined : PrismButtonTone.filled,
+                  expanded: true,
+                  onPressed: _pickPhoto,
+                ),
+              ),
+              if (has) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: PrismButton(
+                    label: tr(context, 'Remove picture', 'Quitar imagen'),
+                    icon: Icons.hide_image_outlined,
+                    tone: PrismButtonTone.outlined,
+                    expanded: true,
+                    onPressed: () => _set(_art.copyWith(photo: null, photoPrism: false)),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          PrismReveal(
+            open: has,
+            child: PrismSwitchRow(
+              title: tr(context, 'Show the Prism on top', 'Mostrar el Prism encima'),
+              value: _art.photoPrism,
+              onChanged: (v) => _set(_art.copyWith(photoPrism: v)),
+              padding: EdgeInsets.zero,
+            ),
+          ),
         ],
       ),
     );
@@ -1191,10 +1393,23 @@ class _CreatorState extends ConsumerState<_Creator> {
         _preview(),
         const SizedBox(height: 8),
         _templatesSection(),
-        _sceneSection(),
-        _decorSection(),
-        _prismSection(),
-        _flagSection(),
+        _photoSection(),
+        PrismReveal(
+          open: _art.photo == null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [_sceneSection(), _decorSection()],
+          ),
+        ),
+        PrismReveal(
+          open: _art.photo == null || _art.photoPrism,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [_prismSection(), _flagSection()],
+          ),
+        ),
         PrismReveal(open: _advanced, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           _backgroundSection(),
           _frameSection(),
@@ -1214,4 +1429,201 @@ class _FlagPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) => paintPrideFlag(canvas, Offset.zero & size, flag);
   @override
   bool shouldRepaint(_FlagPainter o) => o.flag != flag;
+}
+
+
+// ── Flag maker ─────────────────────────────────────────────────────────
+
+/// What the flag maker returns: a new or changed flag, or a deletion.
+class _FlagEdit {
+  const _FlagEdit.save(_CustomFlag this.flag) : delete = false;
+  const _FlagEdit.remove() : flag = null, delete = true;
+  final _CustomFlag? flag;
+  final bool delete;
+}
+
+class _FlagMaker extends StatefulWidget {
+  const _FlagMaker({required this.pickColor, this.start});
+  final _CustomFlag? start;
+  final Future<int?> Function(int? initial) pickColor;
+  @override
+  State<_FlagMaker> createState() => _FlagMakerState();
+}
+
+class _FlagMakerState extends State<_FlagMaker> {
+  late final TextEditingController _name;
+  late List<int> _stripes;
+  int? _triangle;
+
+  @override
+  void initState() {
+    super.initState();
+    final f = widget.start == null ? null : prideFlagById(widget.start!.id);
+    _name = TextEditingController(text: widget.start?.name ?? '');
+    _stripes = f == null ? [0xFFFF6F91, 0xFFFFE9A8, 0xFF9AD0FF] : [...f.stripes];
+    _triangle = f == null ? null : customFlagTriangle(f);
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  String get _id => customFlagId(_stripes, triangle: _triangle);
+
+  Future<void> _recolor(int i) async {
+    final c = await widget.pickColor(_stripes[i]);
+    if (c != null && mounted) setState(() => _stripes[i] = c | 0xFF000000);
+  }
+
+  Widget _dot(int color, VoidCallback onTap, String label) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Color(color),
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final flag = prideFlagById(_id);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Center(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              width: 180,
+              height: 112,
+              child: flag == null ? null : CustomPaint(painter: _FlagPainter(flag)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        PrismTextField(controller: _name, labelText: tr(context, 'Flag name', 'Nombre de la bandera')),
+        const SizedBox(height: 12),
+        Text(tr(context, 'Stripes, top to bottom', 'Franjas, de arriba abajo'), style: theme.textTheme.labelMedium),
+        const SizedBox(height: 4),
+        for (var i = 0; i < _stripes.length; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                _dot(_stripes[i], () => _recolor(i), tr(context, 'Stripe ${i + 1} colour', 'Color de la franja ${i + 1}')),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(tr(context, 'Stripe ${i + 1}', 'Franja ${i + 1}'), style: theme.textTheme.bodyMedium),
+                ),
+                PrismIconButton(
+                  icon: Icons.arrow_upward,
+                  tooltip: tr(context, 'Move up', 'Subir'),
+                  size: 34,
+                  enabled: i > 0,
+                  onPressed: () => setState(() {
+                    final c = _stripes.removeAt(i);
+                    _stripes.insert(i - 1, c);
+                  }),
+                ),
+                PrismIconButton(
+                  icon: Icons.arrow_downward,
+                  tooltip: tr(context, 'Move down', 'Bajar'),
+                  size: 34,
+                  enabled: i < _stripes.length - 1,
+                  onPressed: () => setState(() {
+                    final c = _stripes.removeAt(i);
+                    _stripes.insert(i + 1, c);
+                  }),
+                ),
+                PrismIconButton(
+                  icon: Icons.close,
+                  tooltip: tr(context, 'Remove stripe', 'Quitar franja'),
+                  size: 34,
+                  enabled: _stripes.length > 1,
+                  onPressed: () => setState(() => _stripes.removeAt(i)),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 4),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: PrismButton(
+            label: tr(context, 'Add a stripe', 'Añadir franja'),
+            icon: Icons.add,
+            tone: PrismButtonTone.outlined,
+            enabled: _stripes.length < customFlagMaxStripes,
+            onPressed: () async {
+              final c = await widget.pickColor(_stripes.last);
+              if (c != null && mounted) setState(() => _stripes.add(c | 0xFF000000));
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+        PrismSwitchRow(
+          title: tr(context, 'Triangle on the left', 'Triángulo a la izquierda'),
+          value: _triangle != null,
+          onChanged: (v) => setState(() => _triangle = v ? 0xFF16161C : null),
+          padding: EdgeInsets.zero,
+        ),
+        PrismReveal(
+          open: _triangle != null,
+          child: Row(
+            children: [
+              _dot(_triangle ?? 0xFF16161C, () async {
+                final c = await widget.pickColor(_triangle);
+                if (c != null && mounted) setState(() => _triangle = c | 0xFF000000);
+              }, tr(context, 'Triangle colour', 'Color del triángulo')),
+              const SizedBox(width: 10),
+              Text(tr(context, 'Triangle colour', 'Color del triángulo'), style: theme.textTheme.bodyMedium),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            if (widget.start != null) ...[
+              Expanded(
+                child: PrismButton(
+                  label: tr(context, 'Delete', 'Borrar'),
+                  icon: Icons.delete_outline,
+                  tone: PrismButtonTone.outlined,
+                  expanded: true,
+                  onPressed: () => Navigator.of(context).pop(const _FlagEdit.remove()),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: PrismButton(
+                label: tr(context, 'Use this flag', 'Usar esta bandera'),
+                icon: Icons.check,
+                tone: PrismButtonTone.filled,
+                expanded: true,
+                onPressed: () => Navigator.of(context).pop(
+                  _FlagEdit.save(_CustomFlag(_name.text.trim(), _id)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }

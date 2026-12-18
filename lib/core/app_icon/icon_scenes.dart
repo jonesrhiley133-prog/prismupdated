@@ -3128,10 +3128,64 @@ const prideFlags = [
 ];
 
 PrideFlag? prideFlagById(String id) {
+  if (id.startsWith(customFlagPrefix)) return _customFlag(id);
   for (final f in prideFlags) {
     if (f.id == id) return f;
   }
   return null;
+}
+
+/// A flag someone made in the Icon Creator. Its colours live in the id
+/// itself (`custom:RRGGBB-RRGGBB…`, with an optional `~RRGGBB` triangle),
+/// so a design code shared with someone else still carries the flag.
+const customFlagPrefix = 'custom:';
+
+/// Most stripes a custom flag can have.
+const customFlagMaxStripes = 12;
+
+String customFlagId(List<int> stripes, {int? triangle}) {
+  String hex(int c) => (c & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase();
+  final body = stripes.take(customFlagMaxStripes).map(hex).join('-');
+  return '$customFlagPrefix$body${triangle == null ? '' : '~${hex(triangle)}'}';
+}
+
+final _customFlags = <String, PrideFlag?>{};
+
+PrideFlag? _customFlag(String id) => _customFlags.putIfAbsent(id, () {
+  final raw = id.substring(customFlagPrefix.length);
+  final parts = raw.split('~');
+  if (parts.length > 2) return null;
+  int? color(String h) {
+    if (h.length != 6) return null;
+    final v = int.tryParse(h, radix: 16);
+    return v == null ? null : 0xFF000000 | v;
+  }
+
+  final stripes = <int>[];
+  for (final h in parts[0].split('-')) {
+    final c = color(h);
+    if (c == null) return null;
+    stripes.add(c);
+  }
+  if (stripes.isEmpty || stripes.length > customFlagMaxStripes) return null;
+  int? triangle;
+  if (parts.length == 2) {
+    triangle = color(parts[1]);
+    if (triangle == null) return null;
+  }
+  return PrideFlag(
+    id,
+    'Custom flag',
+    'Bandera propia',
+    stripes,
+    overlay: triangle == null ? null : 'triangle:$triangle',
+  );
+});
+
+/// The triangle colour of a custom flag, if it has one.
+int? customFlagTriangle(PrideFlag f) {
+  final o = f.overlay;
+  return o != null && o.startsWith('triangle:') ? int.parse(o.substring(9)) : null;
 }
 
 /// Draws [f] filling [r].

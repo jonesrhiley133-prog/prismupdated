@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show immutable;
@@ -36,7 +38,17 @@ class IconArt {
     this.seed,
     this.frame,
     this.frameWidth = 0.02,
+    this.photo,
+    this.photoPrism = false,
   });
+
+  /// A person's own picture used as the whole icon (replaces the scene and
+  /// background). Kept small (JPEG, a few hundred px) so saved designs and
+  /// design codes stay light.
+  final Uint8List? photo;
+
+  /// Draw the Prism (with its flag and decorations) on top of [photo].
+  final bool photoPrism;
 
   /// The Prism's size (share of the full icon) and centre.
   final double pScale;
@@ -82,6 +94,8 @@ class IconArt {
     Object? seed = _keep,
     Object? frame = _keep,
     double? frameWidth,
+    Object? photo = _keep,
+    bool? photoPrism,
   }) => IconArt(
     bg: bg ?? this.bg,
     fg: fg ?? this.fg,
@@ -106,6 +120,8 @@ class IconArt {
     seed: identical(seed, _keep) ? this.seed : seed as int?,
     frame: identical(frame, _keep) ? this.frame : frame as int?,
     frameWidth: frameWidth ?? this.frameWidth,
+    photo: identical(photo, _keep) ? this.photo : photo as Uint8List?,
+    photoPrism: photoPrism ?? this.photoPrism,
   );
 
   Map<String, Object?> toJson() => {
@@ -132,6 +148,8 @@ class IconArt {
     if (seed != null) 'seed': seed,
     if (frame != null) 'frame': frame,
     'frameWidth': frameWidth,
+    if (photo != null) 'photo': base64Encode(photo!),
+    if (photoPrism) 'photoPrism': true,
   };
 
   /// Reads a saved design, keeping every value in range.
@@ -178,7 +196,18 @@ class IconArt {
       seed: io('seed'),
       frame: io('frame'),
       frameWidth: d('frameWidth', 0.02, 0.005, 0.06),
+      photo: _photoFromJson(j['photo']),
+      photoPrism: j['photoPrism'] == true,
     );
+  }
+
+  static Uint8List? _photoFromJson(Object? v) {
+    if (v is! String || v.isEmpty) return null;
+    try {
+      return base64Decode(v);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// A hand-drawn themed backdrop (see [iconScenes]); replaces [bg].
@@ -351,14 +380,18 @@ void paintIconArt(
   if (adjust) {
     c.saveLayer(rect, Paint()..colorFilter = ColorFilter.matrix(iconColorMatrix(art.hue, art.sat, art.bright)));
   }
-  if (art.scene != null) {
+  if (art.photo != null) {
+    _photoBackground(c, s, art);
+  } else if (art.scene != null) {
     paintIconScene(c, s, art.scene!, art.v, seed);
   } else {
     _background(c, s, art, seed);
   }
-  _deco(c, s, art, seed);
+  if (art.photo == null) _deco(c, s, art, seed);
   if (adjust) c.restore();
-  if (art.fg == 'prism') {
+  if (art.photo != null && !art.photoPrism) {
+    // The picture is the whole icon.
+  } else if (art.fg == 'prism') {
     // Every design keeps the Prism itself, decorated for its theme.
     final g = PrismGeo(s, scale: art.pScale, cx: art.pX, cy: art.pY);
     paintTrimsBehind(c, g, art.trims, logo, seed);
@@ -399,6 +432,47 @@ void paintIconArt(
     );
   }
   c.restore();
+}
+
+// ── Own pictures ───────────────────────────────────────────────────────
+
+final _photoImages = Expando<ui.Image>();
+final _photoLoads = Expando<Future<ui.Image?>>();
+
+/// The decoded [IconArt.photo], once [loadIconPhoto] has finished.
+ui.Image? iconPhotoImage(Uint8List bytes) => _photoImages[bytes];
+
+/// Decodes an icon picture so [paintIconArt] can draw it.
+Future<ui.Image?> loadIconPhoto(Uint8List bytes) {
+  final done = _photoImages[bytes];
+  if (done != null) return Future.value(done);
+  return _photoLoads[bytes] ??= () async {
+    try {
+      final codec = await ui.instantiateImageCodec(bytes, targetWidth: 512);
+      final img = (await codec.getNextFrame()).image;
+      _photoImages[bytes] = img;
+      return img;
+    } catch (_) {
+      return null;
+    }
+  }();
+}
+
+/// The picture fills the part launchers show (the middle two-thirds); the
+/// edges that only some launchers reveal get a soft, blurred copy.
+void _photoBackground(Canvas c, double s, IconArt art) {
+  final rect = Rect.fromLTWH(0, 0, s, s);
+  c.drawRect(rect, Paint()..color = art.b);
+  final img = _photoImages[art.photo!];
+  if (img == null) return;
+  final side = math.min(img.width, img.height).toDouble();
+  final src = Rect.fromLTWH((img.width - side) / 2, (img.height - side) / 2, side, side);
+  final paint = Paint()..filterQuality = FilterQuality.medium;
+  c.saveLayer(rect, Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: s * 0.03, sigmaY: s * 0.03));
+  c.drawImageRect(img, src, rect, paint);
+  c.restore();
+  final safe = Rect.fromCenter(center: rect.center, width: s * 0.68, height: s * 0.68);
+  c.drawImageRect(img, src, safe, paint);
 }
 
 // ── Backgrounds ────────────────────────────────────────────────────────
@@ -1643,7 +1717,8 @@ Future<ui.Image> renderIconArtImage(
   int size, {
   ui.Image? logo,
   int seed = 7,
-}) {
+}) async {
+  if (art.photo != null) await loadIconPhoto(art.photo!);
   final rec = ui.PictureRecorder();
   paintIconArt(Canvas(rec), size.toDouble(), art, logo: logo, seed: seed);
   return rec.endRecording().toImage(size, size);

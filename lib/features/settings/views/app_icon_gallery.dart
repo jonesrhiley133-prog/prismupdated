@@ -101,20 +101,30 @@ class _IconArtViewState extends State<IconArtView> {
             c3: Theme.of(context).colorScheme.onPrimaryContainer.toARGB32(),
           )
         : widget.art;
+    final photo = art.photo;
+    final photoImage = photo == null ? null : iconPhotoImage(photo);
+    if (photo != null && photoImage == null) {
+      loadIconPhoto(photo).then((_) {
+        if (mounted) setState(() {});
+      });
+    }
     return SizedBox.square(
       dimension: widget.size,
       child: IconMask(
         shape: widget.shape,
-        child: CustomPaint(painter: _ArtPainter(art, _logo)),
+        child: CustomPaint(painter: _ArtPainter(art, _logo, photoImage)),
       ),
     );
   }
 }
 
 class _ArtPainter extends CustomPainter {
-  _ArtPainter(this.art, this.logo);
+  _ArtPainter(this.art, this.logo, this.photo);
   final IconArt art;
   final ui.Image? logo;
+
+  /// The decoded picture, so the art repaints once it has loaded.
+  final ui.Image? photo;
   @override
   void paint(Canvas canvas, Size size) {
     // Launchers show the middle two-thirds of an adaptive icon.
@@ -126,7 +136,7 @@ class _ArtPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ArtPainter o) => o.art != art || o.logo != logo;
+  bool shouldRepaint(_ArtPainter o) => o.art != art || o.logo != logo || o.photo != photo;
 }
 
 /// A preset tile's picture: drawn art for gallery designs, the bundled
