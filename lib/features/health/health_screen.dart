@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/features/insights/views/clinician_report.dart';
+import 'package:prism_plurality/features/health/hub/health_therapy.dart';
+import 'package:prism_plurality/features/health/medical_id.dart';
 import 'package:prism_plurality/features/health/body_atlas.dart';
 import 'package:prism_plurality/features/health/body_map_view.dart';
 import 'package:prism_plurality/features/health/health_episodes.dart';
@@ -353,6 +355,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                             ),
                             HealthSection.meds => const HealthMedsPage(),
                             HealthSection.appts => const HealthApptsPage(),
+                            HealthSection.therapy => const HealthTherapyPage(),
                             HealthSection.records => const HealthRecordsPage(),
                             HealthSection.insights => _insights(
                               context,
@@ -395,6 +398,11 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           PhosphorIcons.lockSimple(),
           es ? 'Privacidad y avisos' : 'Privacy & notifications',
           () => showHealthPrivacySettings(context),
+        ),
+        HubAction(
+          Icons.medical_information_outlined,
+          es ? 'Ficha médica' : 'Medical ID',
+          () => openMedicalId(context),
         ),
         HubAction(
           PhosphorIcons.filePdf(),
