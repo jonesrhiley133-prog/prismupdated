@@ -83,6 +83,7 @@ import 'package:prism_plurality/shared/widgets/prism_markdown_text.dart';
 import 'package:prism_plurality/shared/widgets/prism_list_row.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/extensions/duration_extensions.dart';
+import 'package:prism_plurality/features/headmates/headmate_profile.dart';
 
 /// Detail screen for a single system member, pushed via go_router.
 class MemberDetailScreen extends ConsumerWidget {
@@ -358,6 +359,10 @@ class _MemberDetailBody extends ConsumerWidget {
       _RetainedProfileSection(
         key: const ValueKey('dashboard'),
         child: MemberDashboard(memberId: member.id),
+      ),
+      _RetainedProfileSection(
+        key: const ValueKey('headmateTools'),
+        child: MemberHeadmateSection(memberId: member.id),
       ),
       const SizedBox(height: 8),
       _RetainedProfileSection(

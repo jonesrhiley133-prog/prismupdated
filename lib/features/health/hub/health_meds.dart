@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:prism_plurality/features/headmates/headmate_data.dart' show Allow;
+import 'package:prism_plurality/features/headmates/headmate_rules.dart' show permissionWarning;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -63,6 +65,26 @@ String medSlotLabel(String s, bool es) => switch (s) {
 Future<void> confirmDose(BuildContext context, WidgetRef ref, Medication med, String status, {DateTime? scheduled, DateTime? at, String? corrects}) async {
   final es = healthEs(context);
   final when = at ?? DateTime.now();
+  if (MedStatus.counts(status) && corrects == null && at == null) {
+    final perm = permissionWarning(ref, 'meds');
+    if (perm != null) {
+      final no = perm.rule == Allow.no;
+      final who = perm.member.isEmpty ? (es ? 'Quien está al frente' : 'Whoever is fronting') : perm.member;
+      final ok = await PrismDialog.confirm(
+        context: context,
+        title: no ? (es ? 'Acordado: no' : 'Agreed: not this one') : (es ? 'Consultar primero' : 'Check in first'),
+        message: (no
+                ? (es ? '$who acordó no encargarse de la medicación.' : '$who agreed not to handle medication.')
+                : (es ? '$who acordó consultar al sistema antes de tomar medicación.' : '$who agreed to check with the system before taking medication.')) +
+            (perm.note == null || perm.note!.isEmpty ? '' : '\n\n${perm.note}') +
+            (es ? '\n\n¿Registrar de todos modos?' : '\n\nRecord it anyway?'),
+        confirmLabel: es ? 'Registrar' : 'Record',
+        cancelLabel: es ? 'Cancelar' : 'Cancel',
+        icon: PhosphorIcons.shieldCheck(),
+      );
+      if (!ok || !context.mounted) return;
+    }
+  }
   if (MedStatus.counts(status) && corrects == null) {
     final dup = possibleDuplicate(ref.read(medEventsProvider), med.id, when, scheduled: scheduled);
     if (dup != null) {

@@ -61,6 +61,7 @@ import 'package:prism_plurality/shared/utils/haptics.dart';
 import 'package:prism_plurality/shared/utils/optimistic_list_controller.dart';
 import 'package:prism_plurality/shared/widgets/prism_loading_state.dart';
 import 'package:prism_plurality/shared/widgets/prism_list_row.dart';
+import 'package:prism_plurality/features/headmates/headmate_tools.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 
 const _kMembersViewSettingsBannerSeenKey =
@@ -380,6 +381,23 @@ class _MembersScreenState extends ConsumerState<MembersScreen>
         onTap: () {
           close();
           openCustomFieldStudio(context);
+        },
+      );
+    });
+
+    entries.add((ctx, close) {
+      final theme = Theme.of(ctx);
+      return PrismListRow(
+        dense: true,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        leading: Icon(PhosphorIcons.usersThree(), size: 20),
+        title: Text(
+          tr(ctx, 'Headmate tools', 'Herramientas del sistema'),
+          style: theme.textTheme.bodyMedium,
+        ),
+        onTap: () {
+          close();
+          openHeadmateTools(context);
         },
       );
     });
