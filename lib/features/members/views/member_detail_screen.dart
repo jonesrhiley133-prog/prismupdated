@@ -360,10 +360,6 @@ class _MemberDetailBody extends ConsumerWidget {
         key: const ValueKey('dashboard'),
         child: MemberDashboard(memberId: member.id),
       ),
-      _RetainedProfileSection(
-        key: const ValueKey('headmateTools'),
-        child: MemberHeadmateSection(memberId: member.id),
-      ),
       const SizedBox(height: 8),
       _RetainedProfileSection(
         key: const ValueKey('recentSessions'),
@@ -392,6 +388,10 @@ class _MemberDetailBody extends ConsumerWidget {
       FlagStrip(owner: member.id),
       MemberRelationshipsSection(memberId: member.id),
       RelatedRecordsSection(self: RecordRef(RecordRef.member, member.id)),
+      _RetainedProfileSection(
+        key: const ValueKey('headmateTools'),
+        child: MemberHeadmateSection(memberId: member.id),
+      ),
       const SizedBox(height: 24),
       _MemberCreatedAtFooter(member: member),
       const SizedBox(height: 32),

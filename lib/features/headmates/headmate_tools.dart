@@ -132,7 +132,7 @@ class HmMemberChips extends ConsumerWidget {
       children: [
         for (final m in members)
           PrismChip(
-            label: '${m.emoji} ${memberLabel(m, preferDisplayName: prefer)}',
+            label: memberLabel(m, preferDisplayName: prefer),
             selected: selected.contains(m.id),
             onTap: () {
               final next = multi ? {...selected} : <String>{};

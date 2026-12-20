@@ -2,6 +2,19 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.88.0] - 2026-12-20
+
+### Added
+
+- **Headmate tools.** A new page for sharing a body, opened from the Members options menu or from a headmate's profile. It has five sections:
+  - **Catch-up.** "What did I miss?" for whoever just came back. It shows who fronted while they were away, doses, appointments, mood, health and dissociation entries, triggers and glimmers that came up, changed agreements and plans made for them. Tap **I'm caught up** when you're done. Private entries stay hidden.
+  - **Agreements.** System agreements, such as "no big purchases without a 24-hour wait". Each one records who agreed and who has concerns, so concerns stay visible instead of being overruled. You can mark one as active, a trial, paused or retired, and set a review date. Earlier wordings are kept.
+  - **Front plans.** Plan who covers a work shift, a class, an appointment or bedtime, with backups. Afterwards, each plan shows whether it went to plan. Switching isn't always a choice, so this is a plan, not a promise.
+  - **Body-sharing.** For each headmate, choose whether they do things on their own, check first, or don't do them while fronting. Activities include driving, spending money, taking medication and posting online. You can add a note to each.
+  - **Triggers & glimmers.** Note what sets headmates off and what helps them feel safe, with the sense involved, how strong it is, who it affects and what helps. Tap **Noticed it** to keep track of how often each one comes up.
+- **On profiles.** A **Sharing the body** section on each headmate's profile shows their body-sharing rules, their triggers and glimmers, their upcoming plans and the agreements they're part of. It also links to their catch-up.
+- **Medication check.** If whoever is fronting agreed to check first, or not to handle medication, Prism reminds them before a dose is logged.
+
 ## [0.87.0] - 2026-12-20
 
 ### Added
