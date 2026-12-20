@@ -1,5 +1,6 @@
 import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/features/dissociation/dx_builder.dart';
+import 'package:prism_plurality/features/dissociation/dx_calendar.dart';
 import 'package:prism_plurality/features/dissociation/dx_data.dart';
 import 'package:prism_plurality/features/dissociation/dx_grounding.dart';
 import 'package:prism_plurality/features/dissociation/dx_insights.dart';
@@ -15,6 +16,7 @@ enum DxPage {
   overview(Icons.dashboard_outlined, 'Overview', 'Resumen'),
   log(Icons.edit_note, 'Log Experience', 'Registrar'),
   timeline(Icons.view_timeline_outlined, 'Timeline', 'Línea de tiempo'),
+  calendar(Icons.calendar_month_outlined, 'Calendar', 'Calendario'),
   insights(Icons.insights_outlined, 'Insights', 'Patrones'),
   grounding(Icons.spa_outlined, 'Grounding', 'Anclaje'),
   settings(Icons.settings_outlined, 'Settings', 'Ajustes');
@@ -170,6 +172,7 @@ class _DissociationScreenState extends ConsumerState<DissociationScreen> {
       DxPage.overview => DxOverview(open: go),
       DxPage.log => DxLogPage(open: go),
       DxPage.timeline => const DxTimelinePage(),
+      DxPage.calendar => const DxCalendarPage(),
       DxPage.insights => const DxInsightsPage(),
       DxPage.grounding => const DxGroundingPage(),
       DxPage.settings => const DxSettingsPage(),

@@ -4,6 +4,7 @@
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/features/fronting_roles/roles_data.dart';
+import 'package:prism_plurality/features/fronting_stats/fs_calendar.dart';
 import 'package:prism_plurality/features/fronting_stats/fs_data.dart';
 import 'package:prism_plurality/features/fronting_stats/fs_engine.dart';
 import 'package:prism_plurality/features/fronting_stats/fs_insights.dart';
@@ -102,6 +103,7 @@ class _FrontingStatsScreenState extends ConsumerState<FrontingStatsScreen> {
       error: (e, _) => Padding(padding: const EdgeInsets.all(24), child: Text('$e')),
       data: (r) {
         if (tab == 'compare') return const FsCompareTab();
+        if (tab == 'calendar') return const FsCalendarTab();
         if (r.members.isEmpty && r.elapsed == Duration.zero) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
@@ -156,10 +158,11 @@ class _FrontingStatsScreenState extends ConsumerState<FrontingStatsScreen> {
             return ListView(
               padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + NavBarInset.of(context)),
               children: [
-                ranges,
-                const SizedBox(height: 8),
+                // The calendar covers all history, so range and filters
+                // don't apply there.
+                if (tab != 'calendar') ...[ranges, const SizedBox(height: 8)],
                 tabs,
-                filters,
+                if (tab != 'calendar') filters else const SizedBox(height: 12),
                 SectionSwitcher(id: tab, child: body),
               ],
             );

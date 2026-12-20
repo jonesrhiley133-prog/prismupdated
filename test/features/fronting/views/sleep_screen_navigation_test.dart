@@ -112,7 +112,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // The full list lives on the History tab (the overview shows a
-    // dashboard first).
+    // dashboard first). The section chips scroll sideways.
+    await tester.ensureVisible(find.text('History'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
 

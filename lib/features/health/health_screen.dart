@@ -9,6 +9,7 @@ import 'package:prism_plurality/features/health/health_episodes.dart';
 import 'package:prism_plurality/features/health/health_export.dart';
 import 'package:prism_plurality/features/health/health_log_sheet.dart';
 import 'package:prism_plurality/features/health/health_model.dart';
+import 'package:prism_plurality/shared/widgets/prism_activity_calendar.dart';
 import 'package:prism_plurality/features/health/health_widgets.dart';
 import 'package:prism_plurality/features/health/hub/health_appts.dart';
 import 'package:prism_plurality/features/health/hub/health_digest.dart';
@@ -336,6 +337,13 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                                 ),
                               ],
                             ),
+                            HealthSection.calendar => _calendar(
+                              context,
+                              checkins,
+                              followups,
+                              spots,
+                              members,
+                            ),
                             HealthSection.map => _map(context, spots),
                             HealthSection.episodes => _episodes(
                               context,
@@ -475,6 +483,151 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
   // -------------------------------------------------------------------------
   // Timeline
   // -------------------------------------------------------------------------
+
+  /// Which days have health logs, shaded by the worst severity that day.
+  Widget _calendar(
+    BuildContext context,
+    List<TrackerRecord> checkins,
+    List<TrackerRecord> followups,
+    List<BodySpot> spots,
+    Map<String, Member> members,
+  ) {
+    final theme = Theme.of(context);
+    final es = healthEs(context);
+    final spotById = {for (final s in spots) s.id: s};
+    final checkinById = {for (final c in checkins) c.id: c};
+    DateTime day(DateTime t) => DateTime(t.year, t.month, t.day);
+    final items = <DateTime, List<_Item>>{};
+    for (final c in checkins) {
+      items.putIfAbsent(day(c.happenedAt), () => []).add(_Item(c.happenedAt, checkin: c));
+    }
+    for (final fu in followups) {
+      if (checkinById.containsKey(fu.parentId)) {
+        items.putIfAbsent(day(fu.happenedAt), () => []).add(_Item(fu.happenedAt, followup: fu));
+      }
+    }
+    for (final sp in spots) {
+      if (sp.checkinId == null && sp.at != null) {
+        items.putIfAbsent(day(sp.at!), () => []).add(_Item(sp.at!, spot: sp));
+      }
+    }
+    for (final l in items.values) {
+      l.sort((a, b) => b.at.compareTo(a.at));
+    }
+    Severity? worst(List<_Item> l) {
+      Severity? w;
+      for (final it in l) {
+        for (final s in it.checkin?.symptoms ?? const <HealthSymptom>[]) {
+          final v = s.severity;
+          if (v != null && v != Severity.unsure && (w == null || v.index > w.index)) w = v;
+        }
+      }
+      return w;
+    }
+
+    final days = {
+      for (final MapEntry(:key, :value) in items.entries)
+        key: () {
+          final w = worst(value);
+          final n = value.where((i) => i.checkin != null).length;
+          return CalendarDay(
+            level: w == null ? 0.3 : (0.25 + 0.75 * (w.index - 1) / 3).clamp(0.25, 1.0),
+            color: w == null ? theme.colorScheme.primary : severityColor(theme, w),
+            label: n > 1 ? '×$n' : null,
+            count: value.length,
+          );
+        }(),
+    };
+    return PrismActivityCalendar(
+      days: days,
+      legend: [
+        for (final s in const [Severity.mild, Severity.moderate, Severity.severe, Severity.verySevere])
+          (severityColor(theme, s), severityLabel(s, es)),
+      ],
+      hint: es
+          ? 'Cada día se colorea según el síntoma más fuerte. Toca un día para ver sus registros.'
+          : 'Each day is shaded by its strongest symptom. Tap a day to see its logs.',
+      monthStats: (month) {
+        final inMonth = [
+          for (final c in checkins)
+            if (c.happenedAt.year == month.year && c.happenedAt.month == month.month) c,
+        ];
+        if (inMonth.isEmpty) return const [];
+        final symptomCounts = <String, int>{};
+        var severeDays = 0;
+        for (final MapEntry(:key, :value) in items.entries) {
+          if (key.year != month.year || key.month != month.month) continue;
+          final w = worst(value);
+          if (w != null && w.index >= Severity.severe.index) severeDays++;
+        }
+        for (final c in inMonth) {
+          for (final s in c.symptoms) {
+            if (s.label.isEmpty) continue;
+            symptomCounts[s.label] = (symptomCounts[s.label] ?? 0) + 1;
+          }
+        }
+        final top = symptomCounts.entries.isEmpty
+            ? null
+            : (symptomCounts.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).first;
+        return [
+          CalendarStat(es ? 'Registros' : 'Check-ins', '${inMonth.length}', icon: PhosphorIcons.listBullets()),
+          CalendarStat(es ? 'Días fuertes' : 'Severe days', '$severeDays', icon: PhosphorIcons.warning()),
+          if (top != null)
+            CalendarStat(
+              es ? 'Más frecuente' : 'Most common',
+              '${top.key} (${top.value})',
+              icon: PhosphorIcons.chartBar(),
+            ),
+        ];
+      },
+      dayBuilder: (context, d) {
+        final list = items[d] ?? const <_Item>[];
+        if (list.isEmpty) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                es ? 'Nada registrado este día.' : 'Nothing logged this day.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 10),
+              Center(
+                child: PrismButton(
+                  label: es ? 'Registrar' : 'Log symptoms',
+                  icon: PhosphorIcons.plus(),
+                  density: PrismControlDensity.compact,
+                  onPressed: () => showHealthLog(context),
+                ),
+              ),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, it) in list.indexed)
+              _TimelineRow(
+                item: it,
+                parent: it.followup == null ? null : checkinById[it.followup!.parentId],
+                followups: followups,
+                spots: spotById,
+                members: members,
+                expanded: _expanded.contains(it.id),
+                last: i == list.length - 1,
+                onToggle: () => setState(
+                  () => _expanded.contains(it.id) ? _expanded.remove(it.id) : _expanded.add(it.id),
+                ),
+                onOpenSpot: (s) => setState(() {
+                  _tab = HealthSection.map;
+                  _focusSpot = s.id;
+                }),
+              ),
+          ],
+        );
+      },
+    );
+  }
 
   Widget _timeline(
     BuildContext context,

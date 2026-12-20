@@ -24,6 +24,7 @@ const fsTabs = <(String, IconData, String, String)>[
   ('patterns', Icons.grid_on_outlined, 'Patterns', 'Patrones'),
   ('cofront', Icons.join_inner, 'Co-fronting', 'Co-frente'),
   ('compare', Icons.compare_arrows, 'Compare', 'Comparar'),
+  ('calendar', Icons.calendar_month_outlined, 'Calendar', 'Calendario'),
   ('history', Icons.view_timeline_outlined, 'History', 'Historial'),
 ];
 

@@ -2,6 +2,20 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.85.0] - 2026-12-20
+
+### Added
+
+- **Calendars for Sleep, Health, Dissociation and Fronting statistics.** Each page has a new Calendar tab showing which days (or nights) have something logged.
+  - **Month view.** Logged days are shaded and coloured, and today is outlined. Swipe or use the arrows to change month, or jump back with **Today**.
+  - **Year view.** All twelve months at a glance. Tap a month to open it.
+  - **Month summary.** Days logged, days missed, the current and longest streaks, plus figures for each page.
+  - **Day details.** Tap any day to see what was logged, or log something for it.
+- **Sleep:** each night shows how long you slept, coloured by whether you met your sleep goal. The summary shows average, longest and shortest nights, how often you met your goal, and average quality.
+- **Health:** days are coloured by the strongest symptom. The summary counts check-ins and severe days and names your most common symptom. Tap a day to see its logs.
+- **Dissociation:** days are coloured by the most intense entry. The summary shows entries, average intensity, time recorded and what was logged most.
+- **Fronting statistics:** each day takes the colour of who fronted most, with dots for the top three and a switch count. Tap a day for each headmate's time and the day's fronting logs. This calendar covers all your history, whatever date range is chosen.
+
 ## [0.84.0] - 2026-12-18
 
 ### Added

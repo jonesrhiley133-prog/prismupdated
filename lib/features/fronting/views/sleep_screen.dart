@@ -16,6 +16,8 @@ import 'package:prism_plurality/features/fronting/widgets/sleep_fronting_info_ba
 import 'package:prism_plurality/features/fronting/widgets/sleep_recovery_sheet.dart';
 import 'package:prism_plurality/features/fronting/widgets/sleep_session_row.dart';
 import 'package:prism_plurality/features/fronting/views/sleep_overview.dart';
+import 'package:prism_plurality/features/fronting/views/sleep_calendar.dart';
+import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:prism_plurality/features/settings/views/sleep_feature_settings_screen.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
@@ -52,8 +54,16 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
   /// doesn't want to recover tuck it away for the current visit.
   bool _recoveryBannerDismissed = false;
 
-  /// Overview (dashboard) or History (every night, newest first).
-  bool _history = false;
+  /// Overview (dashboard), Calendar (which nights were logged) or History
+  /// (every night, newest first).
+  String _view = 'overview';
+  bool get _history => _view == 'history';
+
+  void _show(String view) {
+    if (_view == view) return;
+    setState(() => _view = view);
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+  }
 
   @override
   void initState() {
@@ -154,9 +164,10 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                   child: _SleepSections(
-                    history: _history,
-                    onOverview: () => setState(() => _history = false),
-                    onHistory: () => setState(() => _history = true),
+                    view: _view,
+                    onOverview: () => _show('overview'),
+                    onCalendar: () => _show('calendar'),
+                    onHistory: () => _show('history'),
                     onLog: _openAddSheet,
                     onAnalysis: () => context.push(AppRoutePaths.sleepLog),
                   ),
@@ -242,6 +253,25 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
           ];
         }
 
+        if (_view == 'calendar') {
+          return [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: SectionSwitcher(
+                  id: 'calendar',
+                  animateOnMount: true,
+                  child: SleepCalendarView(
+                    onOpen: _openSessionDetail,
+                    onDelete: _confirmDelete,
+                    onLog: _openAddSheet,
+                  ),
+                ),
+              ),
+            ),
+          ];
+        }
+
         if (!_history) {
           // Overview: the dashboard, then the latest few nights.
           final recent = sessions.take(3).toList();
@@ -267,7 +297,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                       PrismButton(
                         label: tr(context, 'See all', 'Ver todo'),
                         density: PrismControlDensity.compact,
-                        onPressed: () => setState(() => _history = true),
+                        onPressed: () => _show('history'),
                       ),
                     ],
                   ),
@@ -380,14 +410,15 @@ class _SleepStateSliver extends StatelessWidget {
 /// Log sleep and Analysis open their own screens.
 class _SleepSections extends StatelessWidget {
   const _SleepSections({
-    required this.history,
+    required this.view,
     required this.onOverview,
+    required this.onCalendar,
     required this.onHistory,
     required this.onLog,
     required this.onAnalysis,
   });
-  final bool history;
-  final VoidCallback onOverview, onHistory, onLog, onAnalysis;
+  final String view;
+  final VoidCallback onOverview, onCalendar, onHistory, onLog, onAnalysis;
 
   @override
   Widget build(BuildContext context) {
@@ -412,8 +443,14 @@ class _SleepSections extends StatelessWidget {
           chip(
             tr(context, 'Overview', 'Resumen'),
             Icons.home_outlined,
-            !history,
+            view == 'overview',
             onOverview,
+          ),
+          chip(
+            tr(context, 'Calendar', 'Calendario'),
+            Icons.calendar_month_outlined,
+            view == 'calendar',
+            onCalendar,
           ),
           chip(
             tr(context, 'Log sleep', 'Registrar'),
@@ -430,7 +467,7 @@ class _SleepSections extends StatelessWidget {
           chip(
             tr(context, 'History', 'Historial'),
             AppIcons.history,
-            history,
+            view == 'history',
             onHistory,
           ),
         ],

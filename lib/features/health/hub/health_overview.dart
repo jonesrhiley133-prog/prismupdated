@@ -26,11 +26,12 @@ import 'package:prism_plurality/shared/widgets/prism_hub_kit.dart';
 
 /// Sections of the Health hub. The first three names stay as they were so
 /// older deep links (?tab=map) keep working.
-enum HealthSection { overview, timeline, map, episodes, meds, appts, records, insights }
+enum HealthSection { overview, timeline, calendar, map, episodes, meds, appts, records, insights }
 
 String healthSectionLabel(HealthSection s, bool es) => switch (s) {
   HealthSection.overview => es ? 'Resumen' : 'Overview',
   HealthSection.timeline => es ? 'Registros' : 'Logs',
+  HealthSection.calendar => es ? 'Calendario' : 'Calendar',
   HealthSection.map => es ? 'Mapa corporal' : 'Body Map',
   HealthSection.episodes => es ? 'Episodios' : 'Episodes',
   HealthSection.meds => es ? 'Medicamentos' : 'Medications',
@@ -42,6 +43,7 @@ String healthSectionLabel(HealthSection s, bool es) => switch (s) {
 IconData healthSectionIcon(HealthSection s) => switch (s) {
   HealthSection.overview => PhosphorIcons.squaresFour(),
   HealthSection.timeline => PhosphorIcons.listBullets(),
+  HealthSection.calendar => PhosphorIcons.calendarDots(),
   HealthSection.map => PhosphorIcons.person(),
   HealthSection.episodes => PhosphorIcons.folders(),
   HealthSection.meds => PhosphorIcons.pill(),
