@@ -2,6 +2,17 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.89.0] - 2026-12-20
+
+### Added
+
+- **Care.** A new page for looking after the body and each other, opened from Home's actions or Health > More. It has five parts:
+  - **Quiet signal.** Each headmate can pick a symbol, colour or word that means "I'm not OK", plus a short message. Sending it puts a note on chosen headmates' boards and opens a text to trusted contacts, so you can check it before it goes. Other headmates see it at the top of Home and can answer with **I see you**.
+  - **Lost time.** Tap **I just lost time** to note when you came to, roughly how long it was, where you were and what you found, such as purchases, messages or an unfamiliar place. Each entry shows who was recorded as fronting then, and patterns show the time of day and places it happens most.
+  - **Basic needs check.** A ten-second "have you eaten, had water, taken meds, rested…" check, with a small suggestion for anything you haven't done yet. You choose which needs it asks about. It's also offered after catching up in Headmate tools, since the new fronter may not know what the body has had.
+  - **Low-capacity mode.** For hard days. Home shrinks to who's fronting and the basics: medication, food and water, rest, your support plan, the quiet signal and lost time. Birthday, holiday and horoscope notifications pause; medication and other reminders keep working. It can also turn on by itself when chosen headmates front.
+  - **Early-warning heads-up.** Prism compares the last week with the six weeks before it, using sleep, mood, switches, dissociation, health symptoms, missed doses and lost time. When several get worse at once, a calm card on Home links to your support plan, the needs check and low-capacity mode. You choose which signals count and how many have to change. It's a nudge, not a diagnosis, and everything stays on your device.
+
 ## [0.88.0] - 2026-12-20
 
 ### Added

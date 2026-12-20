@@ -420,7 +420,7 @@ class QuietSignalView extends ConsumerWidget {
                     onTap: () => showSignalSetup(context, m.id),
                     child: Row(
                       children: [
-                        SizedBox(width: 34, child: Text(signals[m.id]?.emoji ?? '·', textAlign: TextAlign.center, style: const TextStyle(fontSize: 22))),
+                        SizedBox(width: 34, child: signals[m.id] == null ? Icon(PhosphorIcons.bellSimpleSlash(), size: 20, color: cs.onSurfaceVariant) : Text(signals[m.id]!.emoji, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22))),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -432,7 +432,7 @@ class QuietSignalView extends ConsumerWidget {
                                     ? tr(context, 'Not set up', 'Sin configurar')
                                     : [
                                         ?signals[m.id]!.word,
-                                        tr(context, '${signals[m.id]!.headmates.length} headmates · ${signals[m.id]!.contacts.length} people', '${signals[m.id]!.headmates.length} headmates · ${signals[m.id]!.contacts.length} personas'),
+                                        tr(context, '${signals[m.id]!.headmates.length} headmate${signals[m.id]!.headmates.length == 1 ? '' : 's'} · ${signals[m.id]!.contacts.length} ${signals[m.id]!.contacts.length == 1 ? 'person' : 'people'}', '${signals[m.id]!.headmates.length} headmate${signals[m.id]!.headmates.length == 1 ? '' : 's'} · ${signals[m.id]!.contacts.length} persona${signals[m.id]!.contacts.length == 1 ? '' : 's'}'),
                                       ].join(' · '),
                                 style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                               ),

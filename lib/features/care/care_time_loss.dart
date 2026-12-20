@@ -212,10 +212,15 @@ class TimeLossView extends ConsumerWidget {
     final recent = [for (final t in all) if (t.cameTo.isAfter(month)) t];
     final parts = <String, int>{};
     final places = <String, int>{};
+    final placeNames = <String, String>{};
     for (final t in all) {
       final p = partOfDay(t.start.hour);
       parts[p] = (parts[p] ?? 0) + 1;
-      if (t.place case final pl?) places[pl.toLowerCase()] = (places[pl.toLowerCase()] ?? 0) + 1;
+      if (t.place case final pl?) {
+        final k = pl.toLowerCase();
+        places[k] = (places[k] ?? 0) + 1;
+        placeNames.putIfAbsent(k, () => pl);
+      }
     }
     final topParts = parts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     final topPlaces = (places.entries.where((e) => e.value > 1).toList()..sort((a, b) => b.value.compareTo(a.value))).take(3).toList();
@@ -250,7 +255,7 @@ class TimeLossView extends ConsumerWidget {
                   runSpacing: 6,
                   children: [
                     for (final e in topParts) HubPill('${partOfDayLabel(context, e.key)} · ${e.value}'),
-                    for (final e in topPlaces) HubPill('${e.key} · ${e.value}', icon: PhosphorIcons.mapPin()),
+                    for (final e in topPlaces) HubPill('${placeNames[e.key] ?? e.key} · ${e.value}', icon: PhosphorIcons.mapPin()),
                   ],
                 ),
               ],
