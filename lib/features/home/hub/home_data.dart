@@ -398,6 +398,7 @@ abstract final class HomeAction {
   static const calendar = 'open_calendar';
   static const status = 'set_status';
   static const more = 'more';
+  static const care = 'care';
 
   static const builtIns = [
     QuickActionId.switchFront,
@@ -405,6 +406,7 @@ abstract final class HomeAction {
     QuickActionId.journal,
     notes,
     headmates,
+    care,
     finance,
     calendar,
     sleep,

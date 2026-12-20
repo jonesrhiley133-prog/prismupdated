@@ -1,4 +1,6 @@
 import 'package:prism_plurality/features/cycle/cx/cx_home_card.dart';
+import 'package:prism_plurality/features/care/care_data.dart' show lowCapacityProvider;
+import 'package:prism_plurality/features/care/care_screen.dart' show CareHomeBanners, LowCapacityHomeCard;
 import 'package:prism_plurality/features/fitness/fx/fx_home_card.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -328,8 +330,19 @@ class HomeDashboard extends ConsumerWidget {
     final children = <Widget>[
       const AppUpdateBanner(),
       const WhatsNewLauncher(),
+      const CareHomeBanners(),
     ];
-    for (var i = 0; i < ids.length; i++) {
+    // Low-capacity mode: just who's fronting and the basics.
+    if (ref.watch(lowCapacityProvider)) {
+      if (ids.contains(HomeSection.fronting)) {
+        children.add(Padding(
+          padding: EdgeInsets.only(bottom: gap),
+          child: _sectionFor(context, HomeSection.fronting, layout, customize),
+        ));
+      }
+      children.add(const LowCapacityHomeCard());
+    }
+    for (var i = 0; i < (ref.watch(lowCapacityProvider) ? 0 : ids.length); i++) {
       final id = ids[i];
       final w = _sectionFor(context, id, layout, customize);
       if (half(id) && i + 1 < ids.length && half(ids[i + 1])) {
@@ -353,7 +366,7 @@ class HomeDashboard extends ConsumerWidget {
         child: RepaintBoundary(child: w),
       ));
     }
-    if (!ids.contains(HomeSection.welcome)) {
+    if (!ids.contains(HomeSection.welcome) && !ref.watch(lowCapacityProvider)) {
       children.add(Align(
         alignment: Alignment.centerRight,
         child: HubPill(

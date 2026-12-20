@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:prism_plurality/features/care/care_data.dart' show lowCapacityProvider;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -243,6 +244,8 @@ final smartNotificationServiceProvider = Provider<SmartNotificationService>(
 final plannedNotificationsProvider = Provider<List<PlannedNotification>>((ref) {
   final settings = ref.watch(notifySettingsProvider);
   if (!settings.anyOn) return const [];
+  // Low-capacity mode pauses these; essential reminders are elsewhere.
+  if (ref.watch(lowCapacityProvider)) return const [];
   final now = DateTime.now();
   final birthdays = collectBirthdays(
     settings: settings,

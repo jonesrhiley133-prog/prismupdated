@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:prism_plurality/features/care/care_screen.dart' show openCare;
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -620,6 +621,7 @@ class _HomeStatusBoardState extends ConsumerState<HomeStatusBoard> {
   HomeAction.calendar => (AppIcons.navCalendar, tr(context, 'Calendar', 'Calendario')),
   HomeAction.status => (PhosphorIcons.chatCircleText(), tr(context, 'Status', 'Estado')),
   HomeAction.more => (PhosphorIcons.dotsThreeOutline(), tr(context, 'More', 'Más')),
+  HomeAction.care => (PhosphorIcons.lifebuoy(), tr(context, 'Care', 'Cuidado')),
   QuickActionId.journal => (AppIcons.navJournal, tr(context, 'Journal', 'Diario')),
   QuickActionId.logMood => (AppIcons.navMood, tr(context, 'Mood', 'Ánimo')),
   QuickActionId.cycle => (AppIcons.navCycle, tr(context, 'Cycle', 'Ciclo')),
@@ -660,6 +662,8 @@ void runHomeAction(BuildContext context, WidgetRef ref, String id) {
       context.push(AppRoutePaths.calendar);
     case HomeAction.status:
       context.push('/statuses');
+    case HomeAction.care:
+      openCare(context);
     case HomeAction.more:
       showAllActions(context, ref);
     default:

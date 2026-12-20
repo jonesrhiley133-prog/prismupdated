@@ -1,4 +1,5 @@
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
+import 'package:prism_plurality/features/care/care_screen.dart' show openCare;
 import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:intl/intl.dart';
 
@@ -405,6 +406,11 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           Icons.medical_information_outlined,
           es ? 'Ficha médica' : 'Medical ID',
           () => openMedicalId(context),
+        ),
+        HubAction(
+          PhosphorIcons.lifebuoy(),
+          es ? 'Cuidado: señales, tiempo perdido, necesidades' : 'Care: signals, lost time, needs',
+          () => openCare(context),
         ),
         HubAction(
           PhosphorIcons.filePdf(),

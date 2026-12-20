@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/features/care/care_needs.dart' show showNeedsCheck;
 import 'package:prism_plurality/domain/models/mood_entry.dart';
 import 'package:prism_plurality/features/dissociation/dx_data.dart';
 import 'package:prism_plurality/features/fronting/providers/fronting_providers.dart';
@@ -246,6 +247,13 @@ class _CatchUpViewState extends ConsumerState<CatchUpView> {
             }
             if (context.mounted) PrismToast.success(context, message: tr(context, 'Caught up', 'Al día'));
           },
+        ),
+        const SizedBox(height: 8),
+        PrismButton(
+          label: tr(context, 'Check the body’s basic needs', 'Repasar las necesidades del cuerpo'),
+          icon: PhosphorIcons.checkCircle(),
+          expanded: true,
+          onPressed: () => showNeedsCheck(context),
         ),
         const SizedBox(height: 8),
         Text(
