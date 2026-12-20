@@ -6,6 +6,17 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.86.0',
+    date: DateTime(2026, 12, 20),
+    features: const [
+      LocalizedText('Patterns across trackers. Insights has a new section that compares your last 90 days of sleep, fronting, mood, health and dissociation. It shows what tended to happen together, for example "After nights under 6h, there were 4.2 switches on average, compared with 2.1 after longer nights". Each pattern shows how many days it is based on. These are things that happened together, not causes.'),
+      LocalizedText('Log a past day from the calendar. Tapping an empty day in the Sleep, Health or Dissociation calendar opens the log with that date already filled in.'),
+      LocalizedText('A dashboard on every profile. Each headmate\'s profile has a Dashboard section with their own calendars for fronting, mood, sleep, health and dissociation. Only views with data are shown. Private and locked entries stay hidden.'),
+      LocalizedText('Grounding & support plans. Make a plan for the whole system or for one headmate, with:\n• grounding steps to check off;\n• people to call or text in one tap;\n• what helps, reasons to keep going, and warning signs.\nIf you haven\'t made a plan yet, a built-in 5-4-3-2-1 grounding exercise is shown instead. Open plans from the Dissociation page, from a profile\'s menu, or from the lock screen with the new Grounding & support button. Only plans you choose to show there appear on the lock screen, and they can\'t be edited from it.'),
+      LocalizedText('Summary for a clinician. Make a PDF to bring to a therapist or doctor from the Insights page (PDF button) or the Health menu.\n• Choose what goes in. Pick the dates, the headmates and the sections: sleep, fronting, mood, health symptoms, dissociation and patterns.\n• What it contains. Each section shows a calendar strip of logged days, key figures and tables.\n• Privacy. Names are replaced with "Headmate A, B…" unless you turn them on. Private dissociation entries are never included, and locked dissociation is left out.\n• Saving. Save the PDF or share it straight away.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.85.0',
     date: DateTime(2026, 12, 20),
     features: const [

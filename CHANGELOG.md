@@ -2,6 +2,25 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.86.0] - 2026-12-20
+
+### Added
+
+- **Patterns across trackers.** Insights has a new section that compares your last 90 days of sleep, fronting, mood, health and dissociation. It shows what tended to happen together, for example "After nights under 6h, there were 4.2 switches on average, compared with 2.1 after longer nights". Each pattern shows how many days it is based on. These are things that happened together, not causes.
+- **Log a past day from the calendar.** Tapping an empty day in the Sleep, Health or Dissociation calendar opens the log with that date already filled in.
+- **A dashboard on every profile.** Each headmate's profile has a Dashboard section with their own calendars for fronting, mood, sleep, health and dissociation. Only views with data are shown. Private and locked entries stay hidden.
+- **Grounding & support plans.** Make a plan for the whole system or for one headmate, with:
+  - grounding steps to check off;
+  - people to call or text in one tap;
+  - what helps, reasons to keep going, and warning signs.
+
+  If you haven't made a plan yet, a built-in 5-4-3-2-1 grounding exercise is shown instead. Open plans from the Dissociation page, from a profile's menu, or from the lock screen with the new **Grounding & support** button. Only plans you choose to show there appear on the lock screen, and they can't be edited from it.
+- **Summary for a clinician.** Make a PDF to bring to a therapist or doctor from the Insights page (PDF button) or the Health menu.
+  - **Choose what goes in.** Pick the dates, the headmates and the sections: sleep, fronting, mood, health symptoms, dissociation and patterns.
+  - **What it contains.** Each section shows a calendar strip of logged days, key figures and tables.
+  - **Privacy.** Names are replaced with "Headmate A, B…" unless you turn them on. Private dissociation entries are never included, and locked dissociation is left out.
+  - **Saving.** Save the PDF or share it straight away.
+
 ## [0.85.0] - 2026-12-20
 
 ### Added

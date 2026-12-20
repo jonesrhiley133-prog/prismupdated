@@ -3,6 +3,7 @@ import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:intl/intl.dart';
 
 import 'package:prism_plurality/domain/models/member.dart';
+import 'package:prism_plurality/features/insights/views/clinician_report.dart';
 import 'package:prism_plurality/features/health/body_atlas.dart';
 import 'package:prism_plurality/features/health/body_map_view.dart';
 import 'package:prism_plurality/features/health/health_episodes.dart';
@@ -394,6 +395,11 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           PhosphorIcons.lockSimple(),
           es ? 'Privacidad y avisos' : 'Privacy & notifications',
           () => showHealthPrivacySettings(context),
+        ),
+        HubAction(
+          PhosphorIcons.filePdf(),
+          es ? 'Resumen para profesionales' : 'Summary for a clinician',
+          () => showClinicianReport(context),
         ),
         HubAction(
           PhosphorIcons.database(),

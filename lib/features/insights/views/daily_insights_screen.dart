@@ -14,6 +14,7 @@ import 'package:prism_plurality/features/cycle/utils/cycle_stats.dart';
 import 'package:prism_plurality/features/cycle/views/cycle_screen.dart';
 import 'package:prism_plurality/features/insights/providers/insight_providers.dart';
 import 'package:prism_plurality/features/insights/utils/insight_engine.dart';
+import 'package:prism_plurality/features/insights/views/clinician_report.dart';
 import 'package:prism_plurality/features/insights/views/cross_patterns_section.dart';
 import 'package:prism_plurality/features/insights/views/insights_across_prism.dart';
 import 'package:prism_plurality/features/locations/providers/location_providers.dart';
@@ -25,6 +26,7 @@ import 'package:prism_plurality/features/mood/widgets/mood_level.dart';
 import 'package:prism_plurality/features/work/utils/money.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/extensions/duration_extensions.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
 import 'package:prism_plurality/shared/theme/prism_tokens.dart';
 import 'package:prism_plurality/shared/widgets/app_shell.dart';
@@ -34,6 +36,7 @@ import 'package:prism_plurality/shared/widgets/prism_loading_state.dart';
 import 'package:prism_plurality/shared/widgets/prism_page_scaffold.dart';
 import 'package:prism_plurality/shared/widgets/prism_surface.dart';
 import 'package:prism_plurality/shared/widgets/prism_top_bar.dart';
+import 'package:prism_plurality/shared/widgets/prism_top_bar_action.dart';
 
 /// Daily Insights: a gentle, on-device summary of one day plus possible
 /// patterns from the last 30 days. Nothing leaves the device.
@@ -72,6 +75,13 @@ class _DailyInsightsScreenState extends ConsumerState<DailyInsightsScreen> {
       topBar: PrismTopBar(
         title: l10n.insightsTitle,
         showBackButton: widget.showBackButton,
+        actions: [
+          PrismTopBarAction(
+            icon: Icons.picture_as_pdf_outlined,
+            tooltip: tr(context, 'Summary for a clinician', 'Resumen para profesionales'),
+            onPressed: () => showClinicianReport(context),
+          ),
+        ],
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,
