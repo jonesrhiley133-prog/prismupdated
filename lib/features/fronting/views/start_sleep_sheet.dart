@@ -16,9 +16,12 @@ import 'package:prism_plurality/shared/widgets/unsaved_changes_guard.dart';
 /// "Log past sleep" disclosure that flips the form into a historical
 /// entry mode (start in past + end-time field, no overlap blocking).
 class StartSleepSheet extends ConsumerStatefulWidget {
-  const StartSleepSheet({super.key, this.scrollController});
+  const StartSleepSheet({super.key, this.scrollController, this.night});
 
   final ScrollController? scrollController;
+
+  /// Log a past night: opens as a past entry for the evening of [night].
+  final DateTime? night;
 
   @override
   ConsumerState<StartSleepSheet> createState() => _StartSleepSheetState();
@@ -43,6 +46,17 @@ class _StartSleepSheetState extends ConsumerState<StartSleepSheet> {
     super.initState();
     _startTime = DateTime.now();
     _initialStartTime = _startTime;
+    final night = widget.night;
+    if (night != null) {
+      final now = DateTime.now();
+      final start = DateTime(night.year, night.month, night.day, 23);
+      if (start.isBefore(now)) {
+        _isHistorical = true;
+        _startTime = start;
+        final end = DateTime(night.year, night.month, night.day + 1, 7);
+        _endTime = end.isAfter(now) ? now : end;
+      }
+    }
   }
 
   @override

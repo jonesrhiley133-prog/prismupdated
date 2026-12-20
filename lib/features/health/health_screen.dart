@@ -594,10 +594,13 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
               const SizedBox(height: 10),
               Center(
                 child: PrismButton(
-                  label: es ? 'Registrar' : 'Log symptoms',
+                  label: es ? 'Registrar para este día' : 'Log for this day',
                   icon: PhosphorIcons.plus(),
                   density: PrismControlDensity.compact,
-                  onPressed: () => showHealthLog(context),
+                  onPressed: () => showHealthLog(
+                    context,
+                    at: DateUtils.isSameDay(d, DateTime.now()) ? null : d.add(const Duration(hours: 12)),
+                  ),
                 ),
               ),
             ],

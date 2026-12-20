@@ -41,7 +41,8 @@ class SleepCalendarView extends ConsumerWidget {
 
   final void Function(FrontingSession) onOpen;
   final void Function(FrontingSession) onDelete;
-  final VoidCallback onLog;
+  /// Log a night; [night] is the evening it starts on.
+  final void Function(DateTime night) onLog;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -131,10 +132,10 @@ class SleepCalendarView extends ConsumerWidget {
                   const SizedBox(height: 10),
                   Center(
                     child: PrismButton(
-                      label: tr(context, 'Log sleep', 'Registrar sueño'),
+                      label: tr(context, 'Log this night', 'Registrar esta noche'),
                       icon: Icons.bed_outlined,
                       density: PrismControlDensity.compact,
-                      onPressed: onLog,
+                      onPressed: () => onLog(day),
                     ),
                   ),
                 ],

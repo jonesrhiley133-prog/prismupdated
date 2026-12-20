@@ -18,6 +18,7 @@ Future<void> showHealthLog(
   TrackerRecord? existing,
   Map<String, dynamic>? draft,
   String? episodeId,
+  DateTime? at,
 }) => PrismSheet.showFullScreen<void>(
   context: context,
   builder: (ctx, scroll) => _HealthLog(
@@ -25,6 +26,7 @@ Future<void> showHealthLog(
     existing: existing,
     draft: draft,
     episodeId: episodeId,
+    at: at,
   ),
 );
 
@@ -48,8 +50,12 @@ class _HealthLog extends ConsumerStatefulWidget {
     this.existing,
     this.draft,
     this.episodeId,
+    this.at,
   });
   final ScrollController scroll;
+
+  /// When it happened (logging a past day from the calendar).
+  final DateTime? at;
   final TrackerRecord? existing;
   final Map<String, dynamic>? draft;
   final String? episodeId;
@@ -134,7 +140,7 @@ class _HealthLogState extends ConsumerState<_HealthLog> {
     } else {
       _clientId = const Uuid().v4();
       _who = _defaultWho(viewer);
-      _at = DateTime.now();
+      _at = widget.at ?? DateTime.now();
       _episodeId = widget.episodeId;
     }
   }

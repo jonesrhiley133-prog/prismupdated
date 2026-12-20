@@ -17,10 +17,11 @@ Future<void> showDxLog(
   DxEntry? editing,
   String? templateId,
   List<String> initial = const [],
+  DateTime? at,
 }) => PrismSheet.showFullScreen<void>(
   context: context,
   builder: (ctx, scroll) =>
-      DxLogEditor(mode: mode, editing: editing, templateId: templateId, initial: initial, scroll: scroll),
+      DxLogEditor(mode: mode, editing: editing, templateId: templateId, initial: initial, at: at, scroll: scroll),
 );
 
 class DxLogEditor extends ConsumerStatefulWidget {
@@ -30,9 +31,13 @@ class DxLogEditor extends ConsumerStatefulWidget {
     this.editing,
     this.templateId,
     this.initial = const [],
+    this.at,
     required this.scroll,
   });
   final List<String> initial;
+
+  /// When the experience happened (logging a past day from the calendar).
+  final DateTime? at;
   final String? mode;
   final DxEntry? editing;
   final String? templateId;
@@ -88,7 +93,7 @@ class _DxLogEditorState extends ConsumerState<DxLogEditor> {
     _mode = e?.mode == 'ongoing' ? 'detailed' : (e?.mode ?? widget.mode ?? _s.defaultMode);
     if (_mode != 'quick' && _mode != 'detailed' && _mode != 'retro') _mode = 'quick';
     _templateId = e?.templateId ?? widget.templateId ?? _s.defaultTemplate;
-    _start = DateTime.now();
+    _start = widget.at ?? DateTime.now();
     if (e != null) {
       final d = DxDraft.fromEntry(e);
       _exp.addAll(d.experiences);

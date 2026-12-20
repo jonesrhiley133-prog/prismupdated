@@ -91,11 +91,11 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
     }
   }
 
-  void _openAddSheet() {
+  void _openAddSheet({DateTime? night}) {
     PrismSheet.showFullScreen(
       context: context,
       useRootNavigator: true,
-      builder: (ctx, sc) => StartSleepSheet(scrollController: sc),
+      builder: (ctx, sc) => StartSleepSheet(scrollController: sc, night: night),
     );
   }
 
@@ -264,7 +264,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                   child: SleepCalendarView(
                     onOpen: _openSessionDetail,
                     onDelete: _confirmDelete,
-                    onLog: _openAddSheet,
+                    onLog: (n) => _openAddSheet(night: n),
                   ),
                 ),
               ),

@@ -129,10 +129,14 @@ class DxCalendarPage extends ConsumerWidget {
               const SizedBox(height: 10),
               Center(
                 child: PrismButton(
-                  label: tr(context, 'Log an experience', 'Registrar una experiencia'),
+                  label: tr(context, 'Log for this day', 'Registrar para este día'),
                   icon: Icons.add,
                   density: PrismControlDensity.compact,
-                  onPressed: () => showDxLog(context, mode: 'retro'),
+                  onPressed: () => showDxLog(
+                    context,
+                    mode: 'retro',
+                    at: DateUtils.isSameDay(day, DateTime.now()) ? null : day.add(const Duration(hours: 12)),
+                  ),
                 ),
               ),
             ],
