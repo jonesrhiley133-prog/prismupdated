@@ -3,6 +3,7 @@ import 'package:prism_plurality/shared/fonts/font_prefs.dart';
 import 'package:prism_plurality/shared/fonts/prism_fonts.dart';
 import 'package:prism_plurality/core/diagnostics/freeze_watchdog.dart';
 import 'dart:math' as math;
+import 'package:prism_plurality/features/safety_plan/safety_plan.dart';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -1143,7 +1144,11 @@ class _AppShellState extends ConsumerState<AppShell>
     }
 
     if (_locked) {
-      return PinInputScreen(mode: PinInputMode.unlock, onSuccess: _unlockApp);
+      return PinInputScreen(
+        mode: PinInputMode.unlock,
+        onSuccess: _unlockApp,
+        onHelp: () => openSafetyPlans(context, lockScreen: true),
+      );
     }
 
     if (syncHealth == SyncHealthState.needsPassword) {

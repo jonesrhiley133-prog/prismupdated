@@ -49,6 +49,7 @@ import 'package:prism_plurality/features/members/navigation/member_navigation_br
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/fronting/widgets/front_stats_sections.dart';
 import 'package:prism_plurality/features/members/widgets/member_dashboard.dart';
+import 'package:prism_plurality/features/safety_plan/safety_plan.dart';
 import 'package:prism_plurality/features/members/providers/member_stats_providers.dart';
 import 'package:prism_plurality/features/members/utils/member_accent_color.dart';
 import 'package:prism_plurality/features/members/views/add_edit_member_sheet.dart';
@@ -419,6 +420,8 @@ class _MemberDetailBody extends ConsumerWidget {
       case _MenuAction.fieldStudio:
         // Quick Edit: this alter is preselected in the Single editor.
         await openCustomFieldStudio(context, memberIds: [member.id]);
+      case _MenuAction.supportPlan:
+        await openSafetyPlans(context, memberId: member.id);
       case _MenuAction.setFronter:
         try {
           await ref.read(frontingNotifierProvider.notifier).startFronting([
@@ -1186,7 +1189,7 @@ class _MemberConversationsList extends ConsumerWidget {
 
 // ── Shared helpers ──────────────────────────────────────────────────────────
 
-enum _MenuAction { setFronter, studio, fieldStudio, toggleActive, delete }
+enum _MenuAction { setFronter, studio, fieldStudio, supportPlan, toggleActive, delete }
 
 class _SectionCard extends StatelessWidget {
   const _SectionCard({
@@ -1302,6 +1305,12 @@ class _MoreMenuButton extends ConsumerWidget {
           'Edición rápida de campos',
         ),
         icon: PhosphorIcons.imagesSquare(),
+        destructive: false,
+      ),
+      (
+        action: _MenuAction.supportPlan,
+        label: tr(context, 'Grounding & support plan', 'Plan de anclaje y apoyo'),
+        icon: PhosphorIcons.firstAid(),
         destructive: false,
       ),
       (

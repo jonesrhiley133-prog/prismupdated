@@ -1,6 +1,7 @@
 import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:prism_plurality/features/dissociation/dx_builder.dart';
 import 'package:prism_plurality/features/dissociation/dx_calendar.dart';
+import 'package:prism_plurality/features/safety_plan/safety_plan.dart';
 import 'package:prism_plurality/features/dissociation/dx_data.dart';
 import 'package:prism_plurality/features/dissociation/dx_grounding.dart';
 import 'package:prism_plurality/features/dissociation/dx_insights.dart';
@@ -141,6 +142,11 @@ class _DissociationScreenState extends ConsumerState<DissociationScreen> {
         ),
         showBackButton: canBack,
         actions: [
+          PrismTopBarAction(
+            icon: Icons.health_and_safety_outlined,
+            tooltip: tr(context, 'Grounding & support plan', 'Plan de anclaje y apoyo'),
+            onPressed: () => openSafetyPlans(context),
+          ),
           PrismTopBarAction(
             icon: Icons.spa_outlined,
             tooltip: s.groundingWord(es),

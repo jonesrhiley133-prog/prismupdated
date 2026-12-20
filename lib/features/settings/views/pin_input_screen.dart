@@ -1,3 +1,5 @@
+import 'package:prism_plurality/shared/l10n/tr.dart';
+import 'package:prism_plurality/shared/widgets/prism_button.dart';
 import 'dart:math' as math;
 import 'dart:async';
 
@@ -39,7 +41,11 @@ class PinInputScreen extends ConsumerStatefulWidget {
     this.embedded = false,
     this.showEmbeddedPrompt = false,
     this.allowBiometric = true,
+    this.onHelp,
   });
+
+  /// Opens grounding and support without unlocking (unlock screen only).
+  final VoidCallback? onHelp;
 
   final PinInputMode mode;
   final VoidCallback onSuccess;
@@ -428,6 +434,18 @@ class _PinInputScreenState extends ConsumerState<PinInputScreen>
       ),
     );
 
+    final help = widget.onHelp == null || widget.embedded
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 16, bottom: 8),
+            child: PrismButton(
+              label: tr(context, 'Grounding & support', 'Anclaje y apoyo'),
+              icon: Icons.spa_outlined,
+              density: PrismControlDensity.compact,
+              onPressed: widget.onHelp!,
+            ),
+          );
+
     final Widget content;
     if (useScrollFallback) {
       content = SingleChildScrollView(
@@ -439,6 +457,7 @@ class _PinInputScreenState extends ConsumerState<PinInputScreen>
             dots,
             const SizedBox(height: 24),
             numpad,
+            ?help,
           ],
         ),
       );
@@ -450,7 +469,7 @@ class _PinInputScreenState extends ConsumerState<PinInputScreen>
           dots,
           if (widget.embedded) const Spacer() else const Spacer(flex: 2),
           numpad,
-          const Spacer(),
+          if (help != null) help else const Spacer(),
         ],
       );
     }
