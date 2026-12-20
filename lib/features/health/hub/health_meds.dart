@@ -4,8 +4,10 @@ import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'package:prism_plurality/features/finance/hub/finance_charts.dart' show FinRing;
+import 'package:prism_plurality/features/health/health_model.dart' show healthViewerProvider;
 import 'package:prism_plurality/features/health/health_widgets.dart';
 import 'package:prism_plurality/features/health/hub/health_hub_data.dart';
+import 'package:prism_plurality/features/health/hub/health_med_timeline.dart';
 import 'package:prism_plurality/features/health/hub/health_overview.dart' show medFormIcon;
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
@@ -352,6 +354,31 @@ class _HealthMedsPageState extends ConsumerState<HealthMedsPage> {
           ),
           const SizedBox(height: 12),
         ],
+        if (all.isNotEmpty) ...[
+          HubInset(
+            onTap: () => showMedTimeline(context),
+            child: Row(
+              children: [
+                HubIconBadge(PhosphorIcons.clockCounterClockwise(), size: 38),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(es ? 'Cronología de medicación' : 'Medication timeline', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(
+                        es ? 'Cambios, seguimiento y antes/después' : 'Changes, check-ins and before/after',
+                        style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(PhosphorIcons.caretRight(), size: 16),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (meds.isEmpty)
           HubCard(
             title: es ? 'Medicamentos' : 'Medications',
@@ -620,11 +647,16 @@ class _MedProfile extends ConsumerWidget {
               PrismButton(
                 label: m.archived ? (es ? 'Restaurar' : 'Restore') : (es ? 'Archivar' : 'Archive'),
                 icon: PhosphorIcons.archive(),
-                onPressed: () => ref.read(healthHubActionsProvider).patch(m.record, {'archived': !m.archived}),
+                onPressed: () => ref.read(healthHubActionsProvider).patch(m.record, {
+                  'archived': !m.archived,
+                  'history': medHistoryAfterArchive(m, !m.archived, author: ref.read(healthViewerProvider)),
+                }),
               ),
             ],
           ),
-          HealthFormLabel(es ? 'Historial' : 'History'),
+          const SizedBox(height: 12),
+          MedChangesCard(med: m),
+          HealthFormLabel(es ? 'Historial de dosis' : 'Dose history'),
           if (events.isEmpty) Text(es ? 'Aún no hay registros.' : 'Nothing recorded yet.', style: theme.textTheme.bodySmall),
           for (final e in events.take(40))
             Padding(
@@ -684,11 +716,12 @@ class _MedEditorState extends ConsumerState<_MedEditor> {
   late List<MedTime> _times = [...?_e?.times];
   late DateTime? _start = _e?.start;
   late DateTime? _end = _e?.end;
+  late final _reason = TextEditingController();
   bool _saving = false;
 
   @override
   void dispose() {
-    for (final c in [_name, _generic, _strength, _amount, _instructions, _prescriber, _pharmacy, _storage, _concerns, _notes, _supply, _unit, _perDose]) {
+    for (final c in [_name, _generic, _strength, _amount, _instructions, _prescriber, _pharmacy, _storage, _concerns, _notes, _supply, _unit, _perDose, _reason]) {
       c.dispose();
     }
     super.dispose();
@@ -700,11 +733,7 @@ class _MedEditorState extends ConsumerState<_MedEditor> {
   Future<void> _save() async {
     if (_saving || _name.text.trim().isEmpty) return;
     setState(() => _saving = true);
-    await ref.read(healthHubActionsProvider).saveMedication(
-      editing: _e?.record,
-      name: _name.text,
-      notes: _t(_notes),
-      fields: {
+    final fields = <String, Object?>{
         'generic': _t(_generic),
         'form': _form,
         'strength': _t(_strength),
@@ -724,7 +753,13 @@ class _MedEditorState extends ConsumerState<_MedEditor> {
         'refillDays': _refillDays,
         'start': _start?.toIso8601String(),
         'end': _end?.toIso8601String(),
-      },
+    };
+    fields['history'] = medHistoryAfterSave(_e, fields, reason: _t(_reason), author: ref.read(healthViewerProvider));
+    await ref.read(healthHubActionsProvider).saveMedication(
+      editing: _e?.record,
+      name: _name.text,
+      notes: _t(_notes),
+      fields: fields,
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -903,6 +938,7 @@ class _MedEditorState extends ConsumerState<_MedEditor> {
                     field(es ? 'Conservación' : 'Storage', _storage),
                     field(es ? 'Inquietudes o efectos' : 'Concerns or side effects', _concerns, lines: 3),
                     field(es ? 'Notas' : 'Notes', _notes, lines: 4),
+                    if (_e != null) field(es ? '¿Por qué cambió? (para la cronología)' : 'Why did it change? (for the timeline)', _reason, hint: es ? 'p. ej. subida indicada por psiquiatría' : 'e.g. increased by my psychiatrist', lines: 2),
                     if (_e != null) ...[
                       const SizedBox(height: 18),
                       PrismButton(
