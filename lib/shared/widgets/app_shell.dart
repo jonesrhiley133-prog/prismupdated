@@ -3,6 +3,7 @@ import 'package:prism_plurality/shared/fonts/font_prefs.dart';
 import 'package:prism_plurality/shared/fonts/prism_fonts.dart';
 import 'package:prism_plurality/core/diagnostics/freeze_watchdog.dart';
 import 'dart:math' as math;
+import 'package:prism_plurality/features/health/medical_id.dart';
 import 'package:prism_plurality/features/safety_plan/safety_plan.dart';
 import 'dart:ui';
 
@@ -1148,6 +1149,9 @@ class _AppShellState extends ConsumerState<AppShell>
         mode: PinInputMode.unlock,
         onSuccess: _unlockApp,
         onHelp: () => openSafetyPlans(context, lockScreen: true),
+        onMedical: (ref.watch(medicalIdProvider)?.onLockScreen ?? false)
+            ? () => openMedicalId(context, lockScreen: true)
+            : null,
       );
     }
 

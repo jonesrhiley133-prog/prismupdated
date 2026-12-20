@@ -372,7 +372,13 @@ class _TimelineEntry extends StatelessWidget {
                             children: [
                               TextSpan(text: '${_diffLabel(context, key)}: ', style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                               TextSpan(text: _diffValue(context, value.$1), style: theme.textTheme.bodyMedium?.copyWith(decoration: TextDecoration.lineThrough, color: cs.onSurfaceVariant)),
-                              const TextSpan(text: '  →  '),
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                                  child: Icon(Icons.arrow_forward, size: 14, color: cs.onSurfaceVariant),
+                                ),
+                              ),
                               TextSpan(text: _diffValue(context, value.$2), style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
                             ],
                           ),

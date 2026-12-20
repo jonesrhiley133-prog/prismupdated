@@ -42,10 +42,14 @@ class PinInputScreen extends ConsumerStatefulWidget {
     this.showEmbeddedPrompt = false,
     this.allowBiometric = true,
     this.onHelp,
+    this.onMedical,
   });
 
   /// Opens grounding and support without unlocking (unlock screen only).
   final VoidCallback? onHelp;
+
+  /// Opens the medical ID without unlocking (unlock screen only).
+  final VoidCallback? onMedical;
 
   final PinInputMode mode;
   final VoidCallback onSuccess;
@@ -434,15 +438,30 @@ class _PinInputScreenState extends ConsumerState<PinInputScreen>
       ),
     );
 
-    final help = widget.onHelp == null || widget.embedded
+    final help = (widget.onHelp == null && widget.onMedical == null) || widget.embedded
         ? null
         : Padding(
             padding: const EdgeInsets.only(top: 16, bottom: 8),
-            child: PrismButton(
-              label: tr(context, 'Grounding & support', 'Anclaje y apoyo'),
-              icon: Icons.spa_outlined,
-              density: PrismControlDensity.compact,
-              onPressed: widget.onHelp!,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (widget.onHelp != null)
+                  PrismButton(
+                    label: tr(context, 'Grounding & support', 'Anclaje y apoyo'),
+                    icon: Icons.spa_outlined,
+                    density: PrismControlDensity.compact,
+                    onPressed: widget.onHelp!,
+                  ),
+                if (widget.onMedical != null)
+                  PrismButton(
+                    label: tr(context, 'Medical ID', 'Ficha médica'),
+                    icon: Icons.medical_information_outlined,
+                    density: PrismControlDensity.compact,
+                    onPressed: widget.onMedical!,
+                  ),
+              ],
             ),
           );
 

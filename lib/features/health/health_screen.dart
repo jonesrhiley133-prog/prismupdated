@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/features/insights/views/clinician_report.dart';
+import 'package:prism_plurality/features/health/hub/health_handoff.dart';
 import 'package:prism_plurality/features/health/hub/health_therapy.dart';
 import 'package:prism_plurality/features/health/medical_id.dart';
 import 'package:prism_plurality/features/health/body_atlas.dart';
@@ -288,6 +289,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                             followups: followups,
                             members: members,
                           ),
+                        const HealthHandoffBanner(),
                         // The banner, tiles and today cards belong to the
                         // overview; other sections open straight on their content.
                         if (_tab == HealthSection.overview) ...[

@@ -81,6 +81,9 @@ Future<void> openMedicalId(BuildContext context, {bool lockScreen = false}) =>
       MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => MedicalIdScreen(lockScreen: lockScreen)),
     );
 
+/// The record version last refreshed, so the copy is saved once per change.
+String? _lastSync;
+
 String _dial(String phone) => phone.replaceAll(RegExp(r'[^0-9+*#]'), '');
 
 class MedicalIdScreen extends ConsumerWidget {
@@ -126,9 +129,13 @@ class MedicalIdScreen extends ConsumerWidget {
             if (x.activeOn(now)) [x.name, ?x.strength, ?x.amount].join(' · '),
       ];
       if (c.join('\n') != id.record.strings('savedConditions').join('\n') || m.join('\n') != id.record.strings('savedMeds').join('\n')) {
-        Future.microtask(
-          () => ref.read(trackerNotifierProvider.notifier).save(id.record.withFields({'savedConditions': c, 'savedMeds': m})),
-        );
+        final stamp = '${id.record.id}@${id.record.modifiedAt.toIso8601String()}';
+        if (_lastSync != stamp) {
+          _lastSync = stamp;
+          Future.microtask(
+            () => ref.read(trackerNotifierProvider.notifier).save(id.record.withFields({'savedConditions': c, 'savedMeds': m})),
+          );
+        }
       }
     }
 

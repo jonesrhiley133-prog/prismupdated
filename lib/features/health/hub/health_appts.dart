@@ -10,6 +10,7 @@ import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/features/contacts/providers/contact_providers.dart';
 import 'package:prism_plurality/features/health/health_model.dart';
 import 'package:prism_plurality/features/health/health_widgets.dart';
+import 'package:prism_plurality/features/health/hub/health_handoff.dart';
 import 'package:prism_plurality/features/health/hub/health_hub_data.dart';
 import 'package:prism_plurality/features/health/hub/health_meds.dart' show medFormLabel;
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
@@ -709,6 +710,14 @@ class _AfterTab extends ConsumerWidget {
         _NoteField(label: es ? 'Seguimiento' : 'Follow-up', value: a.followUp, onSave: (v) => set('followUp', v)),
         _NoteField(label: es ? 'Reflexiones' : 'Reflections', value: a.reflections, hint: es ? 'Cómo fue para ti / el sistema' : 'How it went for you / the system', onSave: (v) => set('reflections', v)),
         const SizedBox(height: 12),
+        if (a.hasAfterVisit) ...[
+          PrismButton(
+            label: es ? 'Resumen para otros headmates' : 'Catch-up for other headmates',
+            icon: PhosphorIcons.handshake(),
+            onPressed: () => showVisitHandoff(context, a.id),
+          ),
+          const SizedBox(height: 8),
+        ],
         PrismButton(
           label: es ? 'Programar seguimiento' : 'Book a follow-up',
           icon: PhosphorIcons.calendarPlus(),

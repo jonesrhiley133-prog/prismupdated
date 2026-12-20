@@ -2,6 +2,29 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.87.0] - 2026-12-20
+
+### Added
+
+- **Medical ID.** A card with what a paramedic or doctor would need. Open it from Health > More > Medical ID. It can hold:
+  - your name, date of birth and blood type;
+  - allergies, with the reaction and whether they're severe;
+  - conditions and medications, which can come straight from Health;
+  - emergency contacts you can call or text in one tap;
+  - a note for responders, such as "I may not answer to my name or may seem confused";
+  - communication needs and other details.
+
+  It can also be shown from the lock screen with a new **Medical ID** button. You choose exactly which parts appear there.
+- **Medication timeline.** In Medications, a timeline shows when each medication was started, changed or stopped. Editing the strength, amount or times records the change, and you can add a reason for it.
+  - **Before and after.** Tap any change to compare sleep, mood, switches, dissociation and symptoms in the two weeks before and after it. This shows timing, not cause.
+  - **Check-ins.** Note how a medication is going and any side effects you've noticed. Each medication's page shows its recent changes.
+- **Therapy diary card.** A new **Therapy** section in Health.
+  - **The daily card.** Rate urges and emotions from 0 to 5, mark whether you acted on an urge, and note the skills you used. The skills include DBT, grounding and inner-communication skills. You can turn rows off or add your own.
+  - **Week at a glance.** A grid shows the week's ratings at once.
+  - **Bring up next session.** Keep a list of things to talk about in therapy, and send them to your next therapy appointment in one tap. A homework list sits alongside it.
+  - **Support.** High self-harm or suicidal urges show a link to your grounding & support plan.
+- **Visit catch-up for headmates.** After an appointment, headmates who weren't fronting during it see a **Catch up on a visit** card in Health for two weeks. It shows medication changes, what to do now, what was discussed, tests, referrals and the next appointment. Each headmate taps **Got it** once they've read it. You can also open it from an appointment's **After visit** tab.
+
 ## [0.86.0] - 2026-12-20
 
 ### Added
