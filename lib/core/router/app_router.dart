@@ -151,7 +151,7 @@ import '../../features/connections/connections_screens.dart';
 import '../../features/scrapbook/scrapbook_screens.dart';
 import '../../features/nutrition/nr/nr_screen.dart';
 import '../../features/social/views/stories_screen.dart';
-import '../../features/music/views/music_screen.dart';
+import '../../features/music/hub/mx_shell.dart';
 import '../../shared/widgets/deferred_page.dart';
 import '../../features/headspace/views/headspace_screen.dart' deferred as headspace_page;
 import '../../features/subsystems/hub/subsystem_hub.dart' deferred as subsystems_page;

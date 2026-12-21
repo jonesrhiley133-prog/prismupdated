@@ -13,7 +13,6 @@ import 'package:prism_plurality/features/music/services/music_library.dart';
 import 'package:prism_plurality/features/music/services/music_player.dart';
 import 'package:prism_plurality/features/music/views/mini_player.dart';
 import 'package:prism_plurality/features/music/views/music_widgets.dart';
-import 'package:prism_plurality/features/music/views/now_playing_screen.dart';
 import 'package:prism_plurality/l10n/app_localizations.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/theme/prism_tokens.dart';
@@ -22,14 +21,11 @@ import 'package:prism_plurality/shared/widgets/prism_button.dart';
 import 'package:prism_plurality/shared/widgets/prism_chip.dart';
 import 'package:prism_plurality/shared/widgets/prism_dialog.dart';
 import 'package:prism_plurality/shared/widgets/prism_loading_state.dart';
-import 'package:prism_plurality/shared/widgets/prism_page_scaffold.dart';
 import 'package:prism_plurality/shared/widgets/prism_segmented_control.dart';
 import 'package:prism_plurality/shared/widgets/prism_sheet.dart';
 import 'package:prism_plurality/shared/widgets/prism_surface.dart';
 import 'package:prism_plurality/shared/widgets/prism_text_field.dart';
 import 'package:prism_plurality/shared/widgets/prism_toast.dart';
-import 'package:prism_plurality/shared/widgets/prism_top_bar.dart';
-import 'package:prism_plurality/shared/widgets/prism_top_bar_action.dart';
 
 enum _Tab { songs, playlists, favorites, recent }
 
@@ -107,14 +103,15 @@ String _sortLabel(AppLocalizations l10n, TrackSort s) => switch (s) {
   TrackSort.mostPlayed => l10n.musSortPlayed,
 };
 
-class MusicScreen extends ConsumerStatefulWidget {
-  const MusicScreen({super.key});
+/// Library › Songs: every song, with search, sorting and the classic tabs.
+class MusicLibraryView extends ConsumerStatefulWidget {
+  const MusicLibraryView({super.key});
 
   @override
-  ConsumerState<MusicScreen> createState() => _MusicScreenState();
+  ConsumerState<MusicLibraryView> createState() => _MusicLibraryViewState();
 }
 
-class _MusicScreenState extends ConsumerState<MusicScreen> {
+class _MusicLibraryViewState extends ConsumerState<MusicLibraryView> {
   _Tab _tab = _Tab.songs;
   String _query = '';
   TrackSort _sort = TrackSort.title;
@@ -128,25 +125,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
       musicControllerProvider.select((s) => (s.hasTrack, s.look.layout)),
     );
     final showOpen = player.$1 && player.$2 == PlayerLayout.hidden;
-    return PrismPageScaffold(
-      topBar: PrismTopBar(
-        title: l10n.musTitle,
-        actions: [
-          PrismTopBarAction(
-            icon: Icons.tune_rounded,
-            tooltip: l10n.musPlayerLook,
-            onPressed: () => showPlayerLookSheet(context),
-          ),
-          PrismTopBarAction(
-            icon: Icons.add_rounded,
-            tooltip: l10n.musImport,
-            onPressed: () => importMusic(context, ref),
-          ),
-        ],
-      ),
-      topBarMaxWidth: PrismTokens.contentMaxWidth,
-      bodyPadding: EdgeInsets.zero,
-      body: TabScrollReset(
+    return TabScrollReset(
         id: _tab,
         child: async.when(
           loading: () => const PrismLoadingState(),
@@ -319,7 +298,6 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
             );
           },
         ),
-      ),
     );
   }
 }

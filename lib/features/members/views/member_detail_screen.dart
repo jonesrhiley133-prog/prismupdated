@@ -9,6 +9,7 @@ import 'package:prism_plurality/features/flags/flag_screens.dart'
 import 'package:prism_plurality/features/wallets/wallet_screens.dart'
     show PrimaryIdCardTile;
 import 'package:prism_plurality/features/appearance/services/appearance_store.dart';
+import 'package:prism_plurality/features/music/hub/mx_people.dart';
 import 'package:prism_plurality/features/members/studio/profile_config.dart';
 import 'package:prism_plurality/shared/theme/palette_moods.dart';
 import 'package:prism_plurality/shared/theme/theme_variants.dart';
@@ -391,6 +392,10 @@ class _MemberDetailBody extends ConsumerWidget {
       _RetainedProfileSection(
         key: const ValueKey('headmateTools'),
         child: MemberHeadmateSection(memberId: member.id),
+      ),
+      _RetainedProfileSection(
+        key: const ValueKey('music'),
+        child: MemberMusicSection(memberId: member.id),
       ),
       const SizedBox(height: 24),
       _MemberCreatedAtFooter(member: member),

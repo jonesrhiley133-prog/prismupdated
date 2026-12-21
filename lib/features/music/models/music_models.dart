@@ -11,6 +11,12 @@ const supportedAudioExtensions = [
   'oga',
   'opus',
   'flac',
+  'aiff',
+  'aif',
+  'wma',
+  'webm',
+  'mka',
+  'caf',
 ];
 
 @immutable
@@ -27,9 +33,32 @@ class Track {
     this.favorite = false,
     this.playCount = 0,
     this.lastPlayedAt,
+    this.source = 'local',
+    this.url,
+    this.genre = '',
+    this.year,
+    this.tags = const [],
+    this.note,
   });
 
   final String id;
+
+  /// Where it comes from: 'local' (a file Prism keeps), 'stream' (an audio
+  /// address Prism can play) or a service key such as 'youtube'.
+  final String source;
+
+  /// Web address for streams and service links.
+  final String? url;
+  final String genre;
+  final int? year;
+  final List<String> tags;
+  final String? note;
+
+  bool get isLocal => source == 'local';
+  bool get isStream => source == 'stream';
+
+  /// Plays inside Prism (a local file or an audio stream).
+  bool get playable => isLocal || isStream;
 
   /// File name inside the music folder (Prism keeps its own copy).
   final String file;
@@ -57,6 +86,12 @@ class Track {
     bool? favorite,
     int? playCount,
     DateTime? lastPlayedAt,
+    String? url,
+    String? genre,
+    int? year,
+    bool clearYear = false,
+    List<String>? tags,
+    String? note,
   }) => Track(
     id: id,
     file: file,
@@ -69,6 +104,12 @@ class Track {
     favorite: favorite ?? this.favorite,
     playCount: playCount ?? this.playCount,
     lastPlayedAt: lastPlayedAt ?? this.lastPlayedAt,
+    source: source,
+    url: url ?? this.url,
+    genre: genre ?? this.genre,
+    year: clearYear ? null : (year ?? this.year),
+    tags: tags ?? this.tags,
+    note: note ?? this.note,
   );
 
   Map<String, Object?> toJson() => {
@@ -83,6 +124,12 @@ class Track {
     'favorite': favorite,
     'playCount': playCount,
     'lastPlayedAt': lastPlayedAt?.millisecondsSinceEpoch,
+    if (source != 'local') 'source': source,
+    'url': ?url,
+    if (genre.isNotEmpty) 'genre': genre,
+    'year': ?year,
+    if (tags.isNotEmpty) 'tags': tags,
+    'note': ?note,
   };
 
   static Track? fromJson(Object? j) {
@@ -103,6 +150,16 @@ class Track {
       lastPlayedAt: j['lastPlayedAt'] is int
           ? DateTime.fromMillisecondsSinceEpoch(j['lastPlayedAt'] as int)
           : null,
+      source: j['source'] is String ? j['source'] as String : 'local',
+      url: j['url'] is String ? j['url'] as String : null,
+      genre: j['genre'] is String ? j['genre'] as String : '',
+      year: j['year'] is int ? j['year'] as int : null,
+      tags: [
+        if (j['tags'] is List)
+          for (final x in j['tags'] as List)
+            if (x is String) x,
+      ],
+      note: j['note'] is String ? j['note'] as String : null,
     );
   }
 }
@@ -113,34 +170,104 @@ class Playlist {
     required this.id,
     required this.name,
     this.trackIds = const [],
+    this.description = '',
+    this.color,
+    this.members = const [],
+    this.rules,
+    this.folder = '',
+    this.archived = false,
+    this.notes = const {},
+    this.updatedAt,
   });
 
   final String id;
   final String name;
   final List<String> trackIds;
+  final String description;
 
-  Playlist copyWith({String? name, List<String>? trackIds}) => Playlist(
+  /// Accent colour (ARGB), or null for the theme's.
+  final int? color;
+
+  /// Headmates it belongs to (empty = the whole system).
+  final List<String> members;
+
+  /// Smart playlist rules; null for an ordinary playlist.
+  final Map<String, Object?>? rules;
+
+  /// Folder path, with ' / ' between levels ('' = top level).
+  final String folder;
+  final bool archived;
+
+  /// Per-track notes, by track id.
+  final Map<String, String> notes;
+  final DateTime? updatedAt;
+
+  bool get smart => rules != null;
+
+  Playlist copyWith({
+    String? name,
+    List<String>? trackIds,
+    String? description,
+    int? color,
+    bool clearColor = false,
+    List<String>? members,
+    Map<String, Object?>? rules,
+    bool clearRules = false,
+    String? folder,
+    bool? archived,
+    Map<String, String>? notes,
+    DateTime? updatedAt,
+  }) => Playlist(
     id: id,
     name: name ?? this.name,
     trackIds: trackIds ?? this.trackIds,
+    description: description ?? this.description,
+    color: clearColor ? null : (color ?? this.color),
+    members: members ?? this.members,
+    rules: clearRules ? null : (rules ?? this.rules),
+    folder: folder ?? this.folder,
+    archived: archived ?? this.archived,
+    notes: notes ?? this.notes,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
 
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
     'trackIds': trackIds,
+    if (description.isNotEmpty) 'description': description,
+    'color': ?color,
+    if (members.isNotEmpty) 'members': members,
+    'rules': ?rules,
+    if (folder.isNotEmpty) 'folder': folder,
+    if (archived) 'archived': true,
+    if (notes.isNotEmpty) 'notes': notes,
+    'updatedAt': ?updatedAt?.millisecondsSinceEpoch,
   };
 
   static Playlist? fromJson(Object? j) {
     if (j is! Map || j['id'] is! String) return null;
+    List<String> strs(Object? v) => [
+      if (v is List)
+        for (final x in v)
+          if (x is String) x,
+    ];
     return Playlist(
       id: j['id'] as String,
       name: j['name'] is String ? j['name'] as String : '',
-      trackIds: [
-        if (j['trackIds'] is List)
-          for (final x in j['trackIds'] as List)
-            if (x is String) x,
-      ],
+      trackIds: strs(j['trackIds']),
+      description: j['description'] is String ? j['description'] as String : '',
+      color: j['color'] is int ? j['color'] as int : null,
+      members: strs(j['members']),
+      rules: j['rules'] is Map ? Map<String, Object?>.from(j['rules'] as Map) : null,
+      folder: j['folder'] is String ? j['folder'] as String : '',
+      archived: j['archived'] == true,
+      notes: {
+        if (j['notes'] is Map)
+          for (final e in (j['notes'] as Map).entries)
+            if (e.key is String && e.value is String) e.key as String: e.value as String,
+      },
+      updatedAt: j['updatedAt'] is int ? DateTime.fromMillisecondsSinceEpoch(j['updatedAt'] as int) : null,
     );
   }
 }

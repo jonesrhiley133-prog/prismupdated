@@ -244,7 +244,7 @@ class MusicLibraryNotifier extends AsyncNotifier<MusicLibrary> {
     final t = lib.track(id);
     if (t == null) return;
     for (final f in [
-      p.join(_dir.path, 'files', t.file),
+      if (t.file.isNotEmpty) p.join(_dir.path, 'files', t.file),
       if (t.art != null) p.join(_dir.path, 'art', t.art!),
     ]) {
       try {
@@ -277,11 +277,132 @@ class MusicLibraryNotifier extends AsyncNotifier<MusicLibrary> {
   Future<Playlist> createPlaylist(
     String name, {
     List<String> trackIds = const [],
+    String description = '',
+    List<String> members = const [],
+    Map<String, Object?>? rules,
+    int? color,
+    String folder = '',
   }) async {
     final lib = await _cur();
-    final pl = Playlist(id: _uuid.v4(), name: name.trim(), trackIds: trackIds);
+    final pl = Playlist(
+      id: _uuid.v4(),
+      name: name.trim(),
+      trackIds: trackIds,
+      description: description,
+      members: members,
+      rules: rules,
+      color: color,
+      folder: folder,
+      updatedAt: DateTime.now(),
+    );
     await _save(lib.copyWith(playlists: [...lib.playlists, pl]));
     return pl;
+  }
+
+  /// Adds a song that lives elsewhere: an audio stream Prism can play, or
+  /// a link to a music service (opened in that service's app or site).
+  Future<Track> addLinkTrack({
+    required String source,
+    required String url,
+    required String title,
+    String artist = '',
+    String album = '',
+    int durationMs = 0,
+    Uint8List? art,
+  }) async {
+    final lib = await _cur();
+    for (final t in lib.tracks) {
+      if (t.url == url) return t;
+    }
+    final id = _uuid.v4();
+    String? artName;
+    if (art != null && art.isNotEmpty) {
+      try {
+        artName = '$id.img';
+        await File(p.join(_dir.path, 'art', artName)).writeAsBytes(art);
+      } catch (_) {
+        artName = null;
+      }
+    }
+    final t = Track(
+      id: id,
+      file: '',
+      title: title.trim().isEmpty ? url : title.trim(),
+      artist: artist.trim(),
+      album: album.trim(),
+      durationMs: durationMs,
+      art: artName,
+      addedAt: DateTime.now(),
+      source: source,
+      url: url,
+    );
+    await _save(lib.copyWith(tracks: [...lib.tracks, t]));
+    return t;
+  }
+
+  /// Adds many service links at once (for imported playlists). Existing
+  /// tracks with the same title and artist are reused, never duplicated.
+  Future<List<String>> matchOrAdd(List<({String title, String artist, String album, String source, String? url})> items) async {
+    var lib = await _cur();
+    final byKey = {for (final t in lib.tracks) trackKey(t.title, t.artist): t.id};
+    final added = <Track>[];
+    final ids = <String>[];
+    for (final it in items) {
+      final k = trackKey(it.title, it.artist);
+      final hit = byKey[k];
+      if (hit != null) {
+        ids.add(hit);
+        continue;
+      }
+      final t = Track(
+        id: _uuid.v4(),
+        file: '',
+        title: it.title,
+        artist: it.artist,
+        album: it.album,
+        addedAt: DateTime.now(),
+        source: it.source,
+        url: it.url,
+      );
+      byKey[k] = t.id;
+      added.add(t);
+      ids.add(t.id);
+    }
+    if (added.isNotEmpty) {
+      lib = lib.copyWith(tracks: [...lib.tracks, ...added]);
+      await _save(lib);
+    }
+    return ids;
+  }
+
+  Future<void> updateTracks(Iterable<Track> changed) async {
+    final lib = await _cur();
+    final m = {for (final t in changed) t.id: t};
+    await _save(lib.copyWith(tracks: [for (final x in lib.tracks) m[x.id] ?? x]));
+  }
+
+  Future<Playlist> duplicatePlaylist(String id) async {
+    final lib = await _cur();
+    final src = lib.playlists.firstWhere((x) => x.id == id);
+    final copy = Playlist.fromJson({...src.toJson(), 'id': _uuid.v4(), 'name': '${src.name} (2)'})!;
+    await _save(lib.copyWith(playlists: [...lib.playlists, copy]));
+    return copy;
+  }
+
+  /// Appends [fromId]'s songs (without repeats) to [intoId] and removes [fromId].
+  Future<void> mergePlaylists(String intoId, String fromId) async {
+    final lib = await _cur();
+    final into = lib.playlists.firstWhere((x) => x.id == intoId);
+    final from = lib.playlists.firstWhere((x) => x.id == fromId);
+    final ids = [...into.trackIds, for (final t in from.trackIds) if (!into.trackIds.contains(t)) t];
+    await _save(
+      lib.copyWith(
+        playlists: [
+          for (final x in lib.playlists)
+            if (x.id == intoId) x.copyWith(trackIds: ids, updatedAt: DateTime.now()) else if (x.id != fromId) x,
+        ],
+      ),
+    );
   }
 
   Future<void> updatePlaylist(Playlist pl) async {
@@ -327,6 +448,11 @@ class MusicLibraryNotifier extends AsyncNotifier<MusicLibrary> {
     );
   }
 }
+
+/// Same recording, as far as names go: case and spacing don't matter, but
+/// anything else (remix, live, sped up…) keeps songs apart.
+String trackKey(String title, String artist) =>
+    '${title.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ')}|${artist.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ')}';
 
 final musicLibraryProvider =
     AsyncNotifierProvider<MusicLibraryNotifier, MusicLibrary>(

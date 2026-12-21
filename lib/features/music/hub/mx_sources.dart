@@ -1,0 +1,276 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+/// What Prism can do with a music source. Nothing is claimed that Prism
+/// can't actually do: services without a supported route for something
+/// say so, and offer the closest thing that works.
+class MxCaps {
+  const MxCaps({
+    this.playsInPrism = false,
+    this.links = false,
+    this.linkDetails = false,
+    this.searchOut = false,
+    this.historyFile = false,
+    this.historyOnline = false,
+    this.playlistFile = false,
+    this.account = false,
+  });
+
+  /// Audio plays in Prism's own player.
+  final bool playsInPrism;
+
+  /// Song links can be saved and opened in the service.
+  final bool links;
+
+  /// Title, artist and cover are filled in from a link (public oEmbed).
+  final bool linkDetails;
+
+  /// Search opens in the service.
+  final bool searchOut;
+
+  /// Listening history can be imported from the service's export file.
+  final bool historyFile;
+
+  /// Listening history can be fetched with just a public username.
+  final bool historyOnline;
+
+  /// Playlists can be imported from a file.
+  final bool playlistFile;
+
+  /// Signing in to an account (needs a registered developer app).
+  final bool account;
+}
+
+class MxSource {
+  const MxSource({required this.key, required this.name, required this.icon, required this.color, required this.caps, this.hosts = const [], this.search, this.noteEn = '', this.noteEs = ''});
+
+  final String key;
+  final String name;
+  final IconData icon;
+  final Color color;
+  final MxCaps caps;
+
+  /// Web hosts whose links belong to this source.
+  final List<String> hosts;
+
+  /// Search address, with {q} for the query.
+  final String? search;
+
+  /// What works and what doesn't, in plain words.
+  final String noteEn;
+  final String noteEs;
+
+  Uri? searchUri(String q) => search == null ? null : Uri.parse(search!.replaceAll('{q}', Uri.encodeQueryComponent(q)));
+}
+
+const mxSources = <MxSource>[
+  MxSource(
+    key: 'local',
+    name: 'Local files',
+    icon: Icons.folder_rounded,
+    color: Color(0xFF8E9AAF),
+    caps: MxCaps(playsInPrism: true, playlistFile: true),
+    noteEn: 'Audio files on this device. Prism keeps its own copy, plays them offline and times every listen.',
+    noteEs: 'Archivos de audio en este dispositivo. Prism guarda su propia copia, los reproduce sin conexión y cronometra cada escucha.',
+  ),
+  MxSource(
+    key: 'stream',
+    name: 'Audio streams',
+    icon: Icons.radio_rounded,
+    color: Color(0xFF5FB49C),
+    caps: MxCaps(playsInPrism: true, links: true),
+    noteEn: 'Internet radio and other direct audio addresses (MP3, AAC, Ogg, HLS). They play in Prism and are timed like local files.',
+    noteEs: 'Radio por internet y otras direcciones de audio directas (MP3, AAC, Ogg, HLS). Se reproducen en Prism y se cronometran como los archivos locales.',
+  ),
+  MxSource(
+    key: 'youtubeMusic',
+    name: 'YouTube Music',
+    icon: Icons.play_circle_fill_rounded,
+    color: Color(0xFFFF4E45),
+    hosts: ['music.youtube.com'],
+    search: 'https://music.youtube.com/search?q={q}',
+    caps: MxCaps(links: true, linkDetails: true, searchOut: true, historyFile: true),
+    noteEn: 'YouTube Music has no public API for third-party players, so songs open in YouTube Music. Save links (details fill in automatically) and import your history from Google Takeout.',
+    noteEs:
+        'YouTube Music no tiene una API pública para otros reproductores, así que las canciones se abren en YouTube Music. Guarda enlaces (los datos se rellenan solos) e importa tu historial desde Google Takeout.',
+  ),
+  MxSource(
+    key: 'youtube',
+    name: 'YouTube',
+    icon: Icons.smart_display_rounded,
+    color: Color(0xFFFF0033),
+    hosts: ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'],
+    search: 'https://www.youtube.com/results?search_query={q}',
+    caps: MxCaps(links: true, linkDetails: true, searchOut: true, historyFile: true),
+    noteEn: 'Music videos, live performances and covers open in YouTube. Links fill in their title and thumbnail. Watch history imports from Google Takeout.',
+    noteEs: 'Los videoclips, directos y versiones se abren en YouTube. Los enlaces rellenan su título y miniatura. El historial se importa desde Google Takeout.',
+  ),
+  MxSource(
+    key: 'soundcloud',
+    name: 'SoundCloud',
+    icon: Icons.cloud_rounded,
+    color: Color(0xFFFF7700),
+    hosts: ['soundcloud.com', 'on.soundcloud.com', 'm.soundcloud.com'],
+    search: 'https://soundcloud.com/search?q={q}',
+    caps: MxCaps(links: true, linkDetails: true, searchOut: true),
+    noteEn: 'Tracks, mixes and sets open in SoundCloud, and links fill in their details. Signing in and playing inside Prism need SoundCloud API access, which Prism doesn’t have yet.',
+    noteEs:
+        'Las pistas, mezclas y sets se abren en SoundCloud, y los enlaces rellenan sus datos. Iniciar sesión y reproducir dentro de Prism necesitan acceso a la API de SoundCloud, que Prism aún no tiene.',
+  ),
+  MxSource(
+    key: 'spotify',
+    name: 'Spotify',
+    icon: Icons.graphic_eq_rounded,
+    color: Color(0xFF1ED760),
+    hosts: ['open.spotify.com', 'spotify.link'],
+    search: 'https://open.spotify.com/search/{q}',
+    caps: MxCaps(links: true, linkDetails: true, searchOut: true, historyFile: true),
+    noteEn: 'Songs open in Spotify. Import your full listening history from Spotify’s data export (Account › Privacy). Signing in needs a Spotify developer app, which isn’t set up yet.',
+    noteEs:
+        'Las canciones se abren en Spotify. Importa todo tu historial desde la exportación de datos de Spotify (Cuenta › Privacidad). Iniciar sesión necesita una app de desarrollador de Spotify, que aún no está configurada.',
+  ),
+  MxSource(
+    key: 'appleMusic',
+    name: 'Apple Music',
+    icon: Icons.music_note_rounded,
+    color: Color(0xFFFA2D48),
+    hosts: ['music.apple.com'],
+    search: 'https://music.apple.com/search?term={q}',
+    caps: MxCaps(links: true, searchOut: true),
+    noteEn: 'Links open in Apple Music. Fill in the song details yourself.',
+    noteEs: 'Los enlaces se abren en Apple Music. Rellena tú los datos de la canción.',
+  ),
+  MxSource(
+    key: 'bandcamp',
+    name: 'Bandcamp',
+    icon: Icons.album_rounded,
+    color: Color(0xFF1DA0C3),
+    hosts: ['bandcamp.com'],
+    search: 'https://bandcamp.com/search?q={q}',
+    caps: MxCaps(links: true, searchOut: true),
+    noteEn: 'Links open in Bandcamp. Files you’ve bought and downloaded can be added as local files.',
+    noteEs: 'Los enlaces se abren en Bandcamp. Los archivos que compres y descargues se pueden añadir como archivos locales.',
+  ),
+  MxSource(
+    key: 'deezer',
+    name: 'Deezer',
+    icon: Icons.equalizer_rounded,
+    color: Color(0xFFA238FF),
+    hosts: ['deezer.com', 'www.deezer.com', 'deezer.page.link'],
+    search: 'https://www.deezer.com/search/{q}',
+    caps: MxCaps(links: true, searchOut: true),
+    noteEn: 'Links open in Deezer.',
+    noteEs: 'Los enlaces se abren en Deezer.',
+  ),
+  MxSource(
+    key: 'lastfm',
+    name: 'Last.fm',
+    icon: Icons.history_rounded,
+    color: Color(0xFFD51007),
+    hosts: ['last.fm', 'www.last.fm'],
+    caps: MxCaps(historyFile: true),
+    noteEn: 'Import scrobbles from a Last.fm CSV export (artist, album, track, date).',
+    noteEs: 'Importa scrobbles desde una exportación CSV de Last.fm (artista, álbum, pista, fecha).',
+  ),
+  MxSource(
+    key: 'listenbrainz',
+    name: 'ListenBrainz',
+    icon: Icons.hub_rounded,
+    color: Color(0xFF353070),
+    hosts: ['listenbrainz.org'],
+    caps: MxCaps(historyFile: true, historyOnline: true),
+    noteEn: 'Fetch public listens with just your username, or import a ListenBrainz export file. No password needed.',
+    noteEs: 'Trae tus escuchas públicas solo con tu nombre de usuario, o importa un archivo de exportación de ListenBrainz. Sin contraseña.',
+  ),
+];
+
+MxSource mxSource(String key) => mxSources.firstWhere(
+  (s) => s.key == key,
+  orElse: () => MxSource(key: key, name: key, icon: Icons.link_rounded, color: const Color(0xFF8E9AAF), caps: const MxCaps(links: true)),
+);
+
+const _audioExt = ['.mp3', '.aac', '.m4a', '.ogg', '.oga', '.opus', '.flac', '.wav', '.m3u8', '.pls'];
+
+/// Which source a web address belongs to ('stream' for direct audio,
+/// null when it isn't a web address at all).
+String? detectSource(String text) {
+  final uri = Uri.tryParse(text.trim());
+  if (uri == null || !(uri.scheme == 'http' || uri.scheme == 'https') || uri.host.isEmpty) return null;
+  final host = uri.host.toLowerCase();
+  for (final s in mxSources) {
+    for (final h in s.hosts) {
+      if (host == h || host.endsWith('.$h')) return s.key;
+    }
+  }
+  final path = uri.path.toLowerCase();
+  if (_audioExt.any(path.endsWith)) return 'stream';
+  return 'link';
+}
+
+/// Details a public oEmbed endpoint gives for a link.
+class LinkDetails {
+  const LinkDetails({this.title = '', this.artist = '', this.thumbnail});
+  final String title;
+  final String artist;
+  final String? thumbnail;
+}
+
+Uri? _oembed(String source, String url) => switch (source) {
+  'youtube' || 'youtubeMusic' => Uri.https('www.youtube.com', '/oembed', {'url': url.replaceFirst('music.youtube.com', 'www.youtube.com'), 'format': 'json'}),
+  'soundcloud' => Uri.https('soundcloud.com', '/oembed', {'url': url, 'format': 'json'}),
+  'spotify' => Uri.https('open.spotify.com', '/oembed', {'url': url}),
+  _ => null,
+};
+
+/// Splits "Song by Artist" (SoundCloud) and "Artist - Song" (YouTube) titles.
+LinkDetails parseLinkTitle(String source, String rawTitle, String author) {
+  var title = rawTitle.trim(), artist = author.trim();
+  if (source == 'soundcloud') {
+    final i = title.lastIndexOf(' by ');
+    if (i > 0) {
+      artist = title.substring(i + 4).trim();
+      title = title.substring(0, i).trim();
+    }
+  } else if (source == 'youtube' || source == 'youtubeMusic') {
+    final m = RegExp(r'^(.+?)\s+[-–—]\s+(.+)$').firstMatch(title);
+    if (m != null) {
+      artist = m.group(1)!.trim();
+      title = m.group(2)!.trim();
+    } else {
+      artist = artist.replaceFirst(RegExp(r'\s*-\s*Topic$'), '').replaceFirst(RegExp(r'VEVO$'), '');
+    }
+    title = title.replaceAll(RegExp(r'\s*[\(\[](official (music )?video|official audio|lyrics?( video)?|visualizer|audio)[\)\]]', caseSensitive: false), '').trim();
+  }
+  return LinkDetails(title: title, artist: artist);
+}
+
+/// Looks up a link's title, artist and cover. Only the link itself is sent
+/// to the service, never anything about the system.
+Future<(LinkDetails, Uint8List?)> fetchLinkDetails(String source, String url, {http.Client? client}) async {
+  final api = _oembed(source, url);
+  if (api == null) return (const LinkDetails(), null);
+  final c = client ?? http.Client();
+  try {
+    final res = await c.get(api).timeout(const Duration(seconds: 8));
+    if (res.statusCode != 200) return (const LinkDetails(), null);
+    final j = jsonDecode(res.body);
+    if (j is! Map) return (const LinkDetails(), null);
+    final d = parseLinkTitle(source, '${j['title'] ?? ''}', '${j['author_name'] ?? ''}');
+    final thumb = j['thumbnail_url'] is String ? j['thumbnail_url'] as String : null;
+    Uint8List? art;
+    if (thumb != null) {
+      try {
+        final img = await c.get(Uri.parse(thumb)).timeout(const Duration(seconds: 8));
+        if (img.statusCode == 200 && img.bodyBytes.length < 2000000) art = img.bodyBytes;
+      } catch (_) {}
+    }
+    return (LinkDetails(title: d.title, artist: d.artist, thumbnail: thumb), art);
+  } catch (_) {
+    return (const LinkDetails(), null);
+  } finally {
+    if (client == null) c.close();
+  }
+}

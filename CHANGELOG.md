@@ -2,6 +2,32 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.91.0] - 2026-12-21
+
+### Added
+
+- **Music, rebuilt (part one).** Music is now a set of pages instead of a single list. Listen, Discover, Library, Headmates and Stats sit in a row at the top, and everything else is under **More**: Search, Playlists, History, Sessions, Inbox, Memories and Connections. You choose which pages stay pinned in Music's settings. Your songs, playlists and favourites carry over.
+  - **Listen.** A greeting, a **System Radio** mix of everyone's favourites, quick picks, recently played, mixes for each headmate, on repeat, recently added, your playlists and **On this day**. Tap the sliders to reorder or hide sections.
+  - **Discover.** Daily, comfort, time-of-day, rediscover, never-played and shared mixes, built only from songs Prism can play. Each headmate gets a mix too. Artist radio and genre and decade shelves use what's in your library. **Explore elsewhere** opens a search on YouTube Music, SoundCloud, Spotify or Bandcamp.
+  - **Search.** Searches songs, artists, albums, playlists, headmates, memories and past listens at once, with filters and recent searches. Paste a link to add it.
+  - **Links and streams.** Add YouTube Music, YouTube, SoundCloud, Spotify or Bandcamp links; Prism fills in the title, artist and cover from the link. Internet radio and direct audio addresses play inside Prism. Links to services open in their own app, because those services don't allow other apps to play their music.
+  - **Who's listening.** Listening is credited to whoever is fronting, the primary fronter, headmates you choose, the whole system or nobody. You can also turn on private listening. If fronting changes mid-song, you choose whether the song stays with the first listener, is split, or goes to the new front. Music never stops for a switch, and what's playing is never used to guess who's fronting.
+  - **History.** Every listen made in Prism is recorded with the time actually played; paused time doesn't count. A song counts after 30 seconds or half its length, and you can change both. View history as a timeline or by month, headmate, artist, source or session. You can filter it, fix who a listen belongs to, split one in two, log one by hand, select many at once, delete, and export to CSV or JSON. Plays from older versions appear as history too.
+  - **Import history and playlists.** Spotify (extended and account data), Google Takeout (YouTube Music, and YouTube videos if you want them), Last.fm CSV, ListenBrainz files or a public ListenBrainz username, other CSVs, and M3U and PLS playlists. Repeats of listens already recorded are skipped. Imported listens can be credited to whoever was fronting at the time.
+  - **Headmate music profiles.** Each headmate has a bio, theme song, current and favourite songs, comfort songs, favourite artists, albums and genres, things to skip, the platform they use, a colour and their own listening. A **Music** card also appears on their headmate profile. **Listen as** changes who listening is credited to, never who's fronting. **Compare** shows what headmates have in common, without ranking anyone.
+  - **Stats.** Listening time, songs, artists, streaks, skips, how much of each song was heard, top songs, artists and albums, day by day, a weekday and hour heatmap, sources, who was listening and new artists. Choose a range and one or more headmates.
+  - **Playlists.** Playlists can have a description, a colour, a folder, owners, archiving and notes on each song. You can reorder, duplicate, merge, remove repeats and export to M3U. **Smart playlists** update themselves from rules such as times played, not played lately, favourite of a headmate, source, artist, genre or tag.
+  - **Library.** Songs, artists and albums, plus **Tidy up**, which finds missing files, possible duplicates, and songs with no cover, artist, album or genre, or in no playlist.
+  - **Sessions.** Start a session for a study block, an album listen or time together. Songs played during it are gathered into a recap you can save as a playlist or share as a track list.
+  - **Inbox and memories.** Headmates can recommend or dedicate a song to each other and react to what they get. Memories attach a moment, a note and the people there to a song, and come back on **On this day**.
+  - **Player.** Playback speed and a sleep timer that fades out, either after a set time or at the end of the song.
+  - **Connections.** Shows what each service can honestly do in Prism and whether listening is being recorded. You can also stop a source from being recorded.
+  - **Still to come.** Some things need access Prism doesn't have yet, so they aren't in this release:
+    - In-app playback and account sign-in for Spotify, YouTube Music and SoundCloud.
+    - Recording what other apps play.
+    - Lyrics, music widgets and taste maps.
+    - Music in Wrapped, Journal and Passport.
+
 ## [0.90.0] - 2026-12-21
 
 ### Added

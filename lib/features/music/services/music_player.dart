@@ -20,6 +20,12 @@ import 'package:prism_plurality/features/music/services/music_library.dart';
 abstract class AudioEngine {
   /// Loads a file; returns its duration when known.
   Future<Duration?> load(String path, {Duration position = Duration.zero});
+
+  /// Loads an audio stream (internet radio or an audio file's address).
+  Future<Duration?> loadUrl(String url) async => null;
+
+  /// Playback speed (1 = normal).
+  Future<void> setSpeed(double speed) async {}
   Future<void> play();
   Future<void> pause();
   Future<void> stop();
@@ -57,6 +63,10 @@ class JustAudioEngine implements AudioEngine {
         initialPosition: position == Duration.zero ? null : position,
       );
   @override
+  Future<Duration?> loadUrl(String url) => _player.setUrl(url);
+  @override
+  Future<void> setSpeed(double speed) => _player.setSpeed(speed);
+  @override
   Future<void> play() async => unawaited(_player.play());
   @override
   Future<void> pause() => _player.pause();
@@ -93,6 +103,10 @@ final audioEngineProvider = Provider<AudioEngine>((ref) {
 /// cadence as just_audio (every 200 ms while playing), so the UI does the
 /// same work as during real playback, including in web builds.
 class PerfAudioEngine implements AudioEngine {
+  @override
+  Future<Duration?> loadUrl(String url) async => null;
+  @override
+  Future<void> setSpeed(double speed) async {}
   final _position = StreamController<Duration>.broadcast();
   final _playing = StreamController<bool>.broadcast();
   final _completed = StreamController<void>.broadcast();
@@ -394,16 +408,22 @@ class MusicController extends Notifier<MusicState> {
         ref.read(musicDirPathProvider) ??
         (await ref.read(musicDirProvider.future)).path;
     if (track == null) return false;
-    final path = trackFilePath(dir, track);
+    if (!track.playable) {
+      // Service links open in their own app; the queue moves past them.
+      state = state.copyWith(loaded: false, playing: false, error: track.title);
+      return false;
+    }
+    final path = track.isStream ? track.url! : trackFilePath(dir, track);
     state = state.copyWith(
       loaded: false,
       durationMs: track.durationMs,
       clearError: true,
     );
     try {
-      if (!kIsWeb && !File(path).existsSync())
+      if (!track.isStream && !kIsWeb && !File(path).existsSync())
         throw const FileSystemException('missing');
-      final d = await _engine.load(path, position: position);
+      final d = track.isStream ? await _engine.loadUrl(path) : await _engine.load(path, position: position);
+      if (!track.isStream && _speed != 1) await _engine.setSpeed(_speed);
       if (token != _loadToken)
         return false; // a newer request replaced this one
       state = state.copyWith(
@@ -492,6 +512,13 @@ class MusicController extends Notifier<MusicState> {
   }
 
   Future<void> _onCompleted() async {
+    if (_sleepAtTrackEnd) {
+      _sleepAtTrackEnd = false;
+      await _engine.pause();
+      state = state.copyWith(playing: false);
+      _pushControls();
+      return;
+    }
     final q = state.queue.next(auto: true);
     if (q == null) {
       await _engine.pause();
@@ -589,6 +616,43 @@ class MusicController extends Notifier<MusicState> {
     );
     await ref.read(mediaControlsProvider).clear();
     await _saveNow();
+  }
+
+  double _speed = 1;
+  double get speed => _speed;
+
+  Future<void> setSpeed(double v) async {
+    _speed = v.clamp(0.5, 2.0);
+    await _engine.setSpeed(_speed);
+  }
+
+  Timer? _sleep;
+  DateTime? _sleepAt;
+  bool _sleepAtTrackEnd = false;
+
+  /// When the sleep timer ends playback, or null.
+  DateTime? get sleepAt => _sleepAt;
+  bool get sleepAtTrackEnd => _sleepAtTrackEnd;
+
+  /// Pauses after [after] (fading out over the last 10 seconds), or at the
+  /// end of the current track when [endOfTrack]. Null cancels.
+  void setSleepTimer(Duration? after, {bool endOfTrack = false}) {
+    _sleep?.cancel();
+    _sleepAt = null;
+    _sleepAtTrackEnd = endOfTrack;
+    if (after == null) return;
+    _sleepAt = DateTime.now().add(after);
+    _sleep = Timer.periodic(const Duration(seconds: 1), (t) async {
+      final left = _sleepAt!.difference(DateTime.now());
+      if (left <= Duration.zero) {
+        t.cancel();
+        _sleepAt = null;
+        await pause();
+        await _engine.setVolume(state.volume);
+      } else if (left < const Duration(seconds: 10)) {
+        await _engine.setVolume(state.volume * left.inMilliseconds / 10000);
+      }
+    });
   }
 
   void setLook(PlayerLook look) {

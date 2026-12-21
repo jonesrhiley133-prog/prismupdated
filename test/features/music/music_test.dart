@@ -14,6 +14,10 @@ import 'package:prism_plurality/features/music/views/mini_player.dart';
 import 'package:prism_plurality/l10n/app_localizations.dart';
 
 class FakeEngine implements AudioEngine {
+  @override
+  Future<Duration?> loadUrl(String url) async => null;
+  @override
+  Future<void> setSpeed(double speed) async {}
   static int instances = 0;
   FakeEngine() {
     instances++;
