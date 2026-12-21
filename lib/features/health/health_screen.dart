@@ -1,4 +1,5 @@
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
+import 'package:prism_plurality/features/health/hub/health_triggers.dart' show HealthTriggersPage;
 import 'package:prism_plurality/features/care/care_screen.dart' show openCare;
 import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
 import 'package:intl/intl.dart';
@@ -359,6 +360,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                             HealthSection.meds => const HealthMedsPage(),
                             HealthSection.appts => const HealthApptsPage(),
                             HealthSection.therapy => const HealthTherapyPage(),
+                            HealthSection.triggers => const HealthTriggersPage(),
                             HealthSection.records => const HealthRecordsPage(),
                             HealthSection.insights => _insights(
                               context,
