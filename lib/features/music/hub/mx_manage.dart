@@ -6,7 +6,10 @@ import 'package:path/path.dart' as p;
 
 import 'package:prism_plurality/features/headmates/headmate_tools.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
+import 'package:prism_plurality/features/music/hub/mx_connect.dart';
 import 'package:prism_plurality/features/music/hub/mx_data.dart';
+import 'package:prism_plurality/features/music/hub/mx_external.dart';
+import 'package:prism_plurality/features/music/hub/mx_youtube.dart';
 import 'package:prism_plurality/features/music/hub/mx_history.dart';
 import 'package:prism_plurality/features/music/hub/mx_import_parse.dart';
 import 'package:prism_plurality/features/music/hub/mx_people.dart';
@@ -91,6 +94,7 @@ class _AddLinkState extends ConsumerState<_AddLink> {
   bool _stream = false;
   bool _busy = false;
   List<int>? _art;
+  int _durationMs = 0;
 
   @override
   void initState() {
@@ -123,13 +127,22 @@ class _AddLinkState extends ConsumerState<_AddLink> {
       if (d.artist.isNotEmpty && _artist.text.isEmpty) _artist.text = d.artist;
       _art = art;
     });
+    // With a YouTube key, the exact length too (1 unit).
+    final api = ref.read(youtubeApiProvider);
+    final vid = youtubeVideoId(_url.text);
+    if (api != null && vid != null) {
+      try {
+        final ms = await api.duration(vid);
+        if (mounted) setState(() => _durationMs = ms);
+      } catch (_) {}
+    }
   }
 
   Future<void> _save() async {
     final src = _stream ? 'stream' : (_source == 'link' || _source == null ? 'link' : _source!);
     final t = await ref
         .read(musicLibraryProvider.notifier)
-        .addLinkTrack(source: src, url: _url.text.trim(), title: _title.text, artist: _artist.text, album: _album.text, art: _art == null ? null : Uint8List.fromList(_art!));
+        .addLinkTrack(source: src, url: _url.text.trim(), title: _title.text, artist: _artist.text, album: _album.text, durationMs: _durationMs, art: _art == null ? null : Uint8List.fromList(_art!));
     if (mounted) {
       Navigator.of(context).pop();
       PrismToast.success(context, message: tr(context, 'Added “${t.title}”', 'Añadida «${t.title}»'));
@@ -173,6 +186,24 @@ class _AddLinkState extends ConsumerState<_AddLink> {
             subtitle: tr(context, 'Internet radio or an audio file’s address. Prism plays it itself.', 'Radio por internet o la dirección de un archivo de audio. Prism lo reproduce.'),
             value: _stream,
             onChanged: (v) => setState(() => _stream = v),
+          ),
+        if (youtubePlaylistId(_url.text) case final pid?)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: ref.watch(youtubeApiProvider) == null
+                ? Text(
+                    tr(context, 'This link has a playlist. Add a YouTube key in Music › Connections to import all of it.', 'Este enlace tiene una lista. Añade una clave de YouTube en Música › Conexiones para importarla entera.'),
+                    style: theme.textTheme.bodySmall,
+                  )
+                : PrismButton(
+                    label: tr(context, 'Import the whole playlist', 'Importar la lista entera'),
+                    icon: Icons.playlist_add_rounded,
+                    expanded: true,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      importYouTubePlaylist(context, ref, pid);
+                    },
+                  ),
           ),
         if (s != null && s.caps.linkDetails && !_busy)
           Align(
@@ -1477,15 +1508,7 @@ class MxConnectionsPage extends ConsumerWidget {
               ),
               if (last != null)
                 _StatusRow(ok: true, label: tr(context, 'Last recorded', 'Último registro'), detail: '${last.title} · ${DateFormat.MMMd(context.dateLocale).add_jm().format(last.start)}'),
-              _StatusRow(
-                ok: null,
-                label: tr(context, 'Other apps on this device', 'Otras apps del dispositivo'),
-                detail: tr(
-                  context,
-                  'Not available yet. Reading what other apps play needs system media access that Prism doesn’t have; import their history instead.',
-                  'Aún no disponible. Leer lo que suena en otras apps requiere acceso multimedia del sistema que Prism no tiene; importa su historial.',
-                ),
-              ),
+              const OtherAppsStatusRow(),
               _StatusRow(
                 ok: null,
                 label: tr(context, 'Scrobbling out', 'Enviar scrobbles'),
@@ -1498,6 +1521,9 @@ class MxConnectionsPage extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        if (externalMusicSupported) ...[const OtherAppsCard(), const SizedBox(height: 12)],
+        const YouTubeKeyCard(),
         const SizedBox(height: 12),
         for (final s in mxSources)
           Padding(
@@ -1535,7 +1561,9 @@ class MxConnectionsPage extends ConsumerWidget {
                     spacing: 12,
                     runSpacing: 4,
                     children: [
-                      cap(s.caps.playsInPrism, tr(context, 'Plays in Prism', 'Suena en Prism')),
+                      cap(s.caps.playsInPrism || s.caps.embed, s.caps.embed ? tr(context, 'Plays in Prism (their player)', 'Suena en Prism (su reproductor)') : tr(context, 'Plays in Prism', 'Suena en Prism')),
+                      if (s.caps.otherApp) cap(externalMusicSupported, tr(context, 'Records their app (Android)', 'Registra su app (Android)')),
+                      if (s.caps.api) cap(true, tr(context, 'Search with your key', 'Buscar con tu clave')),
                       cap(s.caps.links, tr(context, 'Save links', 'Guardar enlaces')),
                       cap(s.caps.linkDetails, tr(context, 'Auto details', 'Datos automáticos')),
                       cap(s.caps.historyFile || s.caps.historyOnline, tr(context, 'Import history', 'Importar historial')),

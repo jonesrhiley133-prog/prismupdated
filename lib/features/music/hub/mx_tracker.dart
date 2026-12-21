@@ -60,14 +60,22 @@ class ListenTracker extends Notifier<void> {
     });
   }
 
+  /// Set while an embedded (YouTube / SoundCloud) player has the floor,
+  /// so changes in Prism's own player don't end its song.
+  bool _embedded = false;
+
   void _onPlayer(String? prevId, String? id, bool playing) {
+    if (_embedded) return;
     final now = DateTime.now();
     if (_seg != null && _seg!.track.id != id) _close(now);
     if (id == null) return;
+    final t = _seg?.track ?? ref.read(musicLibraryProvider).value?.track(id);
+    if (t == null) return;
+    _apply(t, playing, now);
+  }
+
+  void _apply(Track t, bool playing, DateTime now) {
     if (_seg == null) {
-      final lib = ref.read(musicLibraryProvider).value;
-      final t = lib?.track(id);
-      if (t == null) return;
       final s = ref.read(mxSettingsProvider);
       _seg = _Segment(t, currentListeners(ref), ref.read(activeMusicSessionProvider)?.id)..untracked = s.private || s.excludedSources.contains(t.source);
     }
@@ -153,6 +161,25 @@ class ListenTracker extends Notifier<void> {
         fields: e['fields']! as Map<String, Object?>,
       );
     }
+  }
+
+  /// An embedded player (YouTube, SoundCloud) reports its state. Timing
+  /// works exactly as for Prism's own player. [durationMs] fills in the
+  /// song's length when the library doesn't know it.
+  void embedState(Track t, bool playing, {int durationMs = 0}) {
+    final now = DateTime.now();
+    if (!_embedded) _close(now);
+    _embedded = true;
+    if (_seg != null && _seg!.track.id != t.id) _close(now);
+    final track = t.durationMs == 0 && durationMs > 0 ? t.copyWith(durationMs: durationMs) : t;
+    _apply(track, playing, now);
+  }
+
+  /// The embedded player closed or moved on.
+  void embedEnd() {
+    if (!_embedded) return;
+    _close(DateTime.now());
+    _embedded = false;
   }
 
   /// Records the song playing now immediately (e.g. before the app closes).

@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:prism_plurality/features/headmates/headmate_tools.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
+import 'package:prism_plurality/features/music/hub/mx_embed.dart';
 import 'package:prism_plurality/features/music/hub/mx_data.dart';
 import 'package:prism_plurality/features/music/hub/mx_people.dart';
 import 'package:prism_plurality/features/music/hub/mx_song.dart';
@@ -34,7 +35,11 @@ Future<void> mxPlay(BuildContext context, WidgetRef ref, List<Track> tracks, int
   if (index < 0 || index >= tracks.length) return;
   final t = tracks[index];
   if (!t.playable) {
-    if (t.url != null) await openMusicLink(context, t.url!);
+    if (canEmbed(t)) {
+      await showEmbedPlayer(context, tracks, index, name: name);
+    } else if (t.url != null) {
+      await openMusicLink(context, t.url!);
+    }
     return;
   }
   final playable = [

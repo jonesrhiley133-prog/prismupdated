@@ -66,6 +66,7 @@ class MainActivity : FlutterFragmentActivity() {
         PrismWidgets.channel = null
         MusicPlayback.channel = null
         MusicPlayback.clear(this)
+        ExternalMusic.channel = null
         super.onDestroy()
     }
 
@@ -195,6 +196,30 @@ class MainActivity : FlutterFragmentActivity() {
                             result.success(ok)
                         }
                     }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+        ExternalMusic.channel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.prismplural.prism/external_music",
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "status" -> result.success(mapOf("granted" to ExternalMusic.granted(this)))
+                    "openSettings" -> {
+                        ExternalMusic.openSettings(this)
+                        result.success(null)
+                    }
+                    "configure" -> {
+                        val on = call.argument<Boolean>("on") ?: false
+                        val apps = call.argument<List<String>>("apps") ?: emptyList()
+                        ExternalMusic.configure(this, on, apps)
+                        result.success(null)
+                    }
+                    "drain" -> result.success(ExternalMusic.drain(this))
+                    "seenApps" -> result.success(ExternalMusic.seenApps(this))
+                    "installed" -> result.success(ExternalMusic.installed(this, call.argument<List<String>>("packages") ?: emptyList()))
                     else -> result.notImplemented()
                 }
             }

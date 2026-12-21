@@ -2,6 +2,23 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.92.0] - 2026-12-21
+
+### Added
+
+- **YouTube and SoundCloud play inside Prism.** YouTube, YouTube Music and SoundCloud songs in your library now play in Prism through each service's own embedded player, with previous and next buttons and a queue. Prism times them from the player's play, pause and end events, so they count in history and stats like any other song. It also saves the song's length once it knows it. YouTube's rules require the player to stay on screen, so these songs don't keep playing in the background. Videos whose owners block embedding say so and offer to open in the app instead.
+- **Listening in other apps (Android).** Music › Connections can now record songs you play in Spotify, YouTube Music, SoundCloud, Apple Music, Deezer and other apps on your phone:
+  - **Setup:** turn it on and allow notification access when Android asks. Prism uses this only to see the song each app reports as playing. It never reads your notifications.
+  - **Which apps:** you choose. Video and podcast apps stay off unless you pick them.
+  - **How songs count:** only time spent playing counts. Songs played while Prism is closed are recorded the next time you open it, credited to whoever was fronting at the time, following your Music settings.
+  - **In History:** these songs appear as "Played in another app."
+- **Your own YouTube key (optional).** Add a YouTube Data API key in Music › Connections, using the steps shown there. With it:
+  - The Search page can search YouTube. Results play right away or can be added to your library.
+  - Saved YouTube links get their exact length.
+  - Pasting a YouTube playlist link imports the whole playlist.
+
+  The key is checked once when you save it and kept in this device's secure storage. It isn't synced, backed up or exported. A free key allows about 100 searches a day.
+
 ## [0.91.0] - 2026-12-21
 
 ### Added

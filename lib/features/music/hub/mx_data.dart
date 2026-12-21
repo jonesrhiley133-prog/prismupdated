@@ -41,6 +41,10 @@ abstract final class MxOrigin {
 
   /// Counted by older versions of Prism (start time only).
   static const legacy = 'legacy';
+
+  /// Played in another app on this device and timed from what that app
+  /// reported (Android, with notification access).
+  static const external = 'external';
 }
 
 /// Who listening is credited to.

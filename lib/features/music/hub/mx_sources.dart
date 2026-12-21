@@ -17,6 +17,9 @@ class MxCaps {
     this.historyOnline = false,
     this.playlistFile = false,
     this.account = false,
+    this.embed = false,
+    this.otherApp = false,
+    this.api = false,
   });
 
   /// Audio plays in Prism's own player.
@@ -42,6 +45,15 @@ class MxCaps {
 
   /// Signing in to an account (needs a registered developer app).
   final bool account;
+
+  /// Plays inside Prism through the service's official embedded player.
+  final bool embed;
+
+  /// Its Android app's listening can be recorded (notification access).
+  final bool otherApp;
+
+  /// Search, exact lengths and playlist import with your own API key.
+  final bool api;
 }
 
 class MxSource {
@@ -92,10 +104,11 @@ const mxSources = <MxSource>[
     color: Color(0xFFFF4E45),
     hosts: ['music.youtube.com'],
     search: 'https://music.youtube.com/search?q={q}',
-    caps: MxCaps(links: true, linkDetails: true, searchOut: true, historyFile: true),
-    noteEn: 'YouTube Music has no public API for third-party players, so songs open in YouTube Music. Save links (details fill in automatically) and import your history from Google Takeout.',
+    caps: MxCaps(links: true, linkDetails: true, searchOut: true, historyFile: true, embed: true, otherApp: true, api: true),
+    noteEn:
+        'YouTube Music has no public API of its own, but its songs are YouTube videos: saved links play in Prism through YouTube’s embedded player. On Android, Prism can also record what you play in the YouTube Music app. Import older history from Google Takeout.',
     noteEs:
-        'YouTube Music no tiene una API pública para otros reproductores, así que las canciones se abren en YouTube Music. Guarda enlaces (los datos se rellenan solos) e importa tu historial desde Google Takeout.',
+        'YouTube Music no tiene API pública propia, pero sus canciones son vídeos de YouTube: los enlaces guardados suenan en Prism con el reproductor integrado de YouTube. En Android, Prism también puede registrar lo que escuchas en la app de YouTube Music. Importa el historial anterior desde Google Takeout.',
   ),
   MxSource(
     key: 'youtube',
@@ -104,9 +117,11 @@ const mxSources = <MxSource>[
     color: Color(0xFFFF0033),
     hosts: ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'],
     search: 'https://www.youtube.com/results?search_query={q}',
-    caps: MxCaps(links: true, linkDetails: true, searchOut: true, historyFile: true),
-    noteEn: 'Music videos, live performances and covers open in YouTube. Links fill in their title and thumbnail. Watch history imports from Google Takeout.',
-    noteEs: 'Los videoclips, directos y versiones se abren en YouTube. Los enlaces rellenan su título y miniatura. El historial se importa desde Google Takeout.',
+    caps: MxCaps(links: true, linkDetails: true, searchOut: true, historyFile: true, embed: true, otherApp: true, api: true),
+    noteEn:
+        'Music videos, live sets and covers play in Prism through YouTube’s embedded player (screen on, as YouTube requires). Add your own API key to search YouTube from Prism, get exact lengths and import playlists. Watch history comes from Google Takeout; the API doesn’t offer it.',
+    noteEs:
+        'Videoclips, directos y versiones suenan en Prism con el reproductor integrado de YouTube (con la pantalla encendida, como exige YouTube). Añade tu propia clave de API para buscar en YouTube desde Prism, obtener duraciones exactas e importar listas. El historial viene de Google Takeout; la API no lo ofrece.',
   ),
   MxSource(
     key: 'soundcloud',
@@ -115,10 +130,11 @@ const mxSources = <MxSource>[
     color: Color(0xFFFF7700),
     hosts: ['soundcloud.com', 'on.soundcloud.com', 'm.soundcloud.com'],
     search: 'https://soundcloud.com/search?q={q}',
-    caps: MxCaps(links: true, linkDetails: true, searchOut: true),
-    noteEn: 'Tracks, mixes and sets open in SoundCloud, and links fill in their details. Signing in and playing inside Prism need SoundCloud API access, which Prism doesn’t have yet.',
+    caps: MxCaps(links: true, linkDetails: true, searchOut: true, embed: true, otherApp: true),
+    noteEn:
+        'Tracks, mixes and sets play in Prism through SoundCloud’s embedded player, and links fill in their details. On Android, Prism can also record what you play in the SoundCloud app. Signing in needs SoundCloud API access, which isn’t open to new apps.',
     noteEs:
-        'Las pistas, mezclas y sets se abren en SoundCloud, y los enlaces rellenan sus datos. Iniciar sesión y reproducir dentro de Prism necesitan acceso a la API de SoundCloud, que Prism aún no tiene.',
+        'Pistas, mezclas y sets suenan en Prism con el reproductor integrado de SoundCloud, y los enlaces rellenan sus datos. En Android, Prism también puede registrar lo que escuchas en la app de SoundCloud. Iniciar sesión necesita acceso a la API de SoundCloud, que no está abierto a apps nuevas.',
   ),
   MxSource(
     key: 'spotify',
@@ -127,10 +143,10 @@ const mxSources = <MxSource>[
     color: Color(0xFF1ED760),
     hosts: ['open.spotify.com', 'spotify.link'],
     search: 'https://open.spotify.com/search/{q}',
-    caps: MxCaps(links: true, linkDetails: true, searchOut: true, historyFile: true),
-    noteEn: 'Songs open in Spotify. Import your full listening history from Spotify’s data export (Account › Privacy). Signing in needs a Spotify developer app, which isn’t set up yet.',
+    caps: MxCaps(links: true, linkDetails: true, searchOut: true, historyFile: true, otherApp: true),
+    noteEn: 'Songs open in Spotify. On Android, Prism can record what you play in the Spotify app. Import your full listening history from Spotify’s data export (Account › Privacy). Signing in needs a Spotify developer app, which isn’t set up yet.',
     noteEs:
-        'Las canciones se abren en Spotify. Importa todo tu historial desde la exportación de datos de Spotify (Cuenta › Privacidad). Iniciar sesión necesita una app de desarrollador de Spotify, que aún no está configurada.',
+        'Las canciones se abren en Spotify. En Android, Prism puede registrar lo que escuchas en la app de Spotify. Importa todo tu historial desde la exportación de datos de Spotify (Cuenta › Privacidad). Iniciar sesión necesita una app de desarrollador de Spotify, que aún no está configurada.',
   ),
   MxSource(
     key: 'appleMusic',
@@ -139,9 +155,9 @@ const mxSources = <MxSource>[
     color: Color(0xFFFA2D48),
     hosts: ['music.apple.com'],
     search: 'https://music.apple.com/search?term={q}',
-    caps: MxCaps(links: true, searchOut: true),
-    noteEn: 'Links open in Apple Music. Fill in the song details yourself.',
-    noteEs: 'Los enlaces se abren en Apple Music. Rellena tú los datos de la canción.',
+    caps: MxCaps(links: true, searchOut: true, otherApp: true),
+    noteEn: 'Links open in Apple Music. Fill in the song details yourself. On Android, Prism can record what you play in the Apple Music app.',
+    noteEs: 'Los enlaces se abren en Apple Music. Rellena tú los datos de la canción. En Android, Prism puede registrar lo que escuchas en la app de Apple Music.',
   ),
   MxSource(
     key: 'bandcamp',
@@ -161,9 +177,18 @@ const mxSources = <MxSource>[
     color: Color(0xFFA238FF),
     hosts: ['deezer.com', 'www.deezer.com', 'deezer.page.link'],
     search: 'https://www.deezer.com/search/{q}',
-    caps: MxCaps(links: true, searchOut: true),
-    noteEn: 'Links open in Deezer.',
-    noteEs: 'Los enlaces se abren en Deezer.',
+    caps: MxCaps(links: true, searchOut: true, otherApp: true),
+    noteEn: 'Links open in Deezer. On Android, Prism can record what you play in the Deezer app.',
+    noteEs: 'Los enlaces se abren en Deezer. En Android, Prism puede registrar lo que escuchas en la app de Deezer.',
+  ),
+  MxSource(
+    key: 'app',
+    name: 'Other apps',
+    icon: Icons.phone_android_rounded,
+    color: Color(0xFF7C8BA1),
+    caps: MxCaps(otherApp: true),
+    noteEn: 'Music played in other apps you choose on this Android device, such as Tidal, Amazon Music or your phone’s own player.',
+    noteEs: 'Música de otras apps que elijas en este dispositivo Android, como Tidal, Amazon Music o el reproductor del teléfono.',
   ),
   MxSource(
     key: 'lastfm',

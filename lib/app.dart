@@ -43,6 +43,7 @@ import 'package:prism_plurality/features/launch/launch_settings.dart';
 import 'package:prism_plurality/features/appearance/services/appearance_store.dart';
 import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/features/social/services/social_onboarding.dart';
+import 'package:prism_plurality/features/music/hub/mx_external.dart';
 import 'package:prism_plurality/features/music/hub/mx_tracker.dart';
 import 'package:prism_plurality/features/settings/services/new_nav_tabs.dart';
 import 'package:prism_plurality/features/automations/automation_engine.dart';
@@ -636,6 +637,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listen(socialOnboardingProvider, (_, _) {});
     ref.listen(newNavTabsOnboardingProvider, (_, _) {});
     ref.listen(listenTrackerProvider, (_, _) {});
+    ref.listen(externalListenSyncProvider, (_, _) {});
     ref.listen(automationBootProvider, (_, _) {});
     ref.listen(habitCenterBootProvider, (_, _) {});
     ref.listen(schoolBootProvider, (_, _) {});

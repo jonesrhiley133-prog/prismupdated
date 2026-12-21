@@ -115,6 +115,18 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/app_update_paths" />
         </provider>
+        <!-- Optional: lets Prism see what other music apps report as playing
+             (their media sessions), after the person grants notification
+             access in Music › Connections. Notifications are never read. -->
+        <service
+            android:name=".MediaListenerService"
+            android:exported="false"
+            android:label="Prism music listening"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
         <service
             android:name=".MusicPlaybackService"
             android:exported="false"

@@ -27,6 +27,7 @@ String originLabel(BuildContext c, String o) => switch (o) {
   MxOrigin.played => tr(c, 'Played in Prism', 'Reproducida en Prism'),
   MxOrigin.imported => tr(c, 'Imported', 'Importada'),
   MxOrigin.manual => tr(c, 'Logged by hand', 'Registrada a mano'),
+  MxOrigin.external => tr(c, 'Played in another app', 'Reproducida en otra app'),
   _ => tr(c, 'Older Prism play (start time only)', 'Escucha antigua de Prism (solo inicio)'),
 };
 
@@ -34,6 +35,7 @@ IconData originIcon(String o) => switch (o) {
   MxOrigin.played => Icons.verified_rounded,
   MxOrigin.imported => Icons.download_rounded,
   MxOrigin.manual => Icons.edit_note_rounded,
+  MxOrigin.external => Icons.phone_android_rounded,
   _ => Icons.history_toggle_off_rounded,
 };
 
@@ -218,7 +220,7 @@ class _MxHistoryPageState extends ConsumerState<MxHistoryPage> {
                 padding: const EdgeInsets.only(right: 6),
                 child: PrismChip(label: sourceName(s), selected: _source == s, onTap: () => setState(() => _source = _source == s ? null : s)),
               ),
-            for (final o in const [MxOrigin.played, MxOrigin.imported, MxOrigin.manual, MxOrigin.legacy])
+            for (final o in const [MxOrigin.played, MxOrigin.external, MxOrigin.imported, MxOrigin.manual, MxOrigin.legacy])
               if (all.any((e) => e.origin == o))
                 Padding(
                   padding: const EdgeInsets.only(right: 6),

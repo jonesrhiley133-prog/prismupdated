@@ -1,5 +1,6 @@
 import 'package:prism_plurality/features/headmates/headmate_tools.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
+import 'package:prism_plurality/features/music/hub/mx_connect.dart';
 import 'package:prism_plurality/features/music/hub/mx_data.dart';
 import 'package:prism_plurality/features/music/hub/mx_manage.dart';
 import 'package:prism_plurality/features/music/hub/mx_people.dart';
@@ -888,6 +889,7 @@ class _MxSearchPageState extends ConsumerState<MxSearchPage> {
               padding: const EdgeInsets.only(top: 18),
               child: Text(tr(context, 'Nothing in your library matches.', 'Nada en tu biblioteca coincide.'), style: theme.textTheme.bodyMedium),
             ),
+          YouTubeSearchSection(query: _q.text.trim()),
           MxHeading(tr(context, 'Search on', 'Buscar en'), top: 18),
           Wrap(
             spacing: 6,
