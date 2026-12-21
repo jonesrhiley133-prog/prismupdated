@@ -2,6 +2,15 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.90.0] - 2026-12-21
+
+### Added
+
+- **More pages in the nav bar.** Headmate tools, Care, Medical ID, Presences and Triggers are now tabs, so they're easier to find. If you've customised your nav bar, they're added to your extra tabs once, and you can move or hide them in Settings > Navigation.
+- **Swipe the nav bar.** The bottom bar now works like a phone's home screen. Swipe left for more pages of tabs, and the dots show which page you're on.
+- **Presences.** A new page for noting presences you sense: someone new, a feeling that isn't yours, a figure in the inner world. Each time, you note how they seemed to feel, how clearly you sensed them, how they seemed toward the system and who noticed. Presences can be marked as coming back, emerging, faded or identified as a headmate. Their patterns appear in **Statistics > Presences**: how often they're noticed, common feelings, time of day and new presences over time.
+- **Triggers.** A new Health section, also a tab of its own, where each headmate keeps track of their own triggers. Tap **I was triggered** to record what set it off, how strong it was, what happened, how long it lasted and what helped. Each trigger shows its history and what usually helps, and the page shows the last 30 days at a glance. Triggers are shared with Headmate tools > Triggers & glimmers.
+
 ## [0.89.0] - 2026-12-20
 
 ### Added
