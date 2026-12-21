@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/shared/widgets/prism_spinner.dart';
 import 'package:prism_plurality/features/care/care_needs.dart' show showNeedsCheck;
 import 'package:prism_plurality/domain/models/mood_entry.dart';
 import 'package:prism_plurality/features/dissociation/dx_data.dart';
@@ -68,7 +69,7 @@ class _CatchUpViewState extends ConsumerState<CatchUpView> {
     if (who == null) {
       return HubCard(child: Text(tr(context, 'Add headmates to use catch-up.', 'Añade headmates para ponerte al día.'), style: theme.textTheme.bodyMedium));
     }
-    if (!source.hasValue) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator.adaptive()));
+    if (!source.hasValue) return Padding(padding: const EdgeInsets.all(32), child: Center(child: PrismSpinner(color: Theme.of(context).colorScheme.primary)));
     final seenState = ref.watch(catchUpSeenProvider);
     final sessions = source.value!.sessions;
     final rawSince = catchUpSince(who, sessions, seenState.seen[who], now);

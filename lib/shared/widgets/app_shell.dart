@@ -1749,6 +1749,11 @@ class _FloatingNavBarState extends State<_FloatingNavBar>
   @override
   void didUpdateWidget(covariant _FloatingNavBar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentIndex != widget.currentIndex) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _syncPageToSelection();
+      });
+    }
     final idx = _primaryTabIndex;
     final primaryChanged = !_sameBranchIndices(
       widget.primaryTabs,
@@ -1791,6 +1796,8 @@ class _FloatingNavBarState extends State<_FloatingNavBar>
   void dispose() {
     _expandController.dispose();
     _pillController.dispose();
+    _pageController.dispose();
+    _pagePosition.dispose();
     super.dispose();
   }
 
@@ -1829,7 +1836,9 @@ class _FloatingNavBarState extends State<_FloatingNavBar>
   Widget _buildContent(BuildContext context, WidgetRef ref) {
     // Only the badge matters here; pending-op counts change on every write.
     final showSyncBadge = ref.watch(
-      syncStatusProvider.select((s) => s.hasQuarantinedItems || s.lastError != null),
+      syncStatusProvider.select(
+        (s) => s.hasQuarantinedItems || s.lastError != null,
+      ),
     );
     final habitsBadgeEnabled = ref.watch(habitsBadgeEnabledProvider);
     final dueCount = habitsBadgeEnabled ? ref.watch(dueHabitsCountProvider) : 0;
@@ -1955,147 +1964,183 @@ class _FloatingNavBarState extends State<_FloatingNavBar>
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.only(left: 12, right: 4),
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final availableForTabs =
-                                constraints.maxWidth - _kMoreButtonWidth;
-                            final segWidth =
-                                availableForTabs / widget.primaryTabs.length;
-                            final pillColor = _navSelectedPillColor(
-                              Theme.of(context),
-                            );
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _buildSwipePages(
+                                isDark: isDark,
+                                showSyncBadge: showSyncBadge,
+                                dueCount: dueCount,
+                                chatUnreadCount: chatUnreadCount,
+                                boardsBadge: boardsBadge,
+                                showLabels: showExpandedLabels,
+                                labelVisibility: labelVisibility,
+                                prominentIcons: prominentIcons,
+                                primaryPage: LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    final availableForTabs =
+                                        constraints.maxWidth;
+                                    final segWidth =
+                                        availableForTabs /
+                                        widget.primaryTabs.length;
+                                    final pillColor = _navSelectedPillColor(
+                                      Theme.of(context),
+                                    );
 
-                            final pillHeight = navBarPrimaryPillLayoutHeight(
-                              prominentIcons: prominentIcons,
-                            );
-                            final pillTop = navBarPrimaryPillLayoutTop(
-                              rowHeight: widget.rowHeight,
-                              prominentIcons: prominentIcons,
-                            );
-                            final pillPaintOffsetY =
-                                navBarPrimaryPillPaintOffsetY(
-                                  rowHeight: widget.rowHeight,
-                                  prominentIcons: prominentIcons,
-                                  labelVisibility: labelVisibility,
-                                );
-                            final pillScaleY = navBarPrimaryPillScaleY(
-                              prominentIcons: prominentIcons,
-                              labelVisibility: labelVisibility,
-                            );
-                            final pillWidth = prominentIcons
-                                ? math.min(
-                                    segWidth - 8,
-                                    kNavBarIconOnlySelectedItemPillWidth,
-                                  )
-                                : segWidth - 16;
-                            final contentOffsetX = navBarPrimaryContentOffsetX(
-                              segmentWidth: segWidth,
-                              prominentIcons: prominentIcons,
-                              pillWidth: pillWidth,
-                            );
-                            return Stack(
-                              children: [
-                                // Sliding pill (hidden when overflow tab selected)
-                                if (_primaryTabIndex >= 0)
-                                  AnimatedBuilder(
-                                    animation: _pillController,
-                                    builder: (context, child) {
-                                      final isRtl =
-                                          Directionality.of(context) ==
-                                          TextDirection.rtl;
-                                      final slot = isRtl
-                                          ? (widget.primaryTabs.length -
-                                                1 -
-                                                _pillController.value)
-                                          : _pillController.value;
-                                      return Transform.translate(
-                                        offset: Offset(
-                                          slot * segWidth +
-                                              _kNavBarPrimaryPillHorizontalInset,
-                                          0,
-                                        ),
-                                        child: child,
-                                      );
-                                    },
-                                    child: Padding(
-                                      padding: EdgeInsets.only(top: pillTop),
-                                      child: Transform.translate(
-                                        offset: Offset(0, pillPaintOffsetY),
-                                        child: Transform.scale(
-                                          key: const ValueKey(
-                                            'nav_selected_pill_transform',
-                                          ),
-                                          scaleY: pillScaleY,
-                                          child: DecoratedBox(
-                                            key: const ValueKey(
-                                              'nav_selected_pill',
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: pillColor,
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                    PrismShapes.of(
-                                                      context,
-                                                    ).radius(16),
-                                                  ),
-                                            ),
-                                            child: SizedBox(
-                                              width: pillWidth,
-                                              height: pillHeight,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                Row(
-                                  children: [
-                                    // 5 primary tab icons
-                                    ...List.generate(
-                                      widget.primaryTabs.length,
-                                      (i) {
-                                        final tab = widget.primaryTabs[i];
-                                        final isSelected =
-                                            i == _primaryTabIndex;
-                                        return Expanded(
-                                          child: _NavBarItem(
-                                            tab: tab,
-                                            label: widget.primaryLabels[i],
-                                            isSelected: isSelected,
-                                            accentColor: widget.accentColor,
-                                            isDark: isDark,
-                                            showSyncBadge: showSyncBadge,
-                                            habitsDueCount: dueCount,
-                                            chatUnreadCount: chatUnreadCount,
-                                            boardsBadge: boardsBadge,
-                                            rowHeight: widget.rowHeight,
-                                            showLabel: showExpandedLabels,
-                                            labelVisibility: labelVisibility,
-                                            prominentIcon: prominentIcons,
-                                            horizontalContentOffset:
-                                                contentOffsetX,
-                                            onTap: () => _handleTap(i),
-                                          ),
+                                    final pillHeight =
+                                        navBarPrimaryPillLayoutHeight(
+                                          prominentIcons: prominentIcons,
                                         );
-                                      },
-                                    ),
-                                    // Compact More/close trigger on trailing edge
-                                    _MoreTrigger(
-                                      isExpanded: _expanded,
-                                      isHighlighted:
-                                          _expanded || overflowSelected,
-                                      animationValue: t,
-                                      accentColor: widget.accentColor,
-                                      isDark: isDark,
+                                    final pillTop = navBarPrimaryPillLayoutTop(
                                       rowHeight: widget.rowHeight,
-                                      prominentIcon: prominentIcons,
-                                      onTap: _toggleExpand,
-                                    ),
-                                  ],
+                                      prominentIcons: prominentIcons,
+                                    );
+                                    final pillPaintOffsetY =
+                                        navBarPrimaryPillPaintOffsetY(
+                                          rowHeight: widget.rowHeight,
+                                          prominentIcons: prominentIcons,
+                                          labelVisibility: labelVisibility,
+                                        );
+                                    final pillScaleY = navBarPrimaryPillScaleY(
+                                      prominentIcons: prominentIcons,
+                                      labelVisibility: labelVisibility,
+                                    );
+                                    final pillWidth = prominentIcons
+                                        ? math.min(
+                                            segWidth - 8,
+                                            kNavBarIconOnlySelectedItemPillWidth,
+                                          )
+                                        : segWidth - 16;
+                                    final contentOffsetX =
+                                        navBarPrimaryContentOffsetX(
+                                          segmentWidth: segWidth,
+                                          prominentIcons: prominentIcons,
+                                          pillWidth: pillWidth,
+                                        );
+                                    return Stack(
+                                      children: [
+                                        // Sliding pill (hidden when overflow tab selected)
+                                        if (_primaryTabIndex >= 0)
+                                          AnimatedBuilder(
+                                            animation: _pillController,
+                                            builder: (context, child) {
+                                              final isRtl =
+                                                  Directionality.of(context) ==
+                                                  TextDirection.rtl;
+                                              final slot = isRtl
+                                                  ? (widget.primaryTabs.length -
+                                                        1 -
+                                                        _pillController.value)
+                                                  : _pillController.value;
+                                              return Transform.translate(
+                                                offset: Offset(
+                                                  slot * segWidth +
+                                                      _kNavBarPrimaryPillHorizontalInset,
+                                                  0,
+                                                ),
+                                                child: child,
+                                              );
+                                            },
+                                            child: Padding(
+                                              padding: EdgeInsets.only(
+                                                top: pillTop,
+                                              ),
+                                              child: Transform.translate(
+                                                offset: Offset(
+                                                  0,
+                                                  pillPaintOffsetY,
+                                                ),
+                                                child: Transform.scale(
+                                                  key: const ValueKey(
+                                                    'nav_selected_pill_transform',
+                                                  ),
+                                                  scaleY: pillScaleY,
+                                                  child: DecoratedBox(
+                                                    key: const ValueKey(
+                                                      'nav_selected_pill',
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: pillColor,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            PrismShapes.of(
+                                                              context,
+                                                            ).radius(16),
+                                                          ),
+                                                    ),
+                                                    child: SizedBox(
+                                                      width: pillWidth,
+                                                      height: pillHeight,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        Row(
+                                          children: [
+                                            // 5 primary tab icons
+                                            ...List.generate(
+                                              widget.primaryTabs.length,
+                                              (i) {
+                                                final tab =
+                                                    widget.primaryTabs[i];
+                                                final isSelected =
+                                                    i == _primaryTabIndex;
+                                                return Expanded(
+                                                  child: _NavBarItem(
+                                                    tab: tab,
+                                                    label:
+                                                        widget.primaryLabels[i],
+                                                    isSelected: isSelected,
+                                                    accentColor:
+                                                        widget.accentColor,
+                                                    isDark: isDark,
+                                                    showSyncBadge:
+                                                        showSyncBadge,
+                                                    habitsDueCount: dueCount,
+                                                    chatUnreadCount:
+                                                        chatUnreadCount,
+                                                    boardsBadge: boardsBadge,
+                                                    rowHeight: widget.rowHeight,
+                                                    showLabel:
+                                                        showExpandedLabels,
+                                                    labelVisibility:
+                                                        labelVisibility,
+                                                    prominentIcon:
+                                                        prominentIcons,
+                                                    horizontalContentOffset:
+                                                        contentOffsetX,
+                                                    onTap: () => _handleTap(i),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    );
+                                  },
                                 ),
-                              ],
-                            );
-                          },
+                              ),
+                            ),
+                            // Compact More/close trigger on trailing edge.
+                            // Its own semantics node, so its label doesn't
+                            // merge into the bar's.
+                            Semantics(
+                              container: true,
+                              child: _MoreTrigger(
+                                isExpanded: _expanded,
+                                isHighlighted: _expanded || overflowSelected,
+                                animationValue: t,
+                                accentColor: widget.accentColor,
+                                isDark: isDark,
+                                rowHeight: widget.rowHeight,
+                                prominentIcon: prominentIcons,
+                                onTap: _toggleExpand,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -2204,6 +2249,142 @@ class _FloatingNavBarState extends State<_FloatingNavBar>
           ],
         );
       },
+    );
+  }
+
+  // ── Swipeable pages ──
+  // The bottom row pages like a phone home screen: page 0 is the primary
+  // tabs, later pages hold the overflow tabs in groups of the same size.
+
+  int get _perPage => math.max(4, widget.primaryTabs.length);
+  int get _pageCount => widget.overflowTabs.isEmpty
+      ? 1
+      : 1 + (widget.overflowTabs.length / _perPage).ceil();
+
+  int _pageOfCurrent() {
+    final o = _overflowTabIndex;
+    return o < 0 ? 0 : 1 + o ~/ _perPage;
+  }
+
+  late final PageController _pageController = PageController(
+    initialPage: _pageOfCurrent(),
+  );
+  late final ValueNotifier<double> _pagePosition = ValueNotifier(
+    _pageOfCurrent().toDouble(),
+  );
+
+  void _syncPageToSelection() {
+    if (!_pageController.hasClients) return;
+    final target = _pageOfCurrent().clamp(0, _pageCount - 1);
+    if ((_pageController.page ?? 0).round() == target) return;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    if (reduceMotion) {
+      _pageController.jumpToPage(target);
+    } else {
+      _pageController.animateToPage(
+        target,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  Widget _buildSwipePages({
+    required Widget primaryPage,
+    required bool isDark,
+    required bool showSyncBadge,
+    required int dueCount,
+    required int chatUnreadCount,
+    required int boardsBadge,
+    required bool showLabels,
+    required double labelVisibility,
+    required bool prominentIcons,
+  }) {
+    final count = _pageCount;
+    if (count <= 1) return primaryPage;
+    final cs = Theme.of(context).colorScheme;
+    return Stack(
+      children: [
+        NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (n.metrics is PageMetrics) {
+              _pagePosition.value = (n.metrics as PageMetrics).page ?? 0;
+            }
+            return false;
+          },
+          child: PageView.builder(
+            key: const ValueKey('nav_swipe_pages'),
+            controller: _pageController,
+            itemCount: count,
+            onPageChanged: (_) => Haptics.selection(),
+            itemBuilder: (context, page) {
+              if (page == 0) return primaryPage;
+              final start = (page - 1) * _perPage;
+              final end = math.min(
+                start + _perPage,
+                widget.overflowTabs.length,
+              );
+              return Row(
+                children: [
+                  for (var i = start; i < end; i++)
+                    Expanded(
+                      child: _NavBarItem(
+                        tab: widget.overflowTabs[i],
+                        label: widget.overflowLabels[i],
+                        isSelected: i == _overflowTabIndex,
+                        accentColor: widget.accentColor,
+                        isDark: isDark,
+                        showSyncBadge: showSyncBadge,
+                        habitsDueCount: dueCount,
+                        chatUnreadCount: chatUnreadCount,
+                        boardsBadge: boardsBadge,
+                        rowHeight: widget.rowHeight,
+                        showLabel: showLabels,
+                        labelVisibility: labelVisibility,
+                        prominentIcon: prominentIcons,
+                        showItemPill: true,
+                        onTap: () => _handleTap(widget.primaryTabs.length + i),
+                      ),
+                    ),
+                  for (var i = end; i < start + _perPage; i++)
+                    const Expanded(child: SizedBox.shrink()),
+                ],
+              );
+            },
+          ),
+        ),
+        // Page dots along the bottom edge.
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 3,
+          child: IgnorePointer(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _pagePosition,
+              builder: (context, pos, _) => Row(
+                key: const ValueKey('nav_page_dots'),
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < count; i++)
+                    Container(
+                      width: 4 + 6 * (1 - (pos - i).abs()).clamp(0.0, 1.0),
+                      height: 4,
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                      decoration: BoxDecoration(
+                        color: Color.lerp(
+                          cs.onSurfaceVariant.withValues(alpha: 0.35),
+                          widget.accentColor,
+                          (1 - (pos - i).abs()).clamp(0.0, 1.0),
+                        ),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -2747,7 +2928,9 @@ class _FloatingSidebar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Only the badge matters here; pending-op counts change on every write.
     final showSyncBadge = ref.watch(
-      syncStatusProvider.select((s) => s.hasQuarantinedItems || s.lastError != null),
+      syncStatusProvider.select(
+        (s) => s.hasQuarantinedItems || s.lastError != null,
+      ),
     );
     final habitsBadgeEnabled = ref.watch(habitsBadgeEnabledProvider);
     final dueCount = habitsBadgeEnabled ? ref.watch(dueHabitsCountProvider) : 0;
@@ -3113,7 +3296,9 @@ class _WebSidebar extends ConsumerWidget {
     final isDark = theme.brightness == Brightness.dark;
     // Only the badge matters here; pending-op counts change on every write.
     final showSyncBadge = ref.watch(
-      syncStatusProvider.select((s) => s.hasQuarantinedItems || s.lastError != null),
+      syncStatusProvider.select(
+        (s) => s.hasQuarantinedItems || s.lastError != null,
+      ),
     );
     final habitsBadgeEnabled = ref.watch(habitsBadgeEnabledProvider);
     final dueCount = habitsBadgeEnabled ? ref.watch(dueHabitsCountProvider) : 0;
@@ -3743,9 +3928,13 @@ class _BranchTransitionState extends State<BranchTransition>
   // The fade is the costly part (the whole page goes through an offscreen
   // layer while it runs), so it's short and starts part-way in; the slide
   // carries the rest of the motion.
-  late final Animation<double> _fade = Tween<double>(begin: 0.4, end: 1).animate(
-    CurvedAnimation(parent: _c, curve: const Interval(0, 0.45, curve: Curves.easeOut)),
-  );
+  late final Animation<double> _fade = Tween<double>(begin: 0.4, end: 1)
+      .animate(
+        CurvedAnimation(
+          parent: _c,
+          curve: const Interval(0, 0.45, curve: Curves.easeOut),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => FadeTransition(

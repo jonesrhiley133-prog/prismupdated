@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:prism_plurality/shared/widgets/prism_spinner.dart';
 import 'package:flutter/services.dart';
 
 import 'package:prism_plurality/features/members/field_studio/providers/field_studio_controller.dart';
@@ -200,11 +201,11 @@ class _CustomFieldStudioScreenState
               ),
               actions: [
                 if (!state.originalsLoaded)
-                  const Padding(
-                    padding: EdgeInsets.all(8),
+                  Padding(
+                    padding: const EdgeInsets.all(8),
                     child: SizedBox.square(
                       dimension: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: PrismSpinner(color: Theme.of(context).colorScheme.primary, size: 16),
                     ),
                   ),
               ],

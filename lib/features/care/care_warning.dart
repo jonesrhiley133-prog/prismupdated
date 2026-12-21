@@ -1,4 +1,5 @@
 import 'package:prism_plurality/features/care/care_data.dart';
+import 'package:prism_plurality/shared/widgets/prism_spinner.dart';
 import 'package:prism_plurality/features/care/care_needs.dart';
 import 'package:prism_plurality/features/health/hub/health_hub_data.dart';
 import 'package:prism_plurality/features/insights/views/cross_patterns_section.dart';
@@ -212,7 +213,7 @@ class HeadsUpView extends ConsumerWidget {
           title: tr(context, 'This week against your usual', 'Esta semana frente a lo habitual'),
           icon: PhosphorIcons.chartLineUp(),
           child: readings == null
-              ? const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator()))
+              ? Padding(padding: const EdgeInsets.all(12), child: Center(child: PrismSpinner(color: cs.primary)))
               : readings.isEmpty
               ? Text(
                   tr(context, 'Not enough logged yet. Readings appear after a few weeks of sleep, mood, fronting or other logs.', 'Aún no hay suficientes registros. Aparecen tras unas semanas de sueño, ánimo, frente u otros registros.'),

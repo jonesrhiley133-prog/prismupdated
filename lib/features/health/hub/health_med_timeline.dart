@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/shared/widgets/prism_spinner.dart';
 import 'package:prism_plurality/features/health/health_model.dart';
 import 'package:prism_plurality/features/health/health_widgets.dart';
 import 'package:prism_plurality/features/health/hub/health_hub_data.dart';
@@ -441,7 +442,7 @@ class MedBeforeAfter extends ConsumerWidget {
     final now = DateTime.now();
     final until = at.add(const Duration(days: 14));
     final days = ref.watch(crossPatternDaysProvider(DateTime(until.year, until.month, until.day).isAfter(now) ? DateTime(now.year, now.month, now.day) : DateTime(until.year, until.month, until.day)));
-    if (days == null) return const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator.adaptive()));
+    if (days == null) return Padding(padding: const EdgeInsets.all(12), child: Center(child: PrismSpinner(color: Theme.of(context).colorScheme.primary)));
     final rows = compareAround(days, at);
     String fmt(EffectRow r, double v) => switch (r.measure) {
       EffectMeasure.sleep => '${v.toStringAsFixed(1)} h',
