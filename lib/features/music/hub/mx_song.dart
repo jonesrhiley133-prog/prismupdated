@@ -210,7 +210,7 @@ class _SongPage extends ConsumerWidget {
             ),
           ],
         ),
-        if (t.url != null && !t.isStream) ...[
+        if (t.url != null && !t.byAddress) ...[
           const SizedBox(height: 8),
           Text(
             tr(

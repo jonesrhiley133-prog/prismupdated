@@ -6,6 +6,17 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.93.0',
+    date: DateTime(2026, 12, 21),
+    features: const [
+      LocalizedText('Music on your phone (Android). The first time you open Music, Prism asks once whether it can use the music already on your phone. Say yes and every song shows up in your library within seconds, with no importing: nothing is copied, and songs play from where they are, offline, with every listen timed as usual.'),
+      LocalizedText('New songs you add to the phone appear by themselves, and songs you delete from the phone leave Prism, whenever you come back to the app. Covers come from the phone too.'),
+      LocalizedText('Ringtones, voice notes and other clips under 30 seconds are left out, and songs you\'d already imported as files aren\'t added twice.'),
+      LocalizedText('Removing a phone song from Prism never deletes it from the phone. Bring back removed songs restores them, and Stop using takes them all out of Prism without touching the files.'),
+      LocalizedText('Find it in Music › Settings, the Connections page and the Add music sheet. If Android stops asking, Prism explains how to allow it in Android\'s settings.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.92.0',
     date: DateTime(2026, 12, 21),
     features: const [

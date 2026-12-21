@@ -200,6 +200,10 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.prismplural.prism/device_music")
+            .setMethodCallHandler { call, result ->
+                DeviceMusic.handle(applicationContext, call.method, call.arguments as? Map<*, *>, result)
+            }
         ExternalMusic.channel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "com.prismplural.prism/external_music",

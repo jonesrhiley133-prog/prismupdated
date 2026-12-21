@@ -1,5 +1,6 @@
 import 'package:prism_plurality/features/headmates/headmate_tools.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
+import 'package:prism_plurality/features/music/hub/mx_device.dart';
 import 'package:prism_plurality/features/music/hub/mx_connect.dart';
 import 'package:prism_plurality/features/music/hub/mx_data.dart';
 import 'package:prism_plurality/features/music/hub/mx_manage.dart';
@@ -118,7 +119,11 @@ class MxListenPage extends ConsumerWidget {
             style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
-          PrismButton(label: tr(context, 'Add music', 'Añadir música'), icon: Icons.add_rounded, tone: PrismButtonTone.filled, expanded: true, onPressed: () => showAddMusic(context)),
+          if (deviceMusicSupported && !ref.watch(deviceMusicProvider).on) ...[
+            PrismButton(label: tr(context, 'Use the music on this phone', 'Usar la música del teléfono'), icon: Icons.smartphone_rounded, tone: PrismButtonTone.filled, expanded: true, onPressed: () => askForDeviceMusic(context, ref)),
+            const SizedBox(height: 8),
+          ],
+          PrismButton(label: tr(context, 'Add music', 'Añadir música'), icon: Icons.add_rounded, tone: deviceMusicSupported && !ref.watch(deviceMusicProvider).on ? PrismButtonTone.outlined : PrismButtonTone.filled, expanded: true, onPressed: () => showAddMusic(context)),
         ],
       );
     }

@@ -89,6 +89,15 @@ const mxSources = <MxSource>[
     noteEs: 'Archivos de audio en este dispositivo. Prism guarda su propia copia, los reproduce sin conexión y cronometra cada escucha.',
   ),
   MxSource(
+    key: 'device',
+    name: 'On this phone',
+    icon: Icons.smartphone_rounded,
+    color: Color(0xFF7FA7C9),
+    caps: MxCaps(playsInPrism: true),
+    noteEn: 'Music already on this Android phone, found automatically once you allow access. Nothing is copied: songs play from where they are, offline, and every listen is timed.',
+    noteEs: 'La música que ya está en este teléfono Android, encontrada sola cuando permites el acceso. No se copia nada: suenan desde donde están, sin conexión, y cada escucha se cronometra.',
+  ),
+  MxSource(
     key: 'stream',
     name: 'Audio streams',
     icon: Icons.radio_rounded,

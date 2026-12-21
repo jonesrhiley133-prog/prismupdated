@@ -413,16 +413,17 @@ class MusicController extends Notifier<MusicState> {
       state = state.copyWith(loaded: false, playing: false, error: track.title);
       return false;
     }
-    final path = track.isStream ? track.url! : trackFilePath(dir, track);
+    final path = track.byAddress ? track.url! : trackFilePath(dir, track);
     state = state.copyWith(
       loaded: false,
       durationMs: track.durationMs,
       clearError: true,
     );
     try {
-      if (!track.isStream && !kIsWeb && !File(path).existsSync())
+      if (!track.byAddress && !kIsWeb && !File(path).existsSync())
         throw const FileSystemException('missing');
-      final d = track.isStream ? await _engine.loadUrl(path) : await _engine.load(path, position: position);
+      final d = track.byAddress ? await _engine.loadUrl(path) : await _engine.load(path, position: position);
+      if (track.byAddress && position > Duration.zero) await _engine.seek(position);
       if (!track.isStream && _speed != 1) await _engine.setSpeed(_speed);
       if (token != _loadToken)
         return false; // a newer request replaced this one

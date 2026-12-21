@@ -7,6 +7,7 @@ import 'package:prism_plurality/core/diagnostics/perf_probe.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:prism_plurality/features/music/models/music_models.dart';
@@ -243,6 +244,9 @@ class MusicLibraryNotifier extends AsyncNotifier<MusicLibrary> {
     final lib = await _cur();
     final t = lib.track(id);
     if (t == null) return;
+    // A song on the phone is only taken out of Prism, never deleted from
+    // the phone, and stays out when the phone's music is read again.
+    if (t.isDevice && t.url != null) await hideDeviceSong(t.url!);
     for (final f in [
       if (t.file.isNotEmpty) p.join(_dir.path, 'files', t.file),
       if (t.art != null) p.join(_dir.path, 'art', t.art!),
@@ -375,6 +379,84 @@ class MusicLibraryNotifier extends AsyncNotifier<MusicLibrary> {
     return ids;
   }
 
+  /// Brings the library in line with the music on the phone: new songs are
+  /// added, songs no longer there are removed. Edits made in Prism are kept.
+  Future<({int added, int removed})> syncDeviceSongs(List<DeviceSong> songs) async {
+    final lib = await _cur();
+    final hidden = await hiddenDeviceSongs();
+    final plan = planDeviceSync(lib, songs, hidden);
+    if (plan.add.isEmpty && plan.remove.isEmpty && plan.update.isEmpty) return (added: 0, removed: 0);
+    final now = DateTime.now();
+    final added = [
+      for (final d in plan.add)
+        Track(
+          id: _uuid.v4(),
+          file: '',
+          title: d.title,
+          artist: d.artist,
+          album: d.album,
+          durationMs: d.durationMs,
+          addedAt: d.added ?? now,
+          source: 'device',
+          url: d.uri,
+          genre: d.genre,
+          year: d.year,
+        ),
+    ];
+    final updates = {for (final t in plan.update) t.id: t};
+    await _save(
+      lib.copyWith(
+        tracks: [
+          for (final t in lib.tracks)
+            if (!plan.remove.contains(t.id)) updates[t.id] ?? t,
+          ...added,
+        ],
+        playlists: [
+          for (final pl in lib.playlists) pl.copyWith(trackIds: [for (final x in pl.trackIds) if (!plan.remove.contains(x)) x]),
+        ],
+      ),
+    );
+    for (final t in lib.tracks) {
+      if (plan.remove.contains(t.id) && t.art != null) {
+        try {
+          await File(p.join(_dir.path, 'art', t.art!)).delete();
+        } catch (_) {}
+      }
+    }
+    return (added: added.length, removed: plan.remove.length);
+  }
+
+  /// Takes every phone song out of Prism (when access is turned off).
+  Future<int> removeDeviceSongs() async {
+    final lib = await _cur();
+    final gone = {for (final t in lib.tracks) if (t.isDevice) t.id};
+    if (gone.isEmpty) return 0;
+    await _save(
+      lib.copyWith(
+        tracks: [for (final t in lib.tracks) if (!gone.contains(t.id)) t],
+        playlists: [for (final pl in lib.playlists) pl.copyWith(trackIds: [for (final x in pl.trackIds) if (!gone.contains(x)) x])],
+      ),
+    );
+    return gone.length;
+  }
+
+  /// Saves several covers at once (track id → image bytes).
+  Future<void> setArtMany(Map<String, Uint8List> art) async {
+    if (art.isEmpty) return;
+    final lib = await _cur();
+    final changed = <Track>[];
+    for (final e in art.entries) {
+      final t = lib.track(e.key);
+      if (t == null || e.value.isEmpty) continue;
+      final name = '${t.id}-${DateTime.now().millisecondsSinceEpoch}.img';
+      try {
+        await File(p.join(_dir.path, 'art', name)).writeAsBytes(e.value);
+        changed.add(t.copyWith(art: name));
+      } catch (_) {}
+    }
+    await updateTracks(changed);
+  }
+
   Future<void> updateTracks(Iterable<Track> changed) async {
     final lib = await _cur();
     final m = {for (final t in changed) t.id: t};
@@ -451,6 +533,77 @@ class MusicLibraryNotifier extends AsyncNotifier<MusicLibrary> {
 
 /// Same recording, as far as names go: case and spacing don't matter, but
 /// anything else (remix, live, sped up…) keeps songs apart.
+/// A song in the phone's music index.
+class DeviceSong {
+  const DeviceSong({required this.id, required this.uri, required this.title, this.artist = '', this.album = '', this.durationMs = 0, this.added, this.year, this.genre = '', this.folder = ''});
+
+  static DeviceSong? fromMap(Object? m) {
+    if (m is! Map || m['uri'] is! String || m['id'] is! num) return null;
+    int n(Object? v) => v is num ? v.toInt() : 0;
+    final added = n(m['added']);
+    final year = n(m['year']);
+    return DeviceSong(
+      id: n(m['id']),
+      uri: m['uri'] as String,
+      title: '${m['title'] ?? ''}'.trim(),
+      artist: '${m['artist'] ?? ''}'.trim(),
+      album: '${m['album'] ?? ''}'.trim(),
+      durationMs: n(m['duration']),
+      added: added > 0 ? DateTime.fromMillisecondsSinceEpoch(added * 1000) : null,
+      year: year > 0 ? year : null,
+      genre: '${m['genre'] ?? ''}'.trim(),
+      folder: '${m['folder'] ?? ''}'.trim(),
+    );
+  }
+
+  final int id;
+  final String uri;
+  final String title;
+  final String artist;
+  final String album;
+  final int durationMs;
+  final DateTime? added;
+  final int? year;
+  final String genre;
+  final String folder;
+}
+
+/// What a phone-music sync changes. Short clips (under 30 seconds, mostly
+/// ringtones and voice notes) are left out, as are songs the person took
+/// out of Prism and songs already imported into Prism as files.
+({List<DeviceSong> add, Set<String> remove, List<Track> update}) planDeviceSync(MusicLibrary lib, List<DeviceSong> songs, Set<String> hidden, {int minMs = 30000}) {
+  final byUri = {for (final t in lib.tracks) if (t.isDevice && t.url != null) t.url!: t};
+  final copies = {for (final t in lib.tracks) if (t.isLocal) trackKey(t.title, t.artist)};
+  final keep = <String>{};
+  final add = <DeviceSong>[];
+  final update = <Track>[];
+  for (final d in songs) {
+    if (d.title.isEmpty || hidden.contains(d.uri) || (d.durationMs > 0 && d.durationMs < minMs)) continue;
+    final have = byUri[d.uri];
+    if (have != null) {
+      keep.add(d.uri);
+      if (have.durationMs == 0 && d.durationMs > 0) update.add(have.copyWith(durationMs: d.durationMs));
+      continue;
+    }
+    if (copies.contains(trackKey(d.title, d.artist))) continue;
+    add.add(d);
+    keep.add(d.uri);
+  }
+  final remove = {for (final e in byUri.entries) if (!keep.contains(e.key)) e.value.id};
+  return (add: add, remove: remove, update: update);
+}
+
+const _hiddenKey = 'music_device_hidden';
+
+Future<Set<String>> hiddenDeviceSongs() async => ((await SharedPreferences.getInstance()).getStringList(_hiddenKey) ?? const []).toSet();
+
+Future<void> hideDeviceSong(String uri) async {
+  final p = await SharedPreferences.getInstance();
+  await p.setStringList(_hiddenKey, {...?p.getStringList(_hiddenKey), uri}.toList());
+}
+
+Future<void> clearHiddenDeviceSongs() async => (await SharedPreferences.getInstance()).remove(_hiddenKey);
+
 String trackKey(String title, String artist) =>
     '${title.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ')}|${artist.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ')}';
 

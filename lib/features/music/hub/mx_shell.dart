@@ -1,4 +1,5 @@
 import 'package:prism_plurality/features/music/hub/mx_data.dart';
+import 'package:prism_plurality/features/music/hub/mx_device.dart';
 import 'package:prism_plurality/features/music/hub/mx_history.dart';
 import 'package:prism_plurality/features/music/hub/mx_home.dart';
 import 'package:prism_plurality/features/music/hub/mx_manage.dart';
@@ -23,6 +24,17 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
   late String _page = widget.initialPage;
 
   void _open(String page) => setState(() => _page = page);
+
+  bool _offered = false;
+
+  /// First time Music opens on Android: offer the phone's own music once.
+  void _maybeOffer(DeviceMusicState s) {
+    if (_offered || !s.loaded || s.asked || s.on || !deviceMusicSupported) return;
+    _offered = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeOfferDeviceMusic(context, ref);
+    });
+  }
 
   Future<void> _more() async {
     final pick = await PrismSheet.show<String>(
@@ -63,6 +75,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _maybeOffer(ref.watch(deviceMusicProvider));
     // Keep the listening tracker alive while Music is open, too.
     ref.watch(listenTrackerProvider);
     final settings = ref.watch(mxSettingsProvider);

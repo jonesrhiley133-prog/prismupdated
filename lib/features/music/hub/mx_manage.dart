@@ -8,6 +8,7 @@ import 'package:prism_plurality/features/headmates/headmate_tools.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/music/hub/mx_connect.dart';
 import 'package:prism_plurality/features/music/hub/mx_data.dart';
+import 'package:prism_plurality/features/music/hub/mx_device.dart';
 import 'package:prism_plurality/features/music/hub/mx_external.dart';
 import 'package:prism_plurality/features/music/hub/mx_youtube.dart';
 import 'package:prism_plurality/features/music/hub/mx_history.dart';
@@ -48,6 +49,16 @@ class _AddMusic extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (deviceMusicSupported && !(ref.watch(deviceMusicProvider).on && ref.watch(deviceMusicProvider).granted))
+            ListTileLike(
+              icon: Icons.smartphone_rounded,
+              label: tr(context, 'Music on this phone', 'Música de este teléfono'),
+              subtitle: tr(context, 'Allow access once: every song appears, no importing.', 'Permite el acceso una vez: aparecen todas, sin importar.'),
+              onTap: () async {
+                await askForDeviceMusic(context, ref);
+                if (context.mounted) Navigator.of(context).pop();
+              },
+            ),
           ListTileLike(
             icon: Icons.audio_file_rounded,
             label: tr(context, 'Audio files', 'Archivos de audio'),
@@ -1522,6 +1533,7 @@ class MxConnectionsPage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
+        if (deviceMusicSupported) ...[const DeviceMusicCard(), const SizedBox(height: 12)],
         if (externalMusicSupported) ...[const OtherAppsCard(), const SizedBox(height: 12)],
         const YouTubeKeyCard(),
         const SizedBox(height: 12),
@@ -1701,6 +1713,7 @@ class _SettingsState extends ConsumerState<_Settings> {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
       children: [
         PrismSheetTopBar(title: tr(context, 'Music settings', 'Ajustes de Música')),
+        if (deviceMusicSupported) ...[const DeviceMusicCard(), const SizedBox(height: 8)],
         // Playback
         MxHeading(tr(context, 'Playback', 'Reproducción'), top: 4),
         HmLabel(tr(context, 'Speed (local files)', 'Velocidad (archivos locales)'), top: 0),

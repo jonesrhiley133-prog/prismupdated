@@ -128,7 +128,7 @@ class MxTrackRow extends ConsumerWidget {
                       ),
                       Row(
                         children: [
-                          if (!track.isLocal) ...[SourceMark(track.source), const SizedBox(width: 4)],
+                          if (!track.isLocal && !track.isDevice) ...[SourceMark(track.source), const SizedBox(width: 4)],
                           Expanded(
                             child: Text(
                               subtitle ?? [if (track.artist.isNotEmpty) track.artist else tr(context, 'Unknown artist', 'Artista desconocido'), if (track.album.isNotEmpty) track.album].join(' · '),
@@ -210,7 +210,7 @@ class MxCard extends ConsumerWidget {
                           child: Text(badge!, style: theme.textTheme.labelSmall?.copyWith(color: Colors.white)),
                         ),
                       ),
-                    if (track != null && !track!.isLocal)
+                    if (track != null && !track!.isLocal && !track!.isDevice)
                       Positioned(
                         right: 6,
                         bottom: 6,
@@ -491,7 +491,7 @@ class _MxTrackMenu extends ConsumerWidget {
             ),
           ),
           item(Icons.info_outline_rounded, tr(context, 'Song page', 'Página de la canción'), () async => showSongPage(context, t.id)),
-          if (t.url != null && !t.isStream)
+          if (t.url != null && !t.byAddress)
             item(mxSource(t.source).icon, tr(context, 'Open in ${mxSource(t.source).name}', 'Abrir en ${mxSource(t.source).name}'), () => openMusicLink(context, t.url!)),
           if (t.playable) ...[
             item(Icons.playlist_play_rounded, context.l10n.musPlayNext, () => c.playNext(t.id)),

@@ -43,8 +43,9 @@ class Track {
 
   final String id;
 
-  /// Where it comes from: 'local' (a file Prism keeps), 'stream' (an audio
-  /// address Prism can play) or a service key such as 'youtube'.
+  /// Where it comes from: 'local' (a file Prism keeps), 'device' (music
+  /// already on the phone, played where it is), 'stream' (an audio address
+  /// Prism can play) or a service key such as 'youtube'.
   final String source;
 
   /// Web address for streams and service links.
@@ -56,9 +57,13 @@ class Track {
 
   bool get isLocal => source == 'local';
   bool get isStream => source == 'stream';
+  bool get isDevice => source == 'device';
 
-  /// Plays inside Prism (a local file or an audio stream).
-  bool get playable => isLocal || isStream;
+  /// Played from an address rather than Prism's own copy.
+  bool get byAddress => isStream || isDevice;
+
+  /// Plays inside Prism (a local file, a song on the phone or a stream).
+  bool get playable => isLocal || isStream || isDevice;
 
   /// File name inside the music folder (Prism keeps its own copy).
   final String file;
