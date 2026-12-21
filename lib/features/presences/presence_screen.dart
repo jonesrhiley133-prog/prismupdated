@@ -112,7 +112,7 @@ class PresencesView extends ConsumerWidget {
                 height: 42,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: cs.primary.withValues(alpha: 0.14), shape: BoxShape.circle),
-                child: Text(p.emoji ?? '✦', style: TextStyle(fontSize: 20, color: cs.primary)),
+                child: Text(p.emoji ?? '✨', style: TextStyle(fontSize: 20, color: cs.primary)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -428,7 +428,7 @@ class _ProfileSheet extends ConsumerStatefulWidget {
 }
 
 class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
-  static const _emojis = ['✦', '🌫️', '🌙', '🕯️', '🦋', '🐾', '🌱', '🔥', '❄️', '👁️', '🧩', '🎈'];
+  static const _emojis = ['✨', '🌫️', '🌙', '🕯️', '🦋', '🐾', '🌱', '🔥', '❄️', '👁️', '🧩', '🎈'];
 
   TextEditingController? _name;
   TrackerRecord? _record;
@@ -505,7 +505,7 @@ class _ProfileSheetState extends ConsumerState<_ProfileSheet> {
                       runSpacing: 6,
                       children: [
                         for (final e in _emojis)
-                          PrismChip(label: e, selected: (p.emoji ?? '✦') == e, onTap: () => n.save(p.record.withFields({'emoji': e}))),
+                          PrismChip(label: e, selected: (p.emoji ?? '✨') == e, onTap: () => n.save(p.record.withFields({'emoji': e}))),
                       ],
                     ),
                     HmLabel(tr(context, 'Where they are now', 'Dónde están ahora')),

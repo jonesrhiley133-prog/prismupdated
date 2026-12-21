@@ -50,7 +50,7 @@ class _HeadmateToolsScreenState extends ConsumerState<HeadmateToolsScreen> {
       topBar: PrismTopBar(
         title: tr(context, 'Headmate tools', 'Herramientas de headmates'),
         subtitle: tr(context, 'Sharing a body, together', 'Compartir un cuerpo, juntos'),
-        showBackButton: true,
+        showBackButton: Navigator.of(context).canPop(),
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,

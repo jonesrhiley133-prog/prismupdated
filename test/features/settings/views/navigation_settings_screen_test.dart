@@ -135,7 +135,7 @@ void main() {
       expect(find.text('Insights'), findsOneWidget);
 
       // Each available tab gets an add button.
-      expect(find.byIcon(AppIcons.addCircleOutline), findsNWidgets(43));
+      expect(find.byIcon(AppIcons.addCircleOutline), findsNWidgets(48));
     });
 
     testWidgets('disabled features appear in Disabled Features section', (

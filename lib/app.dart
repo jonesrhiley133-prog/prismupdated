@@ -43,6 +43,7 @@ import 'package:prism_plurality/features/launch/launch_settings.dart';
 import 'package:prism_plurality/features/appearance/services/appearance_store.dart';
 import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/features/social/services/social_onboarding.dart';
+import 'package:prism_plurality/features/settings/services/new_nav_tabs.dart';
 import 'package:prism_plurality/features/automations/automation_engine.dart';
 import 'package:prism_plurality/features/connections/connections_screens.dart' show registerConnOpeners;
 import 'package:prism_plurality/features/demo/demo_mode_screen.dart' show DemoBanner;
@@ -632,6 +633,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listen(musicControllerProvider, (_, _) {});
     // One-time: make the Bulletin Board and Stories easy to find.
     ref.listen(socialOnboardingProvider, (_, _) {});
+    ref.listen(newNavTabsOnboardingProvider, (_, _) {});
     ref.listen(automationBootProvider, (_, _) {});
     ref.listen(habitCenterBootProvider, (_, _) {});
     ref.listen(schoolBootProvider, (_, _) {});

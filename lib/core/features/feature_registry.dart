@@ -297,7 +297,7 @@ final List<PrismFeature> prismFeatures = [
     ),
     category: FeatureCategory.tracking,
     icon: PhosphorIcons.firstAid(),
-    tabs: const [AppShellTabId.health],
+    tabs: const [AppShellTabId.health, AppShellTabId.medicalId, AppShellTabId.triggers],
     route: AppRoutePaths.health,
     data: const FeatureData(
       activityKinds: [
@@ -311,6 +311,7 @@ final List<PrismFeature> prismFeatures = [
         TrackerKind.healthMeasure,
         TrackerKind.healthDoc,
         TrackerKind.healthCondition,
+        'health.triggerEvent',
       ],
       permanentKinds: [TrackerKind.healthVocab, TrackerKind.healthTemplate, TrackerKind.healthSettings],
     ),
@@ -468,6 +469,54 @@ final List<PrismFeature> prismFeatures = [
         'Custom descriptors, templates, grounding cards and settings are never reset by date.',
         'Los descriptores, plantillas, tarjetas de anclaje y ajustes nunca se restablecen por fecha.',
       ),
+    ),
+  ),
+  PrismFeature(
+    id: 'headmateTools',
+    name: ('Headmate tools', 'Herramientas de headmates'),
+    description: (
+      'Catch-up after time away, system agreements, front plans, body-sharing permissions, and triggers & glimmers.',
+      'Ponerse al día, acuerdos del sistema, planes de frente, permisos para compartir el cuerpo, y detonantes y destellos.',
+    ),
+    category: FeatureCategory.system,
+    icon: PhosphorIcons.usersThree(),
+    tabs: const [AppShellTabId.headmateTools],
+    route: AppRoutePaths.headmateTools,
+    data: const FeatureData(
+      activityKinds: ['hm.plan'],
+      permanentKinds: ['hm.agreement', 'hm.permission', 'hm.cue', 'hm.catchup'],
+    ),
+  ),
+  PrismFeature(
+    id: 'care',
+    name: ('Care', 'Cuidado'),
+    description: (
+      'Quiet signal, lost-time log, basic needs check, low-capacity mode and an early-warning heads-up.',
+      'Señal silenciosa, registro de tiempo perdido, repaso de necesidades, modo baja energía y aviso temprano.',
+    ),
+    category: FeatureCategory.tracking,
+    icon: PhosphorIcons.lifebuoy(),
+    tabs: const [AppShellTabId.care],
+    route: AppRoutePaths.care,
+    data: const FeatureData(
+      activityKinds: ['care.signalSent', 'care.timeLoss', 'care.needs'],
+      permanentKinds: ['care.settings', 'care.signal'],
+    ),
+  ),
+  PrismFeature(
+    id: 'presences',
+    name: ('Presences', 'Presencias'),
+    description: (
+      'Log presences you notice and how they seem to feel. Patterns appear in Statistics.',
+      'Registra las presencias que notes y cómo parecen sentirse. Los patrones aparecen en Estadísticas.',
+    ),
+    category: FeatureCategory.system,
+    icon: PhosphorIcons.sparkle(),
+    tabs: const [AppShellTabId.presences],
+    route: AppRoutePaths.presences,
+    data: const FeatureData(
+      activityKinds: ['presence.log'],
+      permanentKinds: ['presence.entry'],
     ),
   ),
   PrismFeature(

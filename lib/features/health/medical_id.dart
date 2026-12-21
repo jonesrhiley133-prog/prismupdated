@@ -292,7 +292,7 @@ class MedicalIdScreen extends ConsumerWidget {
       topBar: PrismTopBar(
         title: tr(context, 'Medical ID', 'Ficha médica'),
         subtitle: lockScreen ? tr(context, 'Shown without unlocking', 'Visible sin desbloquear') : null,
-        showBackButton: true,
+        showBackButton: Navigator.of(context).canPop(),
         actions: [
           if (!lockScreen)
             PrismTopBarAction(

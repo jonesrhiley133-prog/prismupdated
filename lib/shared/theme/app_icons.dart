@@ -151,6 +151,16 @@ abstract final class AppIcons {
   static final navDissociationActive = PhosphorIcons.cloudFog(
     PhosphorIconsStyle.fill,
   );
+  static final navHeadmateTools = PhosphorIcons.usersThree();
+  static final navHeadmateToolsActive = PhosphorIcons.usersThree(PhosphorIconsStyle.fill);
+  static final navCare = PhosphorIcons.lifebuoy();
+  static final navCareActive = PhosphorIcons.lifebuoy(PhosphorIconsStyle.fill);
+  static final navMedicalId = PhosphorIcons.identificationCard();
+  static final navMedicalIdActive = PhosphorIcons.identificationCard(PhosphorIconsStyle.fill);
+  static final navPresences = PhosphorIcons.sparkle();
+  static final navPresencesActive = PhosphorIcons.sparkle(PhosphorIconsStyle.fill);
+  static final navTriggers = PhosphorIcons.lightning();
+  static final navTriggersActive = PhosphorIcons.lightning(PhosphorIconsStyle.fill);
   static final navExperiences = PhosphorIcons.sparkle();
   static final navExperiencesActive = PhosphorIcons.sparkle(
     PhosphorIconsStyle.fill,

@@ -180,6 +180,21 @@ abstract final class AppRoutePaths {
 
   /// Dissociation tracker (private, local-first).
   static const dissociation = '/dissociation';
+
+  /// Headmate tools: catch-up, agreements, front plans, body-sharing, cues.
+  static const headmateTools = '/headmate-tools';
+
+  /// Care: quiet signal, lost time, needs, low-capacity mode, heads-up.
+  static const care = '/care';
+
+  /// Medical ID card.
+  static const medicalId = '/medical-id';
+
+  /// Presences log.
+  static const presences = '/presences';
+
+  /// Each headmate's triggers (Health).
+  static const triggers = '/triggers';
   static String yumeShip(String id) =>
       '/yumeships/ship/${Uri.encodeComponent(id)}';
   static String yumeSona(String id) =>
@@ -353,6 +368,11 @@ enum AppShellTabId {
   experiences,
   yumeships,
   dissociation,
+  headmateTools,
+  care,
+  medicalId,
+  presences,
+  triggers,
 }
 
 class AppShellTab {
@@ -448,6 +468,16 @@ class AppShellTab {
       AppShellTabId.yumeships => 'Yumeships',
       AppShellTabId.dissociation =>
         l10n.localeName.startsWith('es') ? 'Disociación' : 'Dissociation',
+      AppShellTabId.headmateTools =>
+        l10n.localeName.startsWith('es') ? 'Herramientas' : 'Headmate tools',
+      AppShellTabId.care =>
+        l10n.localeName.startsWith('es') ? 'Cuidado' : 'Care',
+      AppShellTabId.medicalId =>
+        l10n.localeName.startsWith('es') ? 'Ficha médica' : 'Medical ID',
+      AppShellTabId.presences =>
+        l10n.localeName.startsWith('es') ? 'Presencias' : 'Presences',
+      AppShellTabId.triggers =>
+        l10n.localeName.startsWith('es') ? 'Detonantes' : 'Triggers',
     };
   }
 
@@ -510,6 +540,11 @@ class AppShellTab {
       AppShellTabId.experiences => true,
       AppShellTabId.yumeships => true,
       AppShellTabId.dissociation => true,
+      AppShellTabId.headmateTools => true,
+      AppShellTabId.care => true,
+      AppShellTabId.medicalId => true,
+      AppShellTabId.presences => true,
+      AppShellTabId.triggers => true,
     };
   }
 }
@@ -884,6 +919,46 @@ final appShellTabs = [
     branchIndex: 45,
     rootLocation: AppRoutePaths.dissociation,
   ),
+  AppShellTab(
+    id: AppShellTabId.headmateTools,
+    label: 'Headmate tools',
+    icon: AppIcons.navHeadmateTools,
+    activeIcon: AppIcons.navHeadmateToolsActive,
+    branchIndex: 46,
+    rootLocation: AppRoutePaths.headmateTools,
+  ),
+  AppShellTab(
+    id: AppShellTabId.care,
+    label: 'Care',
+    icon: AppIcons.navCare,
+    activeIcon: AppIcons.navCareActive,
+    branchIndex: 47,
+    rootLocation: AppRoutePaths.care,
+  ),
+  AppShellTab(
+    id: AppShellTabId.medicalId,
+    label: 'Medical ID',
+    icon: AppIcons.navMedicalId,
+    activeIcon: AppIcons.navMedicalIdActive,
+    branchIndex: 48,
+    rootLocation: AppRoutePaths.medicalId,
+  ),
+  AppShellTab(
+    id: AppShellTabId.presences,
+    label: 'Presences',
+    icon: AppIcons.navPresences,
+    activeIcon: AppIcons.navPresencesActive,
+    branchIndex: 49,
+    rootLocation: AppRoutePaths.presences,
+  ),
+  AppShellTab(
+    id: AppShellTabId.triggers,
+    label: 'Triggers',
+    icon: AppIcons.navTriggers,
+    activeIcon: AppIcons.navTriggersActive,
+    branchIndex: 50,
+    rootLocation: AppRoutePaths.triggers,
+  ),
 ];
 
 /// The default nav bar tab IDs when no custom configuration exists.
@@ -894,6 +969,11 @@ const defaultNavBarTabIds = ['home', 'chat', 'habits', 'polls', 'settings'];
 /// [AppShellTab.isEnabled], so disabling Notes or Reminders in onboarding
 /// removes them automatically.
 const defaultNavBarOverflowTabIds = [
+  'headmateTools',
+  'care',
+  'presences',
+  'triggers',
+  'medicalId',
   'members',
   'groups',
   'calendar',

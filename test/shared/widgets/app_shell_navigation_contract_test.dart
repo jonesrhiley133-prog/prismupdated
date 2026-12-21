@@ -1518,6 +1518,11 @@ List<StatefulShellBranch> _contractBranches() {
       (AppRoutePaths.experiences, _experiencesRootTitle),
       (AppRoutePaths.yumeships, _yumeshipsRootTitle),
       (AppRoutePaths.dissociation, _dissociationRootTitle),
+      (AppRoutePaths.headmateTools, _headmateToolsRootTitle),
+      (AppRoutePaths.care, _careRootTitle),
+      (AppRoutePaths.medicalId, _medicalIdRootTitle),
+      (AppRoutePaths.presences, _presencesRootTitle),
+      (AppRoutePaths.triggers, _triggersRootTitle),
     ])
       StatefulShellBranch(
         routes: [
@@ -1596,6 +1601,11 @@ String _rootTitle(String location) {
     AppRoutePaths.experiences => _experiencesRootTitle,
     AppRoutePaths.yumeships => _yumeshipsRootTitle,
     AppRoutePaths.dissociation => _dissociationRootTitle,
+    AppRoutePaths.headmateTools => _headmateToolsRootTitle,
+    AppRoutePaths.care => _careRootTitle,
+    AppRoutePaths.medicalId => _medicalIdRootTitle,
+    AppRoutePaths.presences => _presencesRootTitle,
+    AppRoutePaths.triggers => _triggersRootTitle,
     _ => throw ArgumentError.value(location, 'location'),
   };
 }
@@ -1770,6 +1780,11 @@ const _cozyRootTitle = 'Route contract: cozy root';
 const _experiencesRootTitle = 'Route contract: experiences root';
 const _yumeshipsRootTitle = 'Route contract: yumeships root';
 const _dissociationRootTitle = 'Route contract: dissociation root';
+const _headmateToolsRootTitle = 'Route contract: headmate tools root';
+const _careRootTitle = 'Route contract: care root';
+const _medicalIdRootTitle = 'Route contract: medical id root';
+const _presencesRootTitle = 'Route contract: presences root';
+const _triggersRootTitle = 'Route contract: triggers root';
 const _insightsRootTitle = 'Route contract: insights root';
 
 const _homePeriodTitle = 'Route contract: home period detail';

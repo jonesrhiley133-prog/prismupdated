@@ -50,7 +50,7 @@ class _CareScreenState extends ConsumerState<CareScreen> {
       topBar: PrismTopBar(
         title: tr(context, 'Care', 'Cuidado'),
         subtitle: tr(context, 'Looking after the body and each other', 'Cuidar del cuerpo y de cada uno'),
-        showBackButton: true,
+        showBackButton: Navigator.of(context).canPop(),
       ),
       topBarMaxWidth: PrismTokens.contentMaxWidth,
       bodyPadding: EdgeInsets.zero,

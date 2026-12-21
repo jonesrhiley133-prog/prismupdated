@@ -1,4 +1,9 @@
 import 'package:prism_plurality/features/media_hub/views/media_library_screen.dart';
+import 'package:prism_plurality/features/care/care_screen.dart' show CareScreen;
+import 'package:prism_plurality/features/headmates/headmate_tools.dart' show HeadmateToolsScreen;
+import 'package:prism_plurality/features/health/medical_id.dart' show MedicalIdScreen;
+import 'package:prism_plurality/features/health/hub/health_triggers.dart' show TriggersScreen;
+import 'package:prism_plurality/features/presences/presence_screen.dart' show PresencesScreen;
 import 'package:prism_plurality/features/appearance/views/appearance_hub.dart';
 import 'package:prism_plurality/features/seasonal/decor_presets_screen.dart';
 import 'package:prism_plurality/features/seasonal/decoration_studio_screen.dart';
@@ -245,6 +250,11 @@ final _healthNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'health');
 final _astroNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'astro');
 final _yumeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'yumeships');
 final _dxNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'dissociation');
+final _hmNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'headmateTools');
+final _careNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'care');
+final _medIdNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'medicalId');
+final _presenceNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'presences');
+final _triggersNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'triggers');
 final _gamesNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'games');
 final _cozyNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'cozy');
 final _experiencesNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'experiences');
@@ -1804,6 +1814,41 @@ final routerProvider = Provider<GoRouter>((ref) {
                   initialTab: state.uri.queryParameters['tab'],
                 ),
               ),
+            ],
+          ),
+          // Branch 46
+          StatefulShellBranch(
+            navigatorKey: _hmNavigatorKey,
+            routes: [
+              GoRoute(path: AppRoutePaths.headmateTools, builder: (context, state) => const HeadmateToolsScreen()),
+            ],
+          ),
+          // Branch 47
+          StatefulShellBranch(
+            navigatorKey: _careNavigatorKey,
+            routes: [
+              GoRoute(path: AppRoutePaths.care, builder: (context, state) => const CareScreen()),
+            ],
+          ),
+          // Branch 48
+          StatefulShellBranch(
+            navigatorKey: _medIdNavigatorKey,
+            routes: [
+              GoRoute(path: AppRoutePaths.medicalId, builder: (context, state) => const MedicalIdScreen()),
+            ],
+          ),
+          // Branch 49
+          StatefulShellBranch(
+            navigatorKey: _presenceNavigatorKey,
+            routes: [
+              GoRoute(path: AppRoutePaths.presences, builder: (context, state) => const PresencesScreen()),
+            ],
+          ),
+          // Branch 50
+          StatefulShellBranch(
+            navigatorKey: _triggersNavigatorKey,
+            routes: [
+              GoRoute(path: AppRoutePaths.triggers, builder: (context, state) => const TriggersScreen()),
             ],
           ),
         ],
