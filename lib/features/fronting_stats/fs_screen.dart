@@ -1,6 +1,7 @@
 // Fronting Statistics: a fronting history explorer built from recorded
 // fronting logs. Tabs: Overview, Headmates, Switches, Patterns, Co-fronting,
 // Compare, History.
+import 'package:prism_plurality/features/presences/presence_stats.dart' show PresenceStatsTab;
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/features/fronting_roles/roles_data.dart';
@@ -104,6 +105,7 @@ class _FrontingStatsScreenState extends ConsumerState<FrontingStatsScreen> {
       data: (r) {
         if (tab == 'compare') return const FsCompareTab();
         if (tab == 'calendar') return const FsCalendarTab();
+        if (tab == 'presences') return const PresenceStatsTab();
         if (r.members.isEmpty && r.elapsed == Duration.zero) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
@@ -162,7 +164,7 @@ class _FrontingStatsScreenState extends ConsumerState<FrontingStatsScreen> {
                 // don't apply there.
                 if (tab != 'calendar') ...[ranges, const SizedBox(height: 8)],
                 tabs,
-                if (tab != 'calendar') filters else const SizedBox(height: 12),
+                if (tab != 'calendar' && tab != 'presences') filters else const SizedBox(height: 12),
                 SectionSwitcher(id: tab, child: body),
               ],
             );
