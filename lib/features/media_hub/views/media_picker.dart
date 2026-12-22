@@ -1,4 +1,5 @@
 import 'package:prism_plurality/domain/models/member.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/features/media_hub/media_data.dart';
 import 'package:prism_plurality/features/media_hub/views/media_ops.dart';
 import 'package:prism_plurality/features/media_hub/views/media_widgets.dart';
@@ -374,23 +375,16 @@ class _MediaPickerBodyState extends ConsumerState<_MediaPickerBody> {
             ),
           ),
         if (_tab == _PickTab.alters)
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: [
-                for (final m in members)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: PrismChip(
-                      label: m.name,
-                      selected: _owner == m.id,
-                      variant: PrismChipVariant.inline,
-                      onTap: () => setState(() => _owner = m.id),
-                    ),
-                  ),
-              ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: MemberDropdown.single(
+                value: _owner,
+                onChanged: (v) => setState(() => _owner = v),
+                members: members,
+                compact: true,
+              ),
             ),
           ),
         Expanded(

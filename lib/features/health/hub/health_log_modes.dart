@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -584,7 +585,6 @@ class _StudioState extends ConsumerState<_Studio> {
     final es = healthEs(context);
     final theme = Theme.of(context);
     final members = ref.watch(userVisibleMembersProvider).value ?? const <Member>[];
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
     return SafeArea(
       child: Column(
         children: [
@@ -663,17 +663,11 @@ class _StudioState extends ConsumerState<_Studio> {
                   HealthFormLabel(es ? 'Para quién' : 'Who it’s for', optional: true),
                   Text(es ? 'Sin selección: para todos.' : 'None selected: everyone.', style: theme.textTheme.bodySmall),
                   const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final m in members)
-                        PrismChip(
-                          label: m.effectiveName(preferDisplayName: prefer),
-                          selected: _members.contains(m.id),
-                          onTap: () => setState(() => _members.contains(m.id) ? _members.remove(m.id) : _members.add(m.id)),
-                        ),
-                    ],
+                  MemberDropdown.multi(
+                    selected: _members,
+                    onChanged: (v) => setState(() => _members = {...v}),
+                    members: members,
+                    noneLabel: es ? 'Para todos' : 'Everyone',
                   ),
                 ],
                 const SizedBox(height: 18),

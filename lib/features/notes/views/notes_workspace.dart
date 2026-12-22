@@ -4,6 +4,7 @@
 /// On phones they are separate views.
 library;
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:async';
 import 'dart:convert';

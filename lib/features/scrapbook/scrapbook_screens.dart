@@ -1,4 +1,5 @@
 import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
 import 'package:prism_plurality/shared/widgets/prism_page_scaffold.dart';
 import 'package:go_router/go_router.dart';
@@ -925,7 +926,6 @@ class _PageDetailsSheetState extends ConsumerState<_PageDetailsSheet> {
       _members.addAll(page.strings('members'));
     }
     final members = ref.watch(activeMembersProvider).value ?? const <Member>[];
-    final preferDisplay = ref.watch(memberNamePreferDisplayProvider);
     final canEdit = canContribute(widget.book, currentFronterId(ref));
     final contributors = {
       for (final e in elementsOf(page)) ?e.by,
@@ -982,23 +982,13 @@ class _PageDetailsSheetState extends ConsumerState<_PageDetailsSheet> {
         TrackerLabel(
           tr(context, 'Alters in this memory', 'Alters en este recuerdo'),
         ),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final m in members)
-              PrismChip(
-                label: m.effectiveName(preferDisplayName: preferDisplay),
-                selected: _members.contains(m.id),
-                onTap: canEdit
-                    ? () => setState(
-                        () => _members.contains(m.id)
-                            ? _members.remove(m.id)
-                            : _members.add(m.id),
-                      )
-                    : () {},
-              ),
-          ],
+        MemberDropdown.multi(
+          selected: _members,
+          enabled: canEdit,
+          onChanged: (v) => setState(() => _members
+            ..clear()
+            ..addAll(v)),
+          members: members,
         ),
         if (contributors.isNotEmpty) ...[
           const SizedBox(height: 10),
@@ -1066,7 +1056,6 @@ class _BookEditorState extends ConsumerState<_BookEditor> {
   @override
   Widget build(BuildContext context) {
     final members = ref.watch(activeMembersProvider).value ?? const <Member>[];
-    final preferDisplay = ref.watch(memberNamePreferDisplayProvider);
     final catalog = ref.watch(recordCatalogProvider);
     final dedicationOptions = [
       ('system', tr(context, 'Whole system', 'Todo el sistema')),
@@ -1394,21 +1383,13 @@ class _BookEditorState extends ConsumerState<_BookEditor> {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final m in members)
-              PrismChip(
-                label: m.effectiveName(preferDisplayName: preferDisplay),
-                selected: _contributors.contains(m.id),
-                onTap: () => setState(
-                  () => _contributors.contains(m.id)
-                      ? _contributors.remove(m.id)
-                      : _contributors.add(m.id),
-                ),
-              ),
-          ],
+        MemberDropdown.multi(
+          selected: _contributors,
+          onChanged: (v) => setState(() => _contributors
+            ..clear()
+            ..addAll(v)),
+          members: members,
+          noneLabel: tr(context, 'Every alter', 'Cualquier alter'),
         ),
         if (e != null) ...[
           const SizedBox(height: 16),

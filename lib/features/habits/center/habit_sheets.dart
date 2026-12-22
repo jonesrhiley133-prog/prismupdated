@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/domain/models/habit.dart';
 import 'package:prism_plurality/domain/models/habit_completion.dart';
 import 'package:prism_plurality/domain/models/member.dart';
@@ -152,7 +153,6 @@ class _LogSheetState extends ConsumerState<_LogSheet> {
     final meta =
         ref.watch(habitMetasProvider)[widget.habit.id] ?? const HabitMeta(null);
     final members = ref.watch(activeMembersProvider).value ?? const <Member>[];
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
     final places = ref.watch(sortedSavedLocationsProvider);
     final theme = Theme.of(context);
     return TrackerEditorScaffold(
@@ -241,21 +241,14 @@ class _LogSheetState extends ConsumerState<_LogSheet> {
           TrackerLabel(
             tr(context, 'Together with (co-fronting)', 'Junto con (co-frente)'),
           ),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final m in members)
-                if (m.id != _member)
-                  PrismChip(
-                    label: m.effectiveName(preferDisplayName: prefer),
-                    selected: _co.contains(m.id),
-                    onTap: () => setState(
-                      () =>
-                          _co.contains(m.id) ? _co.remove(m.id) : _co.add(m.id),
-                    ),
-                  ),
-            ],
+          MemberDropdown.multi(
+            selected: _co,
+            onChanged: (v) => setState(() => _co
+              ..clear()
+              ..addAll(v)),
+            members: members,
+            exclude: {?_member},
+            noneLabel: tr(context, 'Nobody else', 'Nadie más'),
           ),
         ],
         const SizedBox(height: 12),

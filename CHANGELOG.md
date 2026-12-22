@@ -2,6 +2,15 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.94.0] - 2026-12-22
+
+### Changed
+
+- **Choosing headmates is now a dropdown everywhere.** The long walls of name chips and avatar grids that made you scroll to find someone are gone. Each one is now a single field that shows who's chosen; tap it for a compact list with search, avatars, pronouns and checkmarks. Pick several and tap **Done**, or pick one and it closes by itself.
+- This covers every editor and filter that listed alters: trackers, habits, health, triggers and exports, dissociation, nutrition, finance, work, school, music, notes, polls, social posts and stories, scrapbook, headspace, subsystems, locations, media, companions, games, cozy mailbox, safety plans, profiles, automations, fronting stats, clinician reports, notifications and more.
+- Options like **Everyone**, **Whole system** and **Unknown** sit at the top of the list where they apply, and people fronting now are marked.
+- **Logging a front** and **onboarding** now use the compact searchable picker at every system size instead of a big tile grid.
+
 ## [0.93.0] - 2026-12-21
 
 ### Added

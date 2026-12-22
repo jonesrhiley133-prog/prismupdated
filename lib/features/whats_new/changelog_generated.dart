@@ -6,6 +6,16 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.94.0',
+    date: DateTime(2026, 12, 22),
+    improvements: const [
+      LocalizedText('Choosing headmates is now a dropdown everywhere. The long walls of name chips and avatar grids that made you scroll to find someone are gone. Each one is now a single field that shows who\'s chosen; tap it for a compact list with search, avatars, pronouns and checkmarks. Pick several and tap Done, or pick one and it closes by itself.'),
+      LocalizedText('This covers every editor and filter that listed alters: trackers, habits, health, triggers and exports, dissociation, nutrition, finance, work, school, music, notes, polls, social posts and stories, scrapbook, headspace, subsystems, locations, media, companions, games, cozy mailbox, safety plans, profiles, automations, fronting stats, clinician reports, notifications and more.'),
+      LocalizedText('Options like Everyone, Whole system and Unknown sit at the top of the list where they apply, and people fronting now are marked.'),
+      LocalizedText('Logging a front and onboarding now use the compact searchable picker at every system size instead of a big tile grid.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.93.0',
     date: DateTime(2026, 12, 21),
     features: const [

@@ -1,4 +1,5 @@
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -645,48 +646,14 @@ class _HealthExportState extends ConsumerState<_HealthExport> {
                       ],
                     ),
                     HealthFormLabel(es ? 'Alters' : 'Alters'),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        PrismChip(
-                          label: es ? 'Todos los visibles' : 'All visible',
-                          selected: _alters == null,
-                          onTap: () => setState(() => _alters = null),
-                        ),
-                        for (final id in subjectIds)
-                          if (members[id] != null)
-                            PrismChip(
-                              label: memberLabel(
-                                members[id]!,
-                                preferDisplayName: ref.watch(
-                                  memberNamePreferDisplayProvider,
-                                ),
-                              ),
-                              selected: _alters?.contains(id) ?? false,
-                              onTap: () => setState(() {
-                                final next = {...?_alters};
-                                next.contains(id)
-                                    ? next.remove(id)
-                                    : next.add(id);
-                                _alters = next.isEmpty ? null : next;
-                              }),
-                            ),
-                        for (final (id, label) in [
-                          ('system', context.l10n.trackerWholeSystem),
-                          ('unsure', es ? 'No se sabe quién' : 'Unsure who'),
-                        ])
-                          PrismChip(
-                            label: label,
-                            selected: _alters?.contains(id) ?? false,
-                            onTap: () => setState(() {
-                              final next = {...?_alters};
-                              next.contains(id)
-                                  ? next.remove(id)
-                                  : next.add(id);
-                              _alters = next.isEmpty ? null : next;
-                            }),
-                          ),
+                    MemberDropdown.multi(
+                      selected: _alters ?? const {},
+                      onChanged: (v) => setState(() => _alters = v.isEmpty ? null : {...v}),
+                      members: [for (final id in subjectIds) ?members[id]],
+                      noneLabel: es ? 'Todos los visibles' : 'All visible',
+                      options: [
+                        MemberDropdownOption(id: 'system', label: context.l10n.trackerWholeSystem, icon: Icons.groups_rounded, exclusive: false),
+                        MemberDropdownOption(id: 'unsure', label: es ? 'No se sabe quién' : 'Unsure who', icon: Icons.help_outline_rounded, exclusive: false),
                       ],
                     ),
                     HealthFormLabel(es ? 'Incluir' : 'Include'),

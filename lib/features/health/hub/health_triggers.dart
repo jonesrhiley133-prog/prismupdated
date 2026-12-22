@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/features/fronting/providers/fronting_providers.dart';
 import 'package:prism_plurality/features/headmates/headmate_cues.dart';
 import 'package:prism_plurality/features/headmates/headmate_data.dart';
@@ -160,14 +161,11 @@ class _HealthTriggersPageState extends ConsumerState<HealthTriggersPage> {
           style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            PrismChip(label: tr(context, 'Everyone', 'Todos'), selected: _member == null, onTap: () => setState(() => _member = null)),
-            for (final m in hmMembers(ref))
-              PrismChip(label: names[m.id] ?? m.name, selected: _member == m.id, onTap: () => setState(() => _member = m.id)),
-          ],
+        MemberDropdown.single(
+          value: _member,
+          onChanged: (v) => setState(() => _member = v),
+          members: hmMembers(ref),
+          noneLabel: tr(context, 'Everyone', 'Todos'),
         ),
         const SizedBox(height: 12),
         Row(

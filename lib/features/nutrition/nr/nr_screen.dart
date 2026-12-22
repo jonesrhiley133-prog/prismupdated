@@ -1,6 +1,7 @@
 // The Nourish page: customisable tabs (Today, Meals, Drinks, Restaurants,
 // Food Library, Recipes, Meal Planner, Pantry, Shopping, Insights) with a
 // headmate filter shared between the tabs that show logs.
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/features/journal/jx/jx_widgets.dart' show JxTabPill;
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
@@ -22,7 +23,6 @@ import 'package:prism_plurality/features/nutrition/nr/nr_today.dart';
 import 'package:prism_plurality/features/nutrition/nr/nr_widgets.dart';
 import 'package:prism_plurality/features/settings/views/feature_data_screen.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
-import 'package:prism_plurality/shared/widgets/member_avatar.dart';
 
 /// Tabs that show logs and so use the headmate filter.
 const _filtered = {'today', 'meals', 'drinks', 'planner', 'insights'};
@@ -154,36 +154,14 @@ class _NourishScreenState extends ConsumerState<NourishScreen> {
     );
     final filter = members.length < 2 || !_filtered.contains(_tab)
         ? null
-        : SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: PrismChip(
-                    label: nrL(context, 'Everyone', 'Todos'),
-                    selected: _member == null,
-                    onTap: () => setState(() => _member = null),
-                  ),
-                ),
-                for (final m in members)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: PrismChip(
-                      avatar: MemberAvatar(
-                        avatarImageData: m.avatarImageData,
-                        memberName: m.name,
-                        emoji: m.emoji,
-                        customColorEnabled: m.customColorEnabled,
-                        customColorHex: m.customColorHex,
-                        size: 18,
-                      ),
-                      label: m.name,
-                      selected: _member == m.id,
-                      onTap: () => setState(() => _member = _member == m.id ? null : m.id),
-                    ),
-                  ),
-              ],
+        : Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: MemberDropdown.single(
+              value: _member,
+              onChanged: (v) => setState(() => _member = v),
+              members: members,
+              noneLabel: nrL(context, 'Everyone', 'Todos'),
+              compact: true,
             ),
           );
     final body = async.hasError

@@ -16,7 +16,6 @@ import 'package:prism_plurality/shared/widgets/member_avatar.dart';
 import 'package:prism_plurality/shared/widgets/member_search_sheet.dart';
 import 'package:prism_plurality/shared/widgets/prism_button.dart';
 
-const int _kOnboardingFrontingSearchThreshold = 15;
 
 class WhosFrontingStep extends ConsumerWidget {
   const WhosFrontingStep({super.key});
@@ -60,7 +59,6 @@ class WhosFrontingStep extends ConsumerWidget {
       data: (members) {
         final theme = Theme.of(context);
         final isDark = theme.brightness == Brightness.dark;
-        final primary = theme.colorScheme.primary;
         final importedActiveIds = onboarding.selectedFronterId == null
             ? activeSessions
                   .where(
@@ -91,44 +89,6 @@ class WhosFrontingStep extends ConsumerWidget {
 
         watchMemberSearchGroupSources(ref);
 
-        if (members.length >= _kOnboardingFrontingSearchThreshold) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              children: [
-                _StepIntro(
-                  importedActiveNames: importedActiveNames,
-                  isDark: isDark,
-                  frontingTerms: frontingTerms,
-                ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: _LargeSystemSearchTrigger(
-                        members: members,
-                        selectedFronterId: onboarding.selectedFronterId,
-                        importedActiveNames: importedActiveNames,
-                        termPlural: terms.plural,
-                        onTap: () => _openSearchSheet(
-                          context,
-                          ref,
-                          notifier,
-                          members,
-                          terms.plural,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _SkipButton(onPressed: notifier.skipFronterSelection),
-              ],
-            ),
-          );
-        }
-
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
@@ -139,90 +99,24 @@ class WhosFrontingStep extends ConsumerWidget {
                 frontingTerms: frontingTerms,
               ),
               const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.centerRight,
-                child: PrismButton(
-                  key: const Key('onboardingFrontingSearchButton'),
-                  label: context.l10n.search,
-                  icon: AppIcons.search,
-                  density: PrismControlDensity.compact,
-                  onPressed: () => _openSearchSheet(
-                    context,
-                    ref,
-                    notifier,
-                    members,
-                    terms.plural,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
               Expanded(
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.85,
-                  ),
-                  itemCount: members.length,
-                  itemBuilder: (context, index) {
-                    final member = members[index];
-                    final isSelected =
-                        onboarding.selectedFronterId == member.id ||
-                        importedActiveIds.contains(member.id);
-
-                    return GestureDetector(
-                      onTap: () => notifier.setSelectedFronter(member.id),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? primary.withValues(alpha: 0.2)
-                              : theme.colorScheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(
-                            PrismShapes.of(context).radius(16),
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            MemberAvatar(
-                              memberId: member.id,
-                              avatarImageData: member.avatarImageData,
-                              memberName: member.name,
-                              emoji: member.emoji,
-                              customColorEnabled: member.customColorEnabled,
-                              customColorHex: member.customColorHex,
-                              size: 52,
-                              deferAvatarLookup: true,
-                            ),
-                            const SizedBox(height: 8),
-                            // Name
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              child: Text(
-                                member.name,
-                                style: TextStyle(
-                                  color: isSelected
-                                      ? primary
-                                      : theme.colorScheme.onSurface,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  fontSize: 13,
-                                ),
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: _LargeSystemSearchTrigger(
+                      members: members,
+                      selectedFronterId: onboarding.selectedFronterId,
+                      importedActiveNames: importedActiveNames,
+                      termPlural: terms.plural,
+                      onTap: () => _openSearchSheet(
+                        context,
+                        ref,
+                        notifier,
+                        members,
+                        terms.plural,
                       ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -230,6 +124,8 @@ class WhosFrontingStep extends ConsumerWidget {
             ],
           ),
         );
+      
+
       },
     );
   }

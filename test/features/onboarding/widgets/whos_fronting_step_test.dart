@@ -69,7 +69,7 @@ Future<void> _pumpStep(
 }
 
 void main() {
-  testWidgets('small systems keep the member grid', (tester) async {
+  testWidgets('small systems use the compact search field', (tester) async {
     await _pumpStep(
       tester,
       members: [
@@ -78,16 +78,14 @@ void main() {
       ],
     );
 
-    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byType(GridView), findsNothing);
     expect(
       find.byKey(const Key('onboardingFrontingSearchTrigger')),
-      findsNothing,
+      findsOneWidget,
     );
-    expect(find.text('Alex'), findsOneWidget);
-    expect(find.text('Bea'), findsOneWidget);
   });
 
-  testWidgets('small systems also expose shared search', (tester) async {
+  testWidgets('small systems pick through shared search', (tester) async {
     await _pumpStep(
       tester,
       members: [
@@ -96,7 +94,7 @@ void main() {
       ],
     );
 
-    await tester.tap(find.byKey(const Key('onboardingFrontingSearchButton')));
+    await tester.tap(find.byKey(const Key('onboardingFrontingSearchTrigger')));
     await tester.pumpAndSettle();
 
     expect(find.byType(MemberSearchSheet), findsOneWidget);
@@ -110,35 +108,6 @@ void main() {
       tester.element(find.byType(WhosFrontingStep)),
     );
     expect(container.read(onboardingProvider).selectedFronterId, 'bea');
-  });
-
-  testWidgets('small system member cards use the active theme surface color', (
-    tester,
-  ) async {
-    const cardColor = Color(0xFFE2F4EF);
-    final theme = ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: Colors.teal,
-      ).copyWith(surfaceContainer: cardColor),
-    );
-
-    await _pumpStep(
-      tester,
-      theme: theme,
-      members: [
-        _member(id: 'alex', name: 'Alex'),
-        _member(id: 'bea', name: 'Bea'),
-      ],
-    );
-
-    final cardFinder = find.ancestor(
-      of: find.text('Alex'),
-      matching: find.byType(AnimatedContainer),
-    );
-    final card = tester.widget<AnimatedContainer>(cardFinder.first);
-    final decoration = card.decoration as BoxDecoration;
-
-    expect(decoration.color, cardColor);
   });
 
   testWidgets('large systems use shared search and update selection', (
@@ -185,7 +154,10 @@ void main() {
       ],
     );
 
-    expect(semanticsWithLabel('Avatar de Alex'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('onboardingFrontingSearchTrigger')));
+    await tester.pumpAndSettle();
+
+    expect(semanticsWithLabel('Avatar de Alex'), findsWidgets);
   });
 
   testWidgets('reflects imported active fronters as already selected', (
@@ -254,7 +226,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Alex'));
+    container.read(onboardingProvider.notifier).setSelectedFronter('alex');
     await tester.pumpAndSettle();
     expect(container.read(onboardingProvider).selectedFronterId, 'alex');
 

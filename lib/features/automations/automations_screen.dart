@@ -1,4 +1,5 @@
 import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:intl/intl.dart';
 
@@ -978,25 +979,16 @@ class _MemberIds extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(activeMembersProvider).value ?? const <Member>[];
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
     final ids = map[keyName] is List
         ? (map[keyName] as List).cast<String>().toSet()
         : <String>{};
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (final m in members)
-          PrismChip(
-            label: m.effectiveName(preferDisplayName: prefer),
-            selected: ids.contains(m.id),
-            onTap: () {
-              ids.contains(m.id) ? ids.remove(m.id) : ids.add(m.id);
-              map[keyName] = ids.toList();
-              onChanged();
-            },
-          ),
-      ],
+    return MemberDropdown.multi(
+      selected: ids,
+      onChanged: (v) {
+        map[keyName] = v.toList();
+        onChanged();
+      },
+      members: members,
     );
   }
 }

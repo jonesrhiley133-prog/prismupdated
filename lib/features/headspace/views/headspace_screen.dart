@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +12,6 @@ import 'package:prism_plurality/features/headspace/utils/headspace.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'package:prism_plurality/features/trackers/tracker_kinds.dart';
-import 'package:prism_plurality/features/trackers/widgets/member_picker.dart';
 import 'package:prism_plurality/features/trackers/widgets/tracker_widgets.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/theme/app_icons.dart';
@@ -849,21 +849,12 @@ class _AreaEditorState extends ConsumerState<_AreaEditor> {
           ),
           if (members.isNotEmpty) ...[
             TrackerLabel(l10n.hsResidents),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final m in members)
-                  PrismChip(
-                    label: memberLabel(m),
-                    selected: _residents.contains(m.id),
-                    onTap: () => setState(
-                      () => _residents.contains(m.id)
-                          ? _residents.remove(m.id)
-                          : _residents.add(m.id),
-                    ),
-                  ),
-              ],
+            MemberDropdown.multi(
+              selected: _residents,
+              onChanged: (v) => setState(() => _residents
+                ..clear()
+                ..addAll(v)),
+              members: members,
             ),
           ],
           const SizedBox(height: 12),

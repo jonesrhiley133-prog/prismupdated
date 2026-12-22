@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/features/finance/providers/finance_providers.dart';
 import 'package:prism_plurality/features/finance/utils/finance.dart';
@@ -277,25 +278,9 @@ class FinMemberMultiPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
     final members = ref.watch(allMembersProvider).value ?? const <Member>[];
     if (members.isEmpty) return const SizedBox.shrink();
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (final m in members)
-          PrismChip(
-            label: m.effectiveName(preferDisplayName: prefer),
-            selected: selected.contains(m.id),
-            onTap: () {
-              final next = {...selected};
-              next.contains(m.id) ? next.remove(m.id) : next.add(m.id);
-              onChanged(next);
-            },
-          ),
-      ],
-    );
+    return MemberDropdown.multi(selected: selected, onChanged: onChanged, members: members);
   }
 }
 

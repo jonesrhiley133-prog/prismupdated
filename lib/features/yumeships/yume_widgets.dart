@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:flutter/services.dart';
 
 import 'package:prism_plurality/core/features/feature_state.dart';
@@ -612,31 +613,14 @@ class YumeMemberChips extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final members =
-        ref.watch(userVisibleMembersProvider).value ?? const <Member>[];
-    if (members.isEmpty) {
-      return Text(
-        tr(context, 'No alters yet.', 'Aún no hay alters.'),
-        style: Theme.of(context).textTheme.bodySmall,
-      );
-    }
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (final m in members)
-          if (!exclude.contains(m.id))
-            PrismChip(
-              label: memberLabel(m, preferDisplayName: prefer),
-              selected: selected.contains(m.id),
-              onTap: () {
-                final next = [...selected];
-                next.contains(m.id) ? next.remove(m.id) : next.add(m.id);
-                onChanged(next);
-              },
-            ),
-      ],
+    return MemberDropdown.multi(
+      selected: selected.toSet(),
+      onChanged: (next) => onChanged([
+        for (final id in selected) if (next.contains(id)) id,
+        for (final id in next) if (!selected.contains(id)) id,
+      ]),
+      exclude: exclude,
+      emptyText: tr(context, 'No alters yet.', 'Aún no hay alters.'),
     );
   }
 }

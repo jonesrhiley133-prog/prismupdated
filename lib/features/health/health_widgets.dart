@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/features/health/body_atlas.dart';
 import 'package:prism_plurality/features/health/health_model.dart';
@@ -396,50 +397,28 @@ class AttributionPicker extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final m in ordered)
-              PrismChip(
-                label: m.id == viewer
-                    ? (es
-                          ? '${memberLabel(m, preferDisplayName: prefer)} (al frente)'
-                          : '${memberLabel(m, preferDisplayName: prefer)} (fronting)')
-                    : memberLabel(m, preferDisplayName: prefer),
-                selected:
-                    value.scope == HealthScope.members &&
-                    value.subjects.contains(m.id),
-                onTap: () {
-                  final next = value.scope == HealthScope.members
-                      ? [...value.subjects]
-                      : <String>[];
-                  next.contains(m.id) ? next.remove(m.id) : next.add(m.id);
-                  onChanged(
-                    value.copyWith(
-                      scope: next.isEmpty
-                          ? HealthScope.unsure
-                          : HealthScope.members,
-                      subjects: next,
-                    ),
-                  );
-                },
-              ),
-            PrismChip(
-              label: context.l10n.trackerWholeSystem,
-              selected: value.scope == HealthScope.system,
-              onTap: () => onChanged(
-                value.copyWith(scope: HealthScope.system, subjects: const []),
-              ),
-            ),
-            PrismChip(
-              label: es ? 'No estoy seguro' : 'Unsure',
-              selected: value.scope == HealthScope.unsure,
-              onTap: () => onChanged(
-                value.copyWith(scope: HealthScope.unsure, subjects: const []),
-              ),
-            ),
+        MemberDropdown.multi(
+          selected: switch (value.scope) {
+            HealthScope.members => value.subjects.toSet(),
+            HealthScope.system => {'__system'},
+            HealthScope.unsure => {'__unsure'},
+          },
+          members: ordered,
+          notes: {?viewer: es ? 'Al frente' : 'Fronting'},
+          options: [
+            MemberDropdownOption(id: '__system', label: context.l10n.trackerWholeSystem, icon: Icons.groups_rounded),
+            MemberDropdownOption(id: '__unsure', label: es ? 'No estoy seguro' : 'Unsure', icon: Icons.help_outline_rounded),
           ],
+          noneLabel: es ? 'No estoy seguro' : 'Unsure',
+          onChanged: (v) {
+            if (v.contains('__system')) {
+              onChanged(value.copyWith(scope: HealthScope.system, subjects: const []));
+            } else if (v.contains('__unsure') || v.isEmpty) {
+              onChanged(value.copyWith(scope: HealthScope.unsure, subjects: const []));
+            } else {
+              onChanged(value.copyWith(scope: HealthScope.members, subjects: v.toList()));
+            }
+          },
         ),
         const SizedBox(height: 10),
         Row(

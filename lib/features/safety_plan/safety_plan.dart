@@ -1,5 +1,6 @@
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/domain/models/member.dart';
 import 'package:prism_plurality/domain/models/tracker_record.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
@@ -446,16 +447,11 @@ class _PlanEditorState extends ConsumerState<_PlanEditor> {
         const SizedBox(height: 12),
         Text(tr(context, 'Whose plan is this?', '¿De quién es este plan?'), style: theme.textTheme.labelLarge),
         const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            if (!taken.contains('') || _owner == null)
-              PrismChip(label: tr(context, 'System', 'Sistema'), selected: _owner == null, onTap: () => setState(() => _owner = null)),
-            for (final m in members)
-              if (!taken.contains(m.id) || _owner == m.id)
-                PrismChip(label: m.name, selected: _owner == m.id, onTap: () => setState(() => _owner = m.id)),
-          ],
+        MemberDropdown.single(
+          value: _owner,
+          onChanged: (v) => setState(() => _owner = v),
+          members: [for (final m in members) if (!taken.contains(m.id) || _owner == m.id) m],
+          noneLabel: !taken.contains('') || _owner == null ? tr(context, 'System', 'Sistema') : null,
         ),
         const SizedBox(height: 16),
         field(_note, tr(context, 'A note to yourself', 'Una nota para ti'), tr(context, 'You are safe. This will pass.', 'Estás a salvo. Esto pasará.')),

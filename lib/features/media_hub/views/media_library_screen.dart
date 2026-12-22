@@ -1,4 +1,5 @@
 import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,7 +14,6 @@ import 'package:prism_plurality/features/media_hub/views/media_storage_screen.da
 import 'package:prism_plurality/features/media_hub/views/media_widgets.dart';
 import 'package:prism_plurality/features/media_hub/views/emoji_studio_screen.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
-import 'package:prism_plurality/shared/widgets/member_avatar.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 
 /// Which slice of the library is shown.
@@ -516,49 +516,23 @@ class _MediaLibraryScreenState extends ConsumerState<MediaLibraryScreen> {
           ),
         ),
         SliverToBoxAdapter(
-          child: SizedBox(
-            height: 92,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                for (final m in members)
-                  GestureDetector(
-                    onTap: () => setState(() {
-                      _owner = m.id;
-                      _view = LibraryView.all;
-                    }),
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: SizedBox(
-                        width: 64,
-                        child: Column(
-                          children: [
-                            MemberAvatar(
-                              avatarImageData: m.avatarImageData,
-                              memberName: m.name,
-                              emoji: m.emoji,
-                              customColorEnabled: m.customColorEnabled,
-                              customColorHex: m.customColorHex,
-                              size: 48,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              m.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                            Text(
-                              '${ownerCounts[m.id] ?? 0}',
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: MemberDropdown.single(
+              value: null,
+              hint: tr(context, 'Open an alter’s library', 'Abrir la biblioteca de un alter'),
+              onChanged: (id) {
+                if (id != null) {
+                  setState(() {
+                    _owner = id;
+                    _view = LibraryView.all;
+                  });
+                }
+              },
+              members: members,
+              notes: {
+                for (final m in members) m.id: tr(context, '${ownerCounts[m.id] ?? 0} items', '${ownerCounts[m.id] ?? 0} elementos'),
+              },
             ),
           ),
         ),

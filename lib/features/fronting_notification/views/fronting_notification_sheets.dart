@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:prism_plurality/domain/models/fronting_session.dart';
@@ -8,7 +10,6 @@ import 'package:prism_plurality/features/fronting/providers/fronting_providers.d
 import 'package:prism_plurality/features/fronting/widgets/quick_front_section.dart';
 import 'package:prism_plurality/features/fronting_notification/services/fronting_notification_settings_store.dart';
 import 'package:prism_plurality/features/settings/providers/settings_providers.dart';
-import 'package:prism_plurality/features/trackers/widgets/member_picker.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
 import 'package:prism_plurality/shared/widgets/prism_button.dart';
 import 'package:prism_plurality/shared/widgets/prism_chip.dart';
@@ -49,26 +50,22 @@ class _QuickFrontSheet extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         if (candidates.isEmpty) Text(l10n.relNeedMembers),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final m in candidates)
-              PrismChip(
-                label: memberLabel(m),
-                selected: fronting.contains(m.id),
-                onTap: () async {
-                  if (fronting.contains(m.id)) {
-                    await notifier.endFronting([m.id]);
-                  } else if (behavior == FrontStartBehavior.replace) {
-                    await notifier.replaceFronting([m.id]);
-                  } else {
-                    await notifier.startFronting([m.id]);
-                  }
-                  if (context.mounted) Navigator.of(context).pop();
-                },
-              ),
-          ],
+        MemberDropdown.single(
+          value: null,
+          hint: tr(context, 'Choose who’s fronting', 'Elige quién está al frente'),
+          members: candidates,
+          notes: {for (final id in fronting) id: tr(context, 'Fronting — tap to end', 'Al frente: toca para terminar')},
+          onChanged: (id) async {
+            if (id == null) return;
+            if (fronting.contains(id)) {
+              await notifier.endFronting([id]);
+            } else if (behavior == FrontStartBehavior.replace) {
+              await notifier.replaceFronting([id]);
+            } else {
+              await notifier.startFronting([id]);
+            }
+            if (context.mounted) Navigator.of(context).pop();
+          },
         ),
       ],
     );

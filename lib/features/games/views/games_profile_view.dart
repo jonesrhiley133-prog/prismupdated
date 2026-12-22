@@ -1,4 +1,5 @@
 import 'package:prism_plurality/features/games/core/game_catalog.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/features/games/core/game_kit.dart';
 import 'package:prism_plurality/features/games/core/games_data.dart';
 import 'package:prism_plurality/features/games/views/games_hub_screen.dart';
@@ -257,7 +258,6 @@ class _GamesProfilesViewState extends ConsumerState<GamesProfilesView> {
   @override
   Widget build(BuildContext context) {
     final members = ref.watch(gameMembersProvider);
-    final names = ref.watch(gameNamesProvider);
     final id =
         _member ??
         ref.watch(gamePlayerDefaultProvider) ??
@@ -265,23 +265,12 @@ class _GamesProfilesViewState extends ConsumerState<GamesProfilesView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 44,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final m in members)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: PrismChip(
-                    avatar: AlterDot(m.id, size: 22),
-                    label: names[m.id] ?? '',
-                    selected: id == m.id,
-                    onTap: () => setState(() => _member = m.id),
-                  ),
-                ),
-            ],
-          ),
+        MemberDropdown.single(
+          value: id,
+          onChanged: (v) {
+            if (v != null) setState(() => _member = v);
+          },
+          members: members,
         ),
         const SizedBox(height: 10),
         if (id == null)

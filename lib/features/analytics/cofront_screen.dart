@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -247,24 +248,16 @@ class _CoFrontingScreenState extends ConsumerState<CoFrontingScreen> {
           ],
         ),
         const SizedBox(height: 6),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final m in members.values.where((m) => m.isActive))
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: PrismChip(
-                    label: m.effectiveName(preferDisplayName: preferDisplay),
-                    selected: _alters.contains(m.id),
-                    onTap: () => setState(
-                      () => _alters.contains(m.id)
-                          ? _alters.remove(m.id)
-                          : _alters.add(m.id),
-                    ),
-                  ),
-                ),
-            ],
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: MemberDropdown.multi(
+            selected: _alters,
+            onChanged: (v) => setState(() => _alters
+              ..clear()
+              ..addAll(v)),
+            members: [for (final m in members.values) if (m.isActive) m],
+            noneLabel: tr(context, 'Any alters', 'Cualquier alter'),
+            compact: true,
           ),
         ),
         if (groups.isNotEmpty)

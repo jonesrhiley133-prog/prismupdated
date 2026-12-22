@@ -1,4 +1,5 @@
 import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -590,22 +591,14 @@ class _StoryComposerScreenState extends ConsumerState<StoryComposerScreen> {
         if (_audience == Audience.selected)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final m in members)
-                  if (m.id != _author)
-                    PrismChip(
-                      label: m.name,
-                      selected: _audienceIds.contains(m.id),
-                      onTap: () => setState(
-                        () => _audienceIds = _audienceIds.contains(m.id)
-                            ? ([..._audienceIds]..remove(m.id))
-                            : [..._audienceIds, m.id],
-                      ),
-                    ),
-              ],
+            child: MemberDropdown.multi(
+              selected: _audienceIds.toSet(),
+              onChanged: (v) => setState(() => _audienceIds = [
+                for (final id in _audienceIds) if (v.contains(id)) id,
+                for (final id in v) if (!_audienceIds.contains(id)) id,
+              ]),
+              members: members,
+              exclude: {?_author},
             ),
           ),
         PrismSwitchRow(

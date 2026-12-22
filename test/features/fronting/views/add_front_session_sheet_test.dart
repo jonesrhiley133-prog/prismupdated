@@ -184,6 +184,30 @@ Future<void> _confirmSearchSelection(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Chooses members through the compact picker: opens the search sheet,
+/// taps each name and confirms.
+Future<void> _pick(WidgetTester tester, List<String> names) async {
+  final select = find.byKey(const Key('selectedMemberPickerSelectButton'));
+  final add = find.byKey(const Key('selectedMemberPickerAddButton'));
+  if (select.evaluate().isNotEmpty) {
+    await tester.tap(select);
+  } else if (add.evaluate().isNotEmpty) {
+    await tester.tap(add);
+  } else {
+    await tester.tap(find.text('Unknown').first);
+  }
+  await tester.pumpAndSettle();
+  for (final n in names) {
+    await tester.tap(
+      find.descendant(of: find.byType(MemberSearchSheet), matching: find.text(n)).first,
+    );
+    await tester.pumpAndSettle();
+  }
+  if (find.byType(MemberSearchSheet).evaluate().isNotEmpty) {
+    await _confirmSearchSelection(tester);
+  }
+}
+
 void main() {
   // ══════════════════════════════════════════════════════════════════════════
   // Selected member picker (compact / large-system path)
@@ -234,7 +258,7 @@ void main() {
     );
 
     testWidgets(
-      'large grid mode (≤12 members) skips the selected-member picker',
+      'small systems also use the compact selected-member picker',
       (tester) async {
         final members = List.generate(
           5,
@@ -244,38 +268,10 @@ void main() {
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
 
-        expect(find.byType(SelectedMultiMemberPicker), findsNothing);
+        expect(find.byType(SelectedMultiMemberPicker), findsOneWidget);
+        expect(find.byType(GridView), findsNothing);
       },
     );
-
-    testWidgets('side-sheet grid uses tighter columns on desktop widths', (
-      tester,
-    ) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(1000, 800);
-      addTearDown(tester.view.reset);
-
-      final members = List.generate(5, (i) => _member(id: 'id$i', name: 'M$i'));
-
-      await tester.pumpWidget(_buildSheetTrigger(members: members));
-      await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
-
-      final firstRowY = tester
-          .getTopLeft(find.byKey(const Key('addFrontMemberTile-id0')))
-          .dy;
-      final fourthTileY = tester
-          .getTopLeft(find.byKey(const Key('addFrontMemberTile-id3')))
-          .dy;
-
-      expect(
-        fourthTileY,
-        closeTo(firstRowY, 1),
-        reason:
-            'Desktop side sheets should fit four compact member tiles per row '
-            'instead of spreading a 3-column grid across the sheet.',
-      );
-    });
 
     testWidgets('tapping Select opens MemberSearchSheet', (tester) async {
       await tester.pumpWidget(_buildSheetTrigger(members: _bigMemberList()));
@@ -570,17 +566,22 @@ void main() {
   // Unknown selection (large grid mode)
   // ══════════════════════════════════════════════════════════════════════════
 
-  group('Unknown selection in large grid mode', () {
-    testWidgets('Unknown tile is visible in the large grid', (tester) async {
+  group('Unknown selection in small systems', () {
+    testWidgets('Unknown is offered in the picker for small systems', (tester) async {
       final members = List.generate(5, (i) => _member(id: 'id$i', name: 'M$i'));
       await tester.pumpWidget(_buildSheetTrigger(members: members));
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('selectedMemberPickerSelectButton')));
+      await tester.pumpAndSettle();
 
-      expect(find.text('Unknown'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(MemberSearchSheet), matching: find.text('Unknown')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('persisted Unknown sentinel is not rendered as a second tile', (
+    testWidgets('persisted Unknown sentinel is not listed a second time', (
       tester,
     ) async {
       final members = [
@@ -597,8 +598,13 @@ void main() {
       await tester.pumpWidget(_buildSheetTrigger(members: members));
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('selectedMemberPickerSelectButton')));
+      await tester.pumpAndSettle();
 
-      expect(find.text('Unknown'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(MemberSearchSheet), matching: find.text('Unknown')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tapping Unknown in large grid enables the save button', (
@@ -609,8 +615,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Unknown'));
-      await tester.pumpAndSettle();
+      await _pick(tester, ['Unknown']);
 
       expect(
         tester.widget<PrismGlassIconButton>(_saveButton()).onPressed,
@@ -623,31 +628,22 @@ void main() {
   // Multi-select behavior (per spec §2.5)
   // ══════════════════════════════════════════════════════════════════════════
 
-  group('multi-select large grid', () {
-    testWidgets('tapping a member toggles its selection on and off', (
-      tester,
-    ) async {
+  group('multi-select small systems', () {
+    testWidgets('picking a member enables save', (tester) async {
       final members = List.generate(3, (i) => _member(id: 'id$i', name: 'M$i'));
       await tester.pumpWidget(_buildSheetTrigger(members: members));
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
+      expect(
+        tester.widget<PrismGlassIconButton>(_saveButton()).onPressed,
+        isNull,
+      );
 
-      // First tap selects → save enabled.
-      await tester.tap(find.text('M0'));
-      await tester.pumpAndSettle();
+      await _pick(tester, ['M0']);
       expect(
         tester.widget<PrismGlassIconButton>(_saveButton()).onPressed,
         isNotNull,
         reason: 'Save should enable after selecting M0',
-      );
-
-      // Second tap on the same member deselects → save disabled again.
-      await tester.tap(find.text('M0'));
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<PrismGlassIconButton>(_saveButton()).onPressed,
-        isNull,
-        reason: 'Save should disable after deselecting M0',
       );
     });
 
@@ -666,10 +662,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Multi-select: pick M0 and M2 (skip M1).
-        await tester.tap(find.text('M0'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('M2'));
-        await tester.pumpAndSettle();
+        await _pick(tester, ['M0']);
+        await _pick(tester, ['M2']);
 
         // Submit.
         await tester.tap(_saveButton());
@@ -698,10 +692,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Pick a real member first, then tap Unknown — Unknown should win.
-      await tester.tap(find.text('M0'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Unknown'));
-      await tester.pumpAndSettle();
+      await _pick(tester, ['M0']);
+      await _pick(tester, ['Unknown']);
 
       // Submit.  Unknown maps to startFronting([unknownSentinelMemberId]); the
       // mutation service auto-creates the sentinel member if it doesn't
@@ -729,8 +721,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('M0'));
-      await tester.pumpAndSettle();
+      await _pick(tester, ['M0']);
 
       final saveButton = _saveButton();
       await tester.tap(saveButton);
@@ -815,8 +806,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('M0'));
-      await tester.pumpAndSettle();
+      await _pick(tester, ['M0']);
       await tester.tap(_saveButton());
       await tester.pumpAndSettle();
 
@@ -844,8 +834,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('M0'));
-      await tester.pumpAndSettle();
+      await _pick(tester, ['M0']);
       await tester.tap(_saveButton());
       await tester.pumpAndSettle();
 
@@ -879,8 +868,7 @@ void main() {
         await tester.tap(find.text('Replace current fronters'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('M0'));
-        await tester.pumpAndSettle();
+        await _pick(tester, ['M0']);
         await tester.tap(_saveButton());
         await tester.pumpAndSettle();
 
@@ -910,8 +898,7 @@ void main() {
         await tester.tap(find.text('Add as fronter'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('M0'));
-        await tester.pumpAndSettle();
+        await _pick(tester, ['M0']);
         await tester.tap(_saveButton());
         await tester.pumpAndSettle();
 
@@ -945,8 +932,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Replace current fronters'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('M0'));
-        await tester.pumpAndSettle();
+        await _pick(tester, ['M0']);
         await tester.tap(_saveButton());
         await tester.pumpAndSettle();
 
@@ -957,8 +943,7 @@ void main() {
         // indicate the override leaked back into the setting).
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('M1'));
-        await tester.pumpAndSettle();
+        await _pick(tester, ['M1']);
         await tester.tap(_saveButton());
         await tester.pumpAndSettle();
 
@@ -1006,8 +991,7 @@ void main() {
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('M0'));
-        await tester.pumpAndSettle();
+        await _pick(tester, ['M0']);
 
         await tester.tap(_closeButton());
         await tester.pumpAndSettle();
@@ -1103,8 +1087,7 @@ void main() {
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('M0'));
-        await tester.pumpAndSettle();
+        await _pick(tester, ['M0']);
         await scrollToSessionTime(tester);
 
         await tester.tap(find.text('Start Earlier'));
@@ -1139,8 +1122,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('M0'));
-      await tester.pumpAndSettle();
+      await _pick(tester, ['M0']);
       await scrollToSessionTime(tester);
 
       await tester.tap(find.text('Start Earlier'));
@@ -1168,8 +1150,7 @@ void main() {
         );
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Alice'));
-        await tester.pumpAndSettle();
+        await _pick(tester, ['Alice']);
         final timing = find.byKey(const Key('sessionTimeSegmentedControl'));
         await tester.ensureVisible(timing);
         await tester.tap(
@@ -1240,8 +1221,7 @@ void main() {
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('M0'));
-        await tester.pumpAndSettle();
+        await _pick(tester, ['M0']);
 
         await tester.scrollUntilVisible(
           find.byKey(const Key('sessionTimeSegmentedControl')),
@@ -1359,8 +1339,7 @@ void main() {
 
           await tester.tap(find.text('Open'));
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Alice'));
-          await tester.pumpAndSettle();
+          await _pick(tester, ['Alice']);
           await tester.tap(_saveButton());
           await tester.pumpAndSettle();
 

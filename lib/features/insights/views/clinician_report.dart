@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
@@ -521,12 +522,6 @@ class _ClinicianReportState extends ConsumerState<_ClinicianReport> {
       ReportPart.patterns => tr(context, 'Patterns across trackers', 'Patrones entre registros'),
     };
 
-    void toggleWho(String id) => setState(() {
-      final next = {...?_who};
-      next.contains(id) ? next.remove(id) : next.add(id);
-      _who = next.isEmpty ? null : next;
-    });
-
     return SafeArea(
       child: Column(
         children: [
@@ -569,23 +564,12 @@ class _ClinicianReportState extends ConsumerState<_ClinicianReport> {
                       ],
                     ),
                     HealthFormLabel(tr(context, 'Headmates', 'Headmates')),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        PrismChip(label: tr(context, 'Everyone', 'Todos'), selected: _who == null, onTap: () => setState(() => _who = null)),
-                        for (final m in members)
-                          PrismChip(
-                            label: memberLabel(m, preferDisplayName: prefer),
-                            selected: _who?.contains(m.id) ?? false,
-                            onTap: () => toggleWho(m.id),
-                          ),
-                        PrismChip(
-                          label: tr(context, 'Whole system', 'Todo el sistema'),
-                          selected: _who?.contains(_system) ?? false,
-                          onTap: () => toggleWho(_system),
-                        ),
-                      ],
+                    MemberDropdown.multi(
+                      selected: _who ?? const {},
+                      onChanged: (v) => setState(() => _who = v.isEmpty ? null : {...v}),
+                      members: members,
+                      noneLabel: tr(context, 'Everyone', 'Todos'),
+                      options: [MemberDropdownOption(id: _system, label: tr(context, 'Whole system', 'Todo el sistema'), icon: Icons.groups_rounded, exclusive: false)],
                     ),
                     HealthFormLabel(tr(context, 'Sections', 'Secciones')),
                     PrismSurface(

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'dart:io';
 
 import 'package:intl/intl.dart';
@@ -1013,7 +1014,6 @@ class _PlaylistEditorState extends ConsumerState<_PlaylistEditor> {
   Widget _ruleRow(int i) {
     final r = _rules[i];
     final (_, en, es, kind) = smartFields.firstWhere((x) => x.$1 == r.field, orElse: () => (r.field, r.field, r.field, 'text'));
-    final names = ref.read(memberNameMapProvider);
     Widget value = switch (kind) {
       'number' => SizedBox(
         width: 90,
@@ -1028,9 +1028,13 @@ class _PlaylistEditorState extends ConsumerState<_PlaylistEditor> {
         selected: true,
         onTap: () => setState(() => _rules[i] = SmartRule(r.field, r.op, r.value == false)),
       ),
-      'member' => Wrap(
-        spacing: 4,
-        children: [for (final m in hmMembers(ref)) PrismChip(label: names[m.id] ?? '?', selected: r.value == m.id, onTap: () => setState(() => _rules[i] = SmartRule(r.field, r.op, m.id)))],
+      'member' => MemberDropdown.single(
+        value: r.value is String ? r.value as String : null,
+        onChanged: (v) {
+          if (v != null) setState(() => _rules[i] = SmartRule(r.field, r.op, v));
+        },
+        members: hmMembers(ref),
+        compact: true,
       ),
       'source' => Wrap(
         spacing: 4,

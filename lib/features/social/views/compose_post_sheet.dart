@@ -1,4 +1,5 @@
 import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -383,23 +384,12 @@ class _ComposePostSheetState extends ConsumerState<ComposePostSheet> {
                 if (_type == PostType.question && widget.quote == null) ...[
                   Text(l10n.socAskWho, style: theme.textTheme.labelLarge),
                   const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      PrismChip(
-                        label: l10n.socAnyone,
-                        selected: _askedTo == null,
-                        onTap: () => setState(() => _askedTo = null),
-                      ),
-                      for (final m in members)
-                        if (m.id != _author)
-                          PrismChip(
-                            label: m.name,
-                            selected: _askedTo == m.id,
-                            onTap: () => setState(() => _askedTo = m.id),
-                          ),
-                    ],
+                  MemberDropdown.single(
+                    value: _askedTo,
+                    onChanged: (v) => setState(() => _askedTo = v),
+                    members: members,
+                    exclude: {?_author},
+                    noneLabel: l10n.socAnyone,
                   ),
                   const SizedBox(height: 10),
                 ],
@@ -614,22 +604,14 @@ class _ComposePostSheetState extends ConsumerState<ComposePostSheet> {
                 ),
                 if (_audience == Audience.selected) ...[
                   const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final m in members)
-                        if (m.id != _author)
-                          PrismChip(
-                            label: m.name,
-                            selected: _audienceIds.contains(m.id),
-                            onTap: () => setState(
-                              () => _audienceIds = _audienceIds.contains(m.id)
-                                  ? ([..._audienceIds]..remove(m.id))
-                                  : [..._audienceIds, m.id],
-                            ),
-                          ),
-                    ],
+                  MemberDropdown.multi(
+                    selected: _audienceIds.toSet(),
+                    onChanged: (v) => setState(() => _audienceIds = [
+                      for (final id in _audienceIds) if (v.contains(id)) id,
+                      for (final id in v) if (!_audienceIds.contains(id)) id,
+                    ]),
+                    members: members,
+                    exclude: {?_author},
                   ),
                 ],
                 const SizedBox(height: 4),

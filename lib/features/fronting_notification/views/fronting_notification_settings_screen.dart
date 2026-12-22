@@ -1,4 +1,6 @@
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,7 +11,6 @@ import 'package:prism_plurality/features/fronting_notification/services/fronting
 import 'package:prism_plurality/features/fronting_notification/services/fronting_notification_settings_store.dart';
 import 'package:prism_plurality/features/fronting_notification/services/fronting_notification_snapshot.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
-import 'package:prism_plurality/features/trackers/widgets/member_picker.dart';
 import 'package:prism_plurality/features/trackers/widgets/tracker_widgets.dart';
 import 'package:prism_plurality/l10n/app_localizations.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
@@ -921,23 +922,22 @@ class _MemberStyles extends ConsumerWidget {
         l10n.relNeedMembers,
         style: Theme.of(context).textTheme.bodySmall,
       );
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
+    return MemberDropdown.single(
+      value: null,
+      hint: tr(context, 'Choose who to style', 'Elige a quién personalizar'),
+      onChanged: (id) {
+        final m = members.where((x) => x.id == id).firstOrNull;
+        if (m == null) return;
+        PrismSheet.showFullScreen(
+          context: context,
+          builder: (context, scroll) => _MemberStyleEditor(member: m, scroll: scroll),
+        );
+      },
+      members: members,
+      notes: {
         for (final m in members)
-          PrismChip(
-            label: settings.memberStyles[m.id]?.isEmpty ?? true
-                ? memberLabel(m)
-                : '${memberLabel(m)} ✓',
-            selected: !(settings.memberStyles[m.id]?.isEmpty ?? true),
-            onTap: () => PrismSheet.showFullScreen(
-              context: context,
-              builder: (context, scroll) =>
-                  _MemberStyleEditor(member: m, scroll: scroll),
-            ),
-          ),
-      ],
+          if (!(settings.memberStyles[m.id]?.isEmpty ?? true)) m.id: tr(context, 'Custom style', 'Estilo propio'),
+      },
     );
   }
 }

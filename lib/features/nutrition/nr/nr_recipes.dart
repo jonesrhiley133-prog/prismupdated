@@ -1,6 +1,7 @@
 // Recipes: create, import from links that publish schema.org recipe data,
 // ingredients with optional prices, steps with timers, photos, collections,
 // substitutions, headmate favourites, pantry matching, shopping and cost.
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -912,17 +913,12 @@ class _RecipeEditorState extends ConsumerState<_RecipeEditor> {
         PrismTextField(controller: _source, labelText: nrL(context, 'Source link', 'Enlace de origen'), keyboardType: TextInputType.url),
         if (members.isNotEmpty) ...[
           TrackerLabel(nrL(context, 'Headmate favourites', 'Favorita de')),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final m in members)
-                PrismChip(
-                  label: memberLabel(m),
-                  selected: _favs.contains(m.id),
-                  onTap: () => setState(() => _favs.contains(m.id) ? _favs.remove(m.id) : _favs.add(m.id)),
-                ),
-            ],
+          MemberDropdown.multi(
+            selected: _favs,
+            onChanged: (v) => setState(() => _favs
+              ..clear()
+              ..addAll(v)),
+            members: members,
           ),
         ],
       ],

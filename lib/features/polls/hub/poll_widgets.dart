@@ -1,4 +1,5 @@
 import 'package:prism_plurality/domain/models/member.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/domain/models/poll_option.dart';
 import 'package:prism_plurality/features/polls/hub/poll_data.dart';
 import 'package:prism_plurality/features/polls/hub/poll_model.dart';
@@ -405,25 +406,18 @@ Future<List<String>?> pickPollMembers(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (members.isEmpty) Text(tr(ctx, 'No headmates to choose from.', 'No hay headmates para elegir.')),
-          Flexible(
-            child: SingleChildScrollView(
-              child: Wrap(spacing: 6, runSpacing: 6, children: [
-                for (final m in members)
-                  PrismChip(
-                    label: pollMemberName(ref, m),
-                    avatar: PollAvatar(member: m, size: 20),
-                    selected: picked.contains(m.id),
-                    onTap: () => set(() {
-                      if (single) {
-                        picked = [m.id];
-                      } else {
-                        picked.contains(m.id) ? picked.remove(m.id) : picked.add(m.id);
-                      }
-                    }),
+          if (members.isNotEmpty)
+            single
+                ? MemberDropdown.single(
+                    value: picked.isEmpty ? null : picked.first,
+                    onChanged: (v) => set(() => picked = [?v]),
+                    members: members,
+                  )
+                : MemberDropdown.multi(
+                    selected: picked.toSet(),
+                    onChanged: (v) => set(() => picked = v.toList()),
+                    members: members,
                   ),
-              ]),
-            ),
-          ),
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerRight,

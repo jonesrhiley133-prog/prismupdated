@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'dart:math' as math;
 
 import 'package:prism_plurality/domain/models/member.dart';
@@ -522,7 +523,6 @@ class _AdoptScreenState extends ConsumerState<AdoptScreen> {
         final members =
             ref.watch(userVisibleMembersProvider).value ?? const <Member>[];
         final subs = ref.watch(subsystemsProvider);
-        final prefer = ref.watch(memberNamePreferDisplayProvider);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -555,26 +555,17 @@ class _AdoptScreenState extends ConsumerState<AdoptScreen> {
             const SizedBox(height: 10),
             if (_ownerType == OwnerType.member ||
                 _ownerType == OwnerType.members)
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final m in members)
-                    PrismChip(
-                      label: memberLabel(m, preferDisplayName: prefer),
-                      selected: _owners.contains(m.id),
-                      onTap: () => setState(() {
-                        if (_ownerType == OwnerType.member) {
-                          _owners = [m.id];
-                        } else {
-                          _owners.contains(m.id)
-                              ? _owners.remove(m.id)
-                              : _owners.add(m.id);
-                        }
-                      }),
+              _ownerType == OwnerType.member
+                  ? MemberDropdown.single(
+                      value: _owners.isEmpty ? null : _owners.first,
+                      onChanged: (v) => setState(() => _owners = [?v]),
+                      members: members,
+                    )
+                  : MemberDropdown.multi(
+                      selected: _owners.toSet(),
+                      onChanged: (v) => setState(() => _owners = v.toList()),
+                      members: members,
                     ),
-                ],
-              ),
             if (_ownerType == OwnerType.subsystem)
               Wrap(
                 spacing: 6,

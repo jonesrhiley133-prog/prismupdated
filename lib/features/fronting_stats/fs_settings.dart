@@ -1,4 +1,5 @@
 // Statistics settings, cross-feature picker and export.
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -16,7 +17,6 @@ import 'package:prism_plurality/features/fronting_roles/roles_data.dart';
 import 'package:prism_plurality/features/fronting_stats/fs_data.dart';
 import 'package:prism_plurality/features/fronting_stats/fs_engine.dart';
 import 'package:prism_plurality/features/fronting_stats/fs_insights.dart';
-import 'package:prism_plurality/features/fronting_stats/fs_widgets.dart';
 import 'package:prism_plurality/features/settings/providers/terminology_provider.dart';
 import 'package:prism_plurality/shared/share_file.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
@@ -105,18 +105,11 @@ class _FsSettingsSheet extends ConsumerWidget {
             children: [
               Text(tr(context, 'Included ${terms.plural.toLowerCase()}', '${terms.plural} incluidos'), style: t.textTheme.bodyMedium),
               const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final m in list)
-                    PrismChip(
-                      avatar: FsAvatar(member: m, size: 18),
-                      label: fsMemberName(m),
-                      selected: !s.excluded.contains(m.id),
-                      onTap: () => toggleIn('excluded', s.excluded, m.id),
-                    ),
-                ],
+              MemberDropdown.multi(
+                selected: {for (final m in list) if (!s.excluded.contains(m.id)) m.id},
+                onChanged: (v) => fsSave(ref, {'excluded': [for (final m in list) if (!v.contains(m.id)) m.id]}),
+                members: list,
+                noneLabel: tr(context, 'Nobody', 'Nadie'),
               ),
               if (groups.isNotEmpty) ...[
                 const SizedBox(height: 14),

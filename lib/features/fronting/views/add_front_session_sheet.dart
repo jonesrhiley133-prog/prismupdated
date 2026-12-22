@@ -9,13 +9,11 @@ import 'package:prism_plurality/features/members/providers/members_providers.dar
 import 'package:prism_plurality/features/members/utils/member_search_groups.dart';
 import 'package:prism_plurality/features/settings/providers/settings_providers.dart';
 import 'package:prism_plurality/features/settings/providers/terminology_provider.dart';
-import 'package:prism_plurality/shared/theme/app_colors.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:prism_plurality/shared/utils/haptics.dart';
 import 'package:prism_plurality/shared/utils/modal_insets.dart';
 import 'package:prism_plurality/shared/widgets/member_avatar.dart';
 import 'package:prism_plurality/shared/widgets/member_search_sheet.dart';
-import 'package:prism_plurality/shared/widgets/modal_side_sheet_marker.dart';
 import 'package:prism_plurality/shared/widgets/prism_datetime_pills.dart';
 import 'package:prism_plurality/shared/widgets/prism_glass_icon_button.dart';
 import 'package:prism_plurality/shared/widgets/prism_loading_state.dart';
@@ -502,8 +500,6 @@ class _MemberGrid extends ConsumerStatefulWidget {
   final String activeSectionLabel;
   final Set<String> frontingMemberIds;
 
-  /// Threshold above which we switch to compact picker + search.
-  static const int _compactThreshold = 12;
 
   @override
   ConsumerState<_MemberGrid> createState() => _MemberGridState();
@@ -512,197 +508,12 @@ class _MemberGrid extends ConsumerStatefulWidget {
 class _MemberGridState extends ConsumerState<_MemberGrid> {
   @override
   Widget build(BuildContext context) {
-    if (widget.members.length > _MemberGrid._compactThreshold) {
-      return _buildCompactList(context);
-    }
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
-    return _buildLargeGrid(context, prefer);
+    return _buildCompactList(context);
   }
 
   // ---------------------------------------------------------------------------
-  // Large grid (≤12 members): 3 columns, big avatars, multi-select
-  // ---------------------------------------------------------------------------
-
-  Widget _buildLargeGrid(BuildContext context, bool prefer) {
-    final theme = Theme.of(context);
-    final inSideSheet = ModalSideSheetMarker.of(context);
-    // Always include the Unknown tile.
-    final totalCount = widget.members.length + 1;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: inSideSheet
-              ? const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 128,
-                  mainAxisExtent: 126,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 8,
-                )
-              : const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  mainAxisSpacing: 4,
-                  crossAxisSpacing: 4,
-                  childAspectRatio: 0.94,
-                ),
-          itemCount: totalCount,
-          itemBuilder: (context, index) {
-            if (index == totalCount - 1) {
-              return _gridUnknownTile(theme);
-            }
-            return _gridMemberTile(theme, widget.members[index], prefer);
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _gridMemberTile(ThemeData theme, Member member, bool prefer) {
-    final isSelected = widget.selectedIds.contains(member.id);
-    final isFronting = widget.frontingMemberIds.contains(member.id);
-    final memberName = member.effectiveName(preferDisplayName: prefer);
-    return GestureDetector(
-      key: Key('addFrontMemberTile-${member.id}'),
-      onTap: () => widget.onToggle(member.id),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: isSelected
-            ? BoxDecoration(
-                borderRadius: BorderRadius.circular(
-                  PrismShapes.of(context).radius(16),
-                ),
-                border: Border.all(color: theme.colorScheme.primary, width: 2),
-                color: theme.colorScheme.primaryContainer.withValues(
-                  alpha: 0.3,
-                ),
-              )
-            : null,
-        padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Opacity(
-              opacity: isFronting && !isSelected ? 0.5 : 1.0,
-              child: MemberAvatar(
-                memberId: member.id,
-                avatarImageData: member.avatarImageData,
-                memberName: memberName,
-                emoji: member.emoji,
-                customColorEnabled: member.customColorEnabled,
-                customColorHex: member.customColorHex,
-                size: 72,
-                tintOverride: isFronting
-                    ? AppColors.fronting(theme.brightness)
-                    : null,
-                deferAvatarLookup: true,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              memberName,
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
-            if (isFronting) ...[
-              const SizedBox(height: 1),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(
-                  color: AppColors.fronting(
-                    theme.brightness,
-                  ).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(
-                    PrismShapes.of(context).radius(8),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      AppIcons.flashOn,
-                      size: 10,
-                      color: AppColors.fronting(theme.brightness),
-                    ),
-                    const SizedBox(width: 2),
-                    Text(
-                      widget.activeSectionLabel,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: AppColors.fronting(theme.brightness),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _gridUnknownTile(ThemeData theme) {
-    final isSelected = widget.selectedIds.contains(widget.unknownId);
-    return GestureDetector(
-      key: const Key('addFrontUnknownTile'),
-      onTap: () => widget.onToggle(widget.unknownId),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: isSelected
-            ? BoxDecoration(
-                borderRadius: BorderRadius.circular(
-                  PrismShapes.of(context).radius(16),
-                ),
-                border: Border.all(color: theme.colorScheme.primary, width: 2),
-                color: theme.colorScheme.primaryContainer.withValues(
-                  alpha: 0.3,
-                ),
-              )
-            : null,
-        padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                shape: PrismShapes.of(context).avatarShape(),
-                borderRadius: PrismShapes.of(context).avatarBorderRadius(),
-                color: theme.colorScheme.surfaceContainerHighest,
-              ),
-              child: Icon(
-                AppIcons.questionMarkRounded,
-                size: 32,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              context.l10n.unknown,
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // Compact list (>12 members): multi-select search sheet
+  // Compact picker: the chosen members, plus a searchable multi-select list
+  // (used at every system size, so nobody scrolls through a wall of tiles)
   // ---------------------------------------------------------------------------
 
   Widget _buildCompactList(BuildContext context) {

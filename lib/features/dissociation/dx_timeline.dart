@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
@@ -444,7 +445,6 @@ class _FiltersState extends ConsumerState<_Filters> {
     final theme = Theme.of(context);
     final s = ref.watch(dxSettingsProvider);
     final members = ref.watch(dxMembersProvider);
-    final names = ref.watch(dxMemberNamesProvider);
     final steps = dxScaleSteps(s.scale, es, s.customScale);
     Widget h(String t) => Padding(
       padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
@@ -485,17 +485,11 @@ class _FiltersState extends ConsumerState<_Filters> {
           ],
           if (members.isNotEmpty) ...[
             h(tr(context, 'Headmate', 'Headmate')),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final m in members)
-                  PrismChip(
-                    label: names[m.id] ?? m.name,
-                    selected: _f.members.contains(m.id),
-                    onTap: () => setState(() => _f = _f.copyWith(members: _toggle(_f.members, m.id))),
-                  ),
-              ],
+            MemberDropdown.multi(
+              selected: _f.members,
+              onChanged: (v) => setState(() => _f = _f.copyWith(members: v)),
+              members: members,
+              noneLabel: tr(context, 'Any headmate', 'Cualquier headmate'),
             ),
           ],
           h(tr(context, 'Context tags', 'Etiquetas de contexto')),

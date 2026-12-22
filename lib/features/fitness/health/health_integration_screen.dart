@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show compute;
@@ -980,23 +981,11 @@ class _AlterChoice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final members =
         ref.watch(userVisibleMemberListProvider).value ?? const <Member>[];
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        PrismChip(
-          label: tr(context, 'Shared system activity', 'Actividad del sistema'),
-          selected: selected == null,
-          onTap: () => onChanged(null),
-        ),
-        for (final m in members)
-          PrismChip(
-            label: m.effectiveName(preferDisplayName: prefer),
-            selected: selected == m.id,
-            onTap: () => onChanged(m.id),
-          ),
-      ],
+    return MemberDropdown.single(
+      value: selected,
+      onChanged: onChanged,
+      members: members,
+      noneLabel: tr(context, 'Shared system activity', 'Actividad del sistema'),
     );
   }
 }

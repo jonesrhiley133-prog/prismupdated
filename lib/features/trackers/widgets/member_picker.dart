@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:prism_plurality/domain/models/member.dart';
@@ -7,7 +9,6 @@ import 'package:prism_plurality/features/fronting_roles/roles_data.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/trackers/widgets/tracker_widgets.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
-import 'package:prism_plurality/shared/widgets/prism_chip.dart';
 
 /// The member fronting right now, used to attribute new entries.
 /// Prefers the Primary fronter when fronting statuses are in use.
@@ -17,14 +18,6 @@ String? currentFronterId(WidgetRef ref) {
     if (primary != null) return primary;
   } catch (_) {}
   return ref.read(currentFronterProvider).value?.id;
-}
-
-Color? _memberColor(Member m) {
-  final hex = m.customColorHex;
-  if (!m.customColorEnabled || hex == null) return null;
-  final v = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
-  if (v == null) return null;
-  return Color(hex.replaceFirst('#', '').length <= 6 ? 0xFF000000 | v : v);
 }
 
 String memberLabel(Member m, {bool preferDisplayName = false}) {
@@ -59,25 +52,12 @@ class TrackerMemberPicker extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TrackerLabel(label),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            PrismChip(
-              label: noneLabel ?? context.l10n.trackerWholeSystem,
-              selected: value == null,
-              onTap: () => onChanged(null),
-            ),
-            for (final m in members)
-              PrismChip(
-                label: m.id == fronterId
-                    ? context.l10n.trackerFrontingNow(memberLabel(m))
-                    : memberLabel(m),
-                selected: value == m.id,
-                selectedColor: _memberColor(m),
-                onTap: () => onChanged(m.id),
-              ),
-          ],
+        MemberDropdown.single(
+          value: value,
+          onChanged: onChanged,
+          members: members,
+          noneLabel: noneLabel ?? context.l10n.trackerWholeSystem,
+          notes: {if (fronterId != null) fronterId: tr(context, 'Fronting now', 'Al frente ahora')},
         ),
       ],
     );
@@ -108,29 +88,14 @@ class TrackerMemberFilter extends ConsumerWidget {
     if (members.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 6),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: PrismChip(
-                label: context.l10n.trackerEveryone,
-                selected: value == null,
-                onTap: () => onChanged(null),
-              ),
-            ),
-            for (final m in members)
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: PrismChip(
-                  label: memberLabel(m),
-                  selected: value == m.id,
-                  selectedColor: _memberColor(m),
-                  onTap: () => onChanged(value == m.id ? null : m.id),
-                ),
-              ),
-          ],
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: MemberDropdown.single(
+          value: value,
+          onChanged: onChanged,
+          members: members,
+          noneLabel: context.l10n.trackerEveryone,
+          compact: true,
         ),
       ),
     );

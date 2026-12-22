@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:intl/intl.dart';
 
 import 'package:prism_plurality/domain/models/location.dart';
@@ -154,20 +155,13 @@ class _LocationTimelineViewState extends ConsumerState<LocationTimelineView> {
               onTap: () => setState(() => _bookmarked = !_bookmarked),
             ),
             const SizedBox(width: 6),
-            PrismChip(
-              label: tr(context, 'Everyone', 'Todos'),
-              selected: _headmate == null,
-              onTap: () => setState(() => _headmate = null),
+            MemberDropdown.single(
+              value: _headmate,
+              onChanged: (v) => setState(() => _headmate = v),
+              members: members,
+              noneLabel: tr(context, 'Everyone', 'Todos'),
+              compact: true,
             ),
-            for (final m in members) ...[
-              const SizedBox(width: 6),
-              PrismChip(
-                label: '${m.emoji} ${locMemberName(ref, m)}'.trim(),
-                selected: _headmate == m.id,
-                onTap: () =>
-                    setState(() => _headmate = _headmate == m.id ? null : m.id),
-              ),
-            ],
           ],
         ),
       ),
@@ -923,23 +917,12 @@ class _VisitDetailState extends ConsumerState<_VisitDetail> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final m in members)
-                      PrismChip(
-                        label: '${m.emoji} ${locMemberName(ref, m)}'.trim(),
-                        selected: visit.headmates.contains(m.id),
-                        onTap: () {
-                          final set = {...visit.headmates};
-                          set.contains(m.id) ? set.remove(m.id) : set.add(m.id);
-                          _hub.saveVisit(s.id, {
-                            'headmates': set.isEmpty ? null : set.toList(),
-                          }, at: s.startedAt);
-                        },
-                      ),
-                  ],
+                MemberDropdown.multi(
+                  selected: visit.headmates.toSet(),
+                  onChanged: (set) => _hub.saveVisit(s.id, {
+                    'headmates': set.isEmpty ? null : set.toList(),
+                  }, at: s.startedAt),
+                  members: members,
                 ),
                 const SizedBox(height: 18),
                 Text(

@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/core/constants/fronting_namespaces.dart';
 import 'package:prism_plurality/core/router/app_routes.dart';
 import 'package:prism_plurality/domain/models/member.dart';
@@ -303,17 +304,6 @@ class _SubsystemWizardState extends ConsumerState<SubsystemWizard> {
 
   List<Widget> _identity(BuildContext context) {
     final members = _members();
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
-    final q = _search.text.trim().toLowerCase();
-    final shown = [
-      for (final m in members)
-        if (q.isEmpty ||
-            m
-                .effectiveName(preferDisplayName: prefer)
-                .toLowerCase()
-                .contains(q))
-          m,
-    ];
     return [
       Center(
         child: SubOrb(
@@ -334,15 +324,6 @@ class _SubsystemWizardState extends ConsumerState<SubsystemWizard> {
         style: TextStyle(color: context.sp.dim),
       ),
       const SizedBox(height: 10),
-      if (members.length > 8) ...[
-        PrismTextField(
-          controller: _search,
-          hintText: tr(context, 'Search alters', 'Buscar alters'),
-          prefixIcon: Icon(AppIcons.search),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 10),
-      ],
       if (members.isEmpty)
         Text(
           tr(
@@ -353,21 +334,13 @@ class _SubsystemWizardState extends ConsumerState<SubsystemWizard> {
           style: TextStyle(color: context.sp.dim),
         )
       else
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final m in shown)
-              PrismChip(
-                avatar: _avatar(m, size: 22),
-                label: m.effectiveName(preferDisplayName: prefer),
-                selected: _founder == m.id,
-                onTap: () => setState(() {
-                  _founder = m.id;
-                  _picks.remove(m.id);
-                }),
-              ),
-          ],
+        MemberDropdown.single(
+          value: _founder,
+          onChanged: (v) => setState(() {
+            _founder = v;
+            if (v != null) _picks.remove(v);
+          }),
+          members: members,
         ),
       CosmicHeading(
         tr(context, 'Identity', 'Identidad'),
@@ -431,18 +404,8 @@ class _SubsystemWizardState extends ConsumerState<SubsystemWizard> {
   }
 
   List<Widget> _membersStep(BuildContext context) {
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
-    final q = _search.text.trim().toLowerCase();
-    final members = [
-      for (final m in _members())
-        if (m.id != _founder &&
-            (q.isEmpty ||
-                m
-                    .effectiveName(preferDisplayName: prefer)
-                    .toLowerCase()
-                    .contains(q)))
-          m,
-    ];
+    final all = [for (final m in _members()) if (m.id != _founder) m];
+    final picked = [for (final m in all) if (_picks.containsKey(m.id)) m];
     return [
       Text(
         tr(
@@ -453,44 +416,22 @@ class _SubsystemWizardState extends ConsumerState<SubsystemWizard> {
         style: TextStyle(color: context.sp.dim, height: 1.4),
       ),
       const SizedBox(height: 12),
-      PrismTextField(
-        controller: _search,
-        hintText: tr(context, 'Search alters', 'Buscar alters'),
-        prefixIcon: Icon(AppIcons.search),
-        onChanged: (_) => setState(() {}),
+      MemberDropdown.multi(
+        selected: _picks.keys.toSet(),
+        onChanged: (v) => setState(() {
+          _picks.removeWhere((id, _) => !v.contains(id));
+          for (final id in v) {
+            _picks.putIfAbsent(id, () => _Pick(id));
+          }
+        }),
+        members: all,
+        emptyText: tr(context, 'No other alters yet.', 'Aún no hay otros alters.'),
       ),
-      const SizedBox(height: 8),
-      if (_picks.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Text(
-            tr(
-              context,
-              '${_picks.length} selected',
-              '${_picks.length} seleccionados',
-            ),
-            style: TextStyle(
-              color: context.sp.secondary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      for (final m in members)
+      const SizedBox(height: 10),
+      for (final m in picked)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: _memberPick(context, m),
-        ),
-      if (members.isEmpty)
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            tr(
-              context,
-              'No other alters match.',
-              'Ningún otro alter coincide.',
-            ),
-            style: TextStyle(color: context.sp.dim),
-          ),
         ),
     ];
   }

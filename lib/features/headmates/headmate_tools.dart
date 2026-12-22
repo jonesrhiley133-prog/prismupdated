@@ -1,4 +1,5 @@
 import 'package:prism_plurality/domain/models/member.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/features/headmates/headmate_catch_up.dart';
 import 'package:prism_plurality/features/headmates/headmate_cues.dart';
 import 'package:prism_plurality/features/headmates/headmate_plans.dart';
@@ -121,27 +122,11 @@ class HmMemberChips extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
     final members = [for (final m in hmMembers(ref)) if (!exclude.contains(m.id)) m];
-    if (members.isEmpty) {
-      return Text(tr(context, 'Add headmates to choose them here.', 'Añade headmates para elegirlos aquí.'), style: Theme.of(context).textTheme.bodySmall);
-    }
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (final m in members)
-          PrismChip(
-            label: memberLabel(m, preferDisplayName: prefer),
-            selected: selected.contains(m.id),
-            onTap: () {
-              final next = multi ? {...selected} : <String>{};
-              selected.contains(m.id) ? next.remove(m.id) : next.add(m.id);
-              onChanged(next);
-            },
-          ),
-      ],
-    );
+    final empty = tr(context, 'Add headmates to choose them here.', 'Añade headmates para elegirlos aquí.');
+    return multi
+        ? MemberDropdown.multi(selected: selected, onChanged: onChanged, members: members, emptyText: empty)
+        : MemberDropdown.single(value: selected.isEmpty ? null : selected.first, onChanged: (v) => onChanged({?v}), members: members, emptyText: empty);
   }
 }
 

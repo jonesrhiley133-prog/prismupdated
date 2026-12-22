@@ -1,4 +1,5 @@
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -687,21 +688,17 @@ class _SubsystemEditorState extends ConsumerState<SubsystemEditorSheet> {
               ],
             ),
           const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final m in members)
-                PrismChip(
-                  label: memberLabel(m),
-                  selected: _roles.containsKey(m.id),
-                  onTap: () => setState(
-                    () => _roles.containsKey(m.id)
-                        ? _roles.remove(m.id)?.dispose()
-                        : _roles[m.id] = TextEditingController(),
-                  ),
-                ),
-            ],
+          MemberDropdown.multi(
+            selected: _roles.keys.toSet(),
+            onChanged: (v) => setState(() {
+              for (final id in [..._roles.keys]) {
+                if (!v.contains(id)) _roles.remove(id)?.dispose();
+              }
+              for (final id in v) {
+                _roles.putIfAbsent(id, TextEditingController.new);
+              }
+            }),
+            members: members,
           ),
           for (final e in _roles.entries)
             Padding(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'dart:convert';
 
 import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
@@ -1465,7 +1466,6 @@ class _ProfileStudioScreenState extends ConsumerState<ProfileStudioScreen> {
           in ref.watch(allMemberListProvider).value ?? const <Member>[])
         if (m.id != _id && m.id != unknownSentinelMemberId) m,
     ];
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
     final co = _cfg.list('coFronters');
     final subs = ref
         .watch(subMembershipsProvider)
@@ -1484,22 +1484,10 @@ class _ProfileStudioScreenState extends ConsumerState<ProfileStudioScreen> {
       _heading(tr(context, 'System information', 'Información del sistema')),
       _cfgText('frontPrefs', maxLines: 4),
       TrackerLabel(tr(context, 'Usual co-fronters', 'Co-frentes habituales')),
-      Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          for (final m in members)
-            PrismChip(
-              label: m.effectiveName(preferDisplayName: prefer),
-              selected: co.contains(m.id),
-              onTap: () => _setCfg(
-                (c) => c.set(
-                  'coFronters',
-                  co.contains(m.id) ? (co..remove(m.id)) : (co..add(m.id)),
-                ),
-              ),
-            ),
-        ],
+      MemberDropdown.multi(
+        selected: co.toSet(),
+        onChanged: (v) => _setCfg((c) => c.set('coFronters', v.toList())),
+        members: members,
       ),
       const SizedBox(height: 10),
       _tags('internalRoles'),

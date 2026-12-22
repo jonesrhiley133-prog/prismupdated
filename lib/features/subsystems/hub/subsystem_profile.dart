@@ -1,4 +1,5 @@
 import 'package:prism_plurality/shared/widgets/tab_scroll_reset.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -1431,19 +1432,11 @@ Future<void> editSubEntry(
               ),
               const SizedBox(height: 12),
               TrackerLabel(tr(ctx, 'Written by', 'Escrito por')),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final m in c.members)
-                    PrismChip(
-                      avatar: memberAvatar(ref, m, size: 20),
-                      label: memberName(ref, m),
-                      selected: author == m.id,
-                      onTap: () =>
-                          set(() => author = author == m.id ? null : m.id),
-                    ),
-                ],
+              MemberDropdown.single(
+                value: author,
+                onChanged: (v) => set(() => author = v),
+                members: c.members,
+                noneLabel: tr(ctx, 'Nobody in particular', 'Nadie en particular'),
               ),
               if (!isRule)
                 PrismSwitchRow(
@@ -1671,22 +1664,12 @@ Future<void> _editGroup(
                 onChanged: (v) => set(() => color = v),
               ),
               const SizedBox(height: 10),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final m in c.members)
-                    PrismChip(
-                      avatar: memberAvatar(ref, m, size: 20),
-                      label: memberName(ref, m),
-                      selected: sel.contains(m.id),
-                      onTap: () => set(
-                        () => sel.contains(m.id)
-                            ? sel.remove(m.id)
-                            : sel.add(m.id),
-                      ),
-                    ),
-                ],
+              MemberDropdown.multi(
+                selected: sel,
+                onChanged: (v) => set(() => sel
+                  ..clear()
+                  ..addAll(v)),
+                members: c.members,
               ),
               const SizedBox(height: 14),
               Row(

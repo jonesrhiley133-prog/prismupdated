@@ -197,8 +197,14 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
       Expanded(
         child: ListView(controller: widget.scroll, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
           StudioLabel(tr(context, 'Headmates', 'Headmates')),
+          MemberDropdown.multi(
+            selected: f.members,
+            onChanged: (v) => setState(() => f = f.copyWith(members: v)),
+            members: members,
+            noneLabel: tr(context, 'Any headmate', 'Cualquier headmate'),
+          ),
+          const SizedBox(height: 8),
           chips([
-            for (final m in members) PrismChip(label: m.name, avatar: MemberDot(m, size: 18), selected: f.members.contains(m.id), onTap: () => setState(() => f = f.copyWith(members: _flip(f.members, m.id)))),
             PrismChip(label: tr(context, 'Unassigned', 'Sin asignar'), selected: f.unassigned, onTap: () => setState(() => f = f.copyWith(unassigned: !f.unassigned))),
             PrismChip(label: tr(context, 'Shared with the system', 'Compartidas con el sistema'), selected: f.systemWide, onTap: () => setState(() => f = f.copyWith(systemWide: !f.systemWide))),
           ]),

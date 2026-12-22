@@ -1,4 +1,5 @@
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
@@ -141,30 +142,15 @@ class WorkMemberPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final members = (ref.watch(allMembersProvider).value ?? const <Member>[])
-        .where((m) => m.isActive)
-        .toList();
-    final prefer = ref.watch(memberNamePreferDisplayProvider);
-    if (members.isEmpty) {
-      return Text(
-        tr(context, 'No headmates yet.', 'Aún no hay headmates.'),
-        style: Theme.of(context).textTheme.bodySmall,
-      );
-    }
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (final m in members)
-          PrismChip(
-            avatar: MoodHeadmateAvatar(m.id, size: 20),
-            label: m.effectiveName(preferDisplayName: prefer),
-            selected: selected.contains(m.id),
-            onTap: () => onChanged(
-              selected.contains(m.id) ? [...selected.where((x) => x != m.id)] : [...selected, m.id],
-            ),
-          ),
-      ],
+    final members = (ref.watch(allMembersProvider).value ?? const <Member>[]).where((m) => m.isActive).toList();
+    return MemberDropdown.multi(
+      selected: selected.toSet(),
+      onChanged: (next) => onChanged([
+        for (final id in selected) if (next.contains(id)) id,
+        for (final id in next) if (!selected.contains(id)) id,
+      ]),
+      members: members,
+      emptyText: tr(context, 'No headmates yet.', 'Aún no hay headmates.'),
     );
   }
 }

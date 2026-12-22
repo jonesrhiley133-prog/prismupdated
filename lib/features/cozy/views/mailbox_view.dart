@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart' show DateFormat;
 
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/features/cozy/data/cozy_data.dart';
 import 'package:prism_plurality/features/cozy/letter_studio.dart';
 import 'package:prism_plurality/features/cozy/views/cozy_widgets.dart';
@@ -64,27 +65,17 @@ class _MailboxViewState extends ConsumerState<MailboxView> {
           style: theme.textTheme.labelMedium,
         ),
         const SizedBox(height: 6),
-        SizedBox(
-          height: 44,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final m in members)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: PrismChip(
-                    avatar: AlterDot(m.id, size: 22),
-                    label:
-                        '${names[m.id] ?? ''}${() {
-                          final n = letters.where((l) => l.delivered && l.to.contains(m.id) && !l.readBy.contains(m.id)).length;
-                          return n == 0 ? '' : ' · $n';
-                        }()}',
-                    selected: me == m.id,
-                    onTap: () => setState(() => _who = m.id),
-                  ),
-                ),
-            ],
-          ),
+        MemberDropdown.single(
+          value: me,
+          onChanged: (v) {
+            if (v != null) setState(() => _who = v);
+          },
+          members: members,
+          notes: {
+            for (final m in members)
+              if (letters.where((l) => l.delivered && l.to.contains(m.id) && !l.readBy.contains(m.id)).length case final n when n > 0)
+                m.id: tr(context, '$n unread', '$n sin leer'),
+          },
         ),
         const SizedBox(height: 8),
         Wrap(

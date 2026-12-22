@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -666,7 +667,7 @@ Future<PollFilter?> showPollFilterSheet(BuildContext context, WidgetRef ref, Pol
                 title(tr(ctx, 'Category', 'Categoría')),
                 multi('cats', f.categories, [for (final c in cats) (c.id, categoryName(ctx, c), c.emoji != null ? Text(c.emoji!) : Icon(c.icon ?? PhosphorIcons.tag(), size: 14))]),
                 if (cols.isNotEmpty) ...[title(tr(ctx, 'Collection', 'Colección')), multi('cols', f.collections, [for (final c in cols) (c.id, collectionPath(cols, c), null)])],
-                if (members.isNotEmpty) ...[title(tr(ctx, 'Created by', 'Creada por')), multi('creators', f.creators, [for (final m in members) (m.id, pollMemberName(ref, m), PollAvatar(member: m, size: 18))])],
+                if (members.isNotEmpty) ...[title(tr(ctx, 'Created by', 'Creada por')), MemberDropdown.multi(selected: f.creators.toSet(), onChanged: (v) => set(() => f = f.copyWith('creators', v.toList())), members: members, noneLabel: tr(ctx, 'Anyone', 'Cualquiera'))],
                 title(tr(ctx, 'Decision', 'Decisión')),
                 multi('decisions', f.decisions, [for (final d in DecisionStatus.all) (d, tr(ctx, DecisionStatus.label(d).$1, DecisionStatus.label(d).$2), null)]),
                 title(tr(ctx, 'Dates', 'Fechas')),

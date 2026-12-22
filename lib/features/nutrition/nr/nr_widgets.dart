@@ -1,5 +1,6 @@
 // Shared Nourish visuals: section headings, money, ratings, info-source
 // badges, member chips, date strip and small pickers.
+import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:intl/intl.dart';
 
 import 'package:prism_plurality/domain/models/member.dart';
@@ -242,20 +243,11 @@ class NrWhoPicker extends ConsumerWidget {
         ),
         if (members.length > 1) ...[
           TrackerLabel(nrL(context, 'Also shared with', 'También compartido con')),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final m in members)
-                if (m.id != member)
-                  PrismChip(
-                    label: memberLabel(m),
-                    selected: shared.contains(m.id),
-                    onTap: () => onShared(
-                      shared.contains(m.id) ? ({...shared}..remove(m.id)) : {...shared, m.id},
-                    ),
-                  ),
-            ],
+          MemberDropdown.multi(
+            selected: shared,
+            onChanged: onShared,
+            members: members,
+            exclude: {?member},
           ),
         ],
       ],
