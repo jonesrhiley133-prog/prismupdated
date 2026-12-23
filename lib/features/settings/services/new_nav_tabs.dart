@@ -11,6 +11,7 @@ import 'package:prism_plurality/features/settings/providers/settings_providers.d
 const _rounds = [
   ('nav.newTabs.v090', ['headmateTools', 'care', 'presences', 'triggers', 'medicalId']),
   ('nav.newTabs.v097', ['lostFound']),
+  ('nav.newTabs.v098', ['wardrobe']),
 ];
 
 /// Tabs added in 0.90, put at the front of "More" so they're on the first

@@ -27,6 +27,7 @@ import 'package:prism_plurality/features/journal/views/journal_editor_sheet.dart
 import 'package:prism_plurality/features/locations/providers/location_providers.dart';
 import 'package:prism_plurality/features/mood/providers/mood_providers.dart';
 import 'package:prism_plurality/features/mood/views/log_mood_sheet.dart';
+import 'package:prism_plurality/features/nfc/nfc_stickers.dart' show runNfcSticker;
 import 'package:prism_plurality/features/school/views/school_editors.dart';
 import 'package:prism_plurality/features/polls/hub/poll_studio.dart'
     show createPollFlow;
@@ -357,6 +358,10 @@ class HomeWidgetController {
       } else {
         router.go(path);
       }
+      return;
+    }
+    if (action.startsWith('nfc:')) {
+      await runNfcSticker(ref, context, action.substring(4));
       return;
     }
     if (action.startsWith('configure:')) {

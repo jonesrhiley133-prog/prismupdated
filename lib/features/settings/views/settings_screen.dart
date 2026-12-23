@@ -1,3 +1,4 @@
+import 'package:prism_plurality/features/nfc/nfc_stickers.dart' show openNfcStickers;
 import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:math' as math;
 
@@ -367,6 +368,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                       iconColor: Colors.indigo,
                       title: context.l10n.hwTitle,
                       route: AppRoutePaths.homeWidgets,
+                    ),
+                    _SettingsLink(
+                      icon: Icons.nfc_rounded,
+                      iconColor: Colors.teal,
+                      title: tr(context, 'NFC stickers', 'Pegatinas NFC'),
+                      onTap: () => openNfcStickers(context),
                     ),
                     _leafLink(
                       icon: AppIcons.tuneOutlined,

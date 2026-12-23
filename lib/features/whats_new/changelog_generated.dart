@@ -6,6 +6,14 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.98.0',
+    date: DateTime(2026, 12, 23),
+    features: const [
+      LocalizedText('Wardrobe: a new page for clothes and outfits. Add pieces with a photo, what kind they are and who likes or owns them, and mark comfort pieces for hard days. Save outfits from your pieces (or a photo of the whole look), who they\'re for and what they\'re for. "What should I wear?" suggests outfits for whoever is fronting, comfort ones first on a hard day, rotating so the same thing doesn\'t come up every time, or puts one together from their pieces. It\'s in the More menu.'),
+      LocalizedText('NFC stickers (Android): stick cheap NFC stickers around your home and tap your phone on one to log a switch, start or end sleep, check in to a place, note where something is in Lost & found, log a mood, write in the journal or open a page. Set them up in Settings › NFC stickers. A sticker holds only a code that opens Prism, nothing private, and you can change what it does without rewriting it.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.97.0',
     date: DateTime(2026, 12, 23),
     features: const [

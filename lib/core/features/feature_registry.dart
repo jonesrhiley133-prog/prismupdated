@@ -536,6 +536,21 @@ final List<PrismFeature> prismFeatures = [
     ),
   ),
   PrismFeature(
+    id: 'wardrobe',
+    name: ('Wardrobe', 'Armario'),
+    description: (
+      'Clothes and outfits, who likes them, comfort picks for hard days, and outfit ideas for whoever is fronting.',
+      'Ropa y conjuntos, a quién le gustan, opciones cómodas para días difíciles e ideas para quien esté al frente.',
+    ),
+    category: FeatureCategory.tracking,
+    icon: PhosphorIcons.tShirt(),
+    tabs: const [AppShellTabId.wardrobe],
+    route: AppRoutePaths.wardrobe,
+    data: const FeatureData(
+      permanentKinds: ['wardrobe.piece', 'wardrobe.outfit'],
+    ),
+  ),
+  PrismFeature(
     id: 'journal',
     name: ('Journal & dreams', 'Diario y sueños'),
     description: (

@@ -196,13 +196,13 @@ void main() {
   });
 
   group('appShellTabs', () {
-    test('has 52 entries', () {
-      expect(appShellTabs, hasLength(52));
+    test('has 53 entries', () {
+      expect(appShellTabs, hasLength(53));
     });
 
-    test('branch indices are 0 through 51', () {
+    test('branch indices are 0 through 52', () {
       final indices = appShellTabs.map((t) => t.branchIndex).toList();
-      expect(indices, List.generate(52, (i) => i));
+      expect(indices, List.generate(53, (i) => i));
     });
 
     test('no duplicate branch indices', () {

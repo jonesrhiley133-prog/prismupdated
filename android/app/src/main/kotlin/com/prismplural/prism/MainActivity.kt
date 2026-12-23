@@ -49,6 +49,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     // "Share to Prism": text/links shared from other apps.
     private var shareChannel: MethodChannel? = null
+    private var nfc: NfcBridge? = null
     private var pendingShare: Map<String, String?>? = null
 
     /** Reads a link or text shared into Prism, then clears it so a
@@ -75,6 +76,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onPause() {
+        nfc?.onPause()
         super.onPause()
         if (isFinishing) AppIcon.applyPending(this)
     }
@@ -89,6 +91,13 @@ class MainActivity : FlutterFragmentActivity() {
 
     /** A long-press on the Quick Settings tile opens the front picker. */
     private fun tilePreferences(intent: Intent?) {
+        NfcBridge.stickerId(intent)?.let { id ->
+            intent!!.action = Intent.ACTION_MAIN
+            intent.data = null
+            intent.putExtra(PrismWidgets.EXTRA_ACTION, "nfc:$id")
+            intent.putExtra(PrismWidgets.EXTRA_WIDGET_ID, -7317)
+            return
+        }
         if (intent?.action != "android.service.quicksettings.action.QS_TILE_PREFERENCES") return
         intent.action = Intent.ACTION_MAIN
         intent.putExtra(PrismWidgets.EXTRA_ACTION, "front:switch")
@@ -181,6 +190,9 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        val nfcBridge = NfcBridge(this).also { nfc = it }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.prismplural.prism/nfc")
+            .setMethodCallHandler { call, result -> nfcBridge.handle(call.method, call.arguments as? Map<*, *>, result) }
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.prismplural.prism/share").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
