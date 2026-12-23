@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prism</string>
+    <string name="complication_label">Quién está al frente</string>
+    <string name="fronting">Al frente</string>
+    <string name="nobody">Nadie registrado</string>
+    <string name="switch_to">¿Quién está al frente ahora?</string>
+    <string name="sent">Registrado en tu móvil ✓</string>
+    <string name="no_phone">No se encuentra tu móvil</string>
+    <string name="waiting">Abre Prism en tu móvil una vez para conectar.</string>
+    <string name="checkins">Avisos suaves</string>
+    <string name="checkins_off">No</string>
+    <string name="checkins_every">Cada %1$d h (9–21 h)</string>
+    <string name="checkin_title">¿Qué tal? 💛</string>
+    <string name="checkin_text">¿Quién está aquí ahora?</string>
+    <string name="checkin_channel">Avisos</string>
+</resources>

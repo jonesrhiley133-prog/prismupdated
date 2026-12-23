@@ -24,3 +24,5 @@ plugins {
 }
 
 include(":app")
+// Wear OS companion: who's fronting on the watch, switch from the wrist.
+include(":wear")

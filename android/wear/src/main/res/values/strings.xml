@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prism</string>
+    <string name="complication_label">Who\'s fronting</string>
+    <string name="fronting">Fronting</string>
+    <string name="nobody">Nobody logged</string>
+    <string name="switch_to">Who\'s fronting now?</string>
+    <string name="sent">Logged on your phone ✓</string>
+    <string name="no_phone">Can\'t reach your phone</string>
+    <string name="waiting">Open Prism on your phone once to connect.</string>
+    <string name="checkins">Gentle check-ins</string>
+    <string name="checkins_off">Off</string>
+    <string name="checkins_every">Every %1$d h (9am–9pm)</string>
+    <string name="checkin_title">Checking in 💛</string>
+    <string name="checkin_text">Who\'s here right now?</string>
+    <string name="checkin_channel">Check-ins</string>
+</resources>

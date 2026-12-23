@@ -6,6 +6,16 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.99.0',
+    date: DateTime(2026, 12, 23),
+    features: const [
+      LocalizedText('Prism for Wear OS: a companion app for the watch. See who\'s fronting, tap a name to log a switch from your wrist (it\'s logged on the phone with the time you tapped, even if Prism is closed there), add a "Who\'s fronting" complication to your watch face, and turn on gentle check-in buzzes every 2, 3 or 4 hours during the day. The watch app comes with each Android build as Prism-Watch; see docs/deploy/wear-os.md to install it.'),
+    ],
+    improvements: const [
+      LocalizedText('In-app updates ignore the watch app that now ships in the same release.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.98.0',
     date: DateTime(2026, 12, 23),
     features: const [

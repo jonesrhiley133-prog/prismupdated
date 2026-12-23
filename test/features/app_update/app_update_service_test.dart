@@ -67,6 +67,16 @@ void main() {
     expect(parseReleaseJson(_release(apk: false)), isNull);
   });
 
+  test('the Wear OS companion in the same release is never offered as the phone update', () {
+    final r = _release();
+    (r['assets'] as List).insert(0, {
+      'name': 'Prism-Watch-0.15.3-abc.apk',
+      'browser_download_url': 'https://x/watch.apk',
+      'size': 5,
+    });
+    expect(parseReleaseJson(r)!.apkUrl, 'https://x/app.apk');
+  });
+
   test('reports an update only when the release build is newer', () async {
     final client = MockClient((req) async {
       expect(req.url.path, '/repos/o/r/releases');

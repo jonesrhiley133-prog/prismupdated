@@ -168,6 +168,22 @@ jobs:
             sleep $((attempt * 60))
           done
 
+      # The Wear OS companion (android/wear): a small separate app for the
+      # watch, signed with the same key so it can talk to the phone app.
+      - name: Build Wear OS app
+        run: |
+          set -o pipefail
+          cd android
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon :wear:assembleRelease 2>&1 | tee /tmp/wear.log; then
+              break
+            fi
+            if [ "$attempt" = 3 ] || ! grep -qE "Too Many Requests|error while downloading artifacts|Could not GET" /tmp/wear.log; then
+              exit 1
+            fi
+            sleep $((attempt * 60))
+          done
+
       - name: Collect APKs
         run: |
           set -euo pipefail
@@ -176,12 +192,14 @@ jobs:
           mkdir -p dist
           out=build/app/outputs/flutter-apk
           cp "$out/app-release.apk" "dist/Prism-${version}-${sha}.apk"
+          cp build/wear/outputs/apk/release/wear-release.apk "dist/Prism-Watch-${version}-${sha}.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS)
           ls -la dist
           {
             echo "### Android APKs"
             echo
             echo "Works on 64-bit and 32-bit ARM Android phones (Android 8.0+)."
+            echo "Prism-Watch is the Wear OS companion (Wear OS 3+); install it on the watch."
             echo
             echo '```'
             cat dist/SHA256SUMS
@@ -206,7 +224,7 @@ jobs:
           set -euo pipefail
           version=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
           tag="android-build-${{ github.run_number }}"
-          apk=$(ls dist/*.apk | head -1)
+          apk=$(ls dist/Prism-[0-9]*.apk | head -1)
           sum=$(sha256sum "$apk" | awk '{print $1}')
           {
             echo "Automated Android build from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}."

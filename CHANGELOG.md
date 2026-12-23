@@ -2,6 +2,16 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.99.0] - 2026-12-23
+
+### Added
+
+- Prism for Wear OS: a companion app for the watch. See who's fronting, tap a name to log a switch from your wrist (it's logged on the phone with the time you tapped, even if Prism is closed there), add a "Who's fronting" complication to your watch face, and turn on gentle check-in buzzes every 2, 3 or 4 hours during the day. The watch app comes with each Android build as Prism-Watch; see docs/deploy/wear-os.md to install it.
+
+### Changed
+
+- In-app updates ignore the watch app that now ships in the same release.
+
 ## [0.98.0] - 2026-12-23
 
 ### Added

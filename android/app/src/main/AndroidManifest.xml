@@ -150,6 +150,15 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- Wear OS companion: switches logged on the watch. -->
+        <service
+            android:name=".PrismWearService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/prism" />
+            </intent-filter>
+        </service>
         <!-- Quick Settings tile: who's fronting, tap to switch. -->
         <service
             android:name=".FrontTileService"

@@ -97,6 +97,9 @@ AppUpdateInfo? parseReleaseJson(Map<String, dynamic> json) {
     if (a is Map<String, dynamic> &&
         a['name'] is String &&
         (a['name'] as String).toLowerCase().endsWith('.apk') &&
+        // The Wear OS companion ships in the same release; it isn't the
+        // phone app.
+        !(a['name'] as String).toLowerCase().contains('watch') &&
         a['browser_download_url'] is String) {
       apk = a;
       break;

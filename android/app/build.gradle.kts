@@ -104,6 +104,8 @@ dependencies {
     implementation(project(":integration_test"))
     // FileProvider for handing downloaded update APKs to the system installer.
     implementation("androidx.core:core:1.13.1")
+    // Wear OS companion: share who's fronting with the watch.
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
 }
 
 flutter {

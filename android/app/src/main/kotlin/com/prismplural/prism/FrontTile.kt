@@ -108,6 +108,7 @@ object FrontTile {
     fun save(context: Context, json: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, json).apply()
         requestRefresh(context)
+        WearLink.push(context, json)
     }
 
     fun requestRefresh(context: Context) {
