@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'package:prism_plurality/features/music/services/music_library.dart';
 import 'package:prism_plurality/features/music/services/music_player.dart';
@@ -16,6 +18,7 @@ import 'package:prism_plurality/features/social/widgets/post_card.dart';
 import 'package:prism_plurality/features/social/widgets/social_widgets.dart';
 import 'package:prism_plurality/features/social/widgets/video_tile.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
+import 'package:prism_plurality/shared/social_embed/social_embed_card.dart';
 import 'package:prism_plurality/shared/widgets/prism_sheet.dart';
 import 'package:prism_plurality/shared/widgets/prism_toast.dart';
 
@@ -46,10 +49,14 @@ class StorySlideView extends StatelessWidget {
     this.mini = false,
     this.onVideoReady,
     this.stickerBuilder,
+    this.showLinkPreview = true,
   });
 
   final StorySlide slide;
   final bool mini;
+
+  /// Draw the shared link as a still card (the viewer draws a live one).
+  final bool showLinkPreview;
   final ValueChanged<Duration>? onVideoReady;
 
   /// Lets the composer make stickers draggable.
@@ -86,6 +93,28 @@ class StorySlideView extends StatelessWidget {
             if (slide.video != null && mini)
               const Center(
                 child: Icon(Icons.movie_outlined, color: Colors.white70),
+              ),
+            // The playable card itself sits above the viewer's tap zones;
+            // here (thumbnails, composer) it's a still preview.
+            if (slide.link != null && (mini || showLinkPreview))
+              Align(
+                alignment: const Alignment(0, 0.55),
+                child: Padding(
+                  padding: EdgeInsets.all(16 * scale),
+                  child: mini
+                      ? Icon(
+                          PhosphorIcons.link(PhosphorIconsStyle.bold),
+                          color: Colors.white,
+                          size: 28,
+                        )
+                      : IgnorePointer(
+                          child: SocialEmbedCard(
+                            url: slide.link!,
+                            onDark: true,
+                            maxPlayerHeight: box.maxHeight * 0.42,
+                          ),
+                        ),
+                ),
               ),
             if (slide.text.trim().isNotEmpty)
               Align(
@@ -287,7 +316,11 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
       _progress.duration =
           duration ??
           Duration(
-            milliseconds: slide.video != null ? 15000 : slide.durationMs,
+            milliseconds: slide.video != null
+                ? 15000
+                : slide.link != null
+                ? math.max(slide.durationMs, 12000)
+                : slide.durationMs,
           );
       _progress.forward(from: 0);
       if (_paused) _progress.stop();
@@ -436,6 +469,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
                             child: StorySlideView(
                               key: ValueKey('${story.id}:$_index'),
                               slide: slide,
+                              showLinkPreview: false,
                               onVideoReady: (dur) => _startCurrent(
                                 duration: dur.inMilliseconds > 0 ? dur : null,
                               ),
@@ -474,6 +508,26 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
                         ),
                       ],
                     ),
+                    // A shared post or video plays here; playing pauses
+                    // the story until it's stopped.
+                    if (slide.link != null)
+                      Align(
+                        alignment: const Alignment(0, 0.5),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 380),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 28),
+                            child: SocialEmbedCard(
+                              key: ValueKey('link:${story.id}:$_index'),
+                              url: slide.link!,
+                              onDark: true,
+                              maxPlayerHeight:
+                                  MediaQuery.sizeOf(context).height * 0.42,
+                              onPlayingChanged: _setPaused,
+                            ),
+                          ),
+                        ),
+                      ),
                     // Progress + header.
                     Positioned(
                       left: 8,

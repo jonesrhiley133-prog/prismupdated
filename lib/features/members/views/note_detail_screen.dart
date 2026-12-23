@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/social_embed/social_embed_card.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -195,6 +196,7 @@ class _NoteDetailBody extends ConsumerWidget {
               enabled: true,
               baseStyle: theme.textTheme.bodyLarge,
             ),
+            SocialEmbeds(text: note.body),
           ],
         ),
       ),

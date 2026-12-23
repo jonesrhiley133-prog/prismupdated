@@ -2,6 +2,16 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.96.0] - 2026-12-23
+
+### Added
+
+- Share to Prism: in any app's Share menu (TikTok, Instagram, YouTube, X, Reddit and more), pick Prism, choose who is posting, add a few words if you like, and post it to a board, the journal, a story, a blog post or a chat. (Android)
+- Shared posts and videos play right inside Prism. Links to TikTok, Instagram, YouTube (including Shorts), X, Facebook, Reddit, Threads, Bluesky, Pinterest, Vimeo, Twitch, Spotify, SoundCloud, Dailymotion and Streamable show as a card with who posted it and a preview, and play in place using each site's official embedded player. Other links show a preview and open full screen inside Prism.
+- Only the link itself opens the post outside Prism. If something inside a player tries to open the site or app, Prism asks first.
+- Cards work anywhere a link is posted: board posts, journal entries, blog posts, chat messages and member notes. Pasting a link is enough, on every device.
+- Stories can hold a link or video: use "Link or video" in the story maker. The story pauses while it plays.
+
 ## [0.95.1] - 2026-12-23
 
 ### Changed

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/social_embed/social_embed_card.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -752,6 +753,22 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
                                       imageLibraryVersionProvider,
                                     ),
                                   ),
+                            ),
+                          if (widget.message.content.isNotEmpty &&
+                              !widget.message.isSystemMessage &&
+                              parseCardContent(widget.message.content) == null)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 420,
+                                ),
+                                child: SocialEmbeds(
+                                  text: widget.message.content,
+                                  max: 2,
+                                  padding: const EdgeInsets.only(top: 6),
+                                ),
+                              ),
                             ),
                           ..._buildAttachments(context, theme, authorColor),
                           if (widget.message.reactions.isNotEmpty)

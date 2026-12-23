@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/social_embed/social_embed_card.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -229,6 +230,7 @@ class _PostDetailBody extends ConsumerWidget {
                     height: 1.55,
                   ),
                 ),
+                SocialEmbeds(text: post.body),
               ],
             ),
           ),

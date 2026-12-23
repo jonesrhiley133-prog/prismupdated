@@ -242,6 +242,7 @@ class StorySlide {
     this.textSize = 28,
     this.stickers = const [],
     this.durationMs = 5000,
+    this.link,
   });
 
   final String? image;
@@ -259,8 +260,16 @@ class StorySlide {
   final List<StorySticker> stickers;
   final int durationMs;
 
+  /// A shared post or video (TikTok, Instagram, YouTube…) that plays on
+  /// the slide.
+  final String? link;
+
   bool get isEmpty =>
-      image == null && video == null && text.trim().isEmpty && stickers.isEmpty;
+      image == null &&
+      video == null &&
+      link == null &&
+      text.trim().isEmpty &&
+      stickers.isEmpty;
 
   StorySlide copyWith({
     String? image,
@@ -278,6 +287,8 @@ class StorySlide {
     double? textSize,
     List<StorySticker>? stickers,
     int? durationMs,
+    String? link,
+    bool clearLink = false,
   }) => StorySlide(
     image: clearImage ? null : (image ?? this.image),
     video: clearVideo ? null : (video ?? this.video),
@@ -291,6 +302,7 @@ class StorySlide {
     textSize: textSize ?? this.textSize,
     stickers: stickers ?? this.stickers,
     durationMs: durationMs ?? this.durationMs,
+    link: clearLink ? null : (link ?? this.link),
   );
 
   Map<String, Object?> toJson() => {
@@ -306,6 +318,7 @@ class StorySlide {
     'size': textSize,
     'stickers': [for (final s in stickers) s.toJson()],
     'ms': durationMs,
+    if (link != null) 'link': link,
   };
 
   static StorySlide fromJson(Object? j) {
@@ -328,6 +341,9 @@ class StorySlide {
           for (final s in j['stickers'] as List) ?StorySticker.fromJson(s),
       ],
       durationMs: (j['ms'] is int ? j['ms'] as int : 5000).clamp(2000, 60000),
+      link: j['link'] is String && (j['link'] as String).startsWith('http')
+          ? j['link'] as String
+          : null,
     );
   }
 }

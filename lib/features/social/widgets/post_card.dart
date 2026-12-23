@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/social_embed/social_embed_card.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -492,6 +493,8 @@ class _BodyState extends ConsumerState<_Body> {
             onTag: widget.callbacks.openTag,
             maxLines: widget.compact ? 8 : null,
           ),
+        if (p.body.isNotEmpty)
+          SocialEmbeds(text: p.body, max: widget.compact ? 1 : 3),
         if (p.images.isNotEmpty) ...[
           const SizedBox(height: 8),
           _Gallery(ids: p.images),

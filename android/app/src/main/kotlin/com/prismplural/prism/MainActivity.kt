@@ -46,6 +46,23 @@ import java.io.FileInputStream
 
 class MainActivity : FlutterFragmentActivity() {
     private var frontingStatusChannel: MethodChannel? = null
+
+    // "Share to Prism": text/links shared from other apps.
+    private var shareChannel: MethodChannel? = null
+    private var pendingShare: Map<String, String?>? = null
+
+    /** Reads a link or text shared into Prism, then clears it so a
+     *  recreated activity doesn't offer it twice. */
+    private fun takeShare(intent: Intent?): Map<String, String?>? {
+        if (intent == null || intent.action != Intent.ACTION_SEND) return null
+        if (intent.type?.startsWith("text/") != true) return null
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT)
+        val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)
+        intent.action = Intent.ACTION_MAIN
+        intent.removeExtra(Intent.EXTRA_TEXT)
+        if (text.isNullOrBlank()) return null
+        return mapOf("text" to text, "subject" to subject)
+    }
     private var pendingFrontingAction: String? = null
     private var pendingWidgetOpen: String? = null
     private var pendingWidgetOpenId: Int = -1
@@ -72,6 +89,20 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        takeShare(intent)?.let { shared ->
+            val ch = shareChannel
+            if (ch == null) {
+                pendingShare = shared
+            } else {
+                // If Dart isn't listening yet, keep it for its first "take".
+                ch.invokeMethod("shared", shared, object : MethodChannel.Result {
+                    override fun success(r: Any?) {}
+                    override fun error(code: String, msg: String?, details: Any?) { pendingShare = shared }
+                    override fun notImplemented() { pendingShare = shared }
+                })
+            }
+            return
+        }
         intent.getStringExtra(PrismWidgets.EXTRA_ACTION)?.let { widgetAction ->
             val wid = intent.getIntExtra(PrismWidgets.EXTRA_WIDGET_ID, -1)
             intent.removeExtra(PrismWidgets.EXTRA_ACTION)
@@ -134,10 +165,23 @@ class MainActivity : FlutterFragmentActivity() {
         // Renderer choice (Graphics & Performance) must be in the launch
         // intent before Flutter reads its shell arguments.
         GraphicsBridge.applyRenderer(this)
+        // Read a share before Flutter starts, so Dart can ask for it.
+        if (savedInstanceState == null) pendingShare = takeShare(intent)
         super.onCreate(savedInstanceState)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.prismplural.prism/share").apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "take" -> {
+                        result.success(pendingShare)
+                        pendingShare = null
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
         super.configureFlutterEngine(flutterEngine)
         GraphicsBridge.register(this, flutterEngine.dartExecutor.binaryMessenger)
         PrismWidgets.channel = MethodChannel(

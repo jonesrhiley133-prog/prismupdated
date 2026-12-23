@@ -1,5 +1,6 @@
 // Shared visuals for the Journal & Dream Journal: banner, tab pills, action
 // tiles, entry cards, month headers and the rich-text renderer.
+import 'package:prism_plurality/shared/social_embed/social_embed_card.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -821,6 +822,8 @@ class JxRichBody extends ConsumerWidget {
               'right' => md0(text, align: TextAlign.right),
               _ => md0(text),
             },
+        // Shared posts and videos play right in the entry.
+        SocialEmbeds(text: body, max: 6),
       ],
     );
   }

@@ -1,3 +1,6 @@
+import 'package:flutter/services.dart';
+import 'package:prism_plurality/shared/social_embed/social_link.dart';
+import 'package:prism_plurality/shared/l10n/tr.dart';
 import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
 import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -226,6 +229,27 @@ class _StoryComposerScreenState extends ConsumerState<StoryComposerScreen> {
     }
     if (s != null && mounted)
       _update(_slide.copyWith(stickers: [..._slide.stickers, s]));
+  }
+
+  /// Puts a shared post or video (TikTok, Instagram, YouTube…) on the
+  /// slide; it plays right in the story.
+  Future<void> _addLink() async {
+    final clip = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    if (!mounted) return;
+    final t = await askText(
+      context,
+      title: tr(context, 'Add a link or video', 'Añadir un enlace o video'),
+      label: tr(
+        context,
+        'Paste a TikTok, Instagram, YouTube or other link',
+        'Pega un enlace de TikTok, Instagram, YouTube u otro',
+      ),
+      initial: firstLink(clip) ?? '',
+      maxLines: 2,
+    );
+    final url = t == null ? null : firstLink(t);
+    if (url == null || !mounted) return;
+    _update(_slide.copyWith(link: url, durationMs: 15000));
   }
 
   Future<void> _pickMusic() async {
@@ -471,6 +495,15 @@ class _StoryComposerScreenState extends ConsumerState<StoryComposerScreen> {
               label: track == null ? l10n.stoAddMusic : '♪ ${track.title}',
               icon: Icons.music_note_outlined,
               onPressed: _pickMusic,
+            ),
+            PrismButton(
+              label: _slide.link == null
+                  ? tr(context, 'Link or video', 'Enlace o video')
+                  : tr(context, 'Remove link', 'Quitar enlace'),
+              icon: _slide.link == null ? Icons.link : Icons.link_off,
+              onPressed: _slide.link == null
+                  ? _addLink
+                  : () => _update(_slide.copyWith(clearLink: true)),
             ),
             if (_slide.image != null || _slide.video != null)
               PrismButton(

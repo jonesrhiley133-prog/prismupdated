@@ -6,6 +6,17 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.96.0',
+    date: DateTime(2026, 12, 23),
+    features: const [
+      LocalizedText('Share to Prism: in any app\'s Share menu (TikTok, Instagram, YouTube, X, Reddit and more), pick Prism, choose who is posting, add a few words if you like, and post it to a board, the journal, a story, a blog post or a chat. (Android)'),
+      LocalizedText('Shared posts and videos play right inside Prism. Links to TikTok, Instagram, YouTube (including Shorts), X, Facebook, Reddit, Threads, Bluesky, Pinterest, Vimeo, Twitch, Spotify, SoundCloud, Dailymotion and Streamable show as a card with who posted it and a preview, and play in place using each site\'s official embedded player. Other links show a preview and open full screen inside Prism.'),
+      LocalizedText('Only the link itself opens the post outside Prism. If something inside a player tries to open the site or app, Prism asks first.'),
+      LocalizedText('Cards work anywhere a link is posted: board posts, journal entries, blog posts, chat messages and member notes. Pasting a link is enough, on every device.'),
+      LocalizedText('Stories can hold a link or video: use "Link or video" in the story maker. The story pauses while it plays.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.95.1',
     date: DateTime(2026, 12, 23),
     improvements: const [

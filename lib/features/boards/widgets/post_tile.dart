@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/social_embed/social_embed_card.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -341,6 +342,7 @@ class _PostTileContent extends ConsumerWidget {
                     height: 1.45,
                   ),
                 ),
+                SocialEmbeds(text: post.body, max: 1),
                 if (post.editedAt != null) ...[
                   const SizedBox(height: 10),
                   Text(
