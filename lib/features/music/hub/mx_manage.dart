@@ -9,6 +9,7 @@ import 'package:prism_plurality/features/headmates/headmate_tools.dart';
 import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/features/music/hub/mx_connect.dart';
 import 'package:prism_plurality/features/music/hub/mx_data.dart';
+import 'package:prism_plurality/features/music/hub/mx_theme_switch.dart' show ThemeOnSwitch;
 import 'package:prism_plurality/features/music/hub/mx_device.dart';
 import 'package:prism_plurality/features/music/hub/mx_external.dart';
 import 'package:prism_plurality/features/music/hub/mx_youtube.dart';
@@ -1838,6 +1839,32 @@ class _SettingsState extends ConsumerState<_Settings> {
               ),
           ],
         ),
+        // Theme songs on switch
+        MxHeading(tr(context, 'Theme songs', 'Canciones tema'), top: 18),
+        Text(
+          tr(context, 'When someone with a theme song switches in:', 'Cuando alguien con canción tema entra al frente:'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final (k, en, es) in [
+              (ThemeOnSwitch.off, 'Do nothing', 'Nada'),
+              (ThemeOnSwitch.ask, 'Offer to play it', 'Ofrecer reproducirla'),
+              (ThemeOnSwitch.play, 'Play it', 'Reproducirla'),
+            ])
+              PrismChip(label: tr(context, en, es), selected: s.themeOnSwitch == k, onTap: () => saveMxSettings(ref, {'themeOnSwitch': k})),
+          ],
+        ),
+        if (s.themeOnSwitch != ThemeOnSwitch.off)
+          PrismSwitchRow(
+            title: tr(context, 'Then play their favourites', 'Luego sus favoritas'),
+            subtitle: tr(context, 'Music that’s already playing is never interrupted.', 'Nunca se interrumpe la música que ya suena.'),
+            value: s.themeThenFavourites,
+            onChanged: (v) => saveMxSettings(ref, {'themeFavs': v}),
+          ),
         // Home and discovery
         MxHeading(tr(context, 'Home and discovery', 'Inicio y descubrimiento'), top: 18),
         PrismSwitchRow(title: tr(context, 'Greet the listener by name', 'Saludar por nombre'), value: s.greeting, onChanged: (v) => saveMxSettings(ref, {'greeting': v})),

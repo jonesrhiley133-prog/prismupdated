@@ -148,6 +148,12 @@ class MxSettings {
 
   Set<String> get homeHidden => _l('homeHidden').toSet();
 
+  /// When someone with a theme song switches in: 'off', 'ask' or 'play'.
+  String get themeOnSwitch => _s('themeOnSwitch', 'ask');
+
+  /// After a theme song, keep going with that headmate's favourites.
+  bool get themeThenFavourites => _b('themeFavs', false);
+
   /// Greet the person listening by name on the home page.
   bool get greeting => _b('greeting', true);
 

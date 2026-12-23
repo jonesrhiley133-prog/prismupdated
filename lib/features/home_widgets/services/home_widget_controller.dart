@@ -13,6 +13,7 @@ import 'package:prism_plurality/features/calendar/views/edit_event_sheet.dart';
 import 'package:prism_plurality/features/cycle/views/cycle_screen.dart';
 import 'package:prism_plurality/features/finance/views/finance_editors.dart';
 import 'package:prism_plurality/features/fitness/views/fitness_editors.dart';
+import 'package:prism_plurality/features/fronting/front_tile.dart';
 import 'package:prism_plurality/features/fronting/providers/fronting_providers.dart';
 import 'package:prism_plurality/features/fronting/providers/sleep_providers.dart';
 import 'package:prism_plurality/features/fronting/views/add_front_session_sheet.dart';
@@ -285,6 +286,8 @@ class HomeWidgetController {
           } else {
             await n.startFronting([member]);
           }
+        case 'tilefront' when parts.length > 1:
+          await runTileFront(ref, parts[1], parts.length > 2 ? int.tryParse(parts[2]) : null);
         case 'mood' when parts.length > 1:
           final mood = int.tryParse(parts[1]);
           if (mood != null && mood >= 1 && mood <= 5) {

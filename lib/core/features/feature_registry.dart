@@ -520,6 +520,22 @@ final List<PrismFeature> prismFeatures = [
     ),
   ),
   PrismFeature(
+    id: 'lostFound',
+    name: ('Lost & found', 'Objetos perdidos'),
+    description: (
+      'Note where things were put, with a photo and who put them there. Search it when something goes missing.',
+      'Anota dónde se dejaron las cosas, con foto y quién las dejó. Búscalo cuando algo desaparezca.',
+    ),
+    category: FeatureCategory.tracking,
+    icon: PhosphorIcons.magnifyingGlass(),
+    tabs: const [AppShellTabId.lostFound],
+    route: AppRoutePaths.lostFound,
+    data: const FeatureData(
+      activityKinds: ['lost.spot'],
+      permanentKinds: ['lost.item'],
+    ),
+  ),
+  PrismFeature(
     id: 'journal',
     name: ('Journal & dreams', 'Diario y sueños'),
     description: (

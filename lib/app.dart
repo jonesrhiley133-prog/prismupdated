@@ -5,6 +5,8 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
+import 'package:prism_plurality/features/fronting/front_tile.dart';
+import 'package:prism_plurality/features/music/hub/mx_theme_switch.dart';
 import 'package:prism_plurality/features/share/share_to_prism.dart';
 import 'package:prism_plurality/features/seasonal/living_layout.dart';
 import 'package:prism_plurality/features/seasonal/seasonal_icon_scheduler.dart';
@@ -401,6 +403,8 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listenManual(homeWidgetSyncProvider, (_, _) {});
     // Links shared into Prism from other apps (Android share menu).
     ref.listenManual(shareIntakeListenerProvider, (_, _) {});
+    ref.listenManual(frontTileSyncProvider, (_, _) {});
+    ref.listenManual(themeSongOnSwitchProvider, (_, _) {});
   }
 
   @override

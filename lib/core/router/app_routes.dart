@@ -195,6 +195,9 @@ abstract final class AppRoutePaths {
 
   /// Each headmate's triggers (Health).
   static const triggers = '/triggers';
+
+  /// Lost & found.
+  static const lostFound = '/lost-found';
   static String yumeShip(String id) =>
       '/yumeships/ship/${Uri.encodeComponent(id)}';
   static String yumeSona(String id) =>
@@ -373,6 +376,7 @@ enum AppShellTabId {
   medicalId,
   presences,
   triggers,
+  lostFound,
 }
 
 class AppShellTab {
@@ -478,6 +482,8 @@ class AppShellTab {
         l10n.localeName.startsWith('es') ? 'Presencias' : 'Presences',
       AppShellTabId.triggers =>
         l10n.localeName.startsWith('es') ? 'Detonantes' : 'Triggers',
+      AppShellTabId.lostFound =>
+        l10n.localeName.startsWith('es') ? 'Objetos perdidos' : 'Lost & found',
     };
   }
 
@@ -545,6 +551,7 @@ class AppShellTab {
       AppShellTabId.medicalId => true,
       AppShellTabId.presences => true,
       AppShellTabId.triggers => true,
+      AppShellTabId.lostFound => true,
     };
   }
 }
@@ -959,6 +966,14 @@ final appShellTabs = [
     branchIndex: 50,
     rootLocation: AppRoutePaths.triggers,
   ),
+  AppShellTab(
+    id: AppShellTabId.lostFound,
+    label: 'Lost & found',
+    icon: AppIcons.navLostFound,
+    activeIcon: AppIcons.navLostFoundActive,
+    branchIndex: 51,
+    rootLocation: AppRoutePaths.lostFound,
+  ),
 ];
 
 /// The default nav bar tab IDs when no custom configuration exists.
@@ -969,6 +984,7 @@ const defaultNavBarTabIds = ['home', 'chat', 'habits', 'polls', 'settings'];
 /// [AppShellTab.isEnabled], so disabling Notes or Reminders in onboarding
 /// removes them automatically.
 const defaultNavBarOverflowTabIds = [
+  'lostFound',
   'headmateTools',
   'care',
   'presences',

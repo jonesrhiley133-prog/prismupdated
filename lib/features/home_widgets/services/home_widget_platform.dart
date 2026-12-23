@@ -74,6 +74,9 @@ class HomeWidgetPlatform {
     });
   }
 
+  /// What the Quick Settings tile shows (see front_tile.dart).
+  Future<void> updateFrontTile(String json) => _call<bool>('updateFrontTile', {'json': json});
+
   /// Quick actions tapped while Prism was closed, oldest first.
   Future<List<({int id, String action})>> takeQueue() async {
     final raw = await _call<String>('takeQueue');

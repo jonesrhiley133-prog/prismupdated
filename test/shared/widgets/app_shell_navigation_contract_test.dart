@@ -1523,6 +1523,7 @@ List<StatefulShellBranch> _contractBranches() {
       (AppRoutePaths.medicalId, _medicalIdRootTitle),
       (AppRoutePaths.presences, _presencesRootTitle),
       (AppRoutePaths.triggers, _triggersRootTitle),
+      (AppRoutePaths.lostFound, _lostFoundRootTitle),
     ])
       StatefulShellBranch(
         routes: [
@@ -1606,6 +1607,7 @@ String _rootTitle(String location) {
     AppRoutePaths.medicalId => _medicalIdRootTitle,
     AppRoutePaths.presences => _presencesRootTitle,
     AppRoutePaths.triggers => _triggersRootTitle,
+    AppRoutePaths.lostFound => _lostFoundRootTitle,
     _ => throw ArgumentError.value(location, 'location'),
   };
 }
@@ -1785,6 +1787,7 @@ const _careRootTitle = 'Route contract: care root';
 const _medicalIdRootTitle = 'Route contract: medical id root';
 const _presencesRootTitle = 'Route contract: presences root';
 const _triggersRootTitle = 'Route contract: triggers root';
+const _lostFoundRootTitle = 'Route contract: lostFound root';
 const _insightsRootTitle = 'Route contract: insights root';
 
 const _homePeriodTitle = 'Route contract: home period detail';

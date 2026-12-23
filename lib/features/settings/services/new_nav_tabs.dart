@@ -6,7 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:prism_plurality/core/database/database_providers.dart';
 import 'package:prism_plurality/features/settings/providers/settings_providers.dart';
 
-const _doneKey = 'nav.newTabs.v090';
+/// Each round of new tabs: (done key, tab ids). A device gets each round
+/// once.
+const _rounds = [
+  ('nav.newTabs.v090', ['headmateTools', 'care', 'presences', 'triggers', 'medicalId']),
+  ('nav.newTabs.v097', ['lostFound']),
+];
 
 /// Tabs added in 0.90, put at the front of "More" so they're on the first
 /// swipe page.
@@ -21,20 +26,22 @@ final newNavTabsOnboardingProvider = Provider<void>((ref) {
   final t = Timer(const Duration(seconds: 3), () async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool(_doneKey) ?? false) return;
       final repo = ref.read(systemSettingsRepositoryProvider);
-      final now = await repo.getSettings();
-      final usesDefault = now.navBarItems.isEmpty && now.navBarOverflowItems.isEmpty;
-      if (!usesDefault) {
-        final missing = [
-          for (final id in newNavTabIds)
-            if (!now.navBarItems.contains(id) && !now.navBarOverflowItems.contains(id)) id,
-        ];
-        if (missing.isNotEmpty) {
-          await repo.updateNavBarOverflowItems([...missing, ...now.navBarOverflowItems]);
+      for (final (key, ids) in _rounds) {
+        if (prefs.getBool(key) ?? false) continue;
+        final now = await repo.getSettings();
+        final usesDefault = now.navBarItems.isEmpty && now.navBarOverflowItems.isEmpty;
+        if (!usesDefault) {
+          final missing = [
+            for (final id in ids)
+              if (!now.navBarItems.contains(id) && !now.navBarOverflowItems.contains(id)) id,
+          ];
+          if (missing.isNotEmpty) {
+            await repo.updateNavBarOverflowItems([...missing, ...now.navBarOverflowItems]);
+          }
         }
+        await prefs.setBool(key, true);
       }
-      await prefs.setBool(_doneKey, true);
     } catch (_) {
       // Tried again next launch.
     }

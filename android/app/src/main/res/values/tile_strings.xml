@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="front_tile_label">Fronting</string>
+    <string name="front_tile_title">Who\'s fronting?</string>
+    <string name="front_tile_more">Everyone…</string>
+</resources>

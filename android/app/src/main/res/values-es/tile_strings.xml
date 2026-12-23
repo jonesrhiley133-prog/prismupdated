@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="front_tile_label">Al frente</string>
+    <string name="front_tile_title">¿Quién está al frente?</string>
+    <string name="front_tile_more">Todos…</string>
+</resources>

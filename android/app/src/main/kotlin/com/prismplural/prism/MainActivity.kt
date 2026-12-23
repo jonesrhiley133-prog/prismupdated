@@ -87,8 +87,17 @@ class MainActivity : FlutterFragmentActivity() {
         super.onDestroy()
     }
 
+    /** A long-press on the Quick Settings tile opens the front picker. */
+    private fun tilePreferences(intent: Intent?) {
+        if (intent?.action != "android.service.quicksettings.action.QS_TILE_PREFERENCES") return
+        intent.action = Intent.ACTION_MAIN
+        intent.putExtra(PrismWidgets.EXTRA_ACTION, "front:switch")
+        intent.putExtra(PrismWidgets.EXTRA_WIDGET_ID, FrontTile.SOURCE_ID)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        tilePreferences(intent)
         takeShare(intent)?.let { shared ->
             val ch = shareChannel
             if (ch == null) {
@@ -167,6 +176,7 @@ class MainActivity : FlutterFragmentActivity() {
         GraphicsBridge.applyRenderer(this)
         // Read a share before Flutter starts, so Dart can ask for it.
         if (savedInstanceState == null) pendingShare = takeShare(intent)
+        tilePreferences(intent)
         super.onCreate(savedInstanceState)
     }
 
@@ -215,6 +225,10 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(true)
                     }
                     "takeQueue" -> result.success(PrismWidgets.takeQueue(this))
+                    "updateFrontTile" -> {
+                        call.argument<String>("json")?.let { FrontTile.save(this, it) }
+                        result.success(true)
+                    }
                     "takePendingOpen" -> {
                         val a = pendingWidgetOpen ?: intent?.getStringExtra(PrismWidgets.EXTRA_ACTION)
                         val id = pendingWidgetOpenId.takeIf { pendingWidgetOpen != null }

@@ -6,6 +6,15 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.97.0',
+    date: DateTime(2026, 12, 23),
+    features: const [
+      LocalizedText('Lost & found: a new page for noting where things were put — keys, meds, a charger — with a photo of the spot, who put it there and when. Search by the thing, the place or who left it. Mark something as "can\'t find it" and it stays at the top until it\'s found. Places you\'ve used before are one tap away. It\'s in the More menu and can be moved to the nav bar.'),
+      LocalizedText('Quick Settings tile (Android): add "Fronting" to the pull-down shade to see who\'s fronting at a glance. Tap it to pick who\'s fronting now from a short list (recent fronters first) without opening Prism; "Everyone…" or a long-press opens the full front picker. A switch picked while Prism is closed is logged with the time it was tapped.'),
+      LocalizedText('Theme songs on switch: when someone with a theme song switches in, Prism offers to play it, or plays it straight away. Choose in Music › Settings › Theme songs, and optionally keep going with their favourites. Music that\'s already playing is never interrupted.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.96.0',
     date: DateTime(2026, 12, 23),
     features: const [

@@ -4,6 +4,7 @@ import 'package:prism_plurality/features/headmates/headmate_tools.dart' show Hea
 import 'package:prism_plurality/features/health/medical_id.dart' show MedicalIdScreen;
 import 'package:prism_plurality/features/health/hub/health_triggers.dart' show TriggersScreen;
 import 'package:prism_plurality/features/presences/presence_screen.dart' show PresencesScreen;
+import 'package:prism_plurality/features/lost_found/lost_screen.dart' show LostFoundScreen;
 import 'package:prism_plurality/features/appearance/views/appearance_hub.dart';
 import 'package:prism_plurality/features/seasonal/decor_presets_screen.dart';
 import 'package:prism_plurality/features/seasonal/decoration_studio_screen.dart';
@@ -255,6 +256,7 @@ final _careNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'care');
 final _medIdNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'medicalId');
 final _presenceNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'presences');
 final _triggersNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'triggers');
+final _lostFoundNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'lostFound');
 final _gamesNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'games');
 final _cozyNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'cozy');
 final _experiencesNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'experiences');
@@ -1849,6 +1851,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             navigatorKey: _triggersNavigatorKey,
             routes: [
               GoRoute(path: AppRoutePaths.triggers, builder: (context, state) => const TriggersScreen()),
+            ],
+          ),
+          // Branch 51
+          StatefulShellBranch(
+            navigatorKey: _lostFoundNavigatorKey,
+            routes: [
+              GoRoute(path: AppRoutePaths.lostFound, builder: (context, state) => const LostFoundScreen()),
             ],
           ),
         ],

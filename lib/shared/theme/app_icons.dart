@@ -159,6 +159,8 @@ abstract final class AppIcons {
   static final navMedicalIdActive = PhosphorIcons.identificationCard(PhosphorIconsStyle.fill);
   static final navPresences = PhosphorIcons.sparkle();
   static final navPresencesActive = PhosphorIcons.sparkle(PhosphorIconsStyle.fill);
+  static final navLostFound = PhosphorIcons.magnifyingGlass();
+  static final navLostFoundActive = PhosphorIcons.magnifyingGlass(PhosphorIconsStyle.fill);
   static final navTriggers = PhosphorIcons.lightning();
   static final navTriggersActive = PhosphorIcons.lightning(PhosphorIconsStyle.fill);
   static final navExperiences = PhosphorIcons.sparkle();
