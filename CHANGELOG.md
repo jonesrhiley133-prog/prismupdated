@@ -2,6 +2,12 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.95.1] - 2026-12-23
+
+### Changed
+
+- Notes now follow see-through themes too: note cards, the round filter and layout buttons, the All / Pinned / Folders / Tags pills, and a few Notes pickers were still solid.
+
 ## [0.95.0] - 2026-12-23
 
 ### Changed

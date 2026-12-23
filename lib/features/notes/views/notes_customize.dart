@@ -62,7 +62,7 @@ Future<void> showLayoutSheet(BuildContext context, WidgetRef ref, String place) 
                 SizedBox(
                   width: w,
                   child: Material(
-                    color: l == current ? cs.primary.withValues(alpha: 0.14) : cs.surfaceContainerHigh,
+                    color: l == current ? cs.primary.withValues(alpha: 0.14) : lookFillOf(context, cs.surfaceContainerHigh),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: l == current ? cs.primary : cs.outlineVariant.withValues(alpha: 0.5), width: l == current ? 1.5 : 1)),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),

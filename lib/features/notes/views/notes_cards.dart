@@ -498,7 +498,7 @@ class NoteRowCard extends ConsumerWidget {
         ? cs.primary.withValues(alpha: 0.16)
         : open
         ? cs.primary.withValues(alpha: 0.10)
-        : cs.surfaceContainerHigh;
+        : lookFill(theme, cs.surfaceContainerHigh);
 
     final meta = Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
       if (p.showDate) Text(cardDate(context, v.updated, cfg.dateStyle), style: small),

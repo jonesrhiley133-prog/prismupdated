@@ -6,6 +6,13 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.95.1',
+    date: DateTime(2026, 12, 23),
+    improvements: const [
+      LocalizedText('Notes now follow see-through themes too: note cards, the round filter and layout buttons, the All / Pinned / Folders / Tags pills, and a few Notes pickers were still solid.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.95.0',
     date: DateTime(2026, 12, 23),
     improvements: const [

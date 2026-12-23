@@ -494,7 +494,7 @@ class _RoundButton extends StatelessWidget {
         button: true,
         label: tooltip,
         child: Material(
-          color: tinted || active ? cs.primary.withValues(alpha: 0.18) : cs.surfaceContainerHigh,
+          color: tinted || active ? cs.primary.withValues(alpha: 0.18) : lookFillOf(context, cs.surfaceContainerHigh),
           shape: shape,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -676,7 +676,7 @@ class _CategoryPills extends StatelessWidget {
               duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
               decoration: BoxDecoration(
-                color: on ? cs.primary.withValues(alpha: 0.22) : cs.surfaceContainerHigh,
+                color: on ? cs.primary.withValues(alpha: 0.22) : lookFillOf(context, cs.surfaceContainerHigh),
                 borderRadius: BorderRadius.circular(23),
                 border: Border.all(color: on ? cs.primary.withValues(alpha: 0.75) : cs.outlineVariant.withValues(alpha: 0.5)),
               ),

@@ -274,7 +274,7 @@ Future<String?> pickNoteType(BuildContext context, {String? current, bool Functi
             return Opacity(
               opacity: ok ? 1 : 0.4,
               child: Material(
-                color: sel ? cs.primary.withValues(alpha: 0.12) : cs.surfaceContainerHigh,
+                color: sel ? cs.primary.withValues(alpha: 0.12) : lookFillOf(context, cs.surfaceContainerHigh),
                 borderRadius: BorderRadius.circular(10),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(10),

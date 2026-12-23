@@ -6,6 +6,7 @@
 /// existing notes until someone picks an appearance.
 library;
 
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -402,7 +403,8 @@ class ResolvedLook {
   /// accent inheritance is on. [decorations] is the global switch.
   factory ResolvedLook.of(ThemeData theme, CardLook look, {Color? authorAccent, bool decorations = true, Color? surface}) {
     final cs = theme.colorScheme;
-    final base = surface ?? cs.surfaceContainerHigh;
+    // A see-through theme makes plain note cards see-through too.
+    final base = lookFill(theme, surface ?? cs.surfaceContainerHigh);
     final preset = noteArtPreset(look.preset);
     Color top, bottom, ink;
     if (preset != null && !look.adaptive) {

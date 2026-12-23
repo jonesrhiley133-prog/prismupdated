@@ -268,7 +268,7 @@ class _Board extends ConsumerWidget {
                 width: 260,
                 margin: const EdgeInsets.only(right: 8),
                 decoration: BoxDecoration(
-                  color: cand.isNotEmpty ? cs.primary.withValues(alpha: 0.08) : cs.surfaceContainerLow,
+                  color: cand.isNotEmpty ? cs.primary.withValues(alpha: 0.08) : lookFillOf(context, cs.surfaceContainerLow),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
