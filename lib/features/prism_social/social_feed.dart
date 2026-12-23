@@ -604,7 +604,7 @@ class _Content extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHigh,
+                color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh),
                 borderRadius: prismCorners(context, 12),
               ),
               child: Row(

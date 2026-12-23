@@ -395,9 +395,19 @@ ThemeData applyLook(
   final dialogColor =
       ext.fill(LookElement.dialog) ??
       (surface == null ? null : scheme.surfaceContainerHigh);
+  // An opacity chosen without a colour still makes the default see-through.
+  Color? seeThrough(Color? c, String element) {
+    final o = reduceTransparency ? null : look.element(element).opacity;
+    if (c == null || o == null || o >= 1) return c;
+    return c.withValues(alpha: c.a * o);
+  }
+
   final cardColor =
       ext.fill(LookElement.card) ??
-      (surface == null ? null : scheme.surfaceContainerLow);
+      seeThrough(
+        surface == null ? t.cardColor : scheme.surfaceContainerLow,
+        LookElement.card,
+      );
   final iconColor = icon.color != null
       ? Color(icon.color!)
       : (textColor != null ? onSurface : null);
@@ -441,7 +451,10 @@ ThemeData applyLook(
     inputDecorationTheme: idt.copyWith(
       fillColor:
           ext.fill(LookElement.input) ??
-          (surface == null ? null : scheme.surfaceContainerHighest),
+          seeThrough(
+            surface == null ? idt.fillColor : scheme.surfaceContainerHighest,
+            LookElement.input,
+          ),
       border: shaped(idt.border),
       enabledBorder: shaped(idt.enabledBorder),
       disabledBorder: shaped(idt.disabledBorder),
@@ -622,7 +635,10 @@ ThemeData withAccent(ThemeData base, Color accent, {ThemeData? palette}) {
   // The containers follow the accent too, so tinted cards and banners take
   // the member's colour rather than keeping the app's.
   final cs = t.colorScheme;
-  final container = Color.alphaBlend(accent.withValues(alpha: 0.24), cs.surface);
+  final container = Color.alphaBlend(
+    accent.withValues(alpha: 0.24),
+    cs.surface,
+  );
   return t.copyWith(
     colorScheme: cs.copyWith(
       primary: accent,
@@ -1400,3 +1416,28 @@ Future<ui.Image?> _bake(BakeRequest r) async {
     return null;
   }
 }
+
+/// [base] with the active look's see-through setting for [element] applied
+/// (its opacity multiplies [base]'s), so surfaces painted straight from the
+/// colour scheme follow a translucent theme like Prism's own cards do.
+/// Unchanged when the look sets no opacity, or "reduce transparency" is on.
+Color lookFill(
+  ThemeData theme,
+  Color base, {
+  String element = LookElement.card,
+}) {
+  final look = theme.extension<LookTheme>();
+  if (look == null || look.reduceTransparency) return base;
+  // Elements without their own setting follow the card's, so one
+  // "see-through cards" choice reaches buttons and tiles too.
+  final o = look.style(element).opacity ?? look.style(LookElement.card).opacity;
+  if (o == null || o >= 1) return base;
+  return base.withValues(alpha: base.a * o);
+}
+
+/// [lookFill] using the theme around [context].
+Color lookFillOf(
+  BuildContext context,
+  Color base, {
+  String element = LookElement.card,
+}) => lookFill(Theme.of(context), base, element: element);

@@ -149,7 +149,7 @@ class MediaStorageScreen extends ConsumerWidget {
                   if (total == 0)
                     Expanded(
                       child: ColoredBox(
-                        color: theme.colorScheme.surfaceContainerHighest,
+                        color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                       ),
                     ),
                   for (final g in MediaGroup.values)

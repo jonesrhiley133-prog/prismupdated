@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -741,7 +742,7 @@ class _PaletteLivePreview extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest.withValues(alpha: 0.72),
+            color: lookFillOf(context, scheme.surfaceContainerHighest.withValues(alpha: 0.72)),
             borderRadius: BorderRadius.circular(shapes.radius(14)),
             border: Border.all(color: scheme.outlineVariant),
           ),

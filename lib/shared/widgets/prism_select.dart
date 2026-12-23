@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 
@@ -313,7 +314,11 @@ class _SelectField<T> extends StatelessWidget {
         : theme.colorScheme.outline.withValues(alpha: 0.28);
     final fillColor =
         inputTheme.fillColor ??
-        theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6);
+        lookFill(
+          theme,
+          theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+          element: 'input',
+        );
     final disabledColor = theme.disabledColor;
     final label =
         selectedItem?.fieldLabel ?? selectedItem?.label ?? hintText ?? '';

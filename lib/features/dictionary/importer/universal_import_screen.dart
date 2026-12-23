@@ -1255,7 +1255,7 @@ class _ItemRow extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: theme.colorScheme.surfaceContainerLow,
+        color: lookFillOf(context, theme.colorScheme.surfaceContainerLow),
         borderRadius: prismCorners(context, 14),
         child: InkWell(
           borderRadius: prismCorners(context, 14),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -1270,7 +1271,7 @@ class _PerMemberSessionTile extends ConsumerWidget {
             height: 40,
             decoration: BoxDecoration(
               borderRadius: prismRound(context),
-              color: theme.colorScheme.surfaceContainerHighest,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
             ),
             child: Icon(
               AppIcons.helpOutline,
@@ -1636,7 +1637,7 @@ class _PeriodTile extends ConsumerWidget {
             height: 40,
             decoration: BoxDecoration(
               borderRadius: prismRound(context),
-              color: theme.colorScheme.surfaceContainerHighest,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
             ),
             child: Icon(
               AppIcons.helpOutline,

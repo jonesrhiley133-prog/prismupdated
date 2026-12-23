@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/shared/widgets/prism_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -149,7 +150,7 @@ class _ErrorTileState extends State<_ErrorTile> {
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
               borderRadius: BorderRadius.circular(
                 PrismShapes.of(context).radius(8),
               ),

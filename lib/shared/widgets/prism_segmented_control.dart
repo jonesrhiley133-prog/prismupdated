@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
@@ -46,13 +47,17 @@ class PrismSegmentedControlColors {
   }) {
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final trackColor = Color.alphaBlend(
-      colors.onSurface.withValues(
-        alpha: isDark
-            ? (highContrast ? 0.12 : 0.08)
-            : (highContrast ? 0.12 : 0.06),
+    final trackColor = lookFill(
+      theme,
+      Color.alphaBlend(
+        colors.onSurface.withValues(
+          alpha: isDark
+              ? (highContrast ? 0.12 : 0.08)
+              : (highContrast ? 0.12 : 0.06),
+        ),
+        colors.surfaceContainerHighest,
       ),
-      colors.surfaceContainerHighest,
+      element: 'button',
     );
     final trackBorderColor = colors.outline.withValues(
       alpha: isDark

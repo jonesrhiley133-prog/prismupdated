@@ -8,7 +8,7 @@ import 'package:prism_plurality/features/appearance/models/look.dart'
 import 'package:prism_plurality/features/appearance/services/appearance_store.dart';
 import 'package:prism_plurality/features/appearance/views/appearance_hub.dart';
 import 'package:prism_plurality/shared/theme/look_theme.dart'
-    show lookBrightness;
+    show lookBrightness, lookFillOf;
 import 'package:prism_plurality/shared/widgets/prism_surface.dart';
 import 'package:prism_plurality/features/settings/views/app_icon_gallery.dart';
 import 'package:prism_plurality/features/settings/views/prism_icon_creator.dart';
@@ -630,7 +630,7 @@ class _CustomIconTile extends ConsumerWidget {
                                 color: theme.colorScheme.outlineVariant,
                               ),
                               borderRadius: prismCorners(context, 14),
-                              color: theme.colorScheme.surfaceContainerHigh,
+                              color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh),
                             ),
                             child: Icon(
                               Icons.brush_outlined,

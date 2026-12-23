@@ -763,7 +763,7 @@ class _JxEditorState extends ConsumerState<JxEditor> {
     Widget b(IconData i, String en, String es, VoidCallback f) =>
         PrismIconButton(icon: i, tooltip: tr(context, en, es), size: 40, iconSize: 20, onPressed: f);
     return Material(
-      color: cs.surfaceContainerHigh,
+      color: lookFillOf(context, cs.surfaceContainerHigh),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 4),

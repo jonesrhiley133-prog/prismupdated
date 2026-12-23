@@ -61,7 +61,12 @@ class PrismChip extends StatelessWidget {
 
     final bgColor = inline
         ? Colors.transparent
-        : tintColors?.fill ?? theme.colorScheme.surfaceContainerHighest;
+        : tintColors?.fill ??
+              lookFill(
+                theme,
+                theme.colorScheme.surfaceContainerHighest,
+                element: 'button',
+              );
 
     final Color borderColor;
     if (inline) {

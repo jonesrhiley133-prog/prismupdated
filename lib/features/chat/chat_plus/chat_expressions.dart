@@ -743,7 +743,7 @@ class _ExprTile extends StatelessWidget {
       button: true,
       label: desc.isEmpty ? text : '$text, $desc',
       child: Material(
-        color: cs.surfaceContainerHigh,
+        color: lookFillOf(context, cs.surfaceContainerHigh),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),

@@ -614,7 +614,7 @@ class _SearchRowState extends State<_SearchRow> {
                         s.setFilter(widget.filter.copyWith(query: ''));
                       }),
                 filled: true,
-                fillColor: cs.surfaceContainerHigh,
+                fillColor: lookFillOf(context, cs.surfaceContainerHigh),
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5))),
                 focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: cs.primary, width: 1.4)),
@@ -1000,7 +1000,7 @@ class _NotebookShelf extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Material(
-          color: cs.surfaceContainerHigh,
+          color: lookFillOf(context, cs.surfaceContainerHigh),
           borderRadius: BorderRadius.circular(18),
           clipBehavior: Clip.antiAlias,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

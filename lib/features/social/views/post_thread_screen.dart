@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -187,7 +188,7 @@ class _PostThreadScreenState extends ConsumerState<PostThreadScreen> {
             child: Container(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainer,
+                color: lookFillOf(context, theme.colorScheme.surfaceContainer),
                 border: Border(
                   top: BorderSide(color: theme.colorScheme.outlineVariant),
                 ),

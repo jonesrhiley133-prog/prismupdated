@@ -416,7 +416,7 @@ class RentryMarkdownView extends StatelessWidget {
       h2Align: align,
       h3Align: align,
       blockquoteDecoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
+        color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
         borderRadius: BorderRadius.circular(6),
         border: Border(
           left: BorderSide(color: theme.colorScheme.primary, width: 3),

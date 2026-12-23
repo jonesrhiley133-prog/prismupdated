@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -439,7 +440,7 @@ class _ToolTile extends ConsumerWidget {
     return SizedBox(
       width: width,
       child: Material(
-        color: cs.surfaceContainerHigh,
+        color: lookFillOf(context, cs.surfaceContainerHigh),
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),

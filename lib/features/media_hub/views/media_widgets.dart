@@ -180,7 +180,7 @@ class MediaThumb extends ConsumerWidget {
         ? entry.name.split('.').last.toUpperCase()
         : '';
     return Container(
-      color: theme.colorScheme.surfaceContainerHighest,
+      color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -220,7 +220,7 @@ class _Loading extends StatelessWidget {
   const _Loading();
   @override
   Widget build(BuildContext context) =>
-      ColoredBox(color: Theme.of(context).colorScheme.surfaceContainerHighest);
+      ColoredBox(color: lookFillOf(context, Theme.of(context).colorScheme.surfaceContainerHighest));
 }
 
 class _AttachmentThumb extends ConsumerWidget {

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -300,7 +301,7 @@ class _PluralPortSheetState extends ConsumerState<PluralPortSheet> {
     margin: const EdgeInsets.only(bottom: 16),
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      color: lookFillOf(context, Theme.of(context).colorScheme.surfaceContainerLow),
       borderRadius: prismCorners(context, 16),
       border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
     ),

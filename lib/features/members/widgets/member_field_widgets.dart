@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:async';
 
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -416,7 +417,7 @@ class _UnavailableMemberChip extends StatelessWidget {
         decoration: compact
             ? const BoxDecoration()
             : BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
+                color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                 borderRadius: prismCorners(context, 999),
                 border: Border.all(
                   color: theme.colorScheme.outline.withValues(alpha: 0.4),

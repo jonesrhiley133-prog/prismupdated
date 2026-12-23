@@ -436,7 +436,7 @@ class RelationshipMapState extends ConsumerState<RelationshipMap> {
         alignment: Alignment.center,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainer,
+          color: lookFillOf(context, theme.colorScheme.surfaceContainer),
           borderRadius: prismCorners(context, PrismTokens.radiusMedium),
           border: Border.all(color: theme.colorScheme.outlineVariant),
         ),
@@ -480,7 +480,7 @@ class RelationshipMapState extends ConsumerState<RelationshipMap> {
       child: Container(
         height: widget.height,
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerLow,
+          color: lookFillOf(context, theme.colorScheme.surfaceContainerLow),
           border: Border.all(color: theme.colorScheme.outlineVariant),
           borderRadius: prismCorners(context, PrismTokens.radiusMedium),
         ),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -222,7 +223,7 @@ class QuickReactionPicker extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainer,
+        color: lookFillOf(context, theme.colorScheme.surfaceContainer),
         borderRadius: BorderRadius.circular(PrismShapes.of(context).radius(24)),
         boxShadow: [
           BoxShadow(

@@ -1694,7 +1694,7 @@ class _MoodboardEditor extends ConsumerWidget {
                     Container(
                       height: 160,
                       alignment: Alignment.center,
-                      color: theme.colorScheme.surfaceContainerHigh,
+                      color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh),
                       child: Text(
                         tr(
                           context,

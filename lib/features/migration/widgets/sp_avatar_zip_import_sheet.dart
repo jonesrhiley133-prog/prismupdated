@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -230,7 +231,7 @@ class _SpAvatarZipImportSheetState
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerLow,
+            color: lookFillOf(context, theme.colorScheme.surfaceContainerLow),
             borderRadius: BorderRadius.circular(
               PrismShapes.of(context).radius(12),
             ),

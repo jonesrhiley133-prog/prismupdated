@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:convert';
 
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
@@ -215,7 +216,7 @@ class _SpCreationDateBackfillSheetState
         Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerLow,
+            color: lookFillOf(context, theme.colorScheme.surfaceContainerLow),
             borderRadius: BorderRadius.circular(
               PrismShapes.of(context).radius(12),
             ),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -769,7 +770,7 @@ class _BoardsMemberFilterButton extends ConsumerWidget {
               height: avatarSize,
               decoration: BoxDecoration(
                 borderRadius: prismRound(context),
-                color: theme.colorScheme.surfaceContainerHighest,
+                color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
               ),
               child: Icon(
                 AppIcons.group,

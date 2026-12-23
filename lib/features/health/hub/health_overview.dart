@@ -240,7 +240,7 @@ class HealthShortcutRow extends StatelessWidget {
     );
     return Container(
       decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: 0.92),
+        color: lookFillOf(context, cs.surfaceContainer.withValues(alpha: 0.92)),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
       ),
@@ -457,7 +457,7 @@ class HealthSectionBar extends StatelessWidget {
     return Container(
       height: 48,
       decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: 0.92),
+        color: lookFillOf(context, cs.surfaceContainer.withValues(alpha: 0.92)),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
       ),

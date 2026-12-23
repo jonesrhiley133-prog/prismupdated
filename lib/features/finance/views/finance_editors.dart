@@ -973,7 +973,7 @@ class HublessAddTile extends StatelessWidget {
       child: Tooltip(
         message: label,
         child: Material(
-          color: cs.surfaceContainerHigh,
+          color: lookFillOf(context, cs.surfaceContainerHigh),
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),

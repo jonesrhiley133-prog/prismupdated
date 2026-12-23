@@ -7,6 +7,8 @@
 library;
 
 import 'package:prism_plurality/shared/media/prism_media.dart';
+import 'package:prism_plurality/features/appearance/models/look.dart';
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
 
 /// A page header: big title, a "•"-joined subtitle, round action buttons
@@ -110,7 +112,9 @@ class HubRoundButton extends StatelessWidget {
         button: true,
         label: tooltip,
         child: Material(
-          color: filled ? cs.primary : cs.surfaceContainerHigh,
+          color: filled
+              ? cs.primary
+              : lookFillOf(context, cs.surfaceContainerHigh, element: 'button'),
           shape: CircleBorder(
             side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6)),
           ),
@@ -247,12 +251,24 @@ class HubCard extends StatelessWidget {
         children: [?header, child],
       ),
     );
+    // A theme's card style (colour, see-through, border, corners) applies
+    // here just as it does to Prism's other cards.
+    final look = LookTheme.of(context);
+    final cardStyle = look?.style(LookElement.card);
+    final radius = BorderRadius.circular(cardStyle?.radius ?? 22);
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+        color: look?.gradient(LookElement.card) != null
+            ? null
+            : look?.fill(LookElement.card) ??
+                  lookFill(theme, cs.surfaceContainer.withValues(alpha: 0.92)),
+        gradient: look?.gradient(LookElement.card),
+        borderRadius: radius,
+        border:
+            look?.border(LookElement.card) ??
+            Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+        boxShadow: look?.shadow(LookElement.card),
       ),
       child: background == null
           ? content
@@ -286,7 +302,10 @@ class HubInset extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Material(
-      color: cs.surfaceContainerHigh.withValues(alpha: 0.8),
+      color: lookFillOf(
+        context,
+        cs.surfaceContainerHigh.withValues(alpha: 0.8),
+      ),
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -351,7 +370,7 @@ class HubTile extends StatelessWidget {
       child: Material(
         color: selected
             ? cs.primaryContainer
-            : cs.surfaceContainerHigh.withValues(alpha: 0.85),
+            : lookFill(theme, cs.surfaceContainerHigh.withValues(alpha: 0.85)),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(

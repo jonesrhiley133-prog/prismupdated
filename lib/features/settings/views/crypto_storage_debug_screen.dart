@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -497,7 +498,7 @@ class _KeychainCard extends StatelessWidget {
           const SizedBox(height: 12),
           Container(
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
               borderRadius: BorderRadius.circular(
                 PrismShapes.of(context).radius(8),
               ),

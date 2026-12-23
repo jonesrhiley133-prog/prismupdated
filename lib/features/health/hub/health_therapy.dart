@@ -376,7 +376,7 @@ class _WeekGrid extends StatelessWidget {
           label: semantics,
           button: true,
           child: Material(
-            color: color ?? cs.surfaceContainerHigh.withValues(alpha: 0.6),
+            color: color ?? lookFillOf(context, cs.surfaceContainerHigh.withValues(alpha: 0.6)),
             borderRadius: BorderRadius.circular(8),
             child: InkWell(
               borderRadius: BorderRadius.circular(8),

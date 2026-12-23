@@ -745,7 +745,7 @@ class _PresetCard extends StatelessWidget {
                   ),
                 ),
                 Material(
-                  color: theme.colorScheme.surfaceContainerHigh,
+                  color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh),
                   child: Row(
                     children: [
                       Expanded(

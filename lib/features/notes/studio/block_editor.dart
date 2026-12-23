@@ -1022,7 +1022,7 @@ class NoteMedia extends ConsumerWidget {
   Widget _missing(BuildContext context) => Container(
     height: 80,
     alignment: Alignment.center,
-    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    color: lookFillOf(context, Theme.of(context).colorScheme.surfaceContainerHighest),
     child: Text(tr(context, 'File not on this device', 'Archivo no disponible en este dispositivo'), style: Theme.of(context).textTheme.bodySmall),
   );
 }

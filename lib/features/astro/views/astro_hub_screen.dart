@@ -467,7 +467,7 @@ class _CountPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
+        color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
         borderRadius: prismCorners(context, 20),
       ),
       child: Text('$label · $count', style: theme.textTheme.labelMedium),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:typed_data';
 
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -113,7 +114,7 @@ class _GroupAvatarPickerState extends State<GroupAvatarPicker> {
               right: -4,
               top: -4,
               child: Material(
-                color: theme.colorScheme.surfaceContainerHighest,
+                color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                 shape: prismCircleBorder(context),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(

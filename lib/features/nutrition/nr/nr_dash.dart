@@ -388,7 +388,7 @@ class NrWeekCard extends ConsumerWidget {
     final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: t.colorScheme.surfaceContainerHigh,
+        color: lookFillOf(context, t.colorScheme.surfaceContainerHigh),
         borderRadius: BorderRadius.circular(PrismShapes.of(context).radius(14)),
       ),
       child: Row(
@@ -668,7 +668,7 @@ class NrMealsCard extends ConsumerWidget {
       icon: Icons.restaurant_outlined,
       trailing: Container(
         decoration: BoxDecoration(
-          color: t.colorScheme.surfaceContainerHigh,
+          color: lookFillOf(context, t.colorScheme.surfaceContainerHigh),
           borderRadius: BorderRadius.circular(PrismShapes.of(context).radius(12)),
         ),
         child: Row(
@@ -745,7 +745,7 @@ class _CatRow extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Material(
-          color: t.colorScheme.surfaceContainerHigh,
+          color: lookFillOf(context, t.colorScheme.surfaceContainerHigh),
           borderRadius: BorderRadius.circular(PrismShapes.of(context).radius(16)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -768,7 +768,7 @@ class _CatRow extends ConsumerWidget {
                           child: media != null
                               ? PrismMediaView(id: media, width: 56, height: 44)
                               : ColoredBox(
-                                  color: t.colorScheme.surfaceContainerHighest,
+                                  color: lookFillOf(context, t.colorScheme.surfaceContainerHighest),
                                   child: Icon(cat.icon, color: t.colorScheme.onSurfaceVariant),
                                 ),
                         ),
@@ -1117,7 +1117,7 @@ class NrGoalsCard extends ConsumerWidget {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Material(
-                    color: t.colorScheme.surfaceContainerHigh,
+                    color: lookFillOf(context, t.colorScheme.surfaceContainerHigh),
                     borderRadius: BorderRadius.circular(PrismShapes.of(context).radius(14)),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(PrismShapes.of(context).radius(14)),
@@ -1297,7 +1297,7 @@ class _NrInsightsCardState extends ConsumerState<NrInsightsCard> {
                     backDrawRodData: BackgroundBarChartRodData(
                       show: true,
                       toY: maxY,
-                      color: cs.surfaceContainerHighest,
+                      color: lookFillOf(context, cs.surfaceContainerHighest),
                     ),
                   ),
                 ],
@@ -1313,7 +1313,7 @@ class _NrInsightsCardState extends ConsumerState<NrInsightsCard> {
             margin: const EdgeInsets.only(bottom: 6),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
-              color: cs.surfaceContainerHigh,
+              color: lookFillOf(context, cs.surfaceContainerHigh),
               borderRadius: BorderRadius.circular(PrismShapes.of(context).radius(12)),
             ),
             child: Row(

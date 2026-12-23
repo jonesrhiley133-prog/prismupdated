@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -595,7 +596,7 @@ class GalleryImage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final placeholder = ColoredBox(
-      color: theme.colorScheme.surfaceContainerHighest,
+      color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
     );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -620,7 +621,7 @@ class GalleryImage extends ConsumerWidget {
         return bytes.when(
           loading: () => placeholder,
           error: (_, _) => ColoredBox(
-            color: theme.colorScheme.surfaceContainerHighest,
+            color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
             child: Icon(
               AppIcons.imageBroken,
               size: 18,

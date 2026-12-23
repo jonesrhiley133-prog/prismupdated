@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -130,7 +131,7 @@ class ConversationTile extends ConsumerWidget {
       decoration: BoxDecoration(
         shape: shapes.avatarShape(),
         borderRadius: shapes.avatarBorderRadius(),
-        color: theme.colorScheme.surfaceContainerHighest,
+        color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
       ),
       child: Icon(icon, size: 20, color: theme.colorScheme.onSurfaceVariant),
     );

@@ -1479,7 +1479,7 @@ class _ActionButton extends StatelessWidget {
       button: true,
       label: label,
       child: Material(
-        color: theme.colorScheme.surfaceContainerHigh.withValues(alpha: 0.9),
+        color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh.withValues(alpha: 0.9)),
         borderRadius: prismCorners(context, 14),
         child: InkWell(
           borderRadius: prismCorners(context, 14),

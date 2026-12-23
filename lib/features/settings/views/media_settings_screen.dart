@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -1157,7 +1158,7 @@ class _LibraryImageCardState extends ConsumerState<_LibraryImageCard> {
       width: cardWidth,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest,
+          color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
           borderRadius: prismCorners(context, 12),
         ),
         child: Column(
@@ -1173,7 +1174,7 @@ class _LibraryImageCardState extends ConsumerState<_LibraryImageCard> {
                 height: cardWidth * 0.65,
                 child: imageAsync.when(
                   loading: () => Container(
-                    color: theme.colorScheme.surfaceContainerHighest,
+                    color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                     child: Center(
                       child: PrismSpinner(
                         size: 20,
@@ -1511,7 +1512,7 @@ class _MediaThumbnail extends ConsumerWidget {
           borderRadius: prismCorners(context, 8),
           child: imageAsync.when(
             loading: () => Container(
-              color: theme.colorScheme.surfaceContainerHighest,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
               child: Center(
                 child: PrismSpinner(
                   size: 20,
@@ -1520,7 +1521,7 @@ class _MediaThumbnail extends ConsumerWidget {
               ),
             ),
             error: (_, _) => Container(
-              color: theme.colorScheme.surfaceContainerHighest,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
               child: Icon(
                 AppIcons.imageBroken,
                 color: theme.colorScheme.onSurfaceVariant,
@@ -1529,7 +1530,7 @@ class _MediaThumbnail extends ConsumerWidget {
             data: (bytes) {
               if (bytes == null) {
                 return Container(
-                  color: theme.colorScheme.surfaceContainerHighest,
+                  color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                   child: Icon(
                     AppIcons.imageBroken,
                     color: theme.colorScheme.onSurfaceVariant,

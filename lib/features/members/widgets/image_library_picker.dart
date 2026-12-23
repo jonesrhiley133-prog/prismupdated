@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,10 +97,10 @@ class _ImageLibraryPickerSheet extends ConsumerWidget {
                         child: SizedBox.expand(
                           child: imageAsync.when(
                             loading: () => Container(
-                              color: theme.colorScheme.surfaceContainerHighest,
+                              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                             ),
                             error: (error, stackTrace) => Container(
-                              color: theme.colorScheme.surfaceContainerHighest,
+                              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                               child: Icon(
                                 AppIcons.imageBroken,
                                 color: theme.colorScheme.onSurfaceVariant,

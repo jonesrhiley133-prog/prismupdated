@@ -129,7 +129,7 @@ extension _EditorCommands on NoteEditorPaneState {
           children: [
             for (final it in items)
               Material(
-                color: Theme.of(ctx).colorScheme.surfaceContainerHigh,
+                color: lookFillOf(context, Theme.of(ctx).colorScheme.surfaceContainerHigh),
                 borderRadius: BorderRadius.circular(10),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(10),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:typed_data';
 
 import 'package:prism_plurality/shared/utils/prism_image_picker.dart';
@@ -1004,7 +1005,7 @@ class BannerPositioner extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           borderRadius: prismCorners(context, 14),
-          color: theme.colorScheme.surfaceContainerHighest,
+          color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
         ),
         alignment: Alignment.center,
         child: Text(l10n.socNoBanner, style: theme.textTheme.bodySmall),

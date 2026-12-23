@@ -89,7 +89,7 @@ class StudioCountBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: accent ? scheme.primary : scheme.surfaceContainerHighest,
+        color: accent ? scheme.primary : lookFillOf(context, scheme.surfaceContainerHighest),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(

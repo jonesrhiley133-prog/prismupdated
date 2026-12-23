@@ -890,7 +890,7 @@ class _TemplateGalleryState extends ConsumerState<_TemplateGallery> {
                   final t = shown[i];
                   final cs = theme.colorScheme;
                   return Material(
-                    color: cs.surfaceContainerHigh,
+                    color: lookFillOf(context, cs.surfaceContainerHigh),
                     borderRadius: BorderRadius.circular(12),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 
@@ -72,7 +73,7 @@ class _ProxyTagChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
+        color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
         borderRadius: BorderRadius.circular(PrismShapes.of(context).radius(20)),
       ),
       child: Text(

@@ -377,7 +377,7 @@ class _Month extends StatelessWidget {
                   final day = DateTime(month.year, month.month, d);
                   final n = countOn(day);
                   return Material(
-                    color: n > 0 ? t.colorScheme.primaryContainer : t.colorScheme.surfaceContainerLow,
+                    color: n > 0 ? t.colorScheme.primaryContainer : lookFillOf(context, t.colorScheme.surfaceContainerLow),
                     borderRadius: BorderRadius.circular(PrismShapes.of(context).radius(10)),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(PrismShapes.of(context).radius(10)),

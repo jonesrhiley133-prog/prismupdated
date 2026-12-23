@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -78,7 +79,7 @@ class MarkdownFormatBar extends StatelessWidget {
       icon: Icon(icon, size: 20, color: cs.onSurface),
     );
     return Material(
-      color: cs.surfaceContainerHigh,
+      color: lookFillOf(context, cs.surfaceContainerHigh),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 6),

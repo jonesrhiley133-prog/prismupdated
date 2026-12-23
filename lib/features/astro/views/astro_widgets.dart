@@ -353,7 +353,7 @@ class EnergyBar extends StatelessWidget {
                     Container(
                       height: 8,
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest,
+                        color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                         borderRadius: prismCorners(context, 4),
                       ),
                     ),

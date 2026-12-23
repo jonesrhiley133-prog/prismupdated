@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:prism_plurality/shared/extensions/app_localizations_extension.dart';
@@ -209,8 +210,12 @@ class _Pill extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest.withValues(
-              alpha: isDark ? 0.38 : 0.52,
+            color: lookFillOf(
+              context,
+              colors.surfaceContainerHighest.withValues(
+                alpha: isDark ? 0.38 : 0.52,
+              ),
+              element: 'input',
             ),
             borderRadius: BorderRadius.circular(
               PrismShapes.of(context).radius(PrismTokens.radiusSmall),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -153,7 +154,7 @@ class _VerifyBackupResultViewState extends State<VerifyBackupResultView> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerLowest,
+                    color: lookFillOf(context, theme.colorScheme.surfaceContainerLowest),
                     borderRadius: BorderRadius.circular(
                       PrismShapes.of(context).radius(12),
                     ),

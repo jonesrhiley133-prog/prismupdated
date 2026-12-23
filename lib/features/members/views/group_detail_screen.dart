@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -1297,7 +1298,7 @@ class _GroupSortBadge extends StatelessWidget {
                 label: _labelFor(sortMode, l10n),
                 hint: l10n.options,
                 child: Material(
-                  color: theme.colorScheme.surfaceContainerHighest,
+                  color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                   borderRadius: BorderRadius.circular(
                     PrismShapes.of(context).radius(10),
                   ),

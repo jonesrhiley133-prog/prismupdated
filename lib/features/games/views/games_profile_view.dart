@@ -392,7 +392,7 @@ class AlterGamesProfile extends ConsumerWidget {
                         width: 92,
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
+                          color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                           borderRadius: prismCorners(context, 14),
                         ),
                         child: Column(

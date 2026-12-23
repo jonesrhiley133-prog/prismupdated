@@ -271,7 +271,7 @@ class _Core extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: prismRound(context),
-        color: theme.colorScheme.surfaceContainerHigh,
+        color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Text(
@@ -315,7 +315,7 @@ class _FloatingCard extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
           decoration: BoxDecoration(
             borderRadius: prismCorners(context, PrismTokens.radiusMedium),
-            color: Theme.of(context).colorScheme.surfaceContainerHigh,
+            color: lookFillOf(context, Theme.of(context).colorScheme.surfaceContainerHigh),
             border: Border.all(
               color: Theme.of(context).colorScheme.outlineVariant,
             ),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 
@@ -292,7 +293,7 @@ class TrackerBar extends StatelessWidget {
       borderRadius: prismCorners(context, height),
       child: Container(
         height: height,
-        color: scheme.surfaceContainerHighest,
+        color: lookFillOf(context, scheme.surfaceContainerHighest),
         alignment: Alignment.centerLeft,
         child: FractionallySizedBox(
           widthFactor: value.isNaN ? 0 : value.clamp(0, 1).toDouble(),

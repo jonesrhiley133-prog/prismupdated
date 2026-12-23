@@ -16,6 +16,8 @@ export 'package:prism_plurality/shared/pickers/style_pickers.dart';
 export 'package:prism_plurality/shared/pickers/hsv_sliders.dart';
 export 'package:prism_plurality/shared/theme/app_icons.dart';
 export 'package:prism_plurality/shared/theme/prism_tokens.dart';
+export 'package:prism_plurality/shared/theme/look_theme.dart'
+    show lookFill, lookFillOf;
 export 'package:prism_plurality/shared/theme/prism_shapes.dart'
     show
         PrismShapes,

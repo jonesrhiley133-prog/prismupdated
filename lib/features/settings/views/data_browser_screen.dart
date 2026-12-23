@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/shared/widgets/section_switcher.dart';
 import 'package:flutter/material.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -653,7 +654,7 @@ class _ExpandableRecord extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerLowest,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerLowest),
               borderRadius: BorderRadius.circular(
                 PrismShapes.of(context).radius(8),
               ),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:async';
 
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -217,7 +218,7 @@ class _SystemManagementScreenState
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  color: theme.colorScheme.surfaceContainerHighest,
+                  color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                   child: Row(
                     children: [
                       Text(

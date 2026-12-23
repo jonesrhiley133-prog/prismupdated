@@ -717,7 +717,7 @@ class _AddBubble extends StatelessWidget {
       children: [
         Material(
           shape: const CircleBorder(),
-          color: Theme.of(context).colorScheme.surfaceContainerHigh,
+          color: lookFillOf(context, Theme.of(context).colorScheme.surfaceContainerHigh),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,

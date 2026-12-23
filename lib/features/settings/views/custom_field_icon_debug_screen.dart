@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 
@@ -408,7 +409,7 @@ class _SampleBadge extends StatelessWidget {
       width: 48,
       height: 48,
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
+        color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
         borderRadius: prismCorners(context, 12),
       ),
       alignment: Alignment.center,
@@ -469,7 +470,7 @@ class _LegendChip extends StatelessWidget {
     final theme = Theme.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
+        color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
         borderRadius: prismCorners(context, 999),
       ),
       child: Padding(

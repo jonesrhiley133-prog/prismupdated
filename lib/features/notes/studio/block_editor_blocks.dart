@@ -1167,7 +1167,7 @@ class _SlashMenu extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(maxWidth: 340, maxHeight: 320),
           decoration: BoxDecoration(
-            color: cs.surfaceContainerHigh,
+            color: lookFillOf(context, cs.surfaceContainerHigh),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: cs.outlineVariant),
           ),

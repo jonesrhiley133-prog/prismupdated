@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -38,7 +39,7 @@ class _ProgressBar extends StatelessWidget {
         borderRadius: prismCorners(context, 4),
         child: Container(
           height: 6,
-          color: scheme.surfaceContainerHighest,
+          color: lookFillOf(context, scheme.surfaceContainerHighest),
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
             widthFactor: value.clamp(0, 1).toDouble(),
@@ -112,7 +113,7 @@ class _AppUpdateCardState extends ConsumerState<AppUpdateCard> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerLow,
+          color: lookFillOf(context, theme.colorScheme.surfaceContainerLow),
           borderRadius: prismCorners(context, 16),
         ),
         child: Column(

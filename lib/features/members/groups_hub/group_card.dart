@@ -120,7 +120,7 @@ class GroupAvatarStack extends ConsumerWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: theme.colorScheme.surfaceContainerHighest,
+                  color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                   border: Border.all(
                     color: theme.colorScheme.surface,
                     width: 1.5,

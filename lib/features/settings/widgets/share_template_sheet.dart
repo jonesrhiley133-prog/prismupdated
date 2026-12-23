@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -373,7 +374,7 @@ class _SelectableCode extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest,
+            color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
             borderRadius: BorderRadius.circular(
               PrismShapes.of(context).radius(PrismTokens.radiusSmall),
             ),

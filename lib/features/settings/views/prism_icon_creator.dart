@@ -508,7 +508,7 @@ class _CreatorState extends ConsumerState<_Creator> {
             height: 34,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: c == null ? theme.colorScheme.surfaceContainerHighest : Color(c),
+              color: c == null ? lookFillOf(context, theme.colorScheme.surfaceContainerHighest) : Color(c),
               border: Border.all(
                 color: value == c ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
                 width: value == c ? 3 : 1,

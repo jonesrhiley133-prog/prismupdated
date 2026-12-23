@@ -2,6 +2,14 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.95.0] - 2026-12-23
+
+### Changed
+
+- See-through themes now reach the whole app. When a theme makes cards transparent, the Home cards (Activity, Currently fronting, Today at a glance, Upcoming), quick-action tiles, Health tiles and cards, note cards, Headmate tools cards, filter chips, tab bars, search and select fields, round icon buttons and the navigation bar all follow it, instead of staying solid.
+- Setting an opacity for cards, inputs or the navigation bar now works on its own, without also having to pick a colour.
+- Buttons, chips and tiles follow the card see-through setting unless the theme sets their own. "Reduce transparency" in Accessibility still keeps everything solid.
+
 ## [0.94.0] - 2026-12-22
 
 ### Changed

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -331,7 +332,7 @@ class _MemberHeaderAvatar extends ConsumerWidget {
             right: -4,
             top: -4,
             child: Material(
-              color: theme.colorScheme.surfaceContainerHighest,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
               shape: prismCircleBorder(context),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -582,7 +583,7 @@ class _HeaderImage extends StatelessWidget {
       semanticLabel: semanticLabel,
       errorBuilder: (_, _, _) => DecoratedBox(
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          color: lookFillOf(context, Theme.of(context).colorScheme.surfaceContainerHighest),
         ),
       ),
     );

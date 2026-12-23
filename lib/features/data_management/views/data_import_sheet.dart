@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -384,7 +385,7 @@ class _DataImportSheetState extends ConsumerState<DataImportSheet> {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerLow,
+            color: lookFillOf(context, theme.colorScheme.surfaceContainerLow),
             borderRadius: BorderRadius.circular(
               PrismShapes.of(context).radius(12),
             ),
@@ -595,7 +596,7 @@ class _DataImportSheetState extends ConsumerState<DataImportSheet> {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerLow,
+            color: lookFillOf(context, theme.colorScheme.surfaceContainerLow),
             borderRadius: BorderRadius.circular(
               PrismShapes.of(context).radius(12),
             ),

@@ -892,7 +892,7 @@ class MediaBulkBar extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHigh,
+          color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh),
           border: Border(top: BorderSide(color: theme.dividerColor)),
         ),
         child: SingleChildScrollView(

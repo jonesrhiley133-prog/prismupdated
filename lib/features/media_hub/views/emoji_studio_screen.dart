@@ -187,7 +187,7 @@ class _EmojiStudioScreenState extends ConsumerState<EmojiStudioScreen> {
             height: size,
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHigh,
+              color: lookFillOf(context, Theme.of(context).colorScheme.surfaceContainerHigh),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Stack(
@@ -614,7 +614,7 @@ class _EmojiEditorScreenState extends ConsumerState<EmojiEditorScreen> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            color: theme.colorScheme.surfaceContainerHigh,
+            color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh),
           ),
           child: _img(_sticker ? 120 : 96),
         ),
@@ -1385,7 +1385,7 @@ class _EmojiSettingsView extends ConsumerWidget {
                   height: 48,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                    color: lookFillOf(context, Theme.of(context).colorScheme.surfaceContainerHigh),
                     shape: BoxShape.circle,
                   ),
                   child: AnyEmoji(quick[i], size: 28),

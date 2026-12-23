@@ -750,7 +750,7 @@ class _SocialConversationScreenState
                 padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
                 margin: const EdgeInsets.only(bottom: 4),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
+                  color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                   borderRadius: prismCorners(context, 12),
                 ),
                 child: Row(

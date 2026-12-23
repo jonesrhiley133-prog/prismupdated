@@ -897,7 +897,7 @@ class _SymbolLibrarySheetState extends State<_SymbolLibrarySheet> {
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.surfaceContainerHighest
+                            color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest)
                                 .withValues(alpha: 0.5),
                             borderRadius: prismCorners(context, 8),
                           ),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -294,7 +295,7 @@ class _Field extends StatelessWidget {
                 ? Ink(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     decoration: BoxDecoration(
-                      color: inputTheme.fillColor ?? cs.surfaceContainerHighest.withValues(alpha: 0.6),
+                      color: inputTheme.fillColor ?? lookFillOf(context, cs.surfaceContainerHighest.withValues(alpha: 0.6), element: 'input'),
                       borderRadius: radius,
                       border: Border.all(color: empty ? cs.outline.withValues(alpha: 0.28) : cs.primary.withValues(alpha: 0.5)),
                     ),

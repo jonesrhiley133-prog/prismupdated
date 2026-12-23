@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:flutter/material.dart';
 
 import 'package:prism_plurality/features/chat/widgets/chat_message_text.dart';
@@ -57,7 +58,7 @@ class _Guide extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: cs.surfaceContainerHigh, borderRadius: prismCorners(context, 14)),
+            decoration: BoxDecoration(color: lookFillOf(context, cs.surfaceContainerHigh), borderRadius: prismCorners(context, 14)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(tr(context, 'Type', 'Escribe'), style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
               const SizedBox(height: 4),

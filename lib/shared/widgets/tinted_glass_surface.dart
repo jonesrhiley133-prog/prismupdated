@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -101,9 +102,13 @@ class TintedGlassSurface extends ConsumerWidget {
         : isDark
         ? PrismTokens.tintedDefaultTintAlphaDark
         : PrismTokens.tintedDefaultTintAlphaLight;
-    final Color fillColor = Color.alphaBlend(
-      effectiveTint.withValues(alpha: effectiveTintStrength),
-      baseColor,
+    final Color fillColor = lookFill(
+      theme,
+      Color.alphaBlend(
+        effectiveTint.withValues(alpha: effectiveTintStrength),
+        baseColor,
+      ),
+      element: 'button',
     );
 
     // --- Border color ---

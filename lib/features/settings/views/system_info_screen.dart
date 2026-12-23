@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -582,7 +583,7 @@ class _AvatarCluster extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: PrismShapes.of(context).avatarShape(),
                   borderRadius: PrismShapes.of(context).avatarBorderRadius(),
-                  color: theme.colorScheme.surfaceContainerHighest,
+                  color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                 ),
                 child: Center(
                   child: Text(

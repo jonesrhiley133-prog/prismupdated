@@ -427,7 +427,7 @@ class _YouTubeSearchSectionState extends ConsumerState<YouTubeSearchSection> {
                       width: 80,
                       height: 45,
                       child: videos[i].thumbnail == null
-                          ? ColoredBox(color: theme.colorScheme.surfaceContainerHigh, child: const Icon(Icons.smart_display_rounded))
+                          ? ColoredBox(color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh), child: const Icon(Icons.smart_display_rounded))
                           : Image.network(videos[i].thumbnail!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.smart_display_rounded)),
                     ),
                   ),

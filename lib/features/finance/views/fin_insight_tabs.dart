@@ -86,7 +86,7 @@ extension on _FinanceScreenState {
                               height: 46,
                               margin: const EdgeInsets.all(1.5),
                               decoration: BoxDecoration(
-                                color: sel ? cs.primaryContainer : (isToday ? cs.surfaceContainerHighest : null),
+                                color: sel ? cs.primaryContainer : (isToday ? lookFillOf(context, cs.surfaceContainerHighest) : null),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Column(
@@ -534,7 +534,7 @@ extension on _FinanceScreenState {
                 child: w.str(FinField.image) != null
                     ? PrismMediaView(id: w.str(FinField.image)!)
                     : ColoredBox(
-                        color: theme.colorScheme.surfaceContainerHighest,
+                        color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                         child: Icon(finCategoryIcon(w.str(FinField.category) ?? 'shopping', settings: v.settings), size: 36),
                       ),
               ),

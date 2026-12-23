@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -106,7 +107,8 @@ class GlassSurface extends ConsumerWidget {
     final fillColor = tint != null
         ? Color.alphaBlend(tint!.withValues(alpha: 0.15), baseSurface)
         : baseSurface;
-    final effectiveFillColor = backgroundColor ?? fillColor;
+    final effectiveFillColor =
+        backgroundColor ?? lookFill(theme, fillColor, element: 'button');
     final effectiveBorderColor =
         borderColor ??
         colors.outlineVariant.withValues(alpha: isDark ? 0.42 : 0.36);

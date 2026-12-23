@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:io';
 
 import 'package:prism_plurality/shared/theme/prism_shapes.dart';
@@ -71,7 +72,7 @@ class _VideoTileState extends ConsumerState<VideoTile> {
         height: 120,
         decoration: BoxDecoration(
           borderRadius: prismCorners(context, 14),
-          color: theme.colorScheme.surfaceContainerHighest,
+          color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
         ),
         alignment: Alignment.center,
         padding: const EdgeInsets.all(12),

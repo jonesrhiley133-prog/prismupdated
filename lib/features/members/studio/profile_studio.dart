@@ -2042,7 +2042,7 @@ class _SectionTab extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? scheme.primary : scheme.surfaceContainerHigh,
+        color: selected ? scheme.primary : lookFillOf(context, scheme.surfaceContainerHigh),
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),

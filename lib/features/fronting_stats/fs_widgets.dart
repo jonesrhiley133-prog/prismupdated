@@ -357,7 +357,7 @@ class FsHeatmap extends StatelessWidget {
                     height: 10,
                     margin: const EdgeInsets.only(right: 3),
                     decoration: BoxDecoration(
-                      color: f == 0 ? t.colorScheme.surfaceContainerHighest : Color.lerp(color.withValues(alpha: 0.18), color, f),
+                      color: f == 0 ? lookFillOf(context, t.colorScheme.surfaceContainerHighest) : Color.lerp(color.withValues(alpha: 0.18), color, f),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),

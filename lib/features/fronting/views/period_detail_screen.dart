@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:async';
 
 import 'package:prism_plurality/shared/l10n/tr.dart';
@@ -724,7 +725,7 @@ class _CoFronterRow extends ConsumerWidget {
             height: 40,
             decoration: BoxDecoration(
               borderRadius: prismRound(context),
-              color: theme.colorScheme.surfaceContainerHighest,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
             ),
             child: Icon(
               AppIcons.helpOutline,
@@ -973,7 +974,7 @@ class _BriefVisitorRow extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               borderRadius: prismRound(context),
-              color: theme.colorScheme.surfaceContainerHighest,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
             ),
             child: Icon(
               AppIcons.helpOutline,
@@ -1163,7 +1164,7 @@ class _AlwaysPresentRow extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               borderRadius: prismRound(context),
-              color: theme.colorScheme.surfaceContainerHighest,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
             ),
             child: Icon(
               AppIcons.helpOutline,

@@ -514,7 +514,7 @@ class _BalanceBar extends StatelessWidget {
               height: 8,
               alignment: Alignment.centerLeft,
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
+                color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                 borderRadius: prismCorners(context, 4),
               ),
               child: FractionallySizedBox(

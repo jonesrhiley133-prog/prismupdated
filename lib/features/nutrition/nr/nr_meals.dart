@@ -101,7 +101,7 @@ class NrMealPhoto extends ConsumerWidget {
     final t = Theme.of(context);
     final radius = BorderRadius.circular(PrismShapes.of(context).radius(14));
     return Material(
-      color: t.colorScheme.surfaceContainerHigh,
+      color: lookFillOf(context, t.colorScheme.surfaceContainerHigh),
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(

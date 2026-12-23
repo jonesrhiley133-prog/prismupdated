@@ -357,7 +357,7 @@ class _BottomTray extends ConsumerWidget {
     final state = ref.watch(fieldStudioControllerProvider);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
+        color: lookFillOf(context, theme.colorScheme.surfaceContainerLow),
         border: Border(
           top: BorderSide(color: theme.colorScheme.outlineVariant),
         ),

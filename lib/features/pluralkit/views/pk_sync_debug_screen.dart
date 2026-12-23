@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -176,7 +177,7 @@ class _EventTile extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest,
+            color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
             borderRadius: BorderRadius.circular(
               PrismShapes.of(context).radius(12),
             ),

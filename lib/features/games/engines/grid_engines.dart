@@ -57,7 +57,7 @@ Widget _box(
     label: label,
     selected: selected,
     child: Material(
-      color: color ?? scheme.surfaceContainerHighest,
+      color: color ?? lookFillOf(context, scheme.surfaceContainerHighest),
       shape: RoundedRectangleBorder(
         borderRadius: prismCorners(context, radius),
         side: BorderSide(
@@ -1631,7 +1631,7 @@ class _TileMatchGameState extends State<TileMatchGame> {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
+              color: lookFillOf(context, scheme.surfaceContainerHighest),
               borderRadius: prismCorners(context, 12),
             ),
             child: Row(

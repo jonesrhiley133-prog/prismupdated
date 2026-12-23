@@ -743,7 +743,7 @@ class EmojiSuggestionStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      color: theme.colorScheme.surfaceContainerHigh,
+      color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh),
       elevation: 4,
       borderRadius: BorderRadius.circular(16),
       child: ConstrainedBox(

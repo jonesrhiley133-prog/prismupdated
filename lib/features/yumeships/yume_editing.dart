@@ -43,7 +43,7 @@ class YumeImageField extends ConsumerWidget {
             width: wide ? 120 : 64,
             height: 64,
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHigh,
+              color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh),
               shape: round ? BoxShape.circle : BoxShape.rectangle,
               borderRadius: round ? null : BorderRadius.circular(12),
             ),

@@ -328,7 +328,7 @@ class GameProgress extends StatelessWidget {
               height: 6,
               alignment: Alignment.centerLeft,
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
+                color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                 borderRadius: prismCorners(context, 3),
               ),
               child: FractionallySizedBox(

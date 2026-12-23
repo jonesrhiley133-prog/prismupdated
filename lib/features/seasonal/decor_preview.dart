@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -162,7 +163,7 @@ class DecorPreview extends StatelessWidget {
                     child: i == 0
                         ? DecoratedBox(
                             decoration: BoxDecoration(
-                              color: cs.surfaceContainerHighest,
+                              color: lookFillOf(context, cs.surfaceContainerHighest),
                               borderRadius: BorderRadius.circular(width * 0.04),
                             ),
                           )
@@ -199,7 +200,7 @@ class DecorPreview extends StatelessWidget {
                   height: h * 0.06,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: cs.surfaceContainerHigh,
+                      color: lookFillOf(context, cs.surfaceContainerHigh),
                       borderRadius: BorderRadius.circular(width * 0.03),
                     ),
                   ),
@@ -212,7 +213,7 @@ class DecorPreview extends StatelessWidget {
                   height: h * 0.07,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: cs.surfaceContainerHigh,
+                      color: lookFillOf(context, cs.surfaceContainerHigh),
                       borderRadius: BorderRadius.circular(width * 0.07),
                       border: Border.all(
                         color: cs.outlineVariant.withValues(alpha: 0.5),

@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -330,7 +331,10 @@ BoxDecoration _selectedTileDecoration(
   BorderRadius borderRadius,
 ) {
   return BoxDecoration(
-    color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+    color: lookFill(
+      theme,
+      theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+    ),
     borderRadius: borderRadius,
     border: Border.all(
       color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),

@@ -607,7 +607,7 @@ class _HubTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHigh,
+        color: lookFillOf(context, theme.colorScheme.surfaceContainerHigh),
         borderRadius: prismCorners(context, PrismTokens.radiusMedium),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),

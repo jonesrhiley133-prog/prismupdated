@@ -2412,13 +2412,17 @@ class _FloatingNavBarState extends State<_FloatingNavBar>
     final navFill = look?.fill(LookElement.nav);
     final baseColor =
         navFill ??
-        (isDark
-            ? colors.surfaceContainerHigh.withValues(
-                alpha: look?.reduceTransparency ?? false ? 1 : 0.50,
-              )
-            : colors.surfaceContainer.withValues(
-                alpha: look?.reduceTransparency ?? false ? 1 : 0.54,
-              ));
+        lookFill(
+          theme,
+          isDark
+              ? colors.surfaceContainerHigh.withValues(
+                  alpha: look?.reduceTransparency ?? false ? 1 : 0.50,
+                )
+              : colors.surfaceContainer.withValues(
+                  alpha: look?.reduceTransparency ?? false ? 1 : 0.54,
+                ),
+          element: LookElement.nav,
+        );
     if (navFill != null) {
       return BoxDecoration(
         color: look!.gradient(LookElement.nav) == null ? navFill : null,

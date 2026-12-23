@@ -208,7 +208,7 @@ class TermFlags extends ConsumerWidget {
                           child: ClipRRect(
                             borderRadius: prismCorners(context, 8),
                             child: ColoredBox(
-                              color: theme.colorScheme.surfaceContainerHighest,
+                              color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                               child: Center(
                                 child: Image.network(
                                   f.url,

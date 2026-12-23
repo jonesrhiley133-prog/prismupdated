@@ -1,3 +1,4 @@
+import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -253,7 +254,7 @@ class _LoadingPlaceholder extends StatelessWidget {
           child: blurhash.isNotEmpty
               ? _BlurhashPlaceholder(blurhash: blurhash)
               : ColoredBox(
-                  color: theme.colorScheme.surfaceContainerHighest,
+                  color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
                   child: const SizedBox.expand(),
                 ),
         ),
@@ -343,7 +344,7 @@ class _ErrorPlaceholder extends StatelessWidget {
             PrismShapes.of(context).radius(12),
           ),
           child: ColoredBox(
-            color: theme.colorScheme.surfaceContainerHighest,
+            color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
             child: Center(
               // Scale the icon + caption down instead of overflowing a very
               // small cell (e.g. a tiny `#WxH` image).
@@ -392,7 +393,7 @@ class _ExpiredPlaceholder extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(PrismShapes.of(context).radius(12)),
         child: ColoredBox(
-          color: theme.colorScheme.surfaceContainerHighest,
+          color: lookFillOf(context, theme.colorScheme.surfaceContainerHighest),
           child: Center(
             // Scale down instead of overflowing a tiny cell (see _ErrorPlaceholder).
             child: FittedBox(
