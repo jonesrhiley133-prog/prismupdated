@@ -2,6 +2,14 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.100.0] - 2026-12-24
+
+### Added
+
+- Discord Rich Presence: your Discord profile can show who's fronting ("Playing Prism · Fronting: Ivy, Sol"), with an optional second line, the time since the switch, a picture and a button, and it updates by itself when you switch. Choose headmates who are never named, or show only how many are fronting, or only your own text. Discord only allows this from its desktop app, so it runs in Prism on Linux and Mac (switches logged on your phone show up once they sync). Set it up in Settings › Discord; it needs a free Discord Application ID, and the page shows how to get one.
+- Discord server widgets: add your servers in Settings › Discord and put them on Home to see how many are online, who's around and who's in voice, with a Join button. Works on every device; the server needs its widget turned on in Discord.
+- Discord invite links (discord.gg/…) in posts, boards, journal entries and chat now show the server, how many are online and a Join button.
+
 ## [0.99.0] - 2026-12-23
 
 ### Added

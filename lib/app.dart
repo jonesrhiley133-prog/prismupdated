@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:prism_plurality/features/discord/discord_presence.dart' show discordPresenceProvider;
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
@@ -405,6 +406,7 @@ class _PrismAppState extends ConsumerState<PrismApp> {
     ref.listenManual(shareIntakeListenerProvider, (_, _) {});
     ref.listenManual(frontTileSyncProvider, (_, _) {});
     ref.listenManual(themeSongOnSwitchProvider, (_, _) {});
+    ref.listenManual(discordPresenceProvider, (_, _) {});
   }
 
   @override

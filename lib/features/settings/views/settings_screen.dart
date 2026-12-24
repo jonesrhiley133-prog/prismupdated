@@ -1,4 +1,5 @@
 import 'package:prism_plurality/features/nfc/nfc_stickers.dart' show openNfcStickers;
+import 'package:prism_plurality/features/discord/discord_screen.dart' show openDiscordSettings;
 import 'package:prism_plurality/shared/theme/look_theme.dart';
 import 'dart:math' as math;
 
@@ -374,6 +375,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                       iconColor: Colors.teal,
                       title: tr(context, 'NFC stickers', 'Pegatinas NFC'),
                       onTap: () => openNfcStickers(context),
+                    ),
+                    _SettingsLink(
+                      icon: Icons.discord,
+                      iconColor: const Color(0xFF5865F2),
+                      title: 'Discord',
+                      onTap: () => openDiscordSettings(context),
                     ),
                     _leafLink(
                       icon: AppIcons.tuneOutlined,

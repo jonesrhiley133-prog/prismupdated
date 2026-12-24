@@ -6,6 +6,15 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.100.0',
+    date: DateTime(2026, 12, 24),
+    features: const [
+      LocalizedText('Discord Rich Presence: your Discord profile can show who\'s fronting ("Playing Prism · Fronting: Ivy, Sol"), with an optional second line, the time since the switch, a picture and a button, and it updates by itself when you switch. Choose headmates who are never named, or show only how many are fronting, or only your own text. Discord only allows this from its desktop app, so it runs in Prism on Linux and Mac (switches logged on your phone show up once they sync). Set it up in Settings › Discord; it needs a free Discord Application ID, and the page shows how to get one.'),
+      LocalizedText('Discord server widgets: add your servers in Settings › Discord and put them on Home to see how many are online, who\'s around and who\'s in voice, with a Join button. Works on every device; the server needs its widget turned on in Discord.'),
+      LocalizedText('Discord invite links (discord.gg/…) in posts, boards, journal entries and chat now show the server, how many are online and a Join button.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.99.0',
     date: DateTime(2026, 12, 23),
     features: const [

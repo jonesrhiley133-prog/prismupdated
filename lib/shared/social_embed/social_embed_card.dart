@@ -9,6 +9,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
+import 'package:prism_plurality/features/discord/discord_screen.dart' show DiscordInviteCard;
+import 'package:prism_plurality/features/discord/discord_servers.dart' show discordInviteCode;
 import 'package:prism_plurality/shared/social_embed/social_link.dart';
 import 'package:prism_plurality/shared/social_embed/social_link_service.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
@@ -130,6 +132,9 @@ class _SocialEmbedCardState extends ConsumerState<SocialEmbedCard> {
 
   @override
   Widget build(BuildContext context) {
+    // Discord invites: the server and a Join button instead of a page.
+    final invite = discordInviteCode(widget.url);
+    if (invite != null) return DiscordInviteCard(code: invite, onDark: widget.onDark);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final resolved = ref.watch(resolvedLinkProvider(widget.url)).value;

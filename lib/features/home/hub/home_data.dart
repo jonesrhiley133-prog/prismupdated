@@ -22,8 +22,9 @@ abstract final class HomeSection {
   static const motto = 'motto';
   static const music = 'music';
   static const activity = 'activity';
+  static const discord = 'discord';
 
-  static const added = [welcome, fronting, statusBoard, today, upcoming, motto, music, activity];
+  static const added = [welcome, fronting, statusBoard, today, upcoming, motto, music, activity, discord];
 
   /// Every section Home can show, in the default order.
   static const all = [
@@ -63,6 +64,7 @@ abstract final class HomeSection {
     DashboardWidgetId.achievements,
     DashboardWidgetId.stats,
     activity,
+    discord,
   ];
 
   /// Sections that may sit side by side on wide screens.

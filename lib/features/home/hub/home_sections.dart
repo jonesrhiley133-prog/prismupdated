@@ -63,6 +63,7 @@ String homeSectionLabel(BuildContext context, String id) => switch (id) {
   HomeSection.motto => tr(context, 'Motto', 'Lema'),
   HomeSection.music => tr(context, 'Music', 'Música'),
   HomeSection.activity => tr(context, 'Activity', 'Actividad'),
+  HomeSection.discord => 'Discord',
   HomeSection.stories => tr(context, 'Stories & statuses', 'Historias y estados'),
   _ => dashboardWidgetLabel(context, id),
 };

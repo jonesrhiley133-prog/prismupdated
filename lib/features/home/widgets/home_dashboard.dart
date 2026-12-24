@@ -1,4 +1,5 @@
 import 'package:prism_plurality/features/cycle/cx/cx_home_card.dart';
+import 'package:prism_plurality/features/discord/discord_screen.dart' show DiscordHomeCard;
 import 'package:prism_plurality/features/care/care_data.dart' show lowCapacityProvider;
 import 'package:prism_plurality/features/care/care_screen.dart' show CareHomeBanners, LowCapacityHomeCard;
 import 'package:prism_plurality/features/fitness/fx/fx_home_card.dart';
@@ -413,6 +414,7 @@ class HomeDashboard extends ConsumerWidget {
       HomeSection.motto => const MottoCard(),
       HomeSection.music => const HomeMusicBar(),
       HomeSection.activity => ActivityTimelineCard(title: title, size: size),
+      HomeSection.discord => DiscordHomeCard(title: layout.titles[id]),
       DashboardWidgetId.now => const HomeNowSection(showQuickChips: false),
       DashboardWidgetId.howWeFeel => const _HowWeFeelWidget(),
       DashboardWidgetId.insight => const _InsightWidget(),

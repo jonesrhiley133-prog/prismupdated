@@ -142,6 +142,11 @@ flatpak build-finish "$builddir" \
   --socket=wayland \
   --socket=fallback-x11 \
   --socket=pulseaudio \
+  --filesystem=xdg-run/discord-ipc-0 \
+  --filesystem=xdg-run/discord-ipc-1 \
+  --filesystem=xdg-run/app/com.discordapp.Discord:create \
+  --filesystem=xdg-run/snap.discord:create \
+  --filesystem=xdg-run/.flatpak/dev.vencord.Vesktop:create \
   --device=all \
   --talk-name=org.freedesktop.secrets \
   --talk-name=org.freedesktop.Notifications \
