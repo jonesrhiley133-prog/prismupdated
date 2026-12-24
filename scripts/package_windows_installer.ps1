@@ -19,7 +19,10 @@ if (-not $versionMatch) {
 $version = $versionMatch.Matches[0].Groups[1].Value
 $versionInfo = "0.0.0.0"
 if ($version -match '^(\d+)\.(\d+)\.(\d+)\+(\d+)$') {
-  $versionInfo = "$($Matches[1]).$($Matches[2]).$($Matches[3]).$($Matches[4])"
+  # Windows version fields stop at 65535; Prism's build numbers go past
+  # that (0.100.0+100000), so cap the last one.
+  $build = [math]::Min([long]$Matches[4], 65535)
+  $versionInfo = "$($Matches[1]).$($Matches[2]).$($Matches[3]).$build"
 } elseif ($version -match '^(\d+)\.(\d+)\.(\d+)$') {
   $versionInfo = "$($Matches[1]).$($Matches[2]).$($Matches[3]).0"
 }
