@@ -6,6 +6,13 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.101.0',
+    date: DateTime(2026, 12, 25),
+    features: const [
+      LocalizedText('Fronting status in a Discord channel: Prism can post who\'s fronting to any Discord channel through a webhook, from your phone or any device, no bot needed. Keep one status message that\'s edited on every switch (pin it for a live status board), or post a new message for each switch as a log. Shows names with pronouns, colour and picture, "since 2:30 PM · 47 minutes ago" in each reader\'s own time, and an optional footer. Hide headmates, or show only how many are fronting, and it never pings anyone. Set it up in Settings › Discord › Fronting status in a channel. The webhook link stays in this device\'s secure storage and is never synced.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.100.0',
     date: DateTime(2026, 12, 24),
     features: const [

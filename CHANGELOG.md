@@ -2,6 +2,12 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.101.0] - 2026-12-25
+
+### Added
+
+- Fronting status in a Discord channel: Prism can post who's fronting to any Discord channel through a webhook, from your phone or any device, no bot needed. Keep one status message that's edited on every switch (pin it for a live status board), or post a new message for each switch as a log. Shows names with pronouns, colour and picture, "since 2:30 PM · 47 minutes ago" in each reader's own time, and an optional footer. Hide headmates, or show only how many are fronting, and it never pings anyone. Set it up in Settings › Discord › Fronting status in a channel. The webhook link stays in this device's secure storage and is never synced.
+
 ## [0.100.0] - 2026-12-24
 
 ### Added

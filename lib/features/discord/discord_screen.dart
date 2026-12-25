@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:prism_plurality/features/discord/discord_presence.dart';
 import 'package:prism_plurality/features/discord/discord_servers.dart';
+import 'package:prism_plurality/features/discord/discord_webhook_screen.dart';
 import 'package:prism_plurality/features/fronting/providers/fronting_providers.dart';
 import 'package:prism_plurality/features/headmates/headmate_tools.dart' show HmLabel;
 import 'package:prism_plurality/features/home/hub/home_data.dart';
@@ -53,6 +54,8 @@ class DiscordSettingsScreen extends ConsumerWidget {
               ),
               style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
+            const SizedBox(height: 14),
+            const DiscordWebhooksCard(),
             const SizedBox(height: 14),
             const DiscordPresenceCard(),
             const SizedBox(height: 14),
@@ -119,8 +122,8 @@ class _DiscordPresenceCardState extends ConsumerState<DiscordPresenceCard> {
             Text(
               tr(
                 context,
-                'Rich Presence shows "Fronting: …" on your Discord profile. Discord only allows it from apps on the same computer as the Discord desktop app, so turn it on in Prism on your Linux or Mac computer. Switches you log on this phone show there once they sync.',
-                'Rich Presence muestra «Al frente: …» en tu perfil de Discord. Discord solo lo permite desde apps en el mismo ordenador que la app de escritorio de Discord, así que actívalo en Prism en tu ordenador Linux o Mac. Los cambios que registres en este móvil aparecen allí al sincronizar.',
+                'Rich Presence shows "Fronting: …" on your Discord profile. Discord only allows it from apps on the same computer as the Discord desktop app, so turn it on in Prism on your Linux or Mac computer. Switches you log on this phone show there once they sync. To show fronting from your phone, use "Fronting status in a channel" above.',
+                'Rich Presence muestra «Al frente: …» en tu perfil de Discord. Discord solo lo permite desde apps en el mismo ordenador que la app de escritorio de Discord, así que actívalo en Prism en tu ordenador Linux o Mac. Los cambios que registres en este móvil aparecen allí al sincronizar. Para mostrarlo desde el móvil, usa «Estado del frente en un canal» arriba.',
               ),
               style: theme.textTheme.bodyMedium,
             ),

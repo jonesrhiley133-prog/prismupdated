@@ -1,6 +1,27 @@
 # Discord in Prism
 
-Settings › Discord has two parts.
+Settings › Discord has three parts.
+
+## Fronting status in a channel (webhooks): works everywhere
+
+Prism posts who's fronting to a Discord channel. It works from phones and
+computers alike, with no bot and no Discord login in Prism.
+
+1. In Discord: Edit Channel › Integrations › Webhooks › **New Webhook** ›
+   **Copy Webhook URL**. You need "Manage Webhooks" in that server (you
+   have it in your own).
+2. In Prism: Settings › Discord › Fronting status in a channel › **Add a
+   channel**, paste the link, pick how it looks, and tap **Send it now**.
+
+Choose **one status message** (Prism keeps editing it; pin it in the
+channel) or **a new message for every switch** (a switch log). Quick
+corrections within a few seconds are sent once. Posts never ping anyone.
+
+Anyone with a webhook link can post in that channel, so Prism keeps it in
+the device's secure storage and never syncs it. Set each channel up on one
+device: Prism posts when that device notices a switch, including ones
+synced from your other devices. A switch made while Prism is closed is
+posted the next time it opens.
 
 ## Rich Presence: who's fronting on your profile
 
