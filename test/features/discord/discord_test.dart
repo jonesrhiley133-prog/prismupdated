@@ -8,6 +8,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:prism_plurality/domain/models/member.dart';
+import 'package:prism_plurality/features/discord/bridge/discord_connection_manager.dart';
+import 'package:prism_plurality/features/discord/bridge/presence_core.dart';
+import 'package:prism_plurality/features/discord/bridge/presence_sync_manager.dart';
 import 'package:prism_plurality/features/discord/discord_ipc.dart';
 import 'package:prism_plurality/features/discord/discord_presence.dart';
 import 'package:prism_plurality/features/discord/discord_servers.dart';
@@ -77,6 +80,12 @@ void main() {
     final sol = m('b', 'Sol');
     final since = DateTime(2026, 12, 24, 9);
 
+    Map<String, Object?>? discordActivity({required DiscordPresenceSettings settings, required List<Member> fronting, DateTime? since, bool spanish = false}) {
+      final s = settings.copyWith(enabled: true);
+      final v = PresencePrivacyManager.apply(FrontingSnapshot.from(fronting, since: since), s, locked: false);
+      return PresenceTemplateManager.render(v, s, spanish: spanish)?.toIpcJson();
+    }
+
     test('names who is fronting, with emoji, picture and timer', () {
       final a = discordActivity(
         settings: const DiscordPresenceSettings(enabled: true, text: '🌈 the Starlight system'),
@@ -98,9 +107,9 @@ void main() {
     });
 
     test('count, own text, nobody, button and Spanish', () {
-      expect(discordActivity(settings: const DiscordPresenceSettings(show: DiscordShow.count), fronting: [ivy, sol])!['details'], '2 fronting');
-      final t = discordActivity(settings: const DiscordPresenceSettings(show: DiscordShow.text, text: 'Here'), fronting: [ivy])!;
-      expect(t['details'], 'Here');
+      expect(discordActivity(settings: const DiscordPresenceSettings(template: 'count'), fronting: [ivy, sol])!['details'], '2 fronting');
+      final t = discordActivity(settings: DiscordPresenceSettings.fromJson({'show': 'text', 'text': 'Here'}), fronting: [ivy])!;
+      expect(t['details'], 'Here', reason: 'the old "only my text" setting carries over');
       expect(t.containsKey('state'), isFalse);
       expect(discordActivity(settings: const DiscordPresenceSettings(), fronting: const []), isNull);
       expect(discordActivity(settings: const DiscordPresenceSettings(showNobody: true), fronting: const [])!['details'], 'Nobody logged');
@@ -175,25 +184,39 @@ void main() {
       await expectLater(ipc.connect(), throwsA(isA<DiscordIpcException>().having((e) => e.code, 'code', 'not_running')));
     });
 
-    test('the client sends only changes, and clears when turned off', () async {
-      final c = DiscordPresenceClient(
-        connect: (id) => DiscordIpc(clientId: id, socketPaths: [discord.path]),
-        minGap: Duration.zero,
-      );
-      c.update(enabled: true, appId: '123456789012345678', activity: {'details': 'Fronting: Ivy'});
+    test('the sync manager sends only changes, and clears when turned off', () async {
+      final transport = DesktopIpcTransport(connect: (id) => DiscordIpc(clientId: id, socketPaths: [discord.path]));
+      final c = PresenceSyncManager(transport, debounce: Duration.zero, minGap: Duration.zero);
+      const ivy = PresenceActivity(details: 'Fronting: Ivy');
+      c.update('123456789012345678', ivy);
       await discord.next((f) => f.$2['cmd'] == 'SET_ACTIVITY');
       await Future<void>.delayed(const Duration(milliseconds: 100));
-      expect(c.status.value.link, DiscordLink.connected);
-      expect(c.status.value.username, 'Starlight');
+      expect(c.status.value.phase, SyncPhase.synced);
+      expect(c.status.value.everPublished, isTrue);
+      expect(transport.username, 'Starlight');
       final count = discord.frames.length;
-      c.update(enabled: true, appId: '123456789012345678', activity: {'details': 'Fronting: Ivy'});
-      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      c.update('123456789012345678', const PresenceActivity(details: 'Fronting: Ivy'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
       expect(discord.frames.length, count, reason: 'nothing changed, nothing sent');
-      c.update(enabled: false, appId: '123456789012345678');
+      c.update('123456789012345678', null);
       final cleared = await discord.next((f) => f.$2['cmd'] == 'SET_ACTIVITY' && (f.$2['args'] as Map)['activity'] == null);
       expect(cleared, isNotNull);
       await Future<void>.delayed(const Duration(milliseconds: 100));
-      expect(c.status.value.link, DiscordLink.off);
+      expect(c.status.value.phase, SyncPhase.idle);
+      await c.dispose();
+    });
+
+    test('no Discord: waits and backs off instead of pretending', () async {
+      final transport = DesktopIpcTransport(connect: (id) => DiscordIpc(clientId: id, socketPaths: ['${dir.path}/nope']));
+      final c = PresenceSyncManager(transport, debounce: Duration.zero, minGap: Duration.zero);
+      c.update('123456789012345678', const PresenceActivity(details: 'Fronting: Ivy'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(c.status.value.phase, SyncPhase.waiting);
+      expect(c.status.value.error, 'not_running');
+      expect(c.status.value.everPublished, isFalse);
+      expect(c.backoffFor(1), const Duration(seconds: 2));
+      expect(c.backoffFor(3), const Duration(seconds: 8));
+      expect(c.backoffFor(20), const Duration(minutes: 5));
       await c.dispose();
     });
   });

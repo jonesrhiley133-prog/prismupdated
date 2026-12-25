@@ -75,8 +75,14 @@ class MainActivity : FlutterFragmentActivity() {
         AppIcon.applyPending(this)
     }
 
+    override fun onResume() {
+        super.onResume()
+        DiscordSdk.setForeground(true)
+    }
+
     override fun onPause() {
         nfc?.onPause()
+        DiscordSdk.setForeground(false)
         super.onPause()
         if (isFinishing) AppIcon.applyPending(this)
     }
@@ -86,6 +92,8 @@ class MainActivity : FlutterFragmentActivity() {
         MusicPlayback.channel = null
         MusicPlayback.clear(this)
         ExternalMusic.channel = null
+        // Swiped away: take Prism's status off Discord.
+        if (isFinishing) DiscordSdk.shutdown()
         super.onDestroy()
     }
 
@@ -187,9 +195,12 @@ class MainActivity : FlutterFragmentActivity() {
         if (savedInstanceState == null) pendingShare = takeShare(intent)
         tilePreferences(intent)
         super.onCreate(savedInstanceState)
+        // Discord Social SDK setup (documented: from the main activity's onCreate).
+        if (BuildConfig.DISCORD_SDK) DiscordSdk.onCreate(this)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        PrismDiscordBridge(this).attach(flutterEngine.dartExecutor.binaryMessenger)
         val nfcBridge = NfcBridge(this).also { nfc = it }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.prismplural.prism/nfc")
             .setMethodCallHandler { call, result -> nfcBridge.handle(call.method, call.arguments as? Map<*, *>, result) }

@@ -2,6 +2,15 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.102.0] - 2026-12-25
+
+### Added
+
+- Discord presence, rebuilt as the Prism Presence Bridge, in Settings › Integrations › Discord › Presence. Templates: "Fronting: names", "System + fronter" ("The Starlight Constellation · Currently fronting: Justin"), "How many", or your own two lines with fill-ins. Privacy controls: headmates who are never shared; showing or hiding the system name (hidden by default), co-fronters and the duration; a pause button; and pausing by itself while Prism is locked. A privacy preview shows exactly what leaves your device. Sharing is off until you turn it on, and turning it off clears your status straight away.
+- A Compatibility card shows what your device can do (showing activity, sign-in, background updates, pictures, several fronters). Each item says "Not confirmed yet" until it has actually worked on that device, and a failed update shows as failed and is retried with growing pauses. It's never shown as done.
+- Android: Discord presence through Discord's official Social SDK, via the Discord app on your phone or a Discord account you link (Discord's own sign-in, presence-only permissions, never your password). This is only in builds that include the SDK, which Discord gives to developers; other builds say "Not in this build". iPhone says it isn't available yet. Channel webhooks work everywhere.
+- Discord now has a row in Settings › Integrations.
+
 ## [0.101.0] - 2026-12-25
 
 ### Added

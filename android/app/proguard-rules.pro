@@ -38,3 +38,8 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.conscrypt.**
 -dontwarn org.openjsse.**
+
+# Discord presence: prism_discord.cpp calls these by name.
+-keep class com.prismplural.prism.DiscordSdk { *; }
+-keep class com.discord.** { *; }
+-dontwarn com.discord.**

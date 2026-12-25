@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:prism_plurality/shared/app_lock_state.dart';
 import 'package:prism_plurality/shared/fonts/font_prefs.dart';
 import 'package:prism_plurality/shared/fonts/prism_fonts.dart';
 import 'package:prism_plurality/core/diagnostics/freeze_watchdog.dart';
@@ -990,6 +991,7 @@ class _AppShellState extends ConsumerState<AppShell>
       _locked = decision.locked;
       _pinCheckResolved = true;
     });
+    ref.read(appLockedProvider.notifier).set(decision.locked);
     if (decision.locked) {
       _startHardSyncLockIfEnabled(++_lockGeneration);
     }
@@ -999,12 +1001,14 @@ class _AppShellState extends ConsumerState<AppShell>
     if (_locked) return;
     final generation = ++_lockGeneration;
     setState(() => _locked = true);
+    ref.read(appLockedProvider.notifier).set(true);
     _startHardSyncLockIfEnabled(generation);
   }
 
   void _unlockApp() {
     ++_lockGeneration;
     setState(() => _locked = false);
+    ref.read(appLockedProvider.notifier).set(false);
   }
 
   void _startHardSyncLockIfEnabled(int generation) {

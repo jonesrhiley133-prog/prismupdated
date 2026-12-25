@@ -1,16 +1,13 @@
-import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:prism_plurality/features/discord/bridge/presence_core.dart' show PresencePause;
+import 'package:prism_plurality/features/discord/bridge/presence_settings_screen.dart';
+import 'package:prism_plurality/features/discord/bridge/prism_discord_bridge.dart';
 import 'package:prism_plurality/features/discord/discord_presence.dart';
 import 'package:prism_plurality/features/discord/discord_servers.dart';
 import 'package:prism_plurality/features/discord/discord_webhook_screen.dart';
-import 'package:prism_plurality/features/fronting/providers/fronting_providers.dart';
-import 'package:prism_plurality/features/headmates/headmate_tools.dart' show HmLabel;
 import 'package:prism_plurality/features/home/hub/home_data.dart';
-import 'package:prism_plurality/features/members/providers/members_providers.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
-import 'package:prism_plurality/shared/widgets/member_dropdown.dart';
 import 'package:prism_plurality/shared/widgets/prism_hub_kit.dart';
 
 const discordBlurple = Color(0xFF5865F2);
@@ -67,400 +64,51 @@ class DiscordSettingsScreen extends ConsumerWidget {
   }
 }
 
-class DiscordPresenceCard extends ConsumerStatefulWidget {
-  const DiscordPresenceCard({super.key, this.supported});
-
-  /// Overrides the platform check (previews and tests).
-  final bool? supported;
+/// The entry to Settings › Integrations › Discord › Presence.
+class DiscordPresenceCard extends ConsumerWidget {
+  const DiscordPresenceCard({super.key});
 
   @override
-  ConsumerState<DiscordPresenceCard> createState() => _DiscordPresenceCardState();
-}
-
-class _DiscordPresenceCardState extends ConsumerState<DiscordPresenceCard> {
-  final _appId = TextEditingController();
-  final _text = TextEditingController();
-  final _label = TextEditingController();
-  final _url = TextEditingController();
-  bool _filled = false;
-  bool _help = false;
-
-  @override
-  void dispose() {
-    _appId.dispose();
-    _text.dispose();
-    _label.dispose();
-    _url.dispose();
-    super.dispose();
-  }
-
-  void _set(DiscordPresenceSettings Function(DiscordPresenceSettings s) f) =>
-      ref.read(discordPresenceSettingsProvider.notifier).update(f);
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final s = ref.watch(discordPresenceSettingsProvider);
-    final supported = widget.supported ?? discordPresenceSupported;
-    if (!_filled && (s.appId.isNotEmpty || s.text.isNotEmpty || s.buttonUrl.isNotEmpty || s.enabled)) {
-      _filled = true;
-      _appId.text = s.appId;
-      _text.text = s.text;
-      _label.text = s.buttonLabel;
-      _url.text = s.buttonUrl;
+    final caps = ref.watch(presenceBaseCapabilitiesProvider).value;
+    final (visible, preview) = ref.watch(presencePreviewProvider);
+    final String state;
+    if (caps != null && !caps.publishing.usable) {
+      state = presenceNote(context, caps.publishing.note);
+    } else if (!s.enabled) {
+      state = tr(context, 'Off', 'Desactivado');
+    } else if (visible.pause == PresencePause.manual || visible.pause == PresencePause.locked) {
+      state = tr(context, 'Paused', 'En pausa');
+    } else {
+      state = tr(context, 'On', 'Activado');
     }
-    final muted = theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant);
-
-    if (!supported) {
-      return HubCard(
-        title: 'Rich Presence',
-        icon: PhosphorIcons.discordLogo(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              tr(
-                context,
-                'Rich Presence shows "Fronting: …" on your Discord profile. Discord only allows it from apps on the same computer as the Discord desktop app, so turn it on in Prism on your Linux or Mac computer. Switches you log on this phone show there once they sync. To show fronting from your phone, use "Fronting status in a channel" above.',
-                'Rich Presence muestra «Al frente: …» en tu perfil de Discord. Discord solo lo permite desde apps en el mismo ordenador que la app de escritorio de Discord, así que actívalo en Prism en tu ordenador Linux o Mac. Los cambios que registres en este móvil aparecen allí al sincronizar. Para mostrarlo desde el móvil, usa «Estado del frente en un canal» arriba.',
-              ),
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 10),
-            HubPill(tr(context, 'Desktop only (Discord\'s rule)', 'Solo escritorio (norma de Discord)'), icon: PhosphorIcons.desktop()),
-          ],
-        ),
-      );
-    }
-
-    final hasId = s.effectiveAppId.isNotEmpty;
-    final idOk = s.appId.trim().isEmpty || DiscordPresenceSettings.validAppId(s.appId);
-    final members = ref.watch(allMembersProvider).value ?? const [];
-    final byId = {for (final m in members) m.id: m};
-    final (fronting, since) = currentFronters(ref.watch(activeSessionsProvider).value ?? const [], byId);
-    final preview = discordActivity(
-      settings: s,
-      fronting: fronting,
-      since: since,
-      spanish: Localizations.localeOf(context).languageCode == 'es',
-    );
-
     return HubCard(
-      title: 'Rich Presence',
-      icon: PhosphorIcons.discordLogo(),
+      title: tr(context, 'Presence on your profile', 'Presencia en tu perfil'),
+      icon: PhosphorIcons.userCircle(),
+      onOpen: () => openDiscordPresence(context),
+      openLabel: tr(context, 'Set up', 'Configurar'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _StatusRow(client: ref.watch(discordPresenceClientProvider), enabled: s.enabled && hasId),
-          PrismSwitchRow(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            title: tr(context, 'Show who\'s fronting on Discord', 'Mostrar quién está al frente en Discord'),
-            subtitle: hasId ? null : tr(context, 'Add your Application ID below first', 'Primero añade tu Application ID'),
-            value: s.enabled,
-            enabled: hasId,
-            onChanged: (v) => _set((x) => x.copyWith(enabled: v)),
-          ),
-          const SizedBox(height: 4),
-          PrismTextField(
-            controller: _appId,
-            labelText: 'Application ID',
-            hintText: discordBuiltInAppId.isNotEmpty ? tr(context, 'Optional: Prism\'s own is built in', 'Opcional: Prism trae uno') : '123456789012345678',
-            keyboardType: TextInputType.number,
-            errorText: idOk ? null : tr(context, 'That doesn\'t look like an Application ID (15–22 digits)', 'No parece un Application ID (15–22 dígitos)'),
-            onChanged: (v) {
-              _filled = true;
-              _set((x) => x.copyWith(appId: v.trim(), enabled: DiscordPresenceSettings.validAppId(v) && x.appId.isEmpty ? true : null));
-            },
-          ),
-          const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: HubPill(
-              _help ? tr(context, 'Hide how-to', 'Ocultar') : tr(context, 'How do I get one?', '¿Cómo lo consigo?'),
-              icon: PhosphorIcons.question(),
-              onTap: () => setState(() => _help = !_help),
-            ),
-          ),
-          if (_help) ...[
-            const SizedBox(height: 8),
-            HubInset(
-              child: Text(
-                tr(
-                  context,
-                  '1. Open discord.com/developers/applications and sign in.\n'
-                      '2. New Application. The name you give it is what your profile says you\'re "Playing", so "Prism" or "Fronting" works well.\n'
-                      '3. Copy the Application ID from General Information and paste it here.\n'
-                      'It\'s free, takes a minute, and doesn\'t need a bot or any password. The ID isn\'t secret.',
-                  '1. Abre discord.com/developers/applications e inicia sesión.\n'
-                      '2. New Application. El nombre es lo que tu perfil dirá que estás «Jugando», así que «Prism» o «Al frente» queda bien.\n'
-                      '3. Copia el Application ID de General Information y pégalo aquí.\n'
-                      'Es gratis, tarda un minuto y no necesita bot ni contraseña. El ID no es secreto.',
-                ),
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: PrismButton(
-                label: tr(context, 'Open the Developer Portal', 'Abrir el Developer Portal'),
-                icon: PhosphorIcons.arrowSquareOut(),
-                density: PrismControlDensity.compact,
-                onPressed: () => _open('https://discord.com/developers/applications'),
-              ),
-            ),
-          ],
-          const SizedBox(height: 14),
-          const HmLabel('Show'),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final (id, en, es) in [
-                (DiscordShow.names, 'Names', 'Nombres'),
-                (DiscordShow.count, 'How many', 'Cuántos'),
-                (DiscordShow.text, 'Only my text', 'Solo mi texto'),
-              ])
-                PrismChip(label: tr(context, en, es), selected: s.show == id, onTap: () => _set((x) => x.copyWith(show: id))),
-            ],
-          ),
-          const SizedBox(height: 12),
-          PrismTextField(
-            controller: _text,
-            labelText: s.show == DiscordShow.text ? tr(context, 'Your text', 'Tu texto') : tr(context, 'Second line (optional)', 'Segunda línea (opcional)'),
-            hintText: tr(context, 'e.g. 🌈 the Starlight system', 'p. ej. 🌈 el sistema Starlight'),
-            maxLength: 128,
-            onChanged: (v) {
-              _filled = true;
-              _set((x) => x.copyWith(text: v));
-            },
-          ),
-          if (s.show == DiscordShow.names) ...[
-            const SizedBox(height: 6),
-            MemberDropdown.multi(
-              label: tr(context, 'Never name on Discord', 'Nunca nombrar en Discord'),
-              noneLabel: tr(context, 'Nobody hidden', 'Nadie oculto'),
-              selected: s.hidden,
-              onChanged: (v) => _set((x) => x.copyWith(hidden: v)),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              tr(context, 'They\'re left out, or shown as "Someone\'s fronting" when they\'re the only one.', 'Se omiten, o se muestra «Alguien está al frente» si son los únicos.'),
-              style: muted,
-            ),
-            PrismSwitchRow(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              title: tr(context, 'Include emoji', 'Incluir emoji'),
-              value: s.emoji,
-              onChanged: (v) => _set((x) => x.copyWith(emoji: v)),
-            ),
-            PrismSwitchRow(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              title: tr(context, 'Show their picture', 'Mostrar su foto'),
-              subtitle: tr(context, 'Pictures from PluralKit (Discord can only show pictures on the web)', 'Fotos de PluralKit (Discord solo muestra fotos de la web)'),
-              value: s.avatar,
-              onChanged: (v) => _set((x) => x.copyWith(avatar: v)),
-            ),
-          ],
-          PrismSwitchRow(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            title: tr(context, 'Time since the switch', 'Tiempo desde el cambio'),
-            value: s.timer,
-            onChanged: (v) => _set((x) => x.copyWith(timer: v)),
-          ),
-          PrismSwitchRow(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            title: tr(context, 'Say "Nobody logged" when nobody is', 'Decir «Nadie registrado» cuando no hay nadie'),
-            subtitle: tr(context, 'Otherwise the status is cleared', 'Si no, se quita el estado'),
-            value: s.showNobody,
-            onChanged: (v) => _set((x) => x.copyWith(showNobody: v)),
-          ),
-          const SizedBox(height: 10),
-          const HmLabel('Button (optional)'),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(
-                flex: 2,
-                child: PrismTextField(
-                  controller: _label,
-                  labelText: tr(context, 'Label', 'Texto'),
-                  hintText: tr(context, 'Our system', 'Nuestro sistema'),
-                  inputFormatters: [LengthLimitingTextInputFormatter(32)],
-                  onChanged: (v) {
-                    _filled = true;
-                    _set((x) => x.copyWith(buttonLabel: v));
-                  },
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 3,
-                child: PrismTextField(
-                  controller: _url,
-                  labelText: tr(context, 'Link', 'Enlace'),
-                  hintText: 'https://…',
-                  keyboardType: TextInputType.url,
-                  onChanged: (v) {
-                    _filled = true;
-                    _set((x) => x.copyWith(buttonUrl: v.trim()));
-                  },
-                ),
-              ),
-            ],
-          ),
           Text(
-            tr(context, 'Other people see the button; you can\'t click your own.', 'Los demás ven el botón; el tuyo no se puede pulsar.'),
-            style: muted,
+            tr(
+              context,
+              'Rich Presence: "Playing Prism — Fronting: …" under your name. Off until you turn it on. $state.',
+              'Rich Presence: «Jugando a Prism — Al frente: …» bajo tu nombre. Desactivado hasta que lo actives. $state.',
+            ),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
-          const SizedBox(height: 14),
-          const HmLabel('Preview'),
-          const SizedBox(height: 6),
-          DiscordActivityPreview(activity: preview),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatusRow extends StatelessWidget {
-  const _StatusRow({required this.client, required this.enabled});
-  final DiscordPresenceClient client;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    return ValueListenableBuilder<DiscordLinkState>(
-      valueListenable: client.status as ValueListenable<DiscordLinkState>,
-      builder: (context, st, _) {
-        final (color, text) = switch (enabled ? st.link : DiscordLink.off) {
-          DiscordLink.connected => (
-            Colors.green,
-            st.username == null
-                ? tr(context, 'Connected to Discord', 'Conectado a Discord')
-                : tr(context, 'Showing on ${st.username}\'s profile', 'Se muestra en el perfil de ${st.username}'),
-          ),
-          DiscordLink.connecting => (Colors.amber, tr(context, 'Connecting…', 'Conectando…')),
-          DiscordLink.notRunning => (
-            Colors.orange,
-            tr(context, 'Discord isn\'t open on this computer. Prism keeps trying.', 'Discord no está abierto en este ordenador. Prism lo sigue intentando.'),
-          ),
-          DiscordLink.rejected => (
-            cs.error,
-            tr(context, 'Discord turned the Application ID down${st.detail == null ? '' : ' (${st.detail})'}', 'Discord rechazó el Application ID${st.detail == null ? '' : ' (${st.detail})'}'),
-          ),
-          _ => (cs.outline, tr(context, 'Off', 'Desactivado')),
-        };
-        return Row(
-          children: [
-            Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            const SizedBox(width: 8),
-            Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
-            if (enabled && (st.link == DiscordLink.notRunning || st.link == DiscordLink.rejected))
-              PrismButton(
-                label: tr(context, 'Try again', 'Reintentar'),
-                density: PrismControlDensity.compact,
-                onPressed: client.retry,
-              ),
+          if (s.enabled) ...[
+            const SizedBox(height: 10),
+            PresencePreviewCard(activity: preview, pause: visible.pause),
           ],
-        );
-      },
-    );
-  }
-}
-
-/// Roughly how the activity looks on a Discord profile.
-class DiscordActivityPreview extends StatelessWidget {
-  const DiscordActivityPreview({super.key, required this.activity, this.appName = 'Prism'});
-  final Map<String, Object?>? activity;
-  final String appName;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    const bg = Color(0xFF232428);
-    const dim = Color(0xFFB5BAC1);
-    final a = activity;
-    if (a == null) {
-      return Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-        child: Text(tr(context, 'Nothing shown (nobody\'s fronting)', 'No se muestra nada (nadie al frente)'),
-            style: theme.textTheme.bodySmall?.copyWith(color: dim)),
-      );
-    }
-    final assets = a['assets'] as Map?;
-    final img = assets?['large_image'] as String?;
-    final started = (a['timestamps'] as Map?)?['start'] as int?;
-    final buttons = (a['buttons'] as List?) ?? const [];
-    String elapsed() {
-      final d = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(started!));
-      final h = d.inHours, m = d.inMinutes % 60, s = d.inSeconds % 60;
-      String two(int n) => n.toString().padLeft(2, '0');
-      return '${h > 0 ? '$h:' : ''}${two(m)}:${two(s)} ${tr(context, 'elapsed', 'transcurrido')}';
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(tr(context, 'PLAYING', 'JUGANDO'),
-              style: theme.textTheme.labelSmall?.copyWith(color: dim, fontWeight: FontWeight.w800, letterSpacing: .6)),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 60,
-                  height: 60,
-                  child: img == null
-                      ? ColoredBox(color: discordBlurple, child: Center(child: Icon(PhosphorIcons.sparkle(), size: 30, color: Colors.white)))
-                      : Image.network(img, fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: discordBlurple)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(appName, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
-                    if (a['details'] != null)
-                      Text('${a['details']}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(color: Colors.white)),
-                    if (a['state'] != null)
-                      Text('${a['state']}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(color: Colors.white)),
-                    if (started != null) Text(elapsed(), style: theme.textTheme.bodySmall?.copyWith(color: dim)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          for (final b in buttons)
-            if (b is Map)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: const Color(0xFF4E5058), borderRadius: BorderRadius.circular(4)),
-                  child: Text('${b['label']}', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
-                ),
-              ),
         ],
       ),
     );
   }
 }
-
-// ───────────────────────────── Server widgets ─────────────────────────────
 
 class DiscordServersCard extends ConsumerWidget {
   const DiscordServersCard({super.key});

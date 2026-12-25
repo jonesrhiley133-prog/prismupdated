@@ -26,3 +26,5 @@ plugins {
 include(":app")
 // Wear OS companion: who's fronting on the watch, switch from the wrist.
 include(":wear")
+// Discord sign-in return link; only with the Discord Social SDK in app/libs.
+if (file("app/libs/discord_partner_sdk.aar").exists()) include(":discord_auth")

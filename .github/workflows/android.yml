@@ -116,6 +116,41 @@ jobs:
       - name: Fetch packages
         run: flutter pub get
 
+      # Optional: Discord presence on Android. Discord's Social SDK is a
+      # developer-only download, so it is never committed. Put it somewhere
+      # private and set DISCORD_SDK_URL (plus DISCORD_SDK_TOKEN if the link
+      # needs one, and DISCORD_SDK_SHA256 to pin it). See docs/deploy/discord.md.
+      # Without it, the app builds as before and says presence isn't in this build.
+      - name: Add the Discord Social SDK
+        env:
+          DISCORD_SDK_URL: ${{ secrets.DISCORD_SDK_URL }}
+          DISCORD_SDK_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN }}
+          DISCORD_SDK_SHA256: ${{ secrets.DISCORD_SDK_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DISCORD_SDK_URL:-}" ]; then
+            echo "::notice::No DISCORD_SDK_URL secret; building without Discord presence on Android."
+            exit 0
+          fi
+          tmp=$(mktemp -d)
+          auth=()
+          if [ -n "${DISCORD_SDK_TOKEN:-}" ]; then auth=(-H "Authorization: Bearer $DISCORD_SDK_TOKEN"); fi
+          curl -fsSL --retry 3 "${auth[@]}" -H "Accept: application/octet-stream" -o "$tmp/sdk" "$DISCORD_SDK_URL"
+          mkdir -p android/app/libs
+          # Either the .aar itself, or Discord's download zip with the .aar inside.
+          if unzip -l "$tmp/sdk" | grep -qE " AndroidManifest.xml$"; then
+            cp "$tmp/sdk" android/app/libs/discord_partner_sdk.aar
+          else
+            unzip -q -j -o "$tmp/sdk" '*discord_partner_sdk.aar' -d "$tmp/x"
+            cp "$tmp/x/discord_partner_sdk.aar" android/app/libs/discord_partner_sdk.aar
+          fi
+          if [ -n "${DISCORD_SDK_SHA256:-}" ]; then
+            echo "${DISCORD_SDK_SHA256}  android/app/libs/discord_partner_sdk.aar" | sha256sum -c -
+          fi
+          echo "Discord Social SDK added. Native libraries:"
+          unzip -l android/app/libs/discord_partner_sdk.aar | grep -E "\.so$" || true
+          rm -rf "$tmp"
+
       # Optional: sign with your own key so each new APK installs as an update.
       # Without these secrets the APK is signed with a throwaway debug key, and
       # installing a newer build means uninstalling the old one first (which
@@ -145,6 +180,9 @@ jobs:
           echo "Release signing configured."
 
       - name: Build APKs
+        env:
+          # A Discord application id built in (not secret; repository variable).
+          PRISM_DISCORD_APP_ID: ${{ vars.PRISM_DISCORD_APP_ID }}
         run: |
           # One APK for both 64-bit and 32-bit ARM phones. (Per-ABI splits
           # conflict with the debug-only abiFilters in android/app.)
@@ -158,6 +196,7 @@ jobs:
               --no-tree-shake-icons \
               --build-number "${{ github.run_number }}" \
               --dart-define=PRISM_UPDATE_REPO=${{ github.repository }} \
+              --dart-define=PRISM_DISCORD_APP_ID=${{ vars.PRISM_DISCORD_APP_ID }} \
               --dart-define=PRISM_UPDATE_CODEBERG=${{ vars.PRISM_UPDATE_CODEBERG || 'rhileytheratchet/prismupdated' }} 2>&1 | tee /tmp/build.log; then
               break
             fi
@@ -252,4 +291,4 @@ jobs:
 
       - name: Remove signing material
         if: always()
-        run: rm -f android/upload-keystore.jks android/app/key.properties
+        run: rm -f android/upload-keystore.jks android/app/key.properties android/app/libs/discord_partner_sdk.aar

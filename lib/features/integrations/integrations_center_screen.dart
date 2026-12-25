@@ -8,6 +8,9 @@ import 'package:prism_plurality/core/services/notification_providers.dart';
 import 'package:prism_plurality/core/sync/prism_sync_providers.dart';
 import 'package:prism_plurality/domain/models/contact.dart';
 import 'package:prism_plurality/features/contacts/providers/contact_providers.dart';
+import 'package:prism_plurality/features/discord/discord_presence.dart' show discordPresenceSettingsProvider;
+import 'package:prism_plurality/features/discord/discord_screen.dart' show openDiscordSettings;
+import 'package:prism_plurality/features/discord/discord_webhooks.dart' show discordHooksProvider;
 import 'package:prism_plurality/features/fitness/health/health_sync.dart';
 import 'package:prism_plurality/features/pluralkit/providers/pluralkit_providers.dart';
 import 'package:prism_plurality/features/prism_social/social_remote.dart';
@@ -27,6 +30,8 @@ class IntegrationsCenterScreen extends ConsumerWidget {
     final social = ref.watch(socialConnectionProvider);
     final contacts = ref.watch(contactsProvider).value ?? const <Contact>[];
     final deviceContacts = contacts.where((c) => c.source != 'manual').length;
+    final discordPresence = ref.watch(discordPresenceSettingsProvider);
+    final discordHooks = ref.watch(discordHooksProvider).where((h) => h.enabled).length;
     final notif = ref.watch(notificationPermissionProvider).value;
     final fmt = DateFormat.MMMd().add_jm();
     final account = ref.watch(activeAccountProvider);
@@ -203,6 +208,18 @@ class IntegrationsCenterScreen extends ConsumerWidget {
                           'Importa personas y sus cumpleaños.',
                         ),
                   onTap: () => context.go(AppRoutePaths.contacts),
+                ),
+                _Row(
+                  icon: Icons.discord,
+                  title: 'Discord',
+                  state: discordPresence.enabled || discordHooks > 0 ? _State.connected : _State.off,
+                  detail: discordPresence.enabled || discordHooks > 0
+                      ? [
+                          if (discordPresence.enabled) tr(context, 'Presence on', 'Presencia activada'),
+                          if (discordHooks > 0) tr(context, '$discordHooks channel${discordHooks == 1 ? '' : 's'}', '$discordHooks canal${discordHooks == 1 ? '' : 'es'}'),
+                        ].join(' · ')
+                      : tr(context, 'Show who\'s fronting on your profile or in a channel.', 'Muestra quién está al frente en tu perfil o en un canal.'),
+                  onTap: () => openDiscordSettings(context),
                 ),
                 _Row(
                   icon: Icons.notifications_outlined,

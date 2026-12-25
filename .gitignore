@@ -70,3 +70,6 @@ fastlane/report.xml
 
 # Local proxy certificate used only for sandbox Docker test builds
 .local-ca.crt
+
+# Discord Social SDK: developer-only download, added by CI, never committed.
+/android/app/libs/discord_partner_sdk.aar
