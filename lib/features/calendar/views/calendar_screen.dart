@@ -19,6 +19,7 @@ import 'package:intl/intl.dart';
 
 import 'package:prism_plurality/features/calendar/providers/calendar_data_provider.dart';
 import 'package:prism_plurality/features/calendar/providers/calendar_providers.dart';
+import 'package:prism_plurality/features/calendar/holidays/holiday_calendar.dart';
 import 'package:prism_plurality/features/calendar/utils/calendar_data.dart';
 import 'package:prism_plurality/features/calendar/utils/recurrence.dart';
 import 'package:prism_plurality/features/calendar/views/edit_event_sheet.dart';
@@ -391,6 +392,7 @@ class _MonthView extends StatelessWidget {
                                       ),
                                     ),
                                     const Spacer(),
+                                    HolidayDayGlyph(day: day),
                                     AstroDayGlyph(day: day),
                                     if (mood != null)
                                       Container(
@@ -564,6 +566,7 @@ class _DayPanel extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
+        CalendarHolidaysForDay(day: day),
         for (final b in birthdays)
           _OverlayRow(
             icon: AppIcons.cake,
@@ -606,7 +609,8 @@ class _DayPanel extends ConsumerWidget {
         if (occurrences.isEmpty &&
             birthdays.isEmpty &&
             reminders.isEmpty &&
-            mood == null)
+            mood == null &&
+            shownHolidaysOn(ref.watch(holidaySettingsProvider), day).isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
@@ -670,7 +674,7 @@ class _OverlayRow extends StatelessWidget {
 
 // ── Week ──────────────────────────────────────────────────────────────────
 
-class _WeekView extends StatelessWidget {
+class _WeekView extends ConsumerWidget {
   const _WeekView({
     required this.data,
     required this.focused,
@@ -686,7 +690,8 @@ class _WeekView extends StatelessWidget {
   final ValueChanged<DateTime> onCreateAt;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final holidays = ref.watch(holidaySettingsProvider);
     final theme = Theme.of(context);
     final firstDow = MaterialLocalizations.of(context).firstDayOfWeekIndex;
     final offset = (focused.weekday % 7 - firstDow + 7) % 7;
@@ -779,6 +784,12 @@ class _WeekView extends StatelessWidget {
               _LaneItem(
                 '${b.emoji} ${b.name(preferDisplayName: false)}',
                 Colors.pinkAccent,
+                null,
+              ),
+            for (final h in shownHolidaysOn(holidays, d).take(1))
+              _LaneItem(
+                '${h.emoji} ${h.name}',
+                Theme.of(context).colorScheme.tertiary,
                 null,
               ),
           ],
@@ -989,6 +1000,15 @@ class _DayView extends ConsumerWidget {
                 Theme.of(context).colorScheme.tertiary,
                 null,
               ),
+            for (final h in shownHolidaysOn(
+              ref.watch(holidaySettingsProvider),
+              d,
+            ))
+              _LaneItem(
+                '${h.emoji} ${h.name}',
+                Theme.of(context).colorScheme.tertiary,
+                null,
+              ),
           ],
         ),
         const Divider(height: 1),
@@ -1150,7 +1170,7 @@ class _FilterSheet extends ConsumerWidget {
     final notifier = ref.read(calendarOverlaysProvider.notifier);
     final categories = ref.watch(calendarCategoriesProvider);
     final filter = ref.watch(calendarCategoryFilterProvider);
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1191,6 +1211,7 @@ class _FilterSheet extends ConsumerWidget {
             value: overlays.habits,
             onChanged: (v) => notifier.set(overlays.copyWith(habits: v)),
           ),
+          const HolidayFilterSection(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Text(

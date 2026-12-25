@@ -6,6 +6,15 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.103.0',
+    date: DateTime(2026, 12, 25),
+    features: const [
+      LocalizedText('Holidays from around the world in the Calendar. Over 250 days are shown on their dates, with an emoji on each day in the month view and the full list (who keeps it, and what kind of day it is) under the selected day. The week and day views show them as all-day items. They cover:\n• public and national holidays across Africa, the Americas, Asia, Europe, the Middle East and Oceania;\n• Christian (including Orthodox), Jewish, Muslim, Hindu, Buddhist and Sikh holidays;\n• cultural days such as Lunar New Year, Nowruz, Songkran, Mid-Autumn, Carnival and Día de Muertos;\n• international days such as International Women\'s Day and DID Awareness Day.'),
+      LocalizedText('Holiday dates are worked out on the device for any year, with no internet needed. Jewish holidays and Easter (Western and Orthodox) are exact. Muslim holidays can be a day off from the date announced after the moon is seen, and they say so. A few holidays that follow the moon only appear for the years that have been announced.'),
+      LocalizedText('Holidays are on by default. Under Calendar › Filters, you can turn them off, or show only some kinds (public, religious, cultural, international) or regions.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.102.0',
     date: DateTime(2026, 12, 25),
     features: const [

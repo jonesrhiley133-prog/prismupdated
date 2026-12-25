@@ -2,6 +2,18 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.103.0] - 2026-12-25
+
+### Added
+
+- Holidays from around the world in the Calendar. Over 250 days are shown on their dates, with an emoji on each day in the month view and the full list (who keeps it, and what kind of day it is) under the selected day. The week and day views show them as all-day items. They cover:
+  - public and national holidays across Africa, the Americas, Asia, Europe, the Middle East and Oceania;
+  - Christian (including Orthodox), Jewish, Muslim, Hindu, Buddhist and Sikh holidays;
+  - cultural days such as Lunar New Year, Nowruz, Songkran, Mid-Autumn, Carnival and Día de Muertos;
+  - international days such as International Women's Day and DID Awareness Day.
+- Holiday dates are worked out on the device for any year, with no internet needed. Jewish holidays and Easter (Western and Orthodox) are exact. Muslim holidays can be a day off from the date announced after the moon is seen, and they say so. A few holidays that follow the moon only appear for the years that have been announced.
+- Holidays are on by default. Under Calendar › Filters, you can turn them off, or show only some kinds (public, religious, cultural, international) or regions.
+
 ## [0.102.0] - 2026-12-25
 
 ### Added
