@@ -9,6 +9,7 @@ import 'package:prism_plurality/features/members/providers/members_providers.dar
 import 'package:prism_plurality/features/work/center/work_calc.dart';
 import 'package:prism_plurality/features/work/center/work_data.dart';
 import 'package:prism_plurality/features/work/center/work_export.dart';
+import 'package:prism_plurality/features/work/center/work_paydays.dart';
 import 'package:prism_plurality/features/work/center/work_sheets.dart';
 import 'package:prism_plurality/features/work/center/work_widgets.dart';
 import 'package:prism_plurality/features/work/providers/work_providers.dart';
@@ -95,6 +96,8 @@ class _WorkEarningsPageState extends ConsumerState<WorkEarningsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const WorkPaydaysCard(),
+        const SizedBox(height: 14),
         Wrap(
           spacing: 8,
           runSpacing: 8,

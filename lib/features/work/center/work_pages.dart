@@ -14,7 +14,9 @@ import 'package:prism_plurality/features/voice/voice_engine.dart';
 import 'package:prism_plurality/features/work/center/work_calc.dart';
 import 'package:prism_plurality/features/work/center/work_data.dart';
 import 'package:prism_plurality/features/work/center/work_export.dart';
+import 'package:prism_plurality/features/work/center/work_paydays.dart';
 import 'package:prism_plurality/features/work/center/work_sheets.dart';
+import 'package:prism_plurality/features/work/center/work_tax.dart';
 import 'package:prism_plurality/features/work/center/work_widgets.dart';
 import 'package:prism_plurality/features/work/providers/work_providers.dart';
 import 'package:prism_plurality/features/work/utils/money.dart';
@@ -48,6 +50,8 @@ class WorkPaychecksPage extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const WorkPaydaysCard(),
+        const SizedBox(height: 12),
         for (final j in jobs.where((j) => jobId == null || j.id == jobId)) ...[
           Builder(
             builder: (context) {
@@ -351,12 +355,21 @@ class _PaycheckEditorState extends ConsumerState<_PaycheckEditor> {
   late DateTime? _actual = e?.actual;
   late String _status = e?.status ?? (widget.estimate != null ? 'estimated' : 'received');
   late final _gross = _money(e?.grossCents ?? widget.estimate);
-  late final _net = _money(e?.netCents);
-  late final _tax = _money(e?.taxCents);
-  late final _ded = _money(e?.deductionCents);
+  late final PaycheckTax? _est = e == null && (widget.estimate ?? 0) > 0 ? _estimate(widget.estimate!) : null;
+  late final _net = _money(e?.netCents ?? _est?.netCents);
+  late final _tax = _money(e?.taxCents ?? _est?.taxCents);
+  late final _ded = _money(e?.deductionCents ?? _est?.pretax);
   late final _tips = _money(e?.tipsCents);
   late final _note = TextEditingController(text: e?.note ?? '');
   late String? _stub = e?.stub;
+
+  /// Taxes on [gross] for this job's schedule and the user's state.
+  PaycheckTax? _estimate(int gross) {
+    final tax = ref.read(workSettingsProvider).taxProfile;
+    if (tax.state == null) return null;
+    final ps = ref.read(jobProfileByIdProvider)[_job]?.paySchedule ?? const PaySchedule();
+    return estimatePaycheckTax(gross, paychecksPerYear(ps.type, customDays: ps.customDays), tax);
+  }
 
   static TextEditingController _money(int? c) =>
       TextEditingController(text: c == null || c == 0 ? '' : (c / 100).toStringAsFixed(2));
@@ -393,6 +406,16 @@ class _PaycheckEditorState extends ConsumerState<_PaycheckEditor> {
         ? await a.create(WorkKind.paycheck, body: body, fields: fields)
         : (e!.record.copyWith(body: body).withFields(fields));
     if (e != null) await a.save(rec);
+    // A paid date moves the payday plan forward.
+    final job = ref.read(jobProfileByIdProvider)[_job];
+    final paid = _actual;
+    if (job != null &&
+        paid != null &&
+        job.paySchedule.periodDays != null &&
+        !paid.isAfter(DateTime.now()) &&
+        (job.paySchedule.lastPaid == null || paid.isAfter(job.paySchedule.lastPaid!))) {
+      await setLastPayday(ref, job, paid);
+    }
     if (toFinance) {
       final amount = net ?? parseMoneyToCents(_gross.text);
       final key = 'paycheck:${rec.id}';
@@ -541,7 +564,32 @@ class _PaycheckEditorState extends ConsumerState<_PaycheckEditor> {
             ),
             Wrap(
               spacing: 6,
+              runSpacing: 6,
               children: [
+                PrismChip(
+                  avatar: const Icon(Icons.calculate_outlined, size: 16),
+                  label: ref.watch(workSettingsProvider).taxProfile.stateTax == null
+                      ? tr(context, 'Estimate taxes (choose your state)', 'Estimar impuestos (elige tu estado)')
+                      : tr(
+                          context,
+                          'Estimate ${ref.watch(workSettingsProvider).taxProfile.stateTax!.name} taxes',
+                          'Estimar impuestos de ${ref.watch(workSettingsProvider).taxProfile.stateTax!.name}',
+                        ),
+                  selected: false,
+                  onTap: () async {
+                    if (ref.read(workSettingsProvider).taxProfile.state == null) {
+                      await showWorkTaxSheet(context);
+                    }
+                    final g = parseMoneyToCents(_gross.text);
+                    final est = g == null ? null : _estimate(g);
+                    if (est == null) return;
+                    setState(() {
+                      _tax.text = (est.taxCents / 100).toStringAsFixed(2);
+                      _net.text = (est.netCents / 100).toStringAsFixed(2);
+                      if (est.pretax > 0) _ded.text = (est.pretax / 100).toStringAsFixed(2);
+                    });
+                  },
+                ),
                 PrismChip(
                   avatar: Icon(_stub == null ? Icons.attach_file : Icons.check, size: 16),
                   label: _stub == null

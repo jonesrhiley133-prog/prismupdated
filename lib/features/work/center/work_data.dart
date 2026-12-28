@@ -9,6 +9,7 @@ import 'package:prism_plurality/domain/models/tracker_record.dart';
 import 'package:prism_plurality/domain/models/work.dart';
 import 'package:prism_plurality/features/trackers/providers/tracker_providers.dart';
 import 'package:prism_plurality/features/work/center/work_calc.dart';
+import 'package:prism_plurality/features/work/center/work_tax.dart';
 import 'package:prism_plurality/features/work/providers/work_providers.dart';
 
 /// Work records beyond the original jobs and sessions. Each lives in a
@@ -106,11 +107,22 @@ class JobProfile {
 
   PaySchedule get paySchedule {
     final p = _map(f['pay']);
+    final type = _str(p['type']) ?? 'biweekly';
+    final lag = _int(p['lag'], 5);
+    final days = _int(p['days'], 14);
+    final lastPaid = parseDay(p['lastPaid']);
+    final base = PaySchedule(type: type, lagDays: lag, customDays: days);
+    final len = base.periodDays;
     return PaySchedule(
-      type: _str(p['type']) ?? 'biweekly',
-      anchor: parseDay(p['anchor']),
-      lagDays: _int(p['lag'], 5),
-      customDays: _int(p['days'], 14),
+      type: type,
+      // A known payday wins; then a period start; then the job's start date.
+      anchor: lastPaid != null && len != null
+          ? anchorForPayday(lastPaid, len, lag)
+          : (parseDay(p['anchor']) ?? startDate),
+      lagDays: lag,
+      customDays: days,
+      lastPaid: lastPaid,
+      amountCents: _int(p['amount']),
     );
   }
 
@@ -511,6 +523,16 @@ class WorkSettings {
   bool get remindGoals => f['rGoal'] != false;
   bool get remindTimeOff => f['rOff'] != false;
   bool get ongoingNotification => f['ongoing'] == true;
+
+  // Taxes.
+  TaxProfile get taxProfile => TaxProfile(
+    state: _str(f['taxState']),
+    filing: FilingStatus.values.firstWhereOrNull((s) => s.name == f['filing']) ?? FilingStatus.single,
+    dependents: _int(f['deps']),
+    pretaxCents: _int(f['pretax']),
+    localPct: _dbl(f['localPct']),
+    extraCents: _int(f['extraWh']),
+  );
 }
 
 // ── Providers ────────────────────────────────────────────────────────────────

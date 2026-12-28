@@ -566,7 +566,14 @@ bool countsAsPlanned(String status) =>
 // ── Pay periods ──────────────────────────────────────────────────────────────
 
 class PaySchedule {
-  const PaySchedule({this.type = 'biweekly', this.anchor, this.lagDays = 5, this.customDays = 14});
+  const PaySchedule({
+    this.type = 'biweekly',
+    this.anchor,
+    this.lagDays = 5,
+    this.customDays = 14,
+    this.lastPaid,
+    this.amountCents = 0,
+  });
 
   /// weekly, biweekly, semimonthly, monthly, custom.
   final String type;
@@ -577,6 +584,20 @@ class PaySchedule {
   /// Days from period end to payday.
   final int lagDays;
   final int customDays;
+
+  /// The last payday the user told us about; paydays repeat from it.
+  final DateTime? lastPaid;
+
+  /// A usual paycheck (gross), if the user set one.
+  final int amountCents;
+
+  /// Days in one period for weekly, every-2-weeks and custom schedules.
+  int? get periodDays => switch (type) {
+    'weekly' => 7,
+    'biweekly' => 14,
+    'custom' => math.max(1, customDays),
+    _ => null,
+  };
 
   static const fallback = PaySchedule();
 }
@@ -623,6 +644,22 @@ PayPeriod payPeriodFor(PaySchedule p, DateTime date) {
       e = addDays(s, len);
   }
   return PayPeriod(s, e, addDays(e, p.lagDays - 1));
+}
+
+/// The period start that makes [lastPaid] a payday.
+DateTime anchorForPayday(DateTime lastPaid, int periodDays, int lagDays) =>
+    addDays(dayOf(lastPaid), -(lagDays - 1) - periodDays);
+
+/// The pay periods whose payday is on or after [from], in order.
+List<PayPeriod> upcomingPayPeriods(PaySchedule p, DateTime from, int count) {
+  final d = dayOf(from);
+  var pp = payPeriodFor(p, addDays(d, -(p.lagDays + 40)));
+  final out = <PayPeriod>[];
+  for (var guard = 0; out.length < count && guard < count + 80; guard++) {
+    if (!pp.payday.isBefore(d)) out.add(pp);
+    pp = payPeriodFor(p, pp.end);
+  }
+  return out;
 }
 
 // ── Prediction ───────────────────────────────────────────────────────────────

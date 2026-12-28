@@ -2,6 +2,23 @@
 
 All notable changes to Prism will be documented in this file.
 
+## [0.104.0] - 2026-12-28
+
+### Added
+
+- Paydays, at the top of Work › Earnings (and Paychecks). Tell Prism the last day you got paid and it plans every payday after it: every 2 weeks by default, or weekly. You'll see the next payday and how many days away it is, plus a list of scheduled paychecks for the next six paydays. Tap one to record it, or use "I got paid". Recording a paid date moves the plan forward on its own.
+- Tax estimates for your state. Choose the state you work in (all 50 states and DC) and your filing status to see what each paycheck takes home after:
+  - federal income tax;
+  - Social Security and Medicare;
+  - your state's income tax;
+  - any state disability or paid-leave premium (for example California SDI, New York PFL, Washington PFML).
+  These use 2026 rates. You can also add children/dependents, before-tax deductions (401(k), health insurance), a city or county tax % and extra withholding. They're in the Paydays card, under Work settings › Taxes, and an "Estimate taxes" button in the paycheck editor fills in tax and take-home for you.
+- Optional usual paycheck amount per job, used for estimates instead of your shifts.
+
+### Changed
+
+- Pay schedules still default to every 2 weeks. With no start date set, pay periods now count from the job's start date.
+
 ## [0.103.0] - 2026-12-25
 
 ### Added

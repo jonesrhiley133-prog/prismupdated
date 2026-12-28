@@ -6,6 +6,18 @@ import 'package:prism_plurality/features/whats_new/changelog.dart';
 /// Every release in CHANGELOG.md, newest first (English only).
 final List<ChangelogRelease> generatedChangelog = [
   ChangelogRelease(
+    version: '0.104.0',
+    date: DateTime(2026, 12, 28),
+    features: const [
+      LocalizedText('Paydays, at the top of Work › Earnings (and Paychecks). Tell Prism the last day you got paid and it plans every payday after it: every 2 weeks by default, or weekly. You\'ll see the next payday and how many days away it is, plus a list of scheduled paychecks for the next six paydays. Tap one to record it, or use "I got paid". Recording a paid date moves the plan forward on its own.'),
+      LocalizedText('Tax estimates for your state. Choose the state you work in (all 50 states and DC) and your filing status to see what each paycheck takes home after:\n• federal income tax;\n• Social Security and Medicare;\n• your state\'s income tax;\n• any state disability or paid-leave premium (for example California SDI, New York PFL, Washington PFML).\nThese use 2026 rates. You can also add children/dependents, before-tax deductions (401(k), health insurance), a city or county tax % and extra withholding. They\'re in the Paydays card, under Work settings › Taxes, and an "Estimate taxes" button in the paycheck editor fills in tax and take-home for you.'),
+      LocalizedText('Optional usual paycheck amount per job, used for estimates instead of your shifts.'),
+    ],
+    improvements: const [
+      LocalizedText('Pay schedules still default to every 2 weeks. With no start date set, pay periods now count from the job\'s start date.'),
+    ],
+  ),
+  ChangelogRelease(
     version: '0.103.0',
     date: DateTime(2026, 12, 25),
     features: const [

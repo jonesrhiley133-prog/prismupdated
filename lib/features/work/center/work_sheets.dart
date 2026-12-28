@@ -446,6 +446,7 @@ class _WorkJobEditorState extends ConsumerState<WorkJobEditor> {
   late String _comp = e?.compType ?? 'hourly';
   late String _payType = e?.paySchedule.type ?? 'biweekly';
   late DateTime? _payAnchor = e?.paySchedule.anchor;
+  bool _anchorEdited = false;
   late int _eveningFrom = e?.rules.eveningFromHour ?? 18;
   late bool _ot = e?.rules.overtime ?? false;
   late bool _tips = e?.tipsEnabled ?? false;
@@ -542,6 +543,8 @@ class _WorkJobEditorState extends ConsumerState<WorkJobEditor> {
               'anchor': _payAnchor == null ? null : dayKey(_payAnchor!),
               'lag': int.tryParse(_lag.text) ?? 5,
               'days': int.tryParse(_customDays.text) ?? 14,
+              'lastPaid': _anchorEdited || e?.paySchedule.lastPaid == null ? null : dayKey(e!.paySchedule.lastPaid!),
+              'amount': e?.paySchedule.amountCents ?? 0,
             },
             'diff': {
               'weekend': num(_weekend),
@@ -867,7 +870,12 @@ class _WorkJobEditorState extends ConsumerState<WorkJobEditor> {
                 icon: Icons.event_repeat,
                 onTap: () async {
                   final x = await _date(_payAnchor);
-                  if (x != null) setState(() => _payAnchor = x);
+                  if (x != null) {
+                    setState(() {
+                      _payAnchor = x;
+                      _anchorEdited = true;
+                    });
+                  }
                 },
               ),
             Row(

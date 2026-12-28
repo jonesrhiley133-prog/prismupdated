@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:prism_plurality/features/settings/views/feature_data_screen.dart';
 import 'package:prism_plurality/features/work/center/work_calc.dart';
 import 'package:prism_plurality/features/work/center/work_data.dart';
+import 'package:prism_plurality/features/work/center/work_paydays.dart';
 import 'package:prism_plurality/features/work/center/work_widgets.dart';
 import 'package:prism_plurality/features/work/utils/money.dart';
 import 'package:prism_plurality/shared/ui_kit.dart';
@@ -171,6 +172,7 @@ class WorkSettingsPage extends ConsumerWidget {
             ),
           ),
         ]),
+        group(tr(context, 'Taxes', 'Impuestos'), [const WorkTaxForm()]),
         group(tr(context, 'Plurality', 'Pluralidad'), [
           PrismSwitchRow(
             title: tr(
